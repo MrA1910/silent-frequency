@@ -44396,7 +44396,7 @@ void main() {
       // drains only once the finger has stopped
     };
   }
-  function makeWheel({ pixels = 260, speed = 0.35, onChange, onDone } = {}) {
+  function makeWheel({ pixels = 170, speed = 0.35, onChange, onDone } = {}) {
     let v5 = 0, target = 0, done2 = false;
     return {
       limit: 1,
@@ -47273,8 +47273,7 @@ void main(){
     }
     bb.build(bridge);
     const grate = new Group();
-    grate.position.set(-4.4, DEEP + 0.02, -28.6);
-    group.add(grate);
+    grate.position.set(HALL.drain[0], 0, HALL.drain[1]);
     const gb = new Batch();
     for (let i = 0; i < 9; i++) gb.add(rbox(0.08, 0.06, 2.2, 0.015), rust, -1 + i * 0.25, 0.03, 0, { ao: 0 });
     gb.build(grate);
@@ -47419,9 +47418,9 @@ void main(){
       valves[i].mesh.rotation.x = v5 * Math.PI * 6;
     };
     const wheels = [
-      makeWheel({ pixels: 260, onChange: onTurn(0), onDone: valveDone }),
-      makeWheel({ pixels: 260, onChange: onTurn(1), onDone: valveDone }),
-      makeWheel({ pixels: 260, onChange: onTurn(2), onDone: valveDone })
+      makeWheel({ pixels: 170, onChange: onTurn(0), onDone: valveDone }),
+      makeWheel({ pixels: 170, onChange: onTurn(1), onDone: valveDone }),
+      makeWheel({ pixels: 170, onChange: onTurn(2), onDone: valveDone })
     ];
     const stuck = () => !kicked && !wheels[1].done && wheels[1].value >= wheels[1].limit - 0.01;
     const valveItems = valves.map((v5, i) => ({
@@ -47517,7 +47516,8 @@ void main(){
       clock += dt;
       brain.masked = surging;
       if (surging && !was) {
-        const [s, z] = PUMPS[wheels.findLastIndex((w) => w.done)] ?? PUMPS[0];
+        const far = ([s2, z2]) => Math.hypot(s2 * 2.9 - player2.pos.x, z2 - player2.pos.z);
+        const [s, z] = PUMPS.filter((_, i) => wheels[i].done).sort((a, b2) => far(b2) - far(a))[0] ?? PUMPS[0];
         if (clock > 7) ctx2.vibes.emit({ pos: new Vector3(s * 4.2, 1, z), strength: 9, source: "pump" });
       }
       if (surging && brain.active && !told.mask) {
@@ -47609,7 +47609,7 @@ void main(){
       },
       hint() {
         if (down >= 1) return ["stairs", "hint_pumpstairs"];
-        if (stage >= 3 || brain.active) return null;
+        if (stage >= 3 || brain.state === "check" || brain.state === "sniff" || brain.state === "lunge") return null;
         if (stuck()) return ["kick", "hint_kick"];
         const next = valveItems.find((it) => !it.drag.done);
         return next && ["valve" + stage + next.drag.progress, player2.pos.distanceTo(next.pos) < 2.6 ? ["hint_valves", ctx2.interact.key(next)] : "hint_valves"];

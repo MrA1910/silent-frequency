@@ -8,7 +8,7 @@ import { t } from '../i18n.js';
 import { ACT1, surface, rbox, Batch, jitter, lightCone, glow, card, wrap, FONT } from '../look.js';
 import { chalkArrow, lamp } from '../systems/guide.js';
 import { makeWheel } from '../systems/drag.js';
-import { makeHallBrain, BEAT } from '../entities/figureBrain.js';
+import { makeHallBrain, HALL, BEAT } from '../entities/figureBrain.js';
 import { createShadowFigure } from '../entities/shadowFigure.js';
 import { createHaunt } from '../entities/figureFx.js';
 
@@ -144,7 +144,7 @@ export function buildPumproom(ctx) {
   }
   bb.build(bridge);
   const grate = new THREE.Group();   // the drain she finds at the bottom
-  grate.position.set(-4.4, DEEP + 0.02, -28.6); group.add(grate);
+  grate.position.set(HALL.drain[0], 0, HALL.drain[1]);   // where the figure rises from, and sinks back into group.add(grate);
   const gb = new Batch();
   for (let i = 0; i < 9; i++) gb.add(rbox(0.08, 0.06, 2.2, 0.015), rust, -1 + i * 0.25, 0.03, 0, { ao: 0 });
   gb.build(grate);
@@ -254,9 +254,9 @@ export function buildPumproom(ctx) {
   // literal settings on each wheel: test/systems.mjs reads them from here
   const onTurn = i => v => { valves[i].mesh.rotation.x = v * Math.PI * 6; };
   const wheels = [
-    makeWheel({ pixels: 260, onChange: onTurn(0), onDone: valveDone }),
-    makeWheel({ pixels: 260, onChange: onTurn(1), onDone: valveDone }),
-    makeWheel({ pixels: 260, onChange: onTurn(2), onDone: valveDone }),
+    makeWheel({ pixels: 170, onChange: onTurn(0), onDone: valveDone }),
+    makeWheel({ pixels: 170, onChange: onTurn(1), onDone: valveDone }),
+    makeWheel({ pixels: 170, onChange: onTurn(2), onDone: valveDone }),
   ];
   const stuck = () => !kicked && !wheels[1].done && wheels[1].value >= wheels[1].limit - 0.01;
 
@@ -307,8 +307,9 @@ export function buildPumproom(ctx) {
     surging = stage > 0 && stage < 3 && clock % CYCLE < SURGE;
     clock += dt;
     brain.masked = surging;
-    if (surging && !was) {   // the roar starts: it turns toward the newest pump
-      const [s, z] = PUMPS[wheels.findLastIndex(w => w.done)] ?? PUMPS[0];
+    if (surging && !was) {   // the roar draws it to the running pump farthest from Maya, or the last valve can never be turned
+      const far = ([s, z]) => Math.hypot(s * 2.9 - player.pos.x, z - player.pos.z);
+      const [s, z] = PUMPS.filter((_, i) => wheels[i].done).sort((a, b) => far(b) - far(a))[0] ?? PUMPS[0];
       if (clock > 7) ctx.vibes.emit({ pos: new THREE.Vector3(s * 4.2, 1, z), strength: 9, source: 'pump' });
     }
     if (surging && brain.active && !told.mask) { told.mask = true; ctx.tutorial('tut_mask', 0, false, () => !surging); }
@@ -372,7 +373,7 @@ export function buildPumproom(ctx) {
     throwFrom() { const h = hide(); return h ? leanOut.set(h.lean[0], h.lean[1], Math.max(h.z0 + 0.4, Math.min(h.z1 - 0.4, player.pos.z))) : null; },
     hint() {
       if (down >= 1) return ['stairs', 'hint_pumpstairs'];
-      if (stage >= 3 || brain.active) return null;
+      if (stage >= 3 || brain.state === 'check' || brain.state === 'sniff' || brain.state === 'lunge') return null;
       if (stuck()) return ['kick', 'hint_kick'];
       const next = valveItems.find(it => !it.drag.done);
       return next && ['valve' + stage + next.drag.progress, player.pos.distanceTo(next.pos) < 2.6 ? ['hint_valves', ctx.interact.key(next)] : 'hint_valves'];

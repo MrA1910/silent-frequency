@@ -45,7 +45,7 @@ export function makeJerk({ count = 4, need = 28, fade = 0.6, cooldown = 0.8, onJ
 
 // A valve wheel: any stroke turns it, by the length of the movement, so circles and plain up/down strokes both work
 // (pointer lock gives no cursor position to read a circle from). It never unwinds. limit: the area lowers it for a wheel that sticks.
-export function makeWheel({ pixels = 260, speed = 0.35, onChange, onDone } = {}) {
+export function makeWheel({ pixels = 170, speed = 0.35, onChange, onDone } = {}) {
   let v = 0, target = 0, done = false;
   return {
     limit: 1,
