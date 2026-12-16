@@ -25,9 +25,10 @@ export class Phone {
   }
   close() { this.done = null; this.call = null; this.el.classList.add('hidden'); this.el.classList.remove('video'); }
 
-  // Julian's last call. onLine(key|null, shake) shows the signed caption; done() when the picture is gone.
+  // Julian's last call. onLine(key|null) shows the signed caption; done() when the picture is gone.
   video(onLine, done) {
     this.call = { line: -1, t: 0, time: 0, frozen: null, onLine, done };
+    this.g.shown = 0;
     this.el.classList.remove('hidden'); this.el.classList.add('video');
     this.hint.dataset.t = 'video_hint'; this.hint.textContent = t('video_hint');
     this.nextLine();
@@ -35,7 +36,7 @@ export class Phone {
   nextLine() {
     const c = this.call;
     c.line++; c.t = 0;
-    if (c.line < LINES) c.onLine('video_' + (c.line + 1), 2 + c.line * 0.5);
+    if (c.line < LINES) c.onLine('video_' + (c.line + 1));
   }
   update(dt) {
     const c = this.call;
@@ -50,7 +51,7 @@ export class Phone {
     // after the last line: the picture freezes (1.2 s), tears into static (2 s), then a short silence
     if (!c.frozen) {
       c.frozen = document.createElement('canvas'); c.frozen.width = this.canvas.width; c.frozen.height = this.canvas.height;
-      drawCall(this.g, c.time, LINES); c.frozen.getContext('2d').drawImage(this.canvas, 0, 0);
+      c.frozen.getContext('2d').drawImage(this.canvas, 0, 0);
     }
     if (c.t > 1.2) {
       c.onLine(null);

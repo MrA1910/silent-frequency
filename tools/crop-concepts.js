@@ -13,9 +13,16 @@ const REF_W = 2576, REF_H = 1449;
 // name: [sheet, [x0, y0, x1, y1], options]
 const CROPS = {
   // heal: the sheet has a nosebleed painted on; the game draws its own, so "Reduce gore" can leave it out
-  julian_face: ['julian', [694, 78, 1230, 718], { heal: { box: [962, 394, 996, 436], from: 928 }, outline: [
-    [780, 718], [690, 640], [700, 590], [820, 520], [850, 470], [830, 400], [805, 300], [790, 250], [815, 180], [870, 115], [950, 95],
-    [1030, 100], [1090, 150], [1125, 215], [1118, 260], [1110, 330], [1085, 420], [1065, 480], [1110, 520], [1220, 590], [1232, 640], [1232, 718]] }],
+  // Julian's last call: portrait crops above the sheet's own button bar, left of its self-view box.
+  // call_4 sits further left, so that the figure in the doorway is in the picture.
+  julian_call_1: ['julian_call_1', [762, 2, 1772, 1340], { width: 540 }],
+  julian_call_2: ['julian_call_2', [830, 2, 1840, 1340], { width: 540 }],
+  julian_call_3: ['julian_call_3', [795, 2, 1805, 1340], { width: 540 }],
+  julian_call_4: ['julian_call_4', [612, 2, 1622, 1340], { width: 540 }],
+  // Shadow Figure: black PNGs whose alpha is the darkness of the drawing. `dark` = [solid at, clear at] luminance.
+  shadow_stand: ['shadow_stand', [520, 100, 1110, 2130], { ref: [1659, 2212], width: 300, dark: [40, 245] }],
+  shadow_walk: ['shadow_walk', [160, 190, 1570, 2075], { ref: [1659, 2212], width: 560, dark: [40, 245] }],
+  shadow_wall: ['shadow_wall', [85, 120, 1625, 2212], { ref: [1659, 2212], width: 512, dark: [75, 165] }],
   julian_corrupted_face: ['julian', [1960, 78, 2496, 718]],
   julian_badge: ['julian', [2386, 1228, 2450, 1306]],
   mom_portrait: ['mom_and_mask', [490, 100, 790, 460]],
@@ -68,10 +75,19 @@ async function crop(name, [sheet, [x0, y0, x1, y1], opt = {}]) {
   const file = ['.jpg', '.jpeg', '.png'].map(e => path.join(SRC, sheet + e)).find(f => fs.existsSync(f));
   if (!file) throw new Error(`${name}: no ${sheet}.jpg / .jpeg / .png in art/concepts`);
   const { width, height } = await sharp(file).metadata();
-  const sx = width / REF_W, sy = height / REF_H;
+  const [refW, refH] = opt.ref || [REF_W, REF_H], sx = width / refW, sy = height / refH;
   const left = Math.round(x0 * sx), top = Math.round(y0 * sy);
   const w = Math.min(width - left, Math.round((x1 - x0) * sx)), h = Math.min(height - top, Math.round((y1 - y0) * sy));
-  let img = sharp(file).extract({ left, top, width: w, height: h }).resize({ width: 1024, height: 1024, fit: 'inside', withoutEnlargement: true });
+  let img = sharp(file).extract({ left, top, width: w, height: h }).resize({ width: opt.width || 1024, height: 1024, fit: 'inside', withoutEnlargement: true });
+  if (opt.dark) {   // darkness becomes opacity; not a palette PNG, which would band the smoke
+    const { data, info } = await img.flatten({ background: '#fff' }).greyscale().raw().toBuffer({ resolveWithObject: true });
+    const [solid, clear] = opt.dark, out = Buffer.alloc(info.width * info.height * 2);
+    for (let i = 0; i < info.width * info.height; i++) {
+      const t = Math.min(1, Math.max(0, (clear - data[i * info.channels]) / (clear - solid)));
+      out[i * 2 + 1] = Math.round(t * t * (3 - 2 * t) * 63.75) * 4 > 255 ? 255 : Math.round(t * t * (3 - 2 * t) * 63.75) * 4;
+    }
+    return sharp(out, { raw: { width: info.width, height: info.height, channels: 2 } }).png({ compressionLevel: 9 }).toFile(path.join(OUT, name + '.png'));
+  }
   if (opt.heal) {   // cover a spot with the mirrored skin from the other side, soft at the edges
     const [a, b, c, d] = opt.heal.box;
     const base = await img.png().toBuffer(), k = (await sharp(base).metadata()).width / (x1 - x0);

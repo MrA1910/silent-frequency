@@ -139,12 +139,12 @@ const ctx = {
   phone, hands, vibes, inspect, interact, compass, renderer,
   inventory: new Set(),   // kept items
   found: new Set(),       // everything looked at (journal tab "Found")
-  // signed = {name, shake?, ily?} adds the "[name signs]" label and the drawn hands
+  // signed = {name, shake?, ily?, hands?} adds the "[name signs]" label and, unless hands is false, the drawn hands
   caption(key, sign) {
     seq.caption++;
     signed = key && sign || null;
     $('subs').classList.toggle('hidden', !key);
-    $('hands').classList.toggle('hidden', !signed);
+    $('hands').classList.toggle('hidden', !signed || signed.hands === false);
     $('subs').querySelector('.speaker').textContent = '';
     if (key) setText($('subs').querySelector('.line'), key);
   },

@@ -1,80 +1,66 @@
-// Julian's last video call, drawn on a canvas: tired, nosebleed, looking over his shoulder, signing.
-// Something moves behind him; then the picture freezes and tears into static.
-import { signingHands } from './signHands.js';
+// Julian's last video call: four photos (art/concepts/julian_call_*), shown through a bad webcam and a bad connection.
+// Then the picture freezes and tears into static.
 import { settings } from '../settings.js';
 import { img } from '../assets.js';
 
-const oval = (g, x, y, rx, ry, col, rot = 0) => { g.fillStyle = col; g.beginPath(); g.ellipse(x, y, rx, ry, rot, 0, 7); g.fill(); };
-// places on julian_face, as fractions of the picture: change them if the picture changes
-const EYES = [[0.385, 0.374], [0.605, 0.374]], NOSTRIL = [0.528, 0.505];
+const FRAME_OF_LINE = [1, 1, 2, 3, 3, 4];   // which photo is held during each caption
+const hash = n => { const x = Math.sin(n * 78.233) * 43758.5; return x - Math.floor(x); };
+
+let lo = null, noise = null;
+function helpers(W, H) {
+  if (lo) return;
+  lo = document.createElement('canvas'); lo.width = W / 8; lo.height = Math.ceil(H / 8);
+  noise = document.createElement('canvas'); noise.width = W / 2 + 64; noise.height = H / 2 + 64;
+  const g = noise.getContext('2d'), px = g.createImageData(noise.width, noise.height);
+  for (let i = 0; i < px.data.length; i++) px.data[i] = i % 4 === 3 ? 26 : Math.random() * 256;
+  g.putImageData(px, 0, 0);
+}
 
 export function drawCall(g, time, line) {
-  const W = g.canvas.width, H = g.canvas.height;
-  const bg = g.createLinearGradient(0, 0, 0, H);
-  bg.addColorStop(0, '#16262a'); bg.addColorStop(1, '#0a0e10');
-  g.fillStyle = bg; g.fillRect(0, 0, W, H);
-  oval(g, 30, 130, 120, 160, 'rgba(255,180,100,.14)');   // his work lamp
-  g.strokeStyle = '#1d2b2f'; g.lineWidth = 9;   // pipes behind him
-  for (const [x0, y0, x1, y1] of [[250, 0, 262, H], [318, 0, 324, H], [0, 70, W, 56]]) { g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); }
+  const W = g.canvas.width, H = g.canvas.height, calm = settings.reduceFlashing;
+  helpers(W, H);
+  // the connection: about 12 pictures a second, some dropped, and every so often it freezes for a moment
+  const stall = time % 5.3 > 4.75 || (line > 2 && time % 3.1 > 2.75);
+  if (stall && g.shown) return;
+  const n = Math.floor(time * 12);
+  if (g.shown && (n === g.shown || hash(n) < 0.12 + line * 0.03)) return;
+  g.shown = n;
 
-  // something tall slides out of the dark behind him
-  if (line >= 3) {
-    const k = Math.min(1, (line - 3) * 0.3 + (time % 4.5) * 0.06), x = W + 26 - k * 110;
-    oval(g, x, 122, 18, 28, '#010202', 0.35);
-    g.strokeStyle = '#010202'; g.lineCap = 'round';
-    g.lineWidth = 24; g.beginPath(); g.moveTo(x + 4, 148); g.quadraticCurveTo(x + 28, 260, x + 16, 460); g.stroke();
-    g.lineWidth = 8; g.beginPath(); g.moveTo(x, 170); g.quadraticCurveTo(x - 34, 260, x - 24 + Math.sin(time * 1.3) * 4, 360); g.stroke();
-  }
+  let frame = FRAME_OF_LINE[Math.min(line, 5)];
+  if (frame === 3 && settings.reduceGore) frame = 2;
+  const photo = img('julian_call_' + frame), t = n / 12;
+  // handheld: a slow drift and breathing zoom, never far enough to show an edge
+  const z = 1.07 + 0.025 * Math.sin(t * 0.43);
+  const dx = (Math.sin(t * 0.71) + 0.4 * Math.sin(t * 1.9)) * W * 0.014, dy = (Math.cos(t * 0.53) + 0.4 * Math.sin(t * 2.3)) * H * 0.009;
+  g.drawImage(photo, (W - W * z) / 2 + dx, (H - H * z) / 2 + dy, W * z, H * z);
 
-  const face = img('julian_face');
-  const look = [0, 0, 1, 0, 1, 1, 0][line] * Math.max(0, Math.sin(time * 1.7));   // glances over his shoulder
-  const fw = 350, fh = fw * face.height / face.width;
-  const fx = (W - fw) / 2 - 6 + Math.sin(time * 0.9) * 3 + look * 16 + Math.sin(time * 31) * line * 0.12;
-  const fy = H - fh + 4 + Math.sin(time * 1.4) * 2 + Math.cos(time * 27) * line * 0.12;
-  g.save();
-  g.translate(fx + fw / 2, H); g.rotate(look * 0.04); g.translate(-fx - fw / 2, -H);
-  g.drawImage(face, fx, fy, fw, fh);
-  const at = ([u, v]) => [fx + u * fw, fy + v * fh];
-  if (time % 3.7 < 0.13 || (time % 9.1 > 5 && time % 9.1 < 5.12)) {   // blink
-    for (const eye of EYES) {
-      const [x, y] = at(eye);
-      oval(g, x, y, 14, 7, '#8d6455');
-      g.strokeStyle = '#2c1c16'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x - 12, y + 2); g.quadraticCurveTo(x, y + 6, x + 12, y + 2); g.stroke();
-    }
-  }
-  const [nx, ny] = at(NOSTRIL);
-  if (!settings.reduceGore) {   // nosebleed, longer with every line
-    const run = Math.min(34, 8 + line * 5);
-    g.strokeStyle = '#7a0a0e'; g.lineWidth = 3.5; g.lineCap = 'round';
-    g.beginPath(); g.moveTo(nx, ny); g.quadraticCurveTo(nx - 4, ny + run * 0.5, nx - 2, ny + run); g.stroke();
-    oval(g, nx - 2, ny + run + 1, 2.8, 3.6, '#7a0a0e');
-  }
-  g.restore();
+  // auto-exposure hunting up and down
+  const pump = (Math.sin(t * 1.3) + Math.sin(t * 3.7) * 0.6) * (calm ? 0.035 : 0.09);
+  g.fillStyle = pump > 0 ? `rgba(190,205,215,${pump})` : `rgba(0,0,0,${-pump * 1.4})`;
+  g.fillRect(0, 0, W, H);
 
-  signingHands(g, W / 2 - 14, H - 72, 66, 1.9, time, { shake: 2 + line * 0.5, skin: '#b0846f' });
-  g.fillStyle = 'rgba(30,70,80,.16)'; g.fillRect(0, 0, W, H);   // cheap front camera
-  for (let y = 0; y < H; y += 4) { g.fillStyle = 'rgba(0,0,0,.14)'; g.fillRect(0, y, W, 1); }
-
-  // the signal breaks up more as the call goes on
-  const calm = settings.reduceFlashing;
-  if (line >= 2 && time % (calm ? 3.1 : 1.9) < 0.14 + line * 0.02) {
-    const seed = Math.floor(time * (calm ? 6 : 16));
-    for (let i = 0; i < line; i++) {
-      const y = (seed * 97 + i * 211) % H, h = 5 + (seed * 13 + i * 37) % 18;
-      g.drawImage(g.canvas, 0, y, W, h, ((seed * 31 + i * 71) % 41) - 20, y, W, h);
-    }
-    for (let i = 0; i < line * 40; i++) {
-      g.fillStyle = `rgba(200,215,220,${calm ? 0.25 : 0.5})`;
-      g.fillRect((seed * 53 + i * 131) % W, (seed * 29 + i * 89) % H, 3, 1.5);
-    }
+  // compression: patches of the picture fall back to 8 px blocks, some of them left behind by the motion
+  const lg = lo.getContext('2d');
+  lg.drawImage(g.canvas, 0, 0, lo.width, lo.height);
+  g.imageSmoothingEnabled = false;
+  const burst = hash(n + 7) < 0.18 ? 3 : 1;
+  for (let i = 0; i < (7 + line * 3) * burst; i++) {
+    const r = k => hash(n * 3.1 + i * 17.7 + k);
+    const w = 2 + Math.floor(r(1) * 8), h = 1 + Math.floor(r(2) * 6);
+    const x = Math.floor(r(3) * (lo.width - w)), y = Math.floor(r(4) * (lo.height - h));
+    const slip = r(5) < 0.25 ? Math.round((r(6) - 0.5) * 4) * 8 : 0;
+    g.drawImage(lo, x, y, w, h, x * 8 + slip, y * 8, w * 8, h * 8);
   }
+  g.imageSmoothingEnabled = true;
+  // colour noise from a cheap sensor in the dark
+  g.drawImage(noise, Math.floor(hash(n) * 60), Math.floor(hash(n + 3) * 60), W / 2, H / 2, 0, 0, W, H);
 }
 
 // k 0..1: the frozen frame shears apart and drowns in static. Gentle when "reduce flashing" is on.
 export function drawTear(g, frozen, k, time) {
   const W = g.canvas.width, H = g.canvas.height;
   const step = Math.floor(time * (settings.reduceFlashing ? 4 : 18));
-  const rnd = n => { const x = Math.sin((n + step) * 78.233) * 43758.5; return x - Math.floor(x); };
+  const rnd = n => hash(n + step);
   g.clearRect(0, 0, W, H);
   g.drawImage(frozen, 0, 0);
   for (let i = 0; i < 4 + k * 14; i++) {

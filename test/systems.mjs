@@ -23,6 +23,17 @@ assert(bar.done && pried === 1, `count ${bar.count} pried ${pried} done ${bar.do
 bar.reset(); for (let i = 0; i < 200; i++) { bar.auto(1 / 60); bar.update(1 / 60); }
 assert(bar.done, 'hold-E option finishes');
 
+// the shed door: slow touchpad strokes (0.75 s pull, 0.4 s lift) open it in about 3-4 s
+for (const speed of [50, 60]) {
+  const door = makeJerk({ count: 3, need: 22, fade: 1.5, cooldown: 1 });
+  let t = 0;
+  for (; !door.done && t < 30; t += 1 / 60) {
+    if (t % 1.15 < 0.75 && Math.round(t * 60) % 2 === 0) door.move(0, speed / 30);
+    door.update(1 / 60);
+  }
+  assert(t > 2.5 && t < 4.3, `shed door at ${speed} px/s took ${t.toFixed(1)} s`);
+}
+
 const bus = new VibrationBus(); const got = [];
 const off = bus.subscribe(e => got.push(e.strength)); bus.emit({ strength: 3 }); off(); bus.emit({ strength: 8 });
 assert.deepStrictEqual(got, [3]);

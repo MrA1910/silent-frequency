@@ -187,7 +187,7 @@ body:has(#phone:not(.hidden)) #bct { visibility:hidden; }
 #inspect .caption { background:rgba(0,0,0,.78); padding:10px 18px; font-size:var(--sub-size); border-radius:3px; margin-top:auto; margin-bottom:14px; }
 #inspect .help { background:rgba(0,0,0,.65); padding:6px 14px; font-size:15px; border-radius:3px; }
 body:has(#inspect:not(.hidden)) #crosshair, body:has(#inspect:not(.hidden)) #tutorial { display:none; }
-.ph-video { display:none; flex:1; min-height:0; width:100%; object-fit:cover; }
+.ph-video { display:none; flex:1; min-height:0; width:100%; object-fit:contain; background:#000; }
 #phone.video .ph-video { display:block; }
 #phone.video .ph-log { display:none; }
 body:has(#phone:not(.hidden)) #subs { left:34%; width:min(660px,60vw); bottom:40px; }
@@ -226,7 +226,7 @@ body.memory #bct, body.memory #objective, body.memory #crosshair { display:none;
   <div class="ph-top"><span data-t="ph_time"></span><span class="ph-bat"></span></div>
   <div class="ph-head"><div class="ph-av">J</div><span data-t="name_julian"></span></div>
   <div class="ph-log"></div>
-  <canvas class="ph-video" width="360" height="520"></canvas>
+  <canvas class="ph-video" width="360" height="476"></canvas>
   <div class="ph-hint"></div>
 </div>
 

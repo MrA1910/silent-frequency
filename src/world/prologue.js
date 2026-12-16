@@ -777,6 +777,7 @@ export function buildPrologue(ctx) {
       return wet;
     },
     setQuality(high) {
+      shed.repaint();
       rain.geo.setDrawRange(0, (high ? rain.n : 1500) * 2);
       dust.geometry.setDrawRange(0, high ? 700 : 200);
       mist.geometry.setDrawRange(0, high ? 90 : 30);
@@ -810,7 +811,7 @@ export function buildPrologue(ctx) {
       ctx.after(7.6, () => ctx.location('intro_3', 3));
       ctx.after(11.6, () => ctx.phone.open(() => {   // texts, then his last video call
         readPhone = true;
-        ctx.phone.video((key, shake) => ctx.caption(key, { name: 'name_julian', shake }), () => {
+        ctx.phone.video(key => ctx.caption(key, { name: 'name_julian', hands: false }), () => {
           called = true;
           ctx.after(1.5, () => ctx.tutorial('tut_photo', 0, false, () => ctx.found.has('photo')));   // a short pause after the static
         });

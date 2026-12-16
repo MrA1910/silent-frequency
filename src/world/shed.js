@@ -148,7 +148,7 @@ export function buildShed(ctx, { group, colliders, doorPoint, noise, outside, ar
   const inside = () => player.pos.x > x0 && player.pos.x < x1 - 0.1 && player.pos.z > z0 && player.pos.z < z1;
 
   const jam = makeJerk({
-    count: 3,
+    count: 3, need: 22, fade: 1.5, cooldown: 1,   // 3–4 s with slow touchpad strokes (test/systems.mjs)
     onJerk() { ctx.hands.kick(); shake.add(0.25); noise(doorItem.pos, 4, 0.8, 0.6); },
     onDone() { open = true; doorBox.makeEmpty(); ctx.hands.holdTool(null); noise(doorItem.pos, 6, 1, 0.8); },
   });
@@ -206,9 +206,8 @@ export function buildShed(ctx, { group, colliders, doorPoint, noise, outside, ar
     const k = walk / 3.2;
     if (k >= 1) { walk = null; figure.object.visible = false; back.material.opacity = 0; return; }
     walker.z = -18.6 + k * 6.2; walker.clock += dt;
-    figure.object.visible = true;
     figure.animate(dt, ctx.time, walker);
-    figure.object.rotation.y = 0; figure.fade.value = 1;
+    figure.object.visible = true; figure.fade.value = 1;
     // Reduce flashing: one slow swell. Off: a double flicker, then it decays.
     back.material.opacity = 0.75 * (settings.reduceFlashing ? Math.sin(k * Math.PI)
       : walk < 0.12 ? 1 : walk < 0.25 ? 0.2 : Math.min(1, (1 - k) * 1.6));
@@ -218,6 +217,7 @@ export function buildShed(ctx, { group, colliders, doorPoint, noise, outside, ar
     interactables, inside, handCutters,
     get cut() { return cut; },
     get dim() { return dim; },
+    repaint() { signArt.paint(); calArt.paint(); },   // the language can change in the pause menu
     pryTool: it => it === doorItem, cutTool: it => it === cutItem,
     hint(drag) {
       if (has()) return drag('cut', 'hint_cut', cutItem);

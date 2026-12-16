@@ -281,13 +281,13 @@ export function buildSublevel1(ctx) {
   group.add(dust);
 
   /* ---------- the Shadow Figure ---------- */
-  const brain = makeBrain(), figure = createShadowFigure();
+  const brain = makeBrain(), figure = createShadowFigure({ bulbZ: BULB_Z });
   group.add(figure.object, figure.shadow);
   // two glimpses before the real encounter (scare only, they cannot kill): far down the corridor, then at the mouth of the left passage
   const glimpse = [createShadowFigure(), createShadowFigure()], GL_AT = [[0.4, -23], [-2.25, -29.8]], fake = { x: 0, z: 0, heading: 0, state: 'listen', moving: false, clock: 0 };
   for (const g of glimpse) { g.object.visible = false; group.add(g.object); }
   const gs = [0, 0], gSeen = [0, 0], gAway = [0, 0];
-  let forcedOff = false, blink = 0, dying = false, dieT = 0, enteredAt = 0;
+  let forcedOff = false, blink = 0, dying = false, dieT = 0, enteredAt = 0, titleUntil = 0;
   const thud = Patterns.thudDrag(BEAT);
   // wall ripples around Maya's palm while she hides (camera space, drawn with the hands)
   const palm = [0, 1, 2].map(() => {
@@ -307,6 +307,7 @@ export function buildSublevel1(ctx) {
     glimpse.forEach((g, i) => {
       const at = GL_AT[i];
       if (gs[i] === 0) {
+        if (ctx.time < titleUntil || gs.includes(1)) return;   // not under the area title, and only one at a time
         if (i === 0 && player.pos.z < -3.5 && lookAt(0.4, player.pos.z - 20) > 0.9) { at[0] = 0.4; at[1] = Math.max(END + 4, player.pos.z - 20); }
         else if (!(i === 1 && player.pos.z < -7.5 && player.pos.z > -11 && lookAt(at[0], at[1]) > 0.8)) return;
         gs[i] = 1; gSeen[i] = gAway[i] = 0; g.object.visible = true; g.fade.value = 0;
@@ -349,7 +350,7 @@ export function buildSublevel1(ctx) {
     const k = Math.min(1, scare.t / 0.5), d = scare.from + (0.17 - scare.from) * k ** 1.4;
     scare.body.heading = Math.atan2(-x, -z); scare.body.clock += dt;
     figure.animate(dt, ctx.time, scare.body, player.pos.z);
-    figure.object.rotation.y = scare.body.heading; figure.fade.value = 1; figure.shadow.visible = false;
+    figure.fade.value = 1; figure.shadow.visible = false;
     figure.object.updateMatrixWorld(true);
     figure.eyes(eye, k).sub(o);
     scare.body.x = o.x = player.pos.x + x * d - eye.x; scare.body.z = o.z = player.pos.z + z * d - eye.z;
@@ -417,7 +418,8 @@ export function buildSublevel1(ctx) {
       const passed = at === 'afterFigure';
       brain.reset(); if (passed) brain.state = 'gone';
       scare = null; figure.eyes(eye, 0);
-      enteredAt = ctx.time; gs[0] = gs[1] = passed ? 2 : 0; blink = dieT = 0; dying = forcedOff = false; player.flashMul = 1;
+      enteredAt = ctx.time; titleUntil = at ? 0 : ctx.time + 5.2;   // the title: 4 s, then its CSS fade
+      gs[0] = gs[1] = passed ? 2 : 0; blink = dieT = 0; dying = forcedOff = false; player.flashMul = 1;
       for (const g of glimpse) g.object.visible = false;
       figure.object.visible = false; beat = -1; pressT = 9; toldThrow = passed;
       area.onLeave(); repaint();

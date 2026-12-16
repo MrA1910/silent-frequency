@@ -47,7 +47,8 @@ export function makeBrain() {
       const [tx, tz] = b.state === 'check' ? b.spots[0] : PATH[b.i];
       b.moving = true;
       const ox = b.x, oz = b.z, left = step(tx, tz, speed * 1.2 * dt);
-      if ((b.run -= Math.hypot(b.x - ox, b.z - oz)) <= 0) { b.rest = 0.7 + 0.5 * (b.pauses % 3) / 2; b.run = 1.4 + 0.7 * (b.pauses++ % 2); }
+      if ((b.run -= Math.hypot(b.x - ox, b.z - oz)) <= 0) { b.rest = b.pauses % 4 === 2 ? 2.6 : 0.6 + 0.4 * (b.pauses % 3) / 2;   // every fourth stop it stands perfectly still for seconds
+      b.run = 1.4 + 0.7 * (b.pauses++ % 2); }
       if (left > 0.05) return;
       if (b.state === 'check') {
         b.spots.shift();

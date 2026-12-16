@@ -1,4 +1,4 @@
-// Stylised 2D hands for signed captions and the video call (CLAUDE.md §9). Shapes move and tremble.
+// Stylised 2D hands for signed captions (CLAUDE.md §9). Shapes move and tremble.
 const hash = n => { const x = Math.sin(n * 91.7) * 43758.5; return x - Math.floor(x); };
 export const ILY = [0, 0, 1, 1, 0];   // thumb, index, middle, ring, little
 

@@ -25,7 +25,7 @@ const MODEL_POSES = {
   idle: { l: [-0.11, -0.165, -0.55, 0.12, -0.85, 0.25, 0.55, 0.45] },
   check: { l: [-0.09, -0.12, -0.53, 0.12, -0.85, 0.25, 0.55, 0.45] },
 };
-// below this finger curl the model's closed fist is swapped for the open code-built hand
+// below this finger curl the model's closed fist is swapped for the open knit-glove hand
 const OPEN_CURL = 0.35;
 
 // One side of maya_arms.glb, turned from "hanging, facing +Z" into the arm group's frame: hand toward -Z, elbow back.
@@ -247,11 +247,12 @@ export class Hands {
     Promise.all([loadModel('maya_arms'), loadModel('maya_arms')]).then(([a, b]) => {
       const rigs = a && b && { l: rigArm(a, -1), r: rigArm(b, 1) };
       if (rigs && rigs.l && rigs.r) this.useModel(rigs);
+      this.l.visible = this.r.visible = true;
     });
+    this.l.visible = this.r.visible = false;   // no code-built arms while the model is still loading
   }
   useModel(rigs) {
-    const wool = { jacket: null, glove: knitMaterial(),
-      skin: new THREE.MeshStandardMaterial({ color: 0xa97f72, roughness: 0.6 }) };
+    const knit = knitMaterial(), wool = { glove: knit, skin: knit };   // a whole glove: no bare code-built fingertips
     for (const side of ['l', 'r']) {
       const h = this[side], open = arm(h.userData.side, { ...wool, jacket: wool.glove }, false);
       open.children[0].children[0].visible = open.children[0].children[1].visible = false;   // no code sleeve or cuff, only the wrist
