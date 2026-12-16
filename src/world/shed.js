@@ -148,7 +148,7 @@ export function buildShed(ctx, { group, colliders, doorPoint, noise, outside, ar
   const inside = () => player.pos.x > x0 && player.pos.x < x1 - 0.1 && player.pos.z > z0 && player.pos.z < z1;
 
   const jam = makeJerk({
-    count: 3, need: 22, fade: 1.5, cooldown: 1,   // 3–4 s with slow touchpad strokes (test/systems.mjs)
+    count: 3,
     onJerk() { ctx.hands.kick(); shake.add(0.25); noise(doorItem.pos, 4, 0.8, 0.6); },
     onDone() { open = true; doorBox.makeEmpty(); ctx.hands.holdTool(null); noise(doorItem.pos, 6, 1, 0.8); },
   });

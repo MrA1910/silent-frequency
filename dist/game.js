@@ -44070,7 +44070,7 @@ void main() {
   // src/systems/drag.js
   var clamp2 = (v5) => Math.max(0, Math.min(1, v5));
   function makeSlider({ axis = [0, -1], pixels = 200, speed = 1.6, falls = 0, onChange, onDone }) {
-    let v5 = 0, target = 0, done2 = false;
+    let v5 = 0, target = 0, done2 = false, away = 0;
     return {
       get value() {
         return v5;
@@ -44107,7 +44107,8 @@ void main() {
       },
       update(dt, held) {
         if (done2) return;
-        if (!held && target < falls) target = Math.max(0, target - dt * 1.5);
+        away = held ? 0 : away + dt;
+        if (away > 1 && target < falls) target = Math.max(0, target - dt * 1.5);
         const step = speed * dt, d = Math.max(-step, Math.min(step, target - v5));
         if (!d) return;
         v5 += d;
@@ -44121,8 +44122,8 @@ void main() {
       }
     };
   }
-  function makeJerk({ count = 4, need = 40, fade = 0.6, cooldown = 0.35, onJerk, onDone }) {
-    let n = 0, pull = 0, cool = 0, wait = 0;
+  function makeJerk({ count = 4, need = 28, fade = 0.6, cooldown = 0.8, onJerk, onDone }) {
+    let n = 0, pull = 0, cool = 0, wait = 0, still = 0;
     const jerk = () => {
       pull = 0;
       cool = cooldown;
@@ -44145,6 +44146,7 @@ void main() {
         n = pull = cool = wait = 0;
       },
       move(dx, dy) {
+        if (dy > 0) still = 0;
         if (n < count && cool <= 0) {
           pull += Math.max(0, dy);
           if (pull >= need) jerk();
@@ -44166,8 +44168,9 @@ void main() {
       },
       update(dt) {
         cool -= dt;
-        pull *= Math.exp(-dt / fade);
+        if ((still += dt) > 0.15) pull *= Math.exp(-dt / fade);
       }
+      // drains only once the finger has stopped
     };
   }
 
@@ -44642,10 +44645,6 @@ void main(){
     const inside = () => player2.pos.x > x0 && player2.pos.x < x1 - 0.1 && player2.pos.z > z0 && player2.pos.z < z1;
     const jam = makeJerk({
       count: 3,
-      need: 22,
-      fade: 1.5,
-      cooldown: 1,
-      // 3–4 s with slow touchpad strokes (test/systems.mjs)
       onJerk() {
         ctx2.hands.kick();
         shake2.add(0.25);

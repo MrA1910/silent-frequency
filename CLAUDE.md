@@ -343,7 +343,11 @@ Icons are paper white (`ui/icons.js`), never ripple colours; they fade out 3 m b
 **Drag** (`systems/drag.js`): `makeSlider({axis, pixels, speed, falls, onChange(v), onDone})` for lids, drawers, doors
 (weight, limits, a barely opened lid drops shut); `makeJerk({count, need, onJerk, onDone})` for prying.
 A custom one needs `move(dx,dy)`, `auto(dt)` (hold-E option), `update(dt, held)`, `finish()` (F8), `done` and `progress` (0..1, the bar). Always `reset()` it in `onEnter`.
-Most players use a touchpad: small slow movements must be enough, and nothing may need near-perfect input. Test every drag in all three modes.
+Most players use a touchpad: small slow movements must be enough, and nothing may need near-perfect input.
+**The touchpad rule:** every drag (valves, lockers, vent grates too) must finish with 50–60 px/s strokes and a finger lift between them,
+in all three modes (in Hold mode the lift releases the button). So: nothing drains while the finger is moving, and nothing undoes itself
+during a lift under 1 s. `makeSlider` and `makeJerk` already do this: use their defaults and do not tune `need` / `fade` per object.
+`node test/systems.mjs` finds every `make*` call in `src/world/` and checks it; a custom drag object must be tested by hand at that speed.
 
 **Hands** (`player/hands.js`, `ctx.hands`): `set(pose)` resting pose, `play(pose, sec)` gesture, `kick()` jolt,
 `holdTool(obj)` (placed at `obj.userData.offset` from the right hand). Poses: idle, reach, hold, pull, wipe, tap, press.
