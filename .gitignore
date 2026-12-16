@@ -1,0 +1,11 @@
+node_modules/
+release/
+art/models_raw/
+art/concepts/models_raw/
+.playwright-mcp/
+*.log
+.claude/settings.local.json
+.env
+.env.*
+docs/screens/*.png
+docs/look-before-after.png

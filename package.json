@@ -1,0 +1,17 @@
+{
+  "name": "silent-frequency",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Silent first-person horror game for Deaf and hearing players (offline, Three.js)",
+  "scripts": {
+    "build": "node tools/build.js",
+    "watch": "node tools/build.js --watch"
+  },
+  "dependencies": {
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "sharp": "^0.35.6"
+  }
+}

@@ -1,0 +1,20 @@
+The Silent Frequency: story, characters and art
+Copyright (c) 2026 Ahnan Siphaxay
+
+The story and characters (including docs/story.txt, docs/characters.txt and the
+game text in lang/), the concept art (art/), the pictures (assets/images/) and
+the screenshots (docs/) are licensed under the Creative Commons
+Attribution-NonCommercial 4.0 International licence (CC BY-NC 4.0), to the
+extent that the author holds rights in them (some art was made with AI tools).
+This also applies to these materials as bundled into dist/game.js.
+
+Licence summary: https://creativecommons.org/licenses/by-nc/4.0/
+Full legal text:  https://creativecommons.org/licenses/by-nc/4.0/legalcode
+
+Credit as: "The Silent Frequency" by Ahnan Siphaxay.
+
+Not covered by this notice (they keep their own terms):
+- 3D models made with Tripo AI: CC BY 4.0, credit Tripo AI
+- Noto Sans fonts (fonts/): SIL Open Font License, see fonts/LICENSE-*.txt
+- Three.js: MIT
+- The source code of the game: MIT, see LICENSE

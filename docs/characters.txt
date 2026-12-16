@@ -1,0 +1,74 @@
+1. Maya Vance (Protagonist)
+Age: 26 | Role: Playable Hero — Acoustic Systems & Vibration Engineer
+
+Core Psychology: Grounded, fiercely independent, and hyper-observant. Maya has been profoundly deaf since age seven following a bout of viral meningitis—the same illness that weakened her mother's immune system years later. While Julian views Maya’s deafness as a tragedy to be "corrected," Maya views it as her baseline reality. Her survival instinct is rooted in visual literacy: reading micro-expressions, tracking air currents, and feeling structural resonance.
+
+Backstory
+Growing up in the Pacific Northwest, Maya and Julian shared a close bond after their father left. When their mother died of heart failure three years prior to the game, Julian became obsessed with preserving her memory through audio recordings, while Maya found peace in tangible memories—her mother’s handwritten recipes, the warmth of her hands, and the rhythm of her sign language. Maya took a job designing industrial vibration sensors for civil infrastructure, never realizing Julian was secretly using her sensor blueprints to modify an illegal Cold War infrasound array at Blackwood Observatory.
+
+Visual Art Direction
+Silhouette & Wardrobe: Practical, layered field gear suited for a wet Pacific Northwest autumn: a weathered olive-green waxed canvas jacket over a dark charcoal thermal henley, reinforced cargo trousers, and heavy rubber-soled work boots (visually grounding her steps in puddles and mud).
+
+Key Prop — The BCT Prototype: Worn behind her right ear, the Bone-Conduction Transducer is a raw, hand-soldered brass-and-acrylic coil connected by a braided copper wire to a wrist-mounted oscilloscope strap. It glows a faint, clinical cyan when active and sparks violently when overloaded.
+
+Animation & Body Language: Expressive, crisp American Sign Language (ASL) animations with full facial grammar. In first-person or over-the-shoulder perspectives, Maya’s hands remain active—steadying herself against walls to feel vibrations, adjusting her wrist display, and signing instinctively under stress.
+
+2. Julian Vance (Supporting Lead)
+Age: 29 | Role: Lead Facility Technician & Catalyst
+
+Core Psychology: Brilliant, tender-hearted, yet hollowed out by grief and misplaced guilt. Julian convinced himself that because Maya never heard their mother’s voice as an adult, she was robbed of half her grief—and half her love. His tragic flaw is believing technology can bridge a divide that never needed bridging.
+
+Backstory
+An electrical and RF engineer recruited to decommission the abandoned Blackwood Acoustic Observatory, Julian discovered the sealed 1978 Project Siren sub-levels. Studying the archival schematics, he theorized that the facility's massive brass infrasound horn could translate human voice recordings into pure low-frequency standing waves—allowing Maya to "feel" their mother’s voice directly in her bones. Working alone for months on two hours of sleep a night, he fed their mother’s old voicemail tapes into the array, inadvertently tuning the horn to the exact resonant frequency of the static dimension.
+
+Visual Art Direction
+Silhouette & Wardrobe: Rumpled, oversized dark navy technician’s coveralls half-zipped over a faded flannel shirt, stained with grease, rust, and dried nosebleed marks from prolonged infrasound exposure.
+
+Physical Transformation: In his early video logs, Julian looks exhausted but lucid, wearing thick-rimmed glasses. When Maya finds him in Act III, his glasses are shattered, his eyes are clouded with milky cataracts from acoustic trauma, and thin copper filaments from the console have physically grown into the skin of his wrists like vascular roots.
+
+Animation & Body Language: In early logs, his signing is fluid and warm; by his final log, his hands shake violently, clipping his signs short in panic. In Act III, his posture is rigid and slumped, only his fingers twitching in a repetitive, mechanical signing loop.
+
+3. The Wailer (Act I Stalker)
+Origin: The lingering resonance of Dr. Harlan Mercer, lead acoustic physicist of the 1978 Project Siren, who died when the array first ruptured the veil.
+
+Behavioral Archetype: Relentless, territorial, and blind to stealth—yet devastating when provoked. It patrols flooded corridors, reacting to sudden displacement of water or collapsing debris.
+
+Backstory
+During the October 14, 1978 incident, Dr. Mercer stood closest to the observation glass when the infrasound frequency locked at 14.2 Hz—a frequency known to resonate with the human eyeball and inner ear. Driven mad by an inescapable phantom choir inside his skull, Mercer clawed off his own ears before his vocal cords ruptured from screaming in response. His consciousness remained trapped in the facility's standing wave.
+
+Visual Art Direction
+Silhouette & Anatomy: Tall, emaciated, and perpetually hunched forward at an unnatural 45-degree angle. Dressed in the tattered, waterlogged remnants of a 1970s white lab coat stained black with mold and dried blood.
+
+Focal Horror Detail: Its jaw is unhinged and stretched vertically far beyond human anatomy, revealing rows of blackened teeth and a vibrating, pitch-black throat cavity. Two bloody, skeletal hands remain pressed tightly over the sides of its head where its ears should be.
+
+Visual VFX: Surrounded by a subtle heat-haze air distortion. Before unleashing a concussive blast, its ribcage expands dramatically while dust and water droplets levitate off the floor around its feet—giving Maya a clear 1.5-second visual telegraph to take cover.
+
+4. The Listeners (Act II Stealth Entities)
+Origin: The corrupted, hollowed-out remains of the junior researchers and technicians trapped inside Sub-Level 4’s Anechoic Chamber.
+
+Behavioral Archetype: Pack-oriented, completely blind, and hyper-sensitive to micro-vibrations through the floor. They operate like eerie acoustic tripwires in total darkness.
+
+Backstory
+When the 1978 containment doors sealed automatically during the meltdown, six staff members were locked inside the fiberglass-lined Anechoic Chamber. In a room that absorbed 99.99% of normal sound, the only thing they could perceive was the rhythmic thud of their own heartbeats and the phantom static bleeding through the walls. Over decades of unnatural preservation, their bodies withered into pale, sensory-obsessed husks.
+
+Visual Art Direction
+Silhouette & Anatomy: Pale, hairless, and skeletal, moving on all fours or in a low, spider-like crouch to keep their palms pressed flat against the floor grates.
+
+Focal Horror Detail: Smooth, featureless skin stretches seamlessly over their eye sockets. In contrast, their ears are grotesquely swollen and elongated, crudely stitched shut with tarnished copper wire that vibrates like antennae whenever Maya steps too heavily.
+
+Visual VFX: Under Maya’s UV flashlight, faint bioluminescent veins pulse beneath their translucent skin—glowing dull violet when calm, and flaring bright white-orange the instant they detect a floor vibration.
+
+5. The Conductor (Act III Final Boss)
+Origin: A parasitic resonance entity native to the static dimension, given physical form when Julian fed human voice recordings into the 1978 brass horn.
+
+Behavioral Archetype: Puppeteer and sensory deceiver. Unlike the other ghosts, it actively manipulates Maya’s BCT device to create false visual ripples and disorient the player.
+
+Backstory
+The Conductor is not a human ghost—it is an amalgamation of every voice, scream, and radio transmission ever trapped within Blackwood’s infrasound field. When Julian broadcast his mother’s voice into the abyss, the entity latched onto the emotional frequency of Julian's grief, weaving itself a physical body out of the facility's copper wiring and adopting a mimicry of Maya and Julian’s mother to keep Julian tethered to the console.
+
+Visual Art Direction
+Silhouette & Anatomy: A towering, 12-foot floating mass resembling an inverted pipe organ or conductor’s podium made of tangled, sparking copper cables, rusted brass tubing, and translucent, fibrous strands stretched tight like violin strings.
+
+Focal Horror Detail: Embedded at the center of the writhing wires is an unnaturally smooth, bone-white porcelain mask sculpted into the gentle, serene face of Maya’s mother. Its eyes never blink, and its painted smile remains fixed even when its mouth opens wide to project waves of freezing static.
+
+Visual VFX: Radiates intense cold—every surface beneath it instantly crystallizes with jagged frost, and suspended chains in the cavern swing violently toward it, acting as natural environmental compasses that betray its true location even when it spoofs Maya's HUD.

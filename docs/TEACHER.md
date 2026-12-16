@@ -1,0 +1,89 @@
+# The Silent Frequency: guide for teachers
+
+A first-person horror game with **no sound**. It is made for Deaf players and is also for hearing players.
+Everything a normal game says with sound, this game shows on screen. Languages: English, Thai, Lao.
+
+## Content warning: 16+
+
+Show this to students before they play.
+
+- Horror, sudden jump scares, blood, a frightening face.
+- Characters who have died, including a parent. A missing brother.
+- **Flashing lights and screen distortion.** A student with epilepsy, or who is sensitive to flashing light,
+  should not play, or should keep **Reduce flashing** on and ask a doctor first.
+- A student may stop at any time (Esc). "Reduce gore" removes the blood.
+
+## Install on a school PC
+
+You need no internet and no installation.
+
+1. Copy `silent-frequency.zip` to the PC.
+2. Right-click it and choose **Extract All**. This step is required.
+3. Open the `silent-frequency` folder and double-click `index.html`.
+4. It must open in **Google Chrome** or **Microsoft Edge**. If another program opens it, right-click the file,
+   choose **Open with**, then Chrome or Edge.
+
+Press **F11** for full screen.
+
+## Recommended settings
+
+Choose them in **Options** (title screen or Esc). The PC remembers them.
+
+| Setting | School PC | Projector |
+|---|---|---|
+| Graphics | Low | Low |
+| Reduce flashing | ON | ON |
+| Reduce gore | as your class needs | ON for a whole class |
+| Brightness | use the check screen at the start | raise it until dark walls show |
+| Subtitle size | M | L or XL |
+| Ripple strength | normal | higher |
+
+Turn off strong lights and keep sun off the screen. The game is dark.
+
+## Controls
+
+| Key | Action |
+|---|---|
+| Mouse or touchpad | Look around |
+| W A S D | Move |
+| Shift (hold) | Run (loud) |
+| C or Ctrl | Crouch (quiet) |
+| E | Use, pick up, read |
+| Left click, move, left click | Drag a lid, door or lever |
+| H | Easy mode: hold E instead of dragging |
+| Right mouse (empty hands) or Z | Zoom and read lips (Z works even when carrying something) |
+| F | Flashlight |
+| Right mouse (hold, then let go) or G | Aim and throw what you carry |
+| Q | Journal |
+| Esc | Pause |
+
+A mouse is easier than a touchpad, but a touchpad works. If dragging is hard, press **H**.
+
+## How long
+
+About **25 to 35 minutes**. The game saves a checkpoint in each part. To go on after closing the window,
+open the game again and press **Continue** on the title screen. **New Game** starts again and replaces the save.
+The save stays on that PC and browser, so a student must use the same PC, and two students who share a PC
+share one save.
+
+## Help for a stuck student
+
+The game shows a tip after about 12 seconds on the same step.
+
+- **Tape:** stand at the middle screen and keep zooming (Z) on the man who speaks. Press E to replay.
+- **Ghost:** hide behind a desk and crouch. Move when it is resting. The keypad works only after two blasts.
+- **Door code:** it is in the journal (Q), tab "Found".
+
+## Troubleshooting
+
+| Problem | What to do |
+|---|---|
+| Black screen or nothing happens | You opened it inside the zip. Use **Extract All**, then open `index.html`. |
+| Very slow | Set Graphics to **Low**. Close other tabs and programs. Plug in the laptop. |
+| The mouse does not turn the view | Click once on the game. |
+| The pause menu appears suddenly | Esc or another window took the mouse. Click **Resume**. |
+| Too dark | Options, then raise **Brightness**. |
+| Text is boxes or looks wrong | Keep the `fonts` folder next to `index.html`. |
+| It does not start at all | Update Chrome or Edge, or try the other one. |
+
+The Thai and Lao text was drafted by an AI. **Please have a native speaker check it before students play.**

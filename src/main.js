@@ -1,0 +1,539 @@
+// Entry point. Boots the renderer, menus, area manager and main loop.
+import * as THREE from 'three';
+import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
+import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
+import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
+import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
+import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
+import { ACT1 } from './look.js';
+import { Phone } from './ui/phone.js';
+import { initNotebook, paintNotebook, updateBrightSymbol } from './ui/notebook.js';
+import { settings, loadSettings, saveSettings, SUB_SIZES } from './settings.js';
+import { t, applyLangToDOM } from './i18n.js';
+import { Ripples, Shake, PostShader, COLORS, waterMaterials } from './fx.js';
+import { buildTextures } from './textures.js';
+import { ready, url } from './assets.js';
+import { showDeath, isDead } from './ui/death.js';
+import { Player } from './player/player.js';
+import { Interact } from './systems/interact.js';
+import { VibrationBus } from './systems/vibration.js';
+import { Thrower } from './systems/throw.js';
+import { Hands } from './player/hands.js';
+import { Inspect } from './ui/inspect.js';
+import { Icons } from './ui/icons.js';
+import { Compass } from './ui/compass.js';
+import { Journal } from './ui/journal.js';
+import { drawCaptionHands } from './ui/signHands.js';
+import { buildFlashback } from './world/flashback.js';
+import { buildPrologue } from './world/prologue.js';
+import { buildSublevel1 } from './world/sublevel1.js';
+import { buildSecurity } from './world/security.js';
+import { buildExit } from './world/exit.js';
+import { makeKeypad } from './ui/keypad.js';
+import { makeCheckpoints, AREA_OF } from './systems/checkpoint.js';
+import { noteOpen, closeNote } from './ui/notes.js';
+import { buildTestroom } from './world/testroom.js';
+
+loadSettings();
+const $ = id => document.getElementById(id);
+
+/* ---------- renderer ---------- */
+const renderer = new THREE.WebGLRenderer({ canvas: $('game'), antialias: false, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.25));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.7;   // overall 3D brightness (the Options slider is applied on top)
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x050607);
+scene.fog = new THREE.FogExp2(0x050607, 0.07);
+const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.05, 200);
+
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+// High graphics only: ambient occlusion at half resolution, then bloom (which already works at half resolution).
+const gtao = new GTAOPass(scene, camera, innerWidth >> 1, innerHeight >> 1, {}, { radius: 0.5, thickness: 1 });
+gtao.setSize = (w, h) => GTAOPass.prototype.setSize.call(gtao, w >> 1, h >> 1);
+gtao.render = (...args) => {   // beams, puddles, glass and decals must not cast ambient occlusion
+  const hidden = [];
+  scene.traverseVisible(o => { if (o.userData.noAO || o.material?.transparent) { hidden.push(o); o.visible = false; } });
+  GTAOPass.prototype.render.apply(gtao, args);
+  for (const o of hidden) o.visible = true;
+};
+const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.06, 0.2, 1.15);
+// One invalid (NaN / infinite) pixel would be blurred over the whole screen by bloom: black flashes.
+// This pass replaces bad values before bloom sees them.
+const safe = new ShaderPass({
+  uniforms: { tDiffuse: { value: null } },
+  vertexShader: PostShader.vertexShader,
+  fragmentShader: `uniform sampler2D tDiffuse; varying vec2 vUv;
+    float ok(float v){ return (v > 0.0 && v < 1e6) ? min(v, 1.25) : 0.0; }   // low ceiling: no glare off the wet road
+    void main(){ vec3 c = texture2D(tDiffuse, vUv).rgb; gl_FragColor = vec4(ok(c.r), ok(c.g), ok(c.b), 1.0); }`,
+});
+// Inspect mode: the world behind the held item is darkened and blurred.
+const dimPass = new ShaderPass({
+  uniforms: { tDiffuse: { value: null }, uPx: { value: new THREE.Vector2(4 / innerWidth, 4 / innerHeight) } },
+  vertexShader: PostShader.vertexShader,
+  fragmentShader: `uniform sampler2D tDiffuse; uniform vec2 uPx; varying vec2 vUv;
+    void main(){ vec3 c = vec3(0.0);
+      for (int x = -2; x <= 2; x++) for (int y = -2; y <= 2; y++) c += texture2D(tDiffuse, vUv + vec2(float(x), float(y)) * uPx).rgb;
+      gl_FragColor = vec4(c / 25.0 * 0.25, 1.0); }`,
+});
+dimPass.enabled = false;
+// Hands and the inspected item: their own scene, drawn over the world.
+buildTextures();
+const hands = new Hands();
+const handsPass = new RenderPass(hands.scene, hands.camera);
+handsPass.clear = false; handsPass.clearDepth = true;
+composer.addPass(gtao);
+composer.addPass(dimPass);
+composer.addPass(handsPass);
+composer.addPass(safe);
+composer.addPass(bloom);
+composer.addPass(new OutputPass());
+const post = new ShaderPass(PostShader);
+composer.addPass(post);
+
+// The one switch for every testing tool: F8 (skip a step), F9 (test room, with its B and K keys) and window.dbg.
+// Keep it false for students. For development set it to true, then `npm run build`.
+const DEBUG = false;
+
+const ripples = new Ripples($('ripples'));
+const shake = new Shake();
+
+// Dim night-sky reflections so wet and metal surfaces are not pure black.
+{
+  const env = new THREE.Scene(); env.background = new THREE.Color(0x1a222d);
+  const lamp = new THREE.Mesh(new THREE.PlaneGeometry(6, 2), new THREE.MeshBasicMaterial({ color: 0x8fa3bd }));
+  lamp.position.set(0, 5, -6); lamp.lookAt(0, 0, 0); env.add(lamp);
+  scene.environment = hands.scene.environment = new THREE.PMREMGenerator(renderer).fromScene(env, 0.04).texture;
+  hands.scene.environmentIntensity = 0.5;
+}
+
+/* ---------- area manager ---------- */
+// An area: {group, colliders, fog, background?, interactables, onEnter(), update(dt)}. Built once, cached.
+const player = new Player(camera, scene);
+const interact = new Interact(camera, $('prompt'));
+const builders = { flashback: buildFlashback, prologue: buildPrologue, sl1: buildSublevel1, security: buildSecurity, exit: buildExit, testroom: buildTestroom };
+const areas = {};
+const fx = { fish: 0, chroma: 0, red: 0, haze: new THREE.Vector3() };   // haze: screen x, y, radius
+let area = null, timers = [], busy = false, visiting = null, signed = null;
+const captionHands = $('hands').getContext('2d');
+
+// Timers run on game time, so they freeze while paused.
+function after(sec, fn) { timers.push({ left: sec, fn }); }
+// Text set from code keeps data-t, so a language change in the pause menu re-translates it.
+function setText(el, key) { el.dataset.t = key; el.textContent = t(key); }
+const seq = { tutorial: 0, objective: 0, location: 0, caption: 0 };
+let tipDone = null;   // set while a must-act tip is up: returns true once the player has done it
+
+const phone = new Phone($('phone'));
+const vibes = new VibrationBus();
+const inspect = new Inspect(hands, dimPass, $('inspect'));
+const icons = new Icons($('icons'), camera);
+const compass = new Compass($('compass'), ripples);
+player.bus = vibes;
+const ctx = {
+  phone, hands, vibes, inspect, interact, compass, renderer,
+  inventory: new Set(),   // kept items
+  found: new Set(),       // everything looked at (journal tab "Found")
+  // signed = {name, shake?, ily?} adds the "[name signs]" label and the drawn hands
+  caption(key, sign) {
+    seq.caption++;
+    signed = key && sign || null;
+    $('subs').classList.toggle('hidden', !key);
+    $('hands').classList.toggle('hidden', !signed);
+    $('subs').querySelector('.speaker').textContent = '';
+    if (key) setText($('subs').querySelector('.line'), key);
+  },
+  say(key, sec, sign) {
+    ctx.caption(key, sign);
+    const n = seq.caption;
+    after(sec, () => { if (n === seq.caption) ctx.caption(null); });
+  },
+  scene, player, ripples, shake, fx, after, time: 0, pressed: new Set(),
+  status: key => {
+    hands.bct = key;
+    setText($('bct').querySelector('.status'), key);
+    $('bct').classList.toggle('overload', key === 'bct_warning' || key === 'overload');
+  },
+  // shown only when it changes, then it fades; the journal (Q) shows it any time
+  objective(key) {
+    if (key === ctx.objectiveKey) return;
+    ctx.objectiveKey = key;
+    const n = ++seq.objective, el = $('objective');
+    el.classList.toggle('hidden', !key);
+    el.classList.remove('faded');
+    if (!key) return;
+    setText(el.querySelector('span'), key);
+    after(5, () => { if (n === seq.objective) el.classList.add('faded'); });
+  },
+  // key may be a list: one line each, two at most. A general tip fades after 5 s; a danger warning stays for sec (0 = until replaced).
+  // With done() it is a must-act tip: it stays until done() is true or 12 s, and stuck-hints wait until it has gone.
+  tutorial(key, sec = 0, danger = false, done = null) {
+    tipDone = key && done;
+    const n = ++seq.tutorial, el = $('tutorial');
+    if (!danger) sec = done ? 12 : Math.min(sec || 5, 5);
+    el.classList.toggle('hidden', !key);
+    el.classList.toggle('danger', danger);
+    el.classList.remove('faded', 'pulse');
+    if (Array.isArray(key)) {
+      delete el.dataset.t;
+      el.replaceChildren(...key.map(k => { const line = document.createElement('span'); setText(line, k); return line; }));
+    } else if (key) setText(el, key);
+    if (key && sec) after(sec, () => { if (n === seq.tutorial) { tipDone = null; el.classList.add('faded'); } });
+  },
+  get tipUp() { return !!tipDone; },
+  location(key, sec) {
+    const n = ++seq.location;
+    $('location').style.opacity = key ? 1 : 0;
+    if (key) setText($('location'), key);
+    if (sec) after(sec, () => { if (n === seq.location) $('location').style.opacity = 0; });
+  },
+  transition(fn) {
+    if (busy) return;
+    busy = true; $('fade').style.opacity = 1;
+    after(0.9, () => { fn(); $('fade').style.opacity = 0; busy = false; });
+  },
+  goto: name => ctx.transition(() => enter(name)),
+  // the end card: the pointer is given back, the game stops
+  end() {
+    state = 'menu';   // first, or losing the pointer would open the pause menu
+    checkpoints.clear();   // the chapter is finished
+    document.exitPointerLock?.();
+    $('hud').classList.add('hidden'); quiet(); setFade(1); show('scr-end');
+  },
+  checkpoint(id) {
+    checkpoints.save(id);
+    ctx.toast('checkpoint');
+  },
+  toast(key) {
+    setText($('toast'), key);
+    $('toast').style.opacity = 1;
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => { $('toast').style.opacity = 0; }, 3500);   // real time: survives a reload
+  },
+  // tip for a drag action; the first one also says how to get easy mode
+  dragTip(lines, done) {
+    ctx.tutorial(ctx.touchTipShown ? lines : [...lines, 'tip_touchpad'], 0, false, done);
+    ctx.touchTipShown = true;
+  },
+  // while a jump scare is filmed: no HUD or hands, the flashlight on and straight ahead, `light` 0..1 (close up it washes out)
+  scare(on, light = 1) {
+    ctx.scaring = on;
+    document.body.classList.toggle('scare', on);
+    player.flash.position.set(on ? 0 : 0.25, on ? 0 : -0.2, on ? 0.5 : 0.1); player.flash.target.position.y = on ? 0 : -0.2;
+    player.flashMul = on ? light : 1;
+    if (on) { player.flashOn = true; player.frozen = true; inspect.close(); closeNote(false); journal.toggle(false); ctx.tutorial(null); ctx.location(null); ctx.caption(null); }
+  },
+  // cut to black and "Signal lost", then the last checkpoint
+  death() { ctx.scare(false); showDeath(respawn); },
+  // Look into another scene (a memory) and come back: the current area is not rebuilt or reset.
+  visit(name) {
+    if (!areas[name]) { areas[name] = builders[name](ctx); scene.add(areas[name].group); }
+    const { pos, yaw, pitch, eye, seated, frozen, lookLimit, flashOn, onStep } = player;
+    visiting = { area, pos: pos.clone(), state: { yaw, pitch, eye, seated, frozen, lookLimit, flashOn, onStep } };
+    inspect.close(); quiet();
+    Object.assign(player, { onStep: null, inWater: false, frozen: false, lookLimit: null, seated: false, flashOn: false });
+    activate(areas[name]);
+    player.flash.intensity = 0;
+    area.onEnter();
+  },
+  leave() {
+    if (!visiting) return;
+    const back = visiting; visiting = null;
+    area.onLeave?.(); quiet();
+    activate(back.area);
+    Object.assign(player, back.state, { height: null });
+    player.pos.copy(back.pos);
+    area.onReturn?.();
+  },
+};
+
+interact.onDragTip = it => ctx.dragTip([interact.key(it)], () => it.drag.done);
+
+function quiet() { ripples.clear(); interact.reset(); ctx.tutorial(null); ctx.location(null); ctx.caption(null); }
+
+// Make an area the visible one: its fog, sky, colour grade and colliders.
+function activate(a) {
+  area = a;
+  for (const x of Object.values(areas)) x.group.visible = x === area;
+  player.colliders = area.colliders;
+  scene.fog = area.fog;
+  scene.background = area.background || area.fog.color;
+  scene.environmentIntensity = area.envIntensity ?? 0.5;
+  const g = area.grade || ACT1, u = post.uniforms;
+  u.uShadow.value.fromArray(g.shadow); u.uHigh.value.fromArray(g.high); u.uCrush.value = g.crush;
+  u.uDream.value = area.memory ? 1 : 0;
+  document.body.classList.toggle('memory', !!area.memory);
+  area.setQuality?.(settings.graphics === 'high');
+}
+
+ctx.thrower = new Thrower(ctx, scene, camera);
+const checkpoints = makeCheckpoints(ctx.inventory, ctx.found);
+let toastTimer;
+function respawn() {
+  if (area === areas.testroom) return enter('testroom');
+  const id = checkpoints.load();
+  if (!id || id === 'car') return newGame();
+  setFade(1);
+  enter(AREA_OF[id], id);
+  $('fade').style.opacity = 0;
+}
+const journal = ctx.journal = new Journal($('journal'), ctx);
+const keypad = ctx.keypad = makeKeypad(ctx);
+
+function enter(name, at) {
+  if (!areas[name]) { areas[name] = builders[name](ctx); scene.add(areas[name].group); }
+  area?.onLeave?.(); visiting = null;
+  activate(areas[name]);
+  timers = []; busy = false; zLatch = false;
+  ctx.objective(null);   // so a reload of the same objective shows it again
+  ctx.scare(false);
+  shake.trauma = 0; fx.fish = fx.chroma = fx.red = 0; fx.haze.set(0, 0, 0);
+  vibes.clear(); inspect.close(); closeNote(false); journal.toggle(false); keypad.close(); hands.reset(); compass.set(null);
+  quiet(); phone.close();
+  Object.assign(player, { onStep: null, inWater: false, frozen: false, lookLimit: null, seated: false, flashOn: true, height: null, roll: 0 });
+  ctx.thrower.reset();
+  area.onEnter(at);
+}
+
+function setFade(opacity) {   // instant, no CSS transition
+  const f = $('fade');
+  f.style.transition = 'none'; f.style.opacity = opacity; f.offsetHeight; f.style.transition = '';
+}
+
+function newGame() {
+  ctx.touchTipShown = false; interact.tipped.clear();   // a new player gets the tips again
+  ctx.inventory.clear(); ctx.found.clear();
+  enter('prologue'); setFade(1);
+  checkpoints.save('car');
+  busy = true;
+  area.intro();
+  after(area.introLength, () => { $('fade').style.opacity = 0; busy = false; });
+}
+
+/* ---------- input ---------- */
+const keys = {};
+ctx.keys = keys;
+// an area calls this each frame for a creature; while one is in front of the camera the tip is lowered to the side
+ctx.enemyOn = false;
+ctx.enemyAt = p => { const dx = p.x - camera.position.x, dz = p.z - camera.position.z, d = Math.hypot(dx, dz), f = camera.getWorldDirection(new THREE.Vector3()); if (d < 40 && (dx * f.x + dz * f.z) / (d || 1) > 0.5) ctx.enemyOn = true; };
+let state = 'menu'; // menu | playing | paused
+let zLatch = false, zDown = 0;   // Z zoom for touchpads: a tap switches it, holding zooms while held
+addEventListener('keydown', e => {
+  keys[e.code] = true;
+  if (e.code === 'F9' && DEBUG) e.preventDefault();
+  if (state !== 'playing') return;
+  if (e.code === 'KeyH' && !e.repeat) { toggleHoldE(); return; }
+  if (e.code === 'F8' && DEBUG) { e.preventDefault(); if (!e.repeat) debugSkip(); return; }
+  if (ctx.scaring) return;
+  if (phone.isOpen && e.code === 'KeyE') { if (!e.repeat) phone.next(); return; }
+  if (inspect.isOpen) {   // E and Q belong to the item in hand, not to the world
+    if (!e.repeat && e.code === 'KeyE') inspect.keep();
+    if (!e.repeat && e.code === 'KeyQ') inspect.back();
+    if (!e.repeat && e.code === 'KeyR') inspect.flip();
+    return;
+  }
+  if (noteOpen()) { if (!e.repeat && (e.code === 'KeyE' || e.code === 'KeyQ')) closeNote(); return; }
+  if (area.memory) return;   // a memory: only looking, walking and hold E to skip
+  if (journal.isOpen) { if (!e.repeat) journal.key(e.code); return; }
+  if (keypad.isOpen) {   // Q looks the code up; everything else types
+    if (e.code === 'KeyQ') { if (!e.repeat) { keypad.close(); journal.tab = 'found'; journal.toggle(true); } }
+    else if (!e.repeat && keypad.key(e.code)) e.preventDefault();
+    return;
+  }
+  if (e.code === 'KeyQ' && !e.repeat) journal.toggle(true);
+  if (!e.repeat) ctx.pressed.add(e.code);
+  if (e.code === 'KeyZ' && !e.repeat) { zLatch = !zLatch; zDown = performance.now(); }
+  if (e.code === 'KeyF' && !player.seated) player.toggleFlash();
+  if (e.code === 'F9' && DEBUG) { enter('testroom'); $('fade').style.opacity = 0; }   // debug room
+});
+addEventListener('keyup', e => {
+  keys[e.code] = false;
+  if (e.code === 'KeyZ' && performance.now() - zDown > 350) zLatch = false;
+});
+function toggleHoldE() {
+  settings.holdE = !settings.holdE; saveSettings(); refreshOptions();
+  interact.release();
+  ctx.toast(settings.holdE ? 'h_on' : 'h_off');
+  area.onModeChange?.();
+}
+// F8: finish the puzzle being aimed at, else the next open one, else whatever the area can skip
+function debugSkip() {
+  const cur = interact.current;
+  const it = cur?.drag || cur?.hold ? cur : area.interactables.find(i => i.drag && !i.drag.done && (!i.enabled || i.enabled()));
+  if (it?.drag) it.drag.finish();
+  else if (it) { interact.reset(); it.use(); }
+  else area.debugSkip?.();
+}
+addEventListener('mousemove', e => {
+  if (state !== 'playing') return;
+  if (noteOpen()) return;
+  if (inspect.isOpen) inspect.mouse(e.movementX, e.movementY);
+  else if (keypad.isOpen) keypad.move(e.movementX, e.movementY);
+  else if (interact.dragging) interact.mouse(e.movementX, e.movementY);
+  else player.onMouse(e.movementX, e.movementY);
+});
+addEventListener('mousedown', e => {
+  if (e.button === 2) keys.RMB = true;
+  if (e.button === 0) keys.LMB = interact.lmb = true;   // at once, so the first movement already drags
+  if (e.button === 0 && state === 'playing') {
+    if (phone.isOpen) phone.next();
+    else if (keypad.isOpen) keypad.click();
+    else if (!inspect.isOpen && !noteOpen()) interact.click();
+  }
+});
+addEventListener('mouseup', e => { if (e.button === 2) keys.RMB = false; if (e.button === 0) keys.LMB = interact.lmb = false; });
+addEventListener('contextmenu', e => e.preventDefault());
+addEventListener('wheel', e => { if (journal.isOpen) $('journal').querySelector('.body').scrollTop += e.deltaY; });
+
+function lock() { const p = $('game').requestPointerLock(); if (p && p.catch) p.catch(() => show('scr-pause')); }
+document.addEventListener('pointerlockchange', () => {
+  if (document.pointerLockElement) { state = 'playing'; hideScreens(); $('hud').classList.remove('hidden'); }
+  else if (state === 'playing') { state = 'paused'; interact.release(); zLatch = false; for (const k in keys) keys[k] = false; show('scr-pause'); }
+});
+
+/* ---------- menus ---------- */
+const screens = ['scr-warning', 'scr-bright', 'scr-title', 'scr-pause', 'scr-options', 'scr-end'];
+let optionsReturn = 'scr-title';
+function hideScreens() { screens.forEach(s => $(s).classList.add('hidden')); }
+function show(id) {
+  if (id === 'scr-title') $('btn-continue').classList.toggle('hidden', !checkpoints.canContinue);
+  hideScreens(); $(id).classList.remove('hidden');
+}
+
+function refreshOptions() {
+  $('o-flash').textContent = t(settings.reduceFlashing ? 'on' : 'off');
+  $('o-gore').textContent = t(settings.reduceGore ? 'on' : 'off');
+  $('o-sub').textContent = settings.subSize;
+  $('o-hold').textContent = t(settings.holdE ? 'on' : 'off');
+  $('o-drag').textContent = t('drag_' + settings.dragMode);
+  $('o-bright').value = settings.brightness; $('o-ripple').value = settings.ripple; $('o-sens').value = settings.sens;
+  document.documentElement.style.setProperty('--sub-size', SUB_SIZES[settings.subSize]);
+  $('o-gfx').textContent = t('gfx_' + settings.graphics);
+  $('o-check').value = settings.brightness;
+  gtao.enabled = safe.enabled = bloom.enabled = settings.graphics === 'high';
+  area?.setQuality?.(settings.graphics === 'high');
+  applyLangToDOM();
+  paintNotebook(settings.reduceGore);
+  updateBrightSymbol(settings.brightness);
+}
+document.querySelectorAll('.lang-row button').forEach(b => b.onclick = () => { settings.lang = b.dataset.lang; saveSettings(); refreshOptions(); });
+$('btn-warn-ok').onclick = () => show('scr-bright');
+$('btn-check-ok').onclick = () => show('scr-title');
+$('o-gfx').onclick = () => { settings.graphics = settings.graphics === 'high' ? 'low' : 'high'; saveSettings(); refreshOptions(); };
+$('o-check').oninput = e => { settings.brightness = parseFloat(e.target.value); saveSettings(); refreshOptions(); };
+$('btn-new').onclick = () => ready.then(() => { newGame(); lock(); });
+$('btn-continue').onclick = () => ready.then(() => { respawn(); lock(); });
+$('btn-opt').onclick = () => { optionsReturn = 'scr-title'; show('scr-options'); };
+$('btn-opt2').onclick = () => { optionsReturn = 'scr-pause'; show('scr-options'); };
+$('btn-opt-back').onclick = () => show(optionsReturn);
+$('btn-resume').onclick = lock;
+$('btn-quit').onclick = () => { state = 'menu'; $('hud').classList.add('hidden'); enter('prologue'); setFade(0.6); show('scr-title'); };
+$('btn-end').onclick = $('btn-quit').onclick;
+$('o-flash').onclick = () => { settings.reduceFlashing = !settings.reduceFlashing; saveSettings(); refreshOptions(); };
+$('o-gore').onclick = () => { settings.reduceGore = !settings.reduceGore; saveSettings(); refreshOptions(); };
+$('o-hold').onclick = () => { settings.holdE = !settings.holdE; saveSettings(); refreshOptions(); area?.onModeChange?.(); };
+$('o-drag').onclick = () => { settings.dragMode = settings.dragMode === 'toggle' ? 'hold' : 'toggle'; saveSettings(); refreshOptions(); interact.release(); area?.onModeChange?.(); };
+$('o-sub').onclick = () => { const o = ['S', 'M', 'L', 'XL']; settings.subSize = o[(o.indexOf(settings.subSize) + 1) % 4]; saveSettings(); refreshOptions(); };
+for (const [id, k] of [['o-bright', 'brightness'], ['o-ripple', 'ripple'], ['o-sens', 'sens']])
+  $(id).oninput = e => { settings[k] = parseFloat(e.target.value); saveSettings(); refreshOptions(); };
+initNotebook();
+refreshOptions();
+show('scr-warning');
+document.documentElement.style.setProperty('--title-mask', `url(${url('porcelain_mask')})`);
+
+/* ---------- BCT wrist scope ---------- */
+const scope = $('scope').getContext('2d');
+function drawScope(time) {
+  const W = 210, H = 56; scope.fillStyle = 'rgba(3,16,18,0.5)'; scope.fillRect(0, 0, W, H);
+  scope.strokeStyle = hands.red ? COLORS.crimson : COLORS.cyan; scope.lineWidth = 2.5; scope.beginPath();
+  const amp = 2 + player.noise * 2.6;
+  for (let x = 0; x < W; x++) {
+    const y = H / 2 + Math.sin(x * 0.12 + time * 9) * amp * (0.6 + 0.4 * Math.sin(x * 0.031 + time * 2)) + (Math.random() - 0.5) * player.noise;
+    x ? scope.lineTo(x, y) : scope.moveTo(x, y);
+  }
+  scope.stroke();
+}
+/* ---------- stuck hints: each area says what is next; the same step for a while brings the tip ---------- */
+const STUCK = 12;
+let hintId = null, hintFor = 0;
+function stuckHint(dt) {
+  const h = busy || inspect.isOpen || phone.isOpen || journal.isOpen || noteOpen() ? null : area.hint?.();
+  if (!h || h[0] !== hintId) { hintId = h && h[0]; hintFor = 0; return; }
+  if (ctx.tipUp || (hintFor += dt) < STUCK) return;
+  hintFor = 0;
+  const first = k => [].concat(k ?? [])[0], key = first(h[1]);
+  ctx.tutorial(h[1], 0, false, () => first(area.hint?.()?.[1]) !== key);
+}
+
+/* ---------- loop ---------- */
+let last = performance.now();
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (state === 'playing' && !isDead()) {
+    ctx.time += dt;
+    const due = timers.filter(x => (x.left -= dt) <= 0);
+    timers = timers.filter(x => x.left > 0);
+    due.forEach(x => x.fn());
+    const free = !inspect.isOpen && !phone.isOpen && !noteOpen();
+    player.update(dt, inspect.isOpen || journal.isOpen || noteOpen() ? {} : keys, ctx.time);
+    ctx.enemyOn = false;
+    area.update(dt);
+    $('tutorial').classList.toggle('lowered', ctx.enemyOn);
+    if (tipDone?.()) { tipDone = null; $('tutorial').classList.add('faded'); }
+    stuckHint(dt);
+    ctx.thrower.update(dt, area, free && !player.seated && !area.memory && !!(keys.KeyG || keys.RMB));
+    phone.update(dt);
+    if (signed) {
+      $('subs').querySelector('.speaker').textContent = t('signs', { name: t(signed.name) });
+      drawCaptionHands(captionHands, ctx.time, signed);
+    }
+    inspect.update(dt, keys);
+    hands.update(dt, ctx.time, { moving: Math.min(1, player.moveAmount / 3), zoom: player.zoom, lit: !player.seated && player.flashOn });
+    compass.update(player);
+    const zoomOn = !inspect.isOpen && !journal.isOpen && !keypad.isOpen && !noteOpen() && ((keys.RMB && !ctx.thrower.carried) || keys.KeyZ || zLatch);   // right mouse zooms only with empty hands; Z always
+    player.zoom += ((zoomOn ? 1 : 0) - player.zoom) * Math.min(1, dt * 8);
+    camera.fov = 70 - player.zoom * 46; camera.updateProjectionMatrix();
+    drawScope(ctx.time);
+  }
+  shake.update(dt);
+  fx.fish *= Math.exp(-dt * 2.5); fx.chroma *= Math.exp(-dt * 3); fx.red *= Math.exp(-dt * 3);
+  player.applyCamera(shake.offsets());
+  handsPass.enabled = state !== 'menu' && !area.memory && !ctx.scaring;   // no hands (or stale icons) behind the menus
+  if (state !== 'playing') icons.update([], null);
+  if (state === 'playing') {
+    const blocked = busy || ctx.scaring || inspect.isOpen || journal.isOpen || noteOpen() || area.memory || player.frozen && !player.seated;
+    // walking lets go of a click-grab, or the mouse would never turn the view again
+    if (!player.seated && (keys.KeyW || keys.KeyA || keys.KeyS || keys.KeyD)) interact.grab = false;
+    if (blocked) interact.reset();
+    else interact.update(dt, area.interactables, keys.KeyE, ctx.pressed.has('KeyE'), keys.LMB);
+    icons.update(blocked || phone.isOpen || area.hideIcons?.() ? [] : area.interactables, interact.current);
+    ctx.pressed.clear();
+  }
+  ripples.update(state === 'playing' ? dt : 0, player);
+  for (const m of waterMaterials) m.uniforms.uTime.value = ctx.time;
+  const u = post.uniforms;
+  u.uTime.value = ctx.time; u.uFish.value = fx.fish; u.uChroma.value = fx.chroma; u.uRed.value = fx.red; u.uHaze.value.copy(fx.haze);
+  u.uGamma.value = settings.brightness; u.uZoomBlur.value = player.zoom * 0.3;
+  player.flash.shadow.autoUpdate = player.flash.intensity > 0.05;   // no shadow pass for a torch that is off
+  composer.render();
+}
+// Testing only: lets a test script start areas and read the state from the console.
+if (DEBUG) window.dbg = { ctx, areas, composer, scene, camera, enter, newGame, renderer, settings, refreshOptions, play: () => { state = 'playing'; hideScreens(); $('hud').classList.remove('hidden'); } };
+
+ready.then(() => {   // pictures must be decoded before any area paints them onto a canvas
+  enter('prologue');   // backdrop behind the menus
+  setFade(0.6);
+  requestAnimationFrame(frame);
+});
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight); ripples.resize(); icons.resize();
+  hands.camera.aspect = camera.aspect; hands.camera.updateProjectionMatrix();
+  dimPass.uniforms.uPx.value.set(4 / innerWidth, 4 / innerHeight);
+});
