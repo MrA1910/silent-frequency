@@ -54,3 +54,33 @@ console.log('figure ok');
   assert.doesNotThrow(() => makeCheckpoints(new Set(), new Set()).save('sl1'));   // no storage at all
   console.log('save ok');
 }
+
+// the pump hall (step 10)
+{
+  const { makeHallBrain } = await import('../src/entities/figureBrain.js');
+  const me = { x: 0, z: -9 }, cover = { x: -8, z: -7 };
+  const hall = () => { const f = makeHallBrain(); f.start(0); f.update(0.01, cover, true); f.x = 0; f.z = -15; return f; };
+  const hear = (e, masked = false, who = me) => { const f = hall(); f.masked = masked; f.hear(e, who); return f.state; };
+  const ev = (x, z, strength, source) => ({ pos: { x, z }, strength, source });
+  assert.equal(hear(ev(0, -9, 6, 'player'), true), 'walk', 'footsteps during a surge are masked');
+  assert.equal(hear(ev(0, -9, 6, 'player')), 'check', 'footsteps between surges draw it over');
+  assert.equal(hear(ev(0, -13, 6, 'player')), 'lunge', 'footsteps right beside it kill');
+  assert.equal(hear(ev(0, -13, 2, 'player')), 'walk', 'crouching in water is safe');
+  assert.equal(hear(ev(3.5, -15, 6, 'valve'), true), 'check', 'a valve is not masked');
+  assert.equal(hear(ev(3.5, -4, 6, 'valve')), 'walk', 'a valve far from it is safe to turn');
+  assert.equal(hear(ev(-6, -7, 9, 'pump'), false, cover), 'check', 'a pump next to her hiding place only lures');
+  assert.equal(hear(ev(0, -22, 9, 'throw')), 'check', 'a throw lures it');
+  assert.equal(hear(ev(0, -10, 9, 'throw')), 'lunge', 'a throw at her feet kills');
+  const run = (f, who, hidden, sec) => { const got = []; for (let i = 0; i < sec * 60; i++) { const e = f.update(1 / 60, who, hidden); if (e) got.push(e); } return got; };
+  const far = hall();
+  for (let i = 0; i < 240 * 60; i++) { far.update(1 / 60, cover, true); assert(Math.abs(far.x) <= 3 && far.z <= -2.4 && far.z >= -23.1, 'it stays in the aisle'); }
+  assert(far.active, 'it stalks until the water is gone');
+  const found = hall(); found.hear(ev(2.9, -15, 6, 'valve'), me);
+  assert.deepStrictEqual(run(found, { x: 5.5, z: -17 }, false, 30), ['caught'], 'still in the open when it comes to check');
+  const safe = hall(); safe.hear(ev(2.9, -15, 6, 'valve'), me);
+  assert.deepStrictEqual(run(safe, cover, true, 30), [], 'hidden when it comes to check');
+  const end = hall(); end.drain();
+  assert.deepStrictEqual(run(end, cover, true, 30), ['gone'], 'drained: it sinks into the drain');
+  const early = makeHallBrain(); early.drain(); assert.equal(early.state, 'gone');
+  console.log('hall ok');
+}

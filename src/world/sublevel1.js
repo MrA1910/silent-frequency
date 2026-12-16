@@ -10,6 +10,7 @@ import { chalkArrow, lamp } from '../systems/guide.js';
 import { openNote } from '../ui/notes.js';
 import { makeBrain, BEAT } from '../entities/figureBrain.js';
 import { createShadowFigure } from '../entities/shadowFigure.js';
+import { createHaunt } from '../entities/figureFx.js';
 
 const END = -45, H = 3.1, WATER = 0.05, BULB_Z = -22, BULB = 9, RED = 1.1;   // the red lamp is only a soft dim pool
 
@@ -254,8 +255,8 @@ export function buildSublevel1(ctx) {
       ctx.found.add('note'); ctx.hands.play('reach', 0.5);
       openNote('note_text', () => ctx.say('maya_sign_1', 4.5, { name: 'name_maya' }));
     } },
-    { pos: new THREE.Vector3(0, 1.2, END + 0.2), radius: 2.4, icon: 'hand', promptKey: 'p_enter_sec',
-      enabled: () => brain.state === 'gone', use() { ctx.hands.play('press', 0.8); ctx.goto('security'); } },
+    { pos: new THREE.Vector3(0, 1.2, END + 0.2), radius: 2.4, icon: 'hand', promptKey: 'p_enter_pump',
+      enabled: () => brain.state === 'gone', use() { ctx.hands.play('press', 0.8); ctx.goto('pump'); } },
   ];
 
   /* ---------- cans and bottles ---------- */
@@ -283,11 +284,12 @@ export function buildSublevel1(ctx) {
   /* ---------- the Shadow Figure ---------- */
   const brain = makeBrain(), figure = createShadowFigure({ bulbZ: BULB_Z });
   group.add(figure.object, figure.shadow);
+  const haunt = createHaunt(ctx, figure, brain);
   // two glimpses before the real encounter (scare only, they cannot kill): far down the corridor, then at the mouth of the left passage
   const glimpse = [createShadowFigure(), createShadowFigure()], GL_AT = [[0.4, -23], [-2.25, -29.8]], fake = { x: 0, z: 0, heading: 0, state: 'listen', moving: false, clock: 0 };
   for (const g of glimpse) { g.object.visible = false; group.add(g.object); }
   const gs = [0, 0], gSeen = [0, 0], gAway = [0, 0];
-  let forcedOff = false, blink = 0, dying = false, dieT = 0, enteredAt = 0, titleUntil = 0;
+  let enteredAt = 0, titleUntil = 0;
   const thud = Patterns.thudDrag(BEAT);
   // wall ripples around Maya's palm while she hides (camera space, drawn with the hands)
   const palm = [0, 1, 2].map(() => {
@@ -317,55 +319,14 @@ export function buildSublevel1(ctx) {
       fake.x = at[0]; fake.z = at[1]; fake.heading = Math.atan2(-dx, -dz);
       g.animate(dt, ctx.time, fake, player.pos.z); g.fade.value = Math.min(1, g.fade.value + dt * 1.2); g.shadow.visible = false;
       if (look > 0.85) gSeen[i] += dt; else gAway[i] += dt;
-      if (gSeen[i] > 2 && blink <= 0) blink = 0.45;   // the flashlight flickers, and it is gone
-      if ((gSeen[i] > 2 && blink > 0 && blink < 0.25) || gAway[i] > 0.4 || look < 0.4) { g.object.visible = false; gs[i] = 2; }
+      if (gSeen[i] > 2) haunt.blink();   // the flashlight flickers, and it is gone
+      if ((gSeen[i] > 2 && haunt.blinkLeft > 0 && haunt.blinkLeft < 0.25) || gAway[i] > 0.4 || look < 0.4) { g.object.visible = false; gs[i] = 2; }
     });
   }
-  // the flashlight flickers and dies when the figure is within 6 m (switched really off), and comes back once it is further than 9 m
-  function updateFlash(dt) {
-    const d = brain.active ? Math.hypot(brain.x - player.pos.x, brain.z - player.pos.z) : 99;
-    if (d < 6) dying = true; else if (d > 9) dying = false;
-    const calm = settings.reduceFlashing, top = calm ? 2.5 : 1.6;
-    dieT = dying ? Math.min(top, dieT + dt) : Math.max(0, dieT - dt * 1.2);
-    let m = 1;
-    if (dieT > 0) m = calm ? 1 - dieT / top : dieT < 1.2 ? (Math.sin(dieT * 55) > 0.1 ? 1 : 0.06) : 0;
-    if (blink > 0) { blink = Math.max(0, blink - dt); m *= calm ? 1 - 0.9 * Math.sin(Math.PI * (1 - blink / 0.45)) : Math.sin(blink * 70) > 0 ? 1 : 0.05; }
-    player.flashMul = m;
-    if (dying && dieT >= top) { if (player.flashOn) { player.flashOn = false; forcedOff = true; } }   // dead: F cannot light it either
-    else if (!dying && forcedOff) { player.flashOn = true; forcedOff = false; }
-  }
-
-  // caught: the silhouette rushes the camera until its eyes fill the view, then black
-  const eye = new THREE.Vector3();
-  let scare = null;
-  function updateScare(dt) {
-    scare.t += dt;
-    const { x, z } = scare, o = figure.object.position;
-    if (scare.from === null) {   // starts from where its eyes already are, so it never jumps back
-      figure.object.updateMatrixWorld(true);
-      figure.eyes(eye, 0);
-      scare.from = Math.max(0.3, (eye.x - player.pos.x) * x + (eye.z - player.pos.z) * z);
-    }
-    // half a second to reach her, then its eyes hold in front of hers until the cut
-    const k = Math.min(1, scare.t / 0.5), d = scare.from + (0.17 - scare.from) * k ** 1.4;
-    scare.body.heading = Math.atan2(-x, -z); scare.body.clock += dt;
-    figure.animate(dt, ctx.time, scare.body, player.pos.z);
-    figure.fade.value = 1; figure.shadow.visible = false;
-    figure.object.updateMatrixWorld(true);
-    figure.eyes(eye, k).sub(o);
-    scare.body.x = o.x = player.pos.x + x * d - eye.x; scare.body.z = o.z = player.pos.z + z * d - eye.z;
-    const turn = Math.atan2(-x, -z) - player.yaw, ease = Math.min(1, dt * 16);
-    player.yaw += Math.atan2(Math.sin(turn), Math.cos(turn)) * ease;
-    player.eye += (eye.y + o.y - player.eye) * k; player.height = player.eye;
-    player.pitch += (0 - player.pitch) * ease;
-    if (!settings.reduceFlashing) shake.add(dt * 1.5 * k);
-    if (scare.t >= 0.7) { scare.done = true; ctx.death(); }
-  }
-
   function updateFigure(dt) {
-    if (scare) { if (!scare.done) updateScare(dt); return; }
+    if (haunt.scaring) { haunt.caught(dt); return; }
     updateGlimpses(dt);
-    updateFlash(dt);
+    haunt.flash(dt);
     if (brain.state === 'off' && player.pos.z < -9.5 && ctx.time - enteredAt > 5.5 && gs[0] !== 1 && gs[1] !== 1) {
       brain.start(4); ctx.location(null);
       ctx.tutorial('warn_figure', 0, true);
@@ -373,12 +334,7 @@ export function buildSublevel1(ctx) {
     }
     const event = brain.update(dt, player.pos, hidden());
     if (event === 'gone') { ctx.tutorial(null); ctx.status('bct_listening'); ctx.objective('obj_security'); ctx.checkpoint('afterFigure'); }
-    if (brain.state === 'lunge') {   // the lunge is the jump scare: it always ends in a catch
-      const dx = brain.x - player.pos.x, dz = brain.z - player.pos.z, d = Math.hypot(dx, dz) || 1;
-      scare = { t: 0, x: dx / d, z: dz / d, from: null, done: false, body: { x: brain.x, z: brain.z, heading: 0, state: 'lunge', moving: true, clock: brain.clock } };
-      ctx.scare(true, 0.6);
-      for (const m of palm) m.visible = false;
-    }
+    if (haunt.caught(dt)) { for (const m of palm) m.visible = false; return; }
     figure.object.visible = !['off', 'wait', 'gone'].includes(brain.state);
     if (figure.object.visible) { figure.animate(dt, ctx.time, brain, player.pos.z); ctx.enemyAt(figure.object.position); }
     const now = Math.floor(brain.clock / BEAT);
@@ -411,15 +367,15 @@ export function buildSublevel1(ctx) {
     // crouched behind the cabinet, she leans up and out of the alcove to throw
     throwFrom: () => (player.crouching && hidden() ? leanOut.set(1.9, 1.75, Math.max(-15, Math.min(-13, player.pos.z))) : null),
     setQuality(high) { dustGeo.setDrawRange(0, high ? n : 90); repaint(); },
-    onLeave() { for (const m of palm) m.visible = false; player.flashMul = 1; if (forcedOff) { player.flashOn = true; forcedOff = false; } },
+    onLeave() { for (const m of palm) m.visible = false; haunt.leave(); },
     hideIcons: () => ['wait', 'walk', 'check', 'listen', 'sniff', 'lunge'].includes(brain.state),
     // at: undefined = first time down the stairs, otherwise the checkpoint being loaded
     onEnter(at) {
       const passed = at === 'afterFigure';
       brain.reset(); if (passed) brain.state = 'gone';
-      scare = null; figure.eyes(eye, 0);
+      haunt.reset();
       enteredAt = ctx.time; titleUntil = at ? 0 : ctx.time + 5.2;   // the title: 4 s, then its CSS fade
-      gs[0] = gs[1] = passed ? 2 : 0; blink = dieT = 0; dying = forcedOff = false; player.flashMul = 1;
+      gs[0] = gs[1] = passed ? 2 : 0;
       for (const g of glimpse) g.object.visible = false;
       figure.object.visible = false; beat = -1; pressT = 9; toldThrow = passed;
       area.onLeave(); repaint();

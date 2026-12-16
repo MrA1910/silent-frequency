@@ -37213,14 +37213,14 @@ void main() {
     const [mask, g] = canvas2d(S, S);
     const feet = [];
     if (kind === "hand") {
-      const H5 = HANDS[seed3 % 4], cx = 256, cy = 190, c = Math.cos(rot), s = Math.sin(rot);
+      const H6 = HANDS[seed3 % 4], cx = 256, cy = 190, c = Math.cos(rot), s = Math.sin(rot);
       const at = (x, y) => [cx + x * c - y * s, cy + x * s + y * c];
       for (let i = 0; i < 26; i++) {
         const a = R4(0, 6.3), r = R4(30, 62), [x, y] = at(Math.cos(a) * r * 0.95, Math.sin(a) * r);
         dab(g, x, y, R4(14, 30), R4(12, 26), R4(0, 3), R4(0.25, 0.8));
       }
       const slots = [[-68, 5, -1.05, 72], [-42, -58, -0.28, 88], [-8, -70, -0.05, 100], [28, -64, 0.14, 90], [58, -42, 0.38, 66]];
-      for (const f of H5.fingers) {
+      for (const f of H6.fingers) {
         const [fx2, fy, fa, len] = slots[f], L = len * R4(0.75, 1.05), bend = R4(-4e-3, 4e-3), press = R4(0.55, 0.95);
         for (let d = R4(0, 18); d < L; d += 4) {
           if (Math.abs(d / L - 0.42) < 0.07 && R4(0, 1) < 0.85) continue;
@@ -37230,14 +37230,14 @@ void main() {
         const [tx, ty] = at(fx2 + Math.sin(fa) * L * 0.75, fy - Math.cos(fa) * L * 0.75);
         for (let k = 0; k < 4; k++) {
           let x = tx + R4(-10, 10);
-          const run = H5.slide * R4(0.55, 1.15) + (cy - ty), wd = R4(2.5, 6.5), a0 = R4(0.3, 0.75);
+          const run = H6.slide * R4(0.55, 1.15) + (cy - ty), wd = R4(2.5, 6.5), a0 = R4(0.3, 0.75);
           for (let d = 0; d < run && ty + d < 470; d += 3) {
             x += R4(-0.9, 0.9) + s * 0.25;
             dab(g, x, ty + d, wd, 6, 0, a0 * Math.pow(1 - d / run, 0.8));
           }
         }
       }
-      for (let i = 0; i < H5.drips; i++) feet.push([cx + R4(-65, 65), cy + R4(30, 75)]);
+      for (let i = 0; i < H6.drips; i++) feet.push([cx + R4(-65, 65), cy + R4(30, 75)]);
     } else {
       const slope = R4(-0.25, 0.25);
       for (let k = 0; k < 34; k++) {
@@ -37899,7 +37899,35 @@ void main() {
     p_groundslog: "E: Read the logbook page",
     item_groundslog: "Groundskeeper's logbook page",
     found_groundslog: "Oct 15, 1978. Someone told him to burn the lab coats.",
-    groundslog_text: "Oct 15, 1978. Told to burn the lab coats. Didn't ask why. Didn't sleep."
+    groundslog_text: "Oct 15, 1978. Told to burn the lab coats. Didn't ask why. Didn't sleep.",
+    p_enter_pump: "E: Open the door",
+    loc_pump: "PUMP HALL",
+    obj_valves: "Drain the water: turn the 3 valves",
+    obj_pump_stairs: "The water is gone. Take the stairs down",
+    bct_masked: "STEPS MASKED",
+    p_valve: "Hold the button and stroke: turn the valve",
+    p_valve_click: "Click, then move in circles or up and down: turn the valve",
+    p_valve_hold: "Hold E: turn the valve",
+    p_kick: "E: Kick the pump",
+    tut_kick: "The valve is stuck. Press E to kick the pump.",
+    p_pumpmemo: "E: Read the clipboard",
+    p_hardhat: "E: Look at the hard hat",
+    p_pumpstairs: "E: Go down the stairs",
+    item_pumpmemo: "Maintenance memo",
+    found_pumpmemo: '"Pump 2 sticks. Kick it."',
+    pumpmemo_title: "MAINTENANCE \u2014 1978",
+    pumpmemo_body: "Pump 2 sticks.\nKick it.\nThen keep turning.",
+    pumpmemo_thought: "High-tech.",
+    item_hardhat: "Hard hat, 1978",
+    found_hardhat: "It floated here for 48 years. The chin strap is still buckled.",
+    hardhat_thought: "The chin strap is still buckled.",
+    warn_pump_figure: "It heard the pump. Hide behind a pump. Crouch.",
+    warn_heard: "It heard the valve. Hide. Crouch.",
+    tut_mask: "While the pumps roar, it cannot hear your steps. Move now. Freeze when they stop.",
+    tut_deep: "Too deep to cross.",
+    hint_valves: "Find the red valve wheels beside the pumps. A green light means done.",
+    hint_kick: "The second valve is stuck. Press E at it to kick the pump.",
+    hint_pumpstairs: "Cross the bridge. The stairs are under the red light (E)."
   };
 
   // lang/th.json
@@ -38424,7 +38452,35 @@ void main() {
     found_groundslog: "15 \u0E15.\u0E04. 1978 \u0E21\u0E35\u0E04\u0E19\u0E2A\u0E31\u0E48\u0E07\u0E43\u0E2B\u0E49\u0E40\u0E02\u0E32\u0E40\u0E1C\u0E32\u0E40\u0E2A\u0E37\u0E49\u0E2D\u0E01\u0E32\u0E27\u0E19\u0E4C",
     _review_found_groundslog: true,
     groundslog_text: "15 \u0E15\u0E38\u0E25\u0E32\u0E04\u0E21 1978 \u0E40\u0E02\u0E32\u0E2A\u0E31\u0E48\u0E07\u0E43\u0E2B\u0E49\u0E40\u0E1C\u0E32\u0E40\u0E2A\u0E37\u0E49\u0E2D\u0E01\u0E32\u0E27\u0E19\u0E4C \u0E44\u0E21\u0E48\u0E44\u0E14\u0E49\u0E16\u0E32\u0E21\u0E27\u0E48\u0E32\u0E17\u0E33\u0E44\u0E21 \u0E44\u0E21\u0E48\u0E44\u0E14\u0E49\u0E19\u0E2D\u0E19",
-    _review_groundslog_text: true
+    _review_groundslog_text: true,
+    p_enter_pump: "E: \u0E40\u0E1B\u0E34\u0E14\u0E1B\u0E23\u0E30\u0E15\u0E39",
+    loc_pump: "\u0E2B\u0E49\u0E2D\u0E07\u0E40\u0E04\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E2A\u0E39\u0E1A\u0E19\u0E49\u0E33",
+    obj_valves: "\u0E23\u0E30\u0E1A\u0E32\u0E22\u0E19\u0E49\u0E33\u0E2D\u0E2D\u0E01: \u0E2B\u0E21\u0E38\u0E19\u0E27\u0E32\u0E25\u0E4C\u0E27 3 \u0E15\u0E31\u0E27",
+    obj_pump_stairs: "\u0E19\u0E49\u0E33\u0E2B\u0E21\u0E14\u0E41\u0E25\u0E49\u0E27 \u0E25\u0E07\u0E1A\u0E31\u0E19\u0E44\u0E14\u0E44\u0E1B",
+    bct_masked: "\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E40\u0E17\u0E49\u0E32\u0E16\u0E39\u0E01\u0E01\u0E25\u0E1A",
+    p_valve: "\u0E01\u0E14\u0E1B\u0E38\u0E48\u0E21\u0E04\u0E49\u0E32\u0E07\u0E41\u0E25\u0E49\u0E27\u0E25\u0E32\u0E01\u0E19\u0E34\u0E49\u0E27: \u0E2B\u0E21\u0E38\u0E19\u0E27\u0E32\u0E25\u0E4C\u0E27",
+    p_valve_click: "\u0E04\u0E25\u0E34\u0E01 \u0E41\u0E25\u0E49\u0E27\u0E25\u0E32\u0E01\u0E40\u0E1B\u0E47\u0E19\u0E27\u0E07\u0E01\u0E25\u0E21\u0E2B\u0E23\u0E37\u0E2D\u0E02\u0E36\u0E49\u0E19\u0E25\u0E07: \u0E2B\u0E21\u0E38\u0E19\u0E27\u0E32\u0E25\u0E4C\u0E27",
+    p_valve_hold: "\u0E01\u0E14 E \u0E04\u0E49\u0E32\u0E07: \u0E2B\u0E21\u0E38\u0E19\u0E27\u0E32\u0E25\u0E4C\u0E27",
+    p_kick: "E: \u0E40\u0E15\u0E30\u0E40\u0E04\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E2A\u0E39\u0E1A",
+    tut_kick: "\u0E27\u0E32\u0E25\u0E4C\u0E27\u0E15\u0E34\u0E14 \u0E01\u0E14 E \u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E40\u0E15\u0E30\u0E40\u0E04\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E2A\u0E39\u0E1A",
+    p_pumpmemo: "E: \u0E2D\u0E48\u0E32\u0E19\u0E01\u0E23\u0E30\u0E14\u0E32\u0E19\u0E2B\u0E19\u0E35\u0E1A",
+    p_hardhat: "E: \u0E14\u0E39\u0E2B\u0E21\u0E27\u0E01\u0E19\u0E34\u0E23\u0E20\u0E31\u0E22",
+    p_pumpstairs: "E: \u0E25\u0E07\u0E1A\u0E31\u0E19\u0E44\u0E14",
+    item_pumpmemo: "\u0E1A\u0E31\u0E19\u0E17\u0E36\u0E01\u0E0B\u0E48\u0E2D\u0E21\u0E1A\u0E33\u0E23\u0E38\u0E07",
+    found_pumpmemo: '"\u0E40\u0E04\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E2A\u0E39\u0E1A 2 \u0E15\u0E34\u0E14\u0E1A\u0E48\u0E2D\u0E22 \u0E43\u0E2B\u0E49\u0E40\u0E15\u0E30\u0E21\u0E31\u0E19"',
+    pumpmemo_title: "\u0E0B\u0E48\u0E2D\u0E21\u0E1A\u0E33\u0E23\u0E38\u0E07 \u2014 1978",
+    pumpmemo_body: "\u0E40\u0E04\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E2A\u0E39\u0E1A 2 \u0E15\u0E34\u0E14\n\u0E40\u0E15\u0E30\u0E21\u0E31\u0E19\n\u0E41\u0E25\u0E49\u0E27\u0E2B\u0E21\u0E38\u0E19\u0E15\u0E48\u0E2D",
+    pumpmemo_thought: "\u0E44\u0E2E\u0E40\u0E17\u0E04\u0E08\u0E23\u0E34\u0E07 \u0E46",
+    item_hardhat: "\u0E2B\u0E21\u0E27\u0E01\u0E19\u0E34\u0E23\u0E20\u0E31\u0E22 \u0E1B\u0E35 1978",
+    found_hardhat: "\u0E21\u0E31\u0E19\u0E25\u0E2D\u0E22\u0E2D\u0E22\u0E39\u0E48\u0E15\u0E23\u0E07\u0E19\u0E35\u0E49\u0E21\u0E32 48 \u0E1B\u0E35 \u0E2A\u0E32\u0E22\u0E23\u0E31\u0E14\u0E04\u0E32\u0E07\u0E22\u0E31\u0E07\u0E25\u0E47\u0E2D\u0E01\u0E2D\u0E22\u0E39\u0E48",
+    hardhat_thought: "\u0E2A\u0E32\u0E22\u0E23\u0E31\u0E14\u0E04\u0E32\u0E07\u0E22\u0E31\u0E07\u0E25\u0E47\u0E2D\u0E01\u0E2D\u0E22\u0E39\u0E48",
+    warn_pump_figure: "\u0E21\u0E31\u0E19\u0E44\u0E14\u0E49\u0E22\u0E34\u0E19\u0E40\u0E04\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E2A\u0E39\u0E1A \u0E0B\u0E48\u0E2D\u0E19\u0E2B\u0E25\u0E31\u0E07\u0E40\u0E04\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E2A\u0E39\u0E1A \u0E41\u0E25\u0E49\u0E27\u0E22\u0E48\u0E2D\u0E15\u0E31\u0E27",
+    warn_heard: "\u0E21\u0E31\u0E19\u0E44\u0E14\u0E49\u0E22\u0E34\u0E19\u0E27\u0E32\u0E25\u0E4C\u0E27 \u0E0B\u0E48\u0E2D\u0E19 \u0E22\u0E48\u0E2D\u0E15\u0E31\u0E27",
+    tut_mask: "\u0E15\u0E2D\u0E19\u0E40\u0E04\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E2A\u0E39\u0E1A\u0E14\u0E31\u0E07 \u0E21\u0E31\u0E19\u0E44\u0E21\u0E48\u0E44\u0E14\u0E49\u0E22\u0E34\u0E19\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E40\u0E17\u0E49\u0E32\u0E04\u0E38\u0E13 \u0E40\u0E14\u0E34\u0E19\u0E15\u0E2D\u0E19\u0E19\u0E35\u0E49 \u0E2B\u0E22\u0E38\u0E14\u0E19\u0E34\u0E48\u0E07\u0E40\u0E21\u0E37\u0E48\u0E2D\u0E40\u0E04\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E40\u0E07\u0E35\u0E22\u0E1A",
+    tut_deep: "\u0E19\u0E49\u0E33\u0E25\u0E36\u0E01\u0E40\u0E01\u0E34\u0E19\u0E01\u0E27\u0E48\u0E32\u0E08\u0E30\u0E02\u0E49\u0E32\u0E21",
+    hint_valves: "\u0E2B\u0E32\u0E27\u0E32\u0E25\u0E4C\u0E27\u0E2A\u0E35\u0E41\u0E14\u0E07\u0E02\u0E49\u0E32\u0E07\u0E40\u0E04\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E2A\u0E39\u0E1A \u0E44\u0E1F\u0E40\u0E02\u0E35\u0E22\u0E27\u0E41\u0E1B\u0E25\u0E27\u0E48\u0E32\u0E40\u0E2A\u0E23\u0E47\u0E08\u0E41\u0E25\u0E49\u0E27",
+    hint_kick: "\u0E27\u0E32\u0E25\u0E4C\u0E27\u0E15\u0E31\u0E27\u0E17\u0E35\u0E48\u0E2A\u0E2D\u0E07\u0E15\u0E34\u0E14 \u0E01\u0E14 E \u0E17\u0E35\u0E48\u0E27\u0E32\u0E25\u0E4C\u0E27\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E40\u0E15\u0E30\u0E40\u0E04\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E2A\u0E39\u0E1A",
+    hint_pumpstairs: "\u0E02\u0E49\u0E32\u0E21\u0E2A\u0E30\u0E1E\u0E32\u0E19\u0E44\u0E1B \u0E1A\u0E31\u0E19\u0E44\u0E14\u0E2D\u0E22\u0E39\u0E48\u0E43\u0E15\u0E49\u0E44\u0E1F\u0E41\u0E14\u0E07 (E)"
   };
 
   // lang/lo.json
@@ -38949,7 +39005,35 @@ void main() {
     found_groundslog: "15 \u0E95.\u0EA5. 1978 \u0EA1\u0EB5\u0E84\u0EBB\u0E99\u0EAA\u0EB1\u0EC8\u0E87\u0EC3\u0EAB\u0EC9\u0EA5\u0EB2\u0EA7\u0EC0\u0E9C\u0EBB\u0EB2\u0EC0\u0EAA\u0EB7\u0EC9\u0EAD\u0E81\u0EB2\u0EA7",
     _review_found_groundslog: true,
     groundslog_text: "15 \u0E95\u0EB8\u0EA5\u0EB2 1978. \u0EC0\u0E82\u0EBB\u0EB2\u0EAA\u0EB1\u0EC8\u0E87\u0EC3\u0EAB\u0EC9\u0EC0\u0E9C\u0EBB\u0EB2\u0EC0\u0EAA\u0EB7\u0EC9\u0EAD\u0E81\u0EB2\u0EA7. \u0E9A\u0ECD\u0EC8\u0EC4\u0E94\u0EC9\u0E96\u0EB2\u0EA1\u0EA7\u0EC8\u0EB2\u0E8D\u0EC9\u0EAD\u0E99\u0EAB\u0E8D\u0EB1\u0E87. \u0E9A\u0ECD\u0EC8\u0EC4\u0E94\u0EC9\u0E99\u0EAD\u0E99.",
-    _review_groundslog_text: true
+    _review_groundslog_text: true,
+    p_enter_pump: "E: \u0EC0\u0E9B\u0EB5\u0E94\u0E9B\u0EB0\u0E95\u0EB9",
+    loc_pump: "\u0EAB\u0EC9\u0EAD\u0E87\u0EC0\u0E84\u0EB7\u0EC8\u0EAD\u0E87\u0EAA\u0EB9\u0E9A\u0E99\u0EC9\u0EB3",
+    obj_valves: "\u0EA5\u0EB0\u0E9A\u0EB2\u0E8D\u0E99\u0EC9\u0EB3\u0EAD\u0EAD\u0E81: \u0EDD\u0EB8\u0E99\u0EA7\u0EB2\u0EA7 3 \u0EAD\u0EB1\u0E99",
+    obj_pump_stairs: "\u0E99\u0EC9\u0EB3\u0EDD\u0EBB\u0E94\u0EC1\u0EA5\u0EC9\u0EA7. \u0EA5\u0EBB\u0E87\u0E82\u0EB1\u0EC9\u0E99\u0EC4\u0E94\u0EC4\u0E9B",
+    bct_masked: "\u0EAA\u0EBD\u0E87\u0E95\u0EB5\u0E99\u0E96\u0EB7\u0E81\u0E81\u0EBB\u0E9A",
+    p_valve: "\u0E81\u0EBB\u0E94\u0E9B\u0EB8\u0EC8\u0EA1\u0E84\u0EC9\u0EB2\u0E87\u0EC1\u0EA5\u0EC9\u0EA7\u0EA5\u0EB2\u0E81\u0E99\u0EB4\u0EC9\u0EA7: \u0EDD\u0EB8\u0E99\u0EA7\u0EB2\u0EA7",
+    p_valve_click: "\u0E84\u0EA5\u0EB4\u0E81 \u0EC1\u0EA5\u0EC9\u0EA7\u0EA5\u0EB2\u0E81\u0EC0\u0E9B\u0EB1\u0E99\u0EA7\u0EBB\u0E87\u0EA1\u0EBB\u0E99 \u0EAB\u0EBC\u0EB7 \u0E82\u0EB6\u0EC9\u0E99\u0EA5\u0EBB\u0E87: \u0EDD\u0EB8\u0E99\u0EA7\u0EB2\u0EA7",
+    p_valve_hold: "\u0E81\u0EBB\u0E94 E \u0E84\u0EC9\u0EB2\u0E87: \u0EDD\u0EB8\u0E99\u0EA7\u0EB2\u0EA7",
+    p_kick: "E: \u0EC0\u0E95\u0EB0\u0EC0\u0E84\u0EB7\u0EC8\u0EAD\u0E87\u0EAA\u0EB9\u0E9A",
+    tut_kick: "\u0EA7\u0EB2\u0EA7\u0E95\u0EB4\u0E94. \u0E81\u0EBB\u0E94 E \u0EC0\u0E9E\u0EB7\u0EC8\u0EAD\u0EC0\u0E95\u0EB0\u0EC0\u0E84\u0EB7\u0EC8\u0EAD\u0E87\u0EAA\u0EB9\u0E9A",
+    p_pumpmemo: "E: \u0EAD\u0EC8\u0EB2\u0E99\u0E81\u0EB0\u0E94\u0EB2\u0E99\u0EDC\u0EB5\u0E9A",
+    p_hardhat: "E: \u0EC0\u0E9A\u0EB4\u0EC8\u0E87\u0EDD\u0EA7\u0E81\u0E99\u0EB4\u0EA5\u0EB0\u0EC4\u0E9E",
+    p_pumpstairs: "E: \u0EA5\u0EBB\u0E87\u0E82\u0EB1\u0EC9\u0E99\u0EC4\u0E94",
+    item_pumpmemo: "\u0E9A\u0EB1\u0E99\u0E97\u0EB6\u0E81\u0E9A\u0EB3\u0EA5\u0EB8\u0E87\u0EAE\u0EB1\u0E81\u0EAA\u0EB2",
+    found_pumpmemo: '"\u0EC0\u0E84\u0EB7\u0EC8\u0EAD\u0E87\u0EAA\u0EB9\u0E9A 2 \u0E95\u0EB4\u0E94\u0EC0\u0EA5\u0EB7\u0EC9\u0EAD\u0E8D. \u0EC3\u0EAB\u0EC9\u0EC0\u0E95\u0EB0\u0EA1\u0EB1\u0E99"',
+    pumpmemo_title: "\u0E9A\u0EB3\u0EA5\u0EB8\u0E87\u0EAE\u0EB1\u0E81\u0EAA\u0EB2 \u2014 1978",
+    pumpmemo_body: "\u0EC0\u0E84\u0EB7\u0EC8\u0EAD\u0E87\u0EAA\u0EB9\u0E9A 2 \u0E95\u0EB4\u0E94\n\u0EC0\u0E95\u0EB0\u0EA1\u0EB1\u0E99\n\u0EC1\u0EA5\u0EC9\u0EA7\u0EDD\u0EB8\u0E99\u0E95\u0ECD\u0EC8",
+    pumpmemo_thought: "\u0EC4\u0EAE\u0EC0\u0E97\u0EB1\u0E81\u0EC1\u0E97\u0EC9\u0EC6",
+    item_hardhat: "\u0EDD\u0EA7\u0E81\u0E99\u0EB4\u0EA5\u0EB0\u0EC4\u0E9E \u0E9B\u0EB5 1978",
+    found_hardhat: "\u0EA1\u0EB1\u0E99\u0EA5\u0EAD\u0E8D\u0EA2\u0EB9\u0EC8\u0E99\u0EB5\u0EC9\u0EA1\u0EB2 48 \u0E9B\u0EB5. \u0EAA\u0EB2\u0E8D\u0EAE\u0EB1\u0E94\u0E84\u0EB2\u0E87\u0E8D\u0EB1\u0E87\u0E95\u0EB4\u0E94\u0EA2\u0EB9\u0EC8",
+    hardhat_thought: "\u0EAA\u0EB2\u0E8D\u0EAE\u0EB1\u0E94\u0E84\u0EB2\u0E87\u0E8D\u0EB1\u0E87\u0E95\u0EB4\u0E94\u0EA2\u0EB9\u0EC8",
+    warn_pump_figure: "\u0EA1\u0EB1\u0E99\u0EC4\u0E94\u0EC9\u0E8D\u0EB4\u0E99\u0EC0\u0E84\u0EB7\u0EC8\u0EAD\u0E87\u0EAA\u0EB9\u0E9A. \u0EA5\u0EB5\u0EC9\u0EAB\u0EBC\u0EB1\u0E87\u0EC0\u0E84\u0EB7\u0EC8\u0EAD\u0E87\u0EAA\u0EB9\u0E9A \u0EC1\u0EA5\u0EC9\u0EA7\u0E8D\u0ECD\u0EC8\u0E95\u0EBB\u0EA7",
+    warn_heard: "\u0EA1\u0EB1\u0E99\u0EC4\u0E94\u0EC9\u0E8D\u0EB4\u0E99\u0EA7\u0EB2\u0EA7. \u0EA5\u0EB5\u0EC9. \u0E8D\u0ECD\u0EC8\u0E95\u0EBB\u0EA7",
+    tut_mask: "\u0E95\u0EAD\u0E99\u0EC0\u0E84\u0EB7\u0EC8\u0EAD\u0E87\u0EAA\u0EB9\u0E9A\u0E94\u0EB1\u0E87 \u0EA1\u0EB1\u0E99\u0E9A\u0ECD\u0EC8\u0EC4\u0E94\u0EC9\u0E8D\u0EB4\u0E99\u0EAA\u0EBD\u0E87\u0E95\u0EB5\u0E99\u0EC0\u0E88\u0EBB\u0EC9\u0EB2. \u0E8D\u0EC8\u0EB2\u0E87\u0E95\u0EAD\u0E99\u0E99\u0EB5\u0EC9. \u0EA2\u0EB8\u0E94\u0E99\u0EB4\u0EC9\u0E87\u0EC0\u0EA1\u0EB7\u0EC8\u0EAD\u0EC0\u0E84\u0EB7\u0EC8\u0EAD\u0E87\u0E87\u0EBD\u0E9A",
+    tut_deep: "\u0E99\u0EC9\u0EB3\u0EC0\u0EA5\u0EB4\u0E81\u0EC0\u0E81\u0EB5\u0E99\u0E81\u0EA7\u0EC8\u0EB2\u0E88\u0EB0\u0E82\u0EC9\u0EB2\u0EA1",
+    hint_valves: "\u0E8A\u0EAD\u0E81\u0EAB\u0EB2\u0EA7\u0EB2\u0EA7\u0EAA\u0EB5\u0EC1\u0E94\u0E87\u0E82\u0EC9\u0EB2\u0E87\u0EC0\u0E84\u0EB7\u0EC8\u0EAD\u0E87\u0EAA\u0EB9\u0E9A. \u0EC4\u0E9F\u0E82\u0EBD\u0EA7\u0EC1\u0E9B\u0EA7\u0EC8\u0EB2\u0EC1\u0EA5\u0EC9\u0EA7",
+    hint_kick: "\u0EA7\u0EB2\u0EA7\u0EAD\u0EB1\u0E99\u0E97\u0EB5\u0EAA\u0EAD\u0E87\u0E95\u0EB4\u0E94. \u0E81\u0EBB\u0E94 E \u0E97\u0EB5\u0EC8\u0EA7\u0EB2\u0EA7\u0EC0\u0E9E\u0EB7\u0EC8\u0EAD\u0EC0\u0E95\u0EB0\u0EC0\u0E84\u0EB7\u0EC8\u0EAD\u0E87\u0EAA\u0EB9\u0E9A",
+    hint_pumpstairs: "\u0E82\u0EC9\u0EB2\u0EA1\u0E82\u0EBB\u0EA7\u0EC4\u0E9B. \u0E82\u0EB1\u0EC9\u0E99\u0EC4\u0E94\u0EA2\u0EB9\u0EC8\u0E81\u0EC9\u0EAD\u0E87\u0EC4\u0E9F\u0EC1\u0E94\u0E87 (E)"
   };
 
   // src/i18n.js
@@ -41749,21 +41833,21 @@ void main() {
   };
   var lo = null;
   var noise = null;
-  function helpers(W2, H5) {
+  function helpers(W3, H6) {
     if (lo) return;
     lo = document.createElement("canvas");
-    lo.width = W2 / 8;
-    lo.height = Math.ceil(H5 / 8);
+    lo.width = W3 / 8;
+    lo.height = Math.ceil(H6 / 8);
     noise = document.createElement("canvas");
-    noise.width = W2 / 2 + 64;
-    noise.height = H5 / 2 + 64;
+    noise.width = W3 / 2 + 64;
+    noise.height = H6 / 2 + 64;
     const g = noise.getContext("2d"), px2 = g.createImageData(noise.width, noise.height);
     for (let i = 0; i < px2.data.length; i++) px2.data[i] = i % 4 === 3 ? 26 : Math.random() * 256;
     g.putImageData(px2, 0, 0);
   }
   function drawCall(g, time, line) {
-    const W2 = g.canvas.width, H5 = g.canvas.height, calm = settings.reduceFlashing;
-    helpers(W2, H5);
+    const W3 = g.canvas.width, H6 = g.canvas.height, calm = settings.reduceFlashing;
+    helpers(W3, H6);
     const stall = time % 5.3 > 4.75 || line > 2 && time % 3.1 > 2.75;
     if (stall && g.shown) return;
     const n = Math.floor(time * 12);
@@ -41773,11 +41857,11 @@ void main() {
     if (frame2 === 3 && settings.reduceGore) frame2 = 2;
     const photo = img("julian_call_" + frame2), t2 = n / 12;
     const z = 1.07 + 0.025 * Math.sin(t2 * 0.43);
-    const dx = (Math.sin(t2 * 0.71) + 0.4 * Math.sin(t2 * 1.9)) * W2 * 0.014, dy = (Math.cos(t2 * 0.53) + 0.4 * Math.sin(t2 * 2.3)) * H5 * 9e-3;
-    g.drawImage(photo, (W2 - W2 * z) / 2 + dx, (H5 - H5 * z) / 2 + dy, W2 * z, H5 * z);
+    const dx = (Math.sin(t2 * 0.71) + 0.4 * Math.sin(t2 * 1.9)) * W3 * 0.014, dy = (Math.cos(t2 * 0.53) + 0.4 * Math.sin(t2 * 2.3)) * H6 * 9e-3;
+    g.drawImage(photo, (W3 - W3 * z) / 2 + dx, (H6 - H6 * z) / 2 + dy, W3 * z, H6 * z);
     const pump = (Math.sin(t2 * 1.3) + Math.sin(t2 * 3.7) * 0.6) * (calm ? 0.035 : 0.09);
     g.fillStyle = pump > 0 ? `rgba(190,205,215,${pump})` : `rgba(0,0,0,${-pump * 1.4})`;
-    g.fillRect(0, 0, W2, H5);
+    g.fillRect(0, 0, W3, H6);
     const lg = lo.getContext("2d");
     lg.drawImage(g.canvas, 0, 0, lo.width, lo.height);
     g.imageSmoothingEnabled = false;
@@ -41790,27 +41874,27 @@ void main() {
       g.drawImage(lo, x, y, w, h, x * 8 + slip, y * 8, w * 8, h * 8);
     }
     g.imageSmoothingEnabled = true;
-    g.drawImage(noise, Math.floor(hash(n) * 60), Math.floor(hash(n + 3) * 60), W2 / 2, H5 / 2, 0, 0, W2, H5);
+    g.drawImage(noise, Math.floor(hash(n) * 60), Math.floor(hash(n + 3) * 60), W3 / 2, H6 / 2, 0, 0, W3, H6);
   }
   function drawTear(g, frozen, k, time) {
-    const W2 = g.canvas.width, H5 = g.canvas.height;
+    const W3 = g.canvas.width, H6 = g.canvas.height;
     const step = Math.floor(time * (settings.reduceFlashing ? 4 : 18));
     const rnd2 = (n) => hash(n + step);
-    g.clearRect(0, 0, W2, H5);
+    g.clearRect(0, 0, W3, H6);
     g.drawImage(frozen, 0, 0);
     for (let i = 0; i < 4 + k * 14; i++) {
-      const y = rnd2(i) * H5, h = 4 + rnd2(i + 40) * 30;
-      g.drawImage(frozen, 0, y, W2, h, (rnd2(i + 80) - 0.5) * 90 * k, y, W2, h);
+      const y = rnd2(i) * H6, h = 4 + rnd2(i + 40) * 30;
+      g.drawImage(frozen, 0, y, W3, h, (rnd2(i + 80) - 0.5) * 90 * k, y, W3, h);
     }
     const grey = settings.reduceFlashing ? 90 : 200;
     for (let i = 0; i < 900 * k; i++) {
       const v5 = rnd2(i + 200) * grey | 0;
       g.fillStyle = `rgb(${v5},${v5},${v5})`;
-      g.fillRect(rnd2(i + 1300) * W2, rnd2(i + 2400) * H5, 6, 3);
+      g.fillRect(rnd2(i + 1300) * W3, rnd2(i + 2400) * H6, 6, 3);
     }
     if (k > 0.75) {
       g.fillStyle = `rgba(0,0,0,${(k - 0.75) * 4})`;
-      g.fillRect(0, 0, W2, H5);
+      g.fillRect(0, 0, W3, H6);
     }
   }
 
@@ -42084,8 +42168,8 @@ void main() {
     }
     update(dt, cam2) {
       this.time += dt;
-      const g = this.g, W2 = this.c.width, H5 = this.c.height;
-      g.clearRect(0, 0, W2, H5);
+      const g = this.g, W3 = this.c.width, H6 = this.c.height;
+      g.clearRect(0, 0, W3, H6);
       if (!this.enabled) return;
       const list = [];
       for (const e of this.emitters) {
@@ -42116,10 +42200,10 @@ void main() {
       for (const r of list) this.drawRipple(r.a, Math.min(1.2, r.k * scale), r.color, r.jag);
     }
     drawRipple(a, k, color, jag) {
-      const g = this.g, W2 = this.c.width, H5 = this.c.height;
+      const g = this.g, W3 = this.c.width, H6 = this.c.height;
       const s = Math.sin(a), c = Math.cos(a), m = Math.max(Math.abs(s), Math.abs(c));
-      const px2 = W2 / 2 + s / m * W2 / 2, py2 = H5 / 2 - c / m * H5 / 2;
-      const base = Math.min(W2, H5) * 0.06;
+      const px2 = W3 / 2 + s / m * W3 / 2, py2 = H6 / 2 - c / m * H6 / 2;
+      const base = Math.min(W3, H6) * 0.06;
       const gr = g.createRadialGradient(px2, py2, 0, px2, py2, base * 4);
       gr.addColorStop(0, hexA(color, 0.35 * k));
       gr.addColorStop(1, hexA(color, 0));
@@ -42434,16 +42518,16 @@ void main() {
       this.rings = [];
     }
     update(dt) {
-      const g = this.g, W2 = this.c.width, H5 = this.c.height;
+      const g = this.g, W3 = this.c.width, H6 = this.c.height;
       if (Math.random() < dt * 45) {
-        const x = Math.random() * W2, y = Math.random() * H5;
+        const x = Math.random() * W3, y = Math.random() * H6;
         this.drops.push({ x, y, r: 0.8 + Math.random() ** 3 * 3.2, v: 0 });
         this.rings.push({ x, y, r: 1, a: 0.35 });
       }
       if (this.drops.length > 260) this.drops.splice(0, 30);
-      g.clearRect(0, 0, W2, H5);
+      g.clearRect(0, 0, W3, H6);
       g.fillStyle = "rgba(12,18,26,0.18)";
-      g.fillRect(0, 0, W2, H5);
+      g.fillRect(0, 0, W3, H6);
       for (const d of this.drops) {
         if (d.r > 2.8) {
           d.v += dt * 34;
@@ -42465,7 +42549,7 @@ void main() {
         g.arc(d.x, d.y, d.r * 0.8, 0.3, 2.8);
         g.stroke();
       }
-      this.drops = this.drops.filter((d) => d.y < H5 + 14);
+      this.drops = this.drops.filter((d) => d.y < H6 + 14);
       for (const r of this.rings) {
         r.r += dt * 22;
         r.a -= dt * 0.9;
@@ -42862,6 +42946,145 @@ void main() {
           b.state = "gone";
           return "gone";
         }
+      }
+    };
+    function lunge() {
+      b.state = "lunge";
+      b.timer = 0;
+    }
+    function step(tx, tz, max) {
+      const dx = tx - b.x, dz = tz - b.z, d = Math.hypot(dx, dz);
+      if (d > 1e-4) {
+        const k = Math.min(1, max / d);
+        b.x += dx * k;
+        b.z += dz * k;
+        b.heading = Math.atan2(dx, dz);
+      }
+      return Math.max(0, d - max);
+    }
+    b.reset();
+    return b;
+  }
+  var HALL = {
+    bounds: [-2.9, -23, 2.9, -2.5],
+    // x0, z0, x1, z1
+    drain: [0, -23],
+    path: [[0, -22.5, 6], [1.8, -15], [-1.6, -8], [0, -3.5, 6], [1.6, -10], [-1.8, -17]],
+    // [x, z, seconds to stop and listen]
+    feet: 8,
+    close: 3.5,
+    valve: 9,
+    find: 4.5,
+    findAfter: 1.5
+  };
+  function makeHallBrain() {
+    const b = {
+      x: 0,
+      z: 0,
+      heading: 0,
+      state: "off",
+      timer: 0,
+      clock: 0,
+      i: 1,
+      spot: null,
+      moving: false,
+      resting: false,
+      masked: false,
+      sink: 0,
+      get active() {
+        return !["off", "wait", "gone", "done", "sink"].includes(b.state);
+      },
+      reset() {
+        Object.assign(b, { x: HALL.drain[0], z: HALL.drain[1], heading: 0, state: "off", timer: 0, clock: 0, i: 1, spot: null, moving: false, resting: false, masked: false, sink: 0 });
+      },
+      start(delay = 5) {
+        b.reset();
+        b.state = "wait";
+        b.timer = delay;
+      },
+      drain() {
+        if (b.state === "off" || b.state === "wait") b.state = "gone";
+        else if (b.state !== "gone" && b.state !== "done" && b.state !== "lunge") b.state = "sink";
+      },
+      // returns true when the sound drew it over. Sources: player, throw, valve, pump (a pump only ever lures).
+      hear({ pos, strength, source }, player2) {
+        if (!b.active || b.state === "lunge" || strength <= HEAR) return false;
+        const d = dist(pos.x, pos.z, b.x, b.z);
+        if (source === "player") {
+          if (b.masked || d > HALL.feet) return false;
+          if (d <= HALL.close) {
+            lunge();
+            return true;
+          }
+        } else if (source === "throw") {
+          if (d > RANGE + 4) return false;
+          if (dist(pos.x, pos.z, player2.x, player2.z) <= NEAR) {
+            lunge();
+            return true;
+          }
+        } else if (source === "valve") {
+          if (d > HALL.valve) return false;
+        } else if (source !== "pump" || b.state === "check" || b.state === "sniff") return false;
+        const [x02, z02, x12, z12] = HALL.bounds;
+        b.spot = [Math.max(x02, Math.min(x12, pos.x)), Math.max(z02, Math.min(z12, pos.z))];
+        b.state = "check";
+        return true;
+      },
+      // returns 'caught' or 'gone' once, when that happens
+      update(dt, player2, hidden) {
+        b.moving = false;
+        b.resting = false;
+        if (b.state === "off" || b.state === "gone" || b.state === "done") return;
+        if (b.state === "wait") {
+          if ((b.timer -= dt) <= 0) b.state = "walk";
+          return;
+        }
+        b.clock += dt;
+        if (b.state === "sink") {
+          if (step(HALL.drain[0], HALL.drain[1], 2.5 * dt) > 0.05) {
+            b.moving = true;
+            return;
+          }
+          if ((b.sink = Math.min(1, b.sink + dt / 3)) >= 1) {
+            b.state = "gone";
+            return "gone";
+          }
+          return;
+        }
+        if (b.state === "lunge") {
+          b.timer += dt;
+          b.moving = true;
+          if (step(player2.x, player2.z, 10 * dt) < 0.8 || b.timer > 0.6) {
+            b.state = "done";
+            return "caught";
+          }
+          return;
+        }
+        if (!hidden && dist(b.x, b.z, player2.x, player2.z) < TOUCH2) return lunge();
+        if (b.state === "listen") {
+          if ((b.timer -= dt) <= 0) {
+            b.i = (b.i + 1) % HALL.path.length;
+            b.state = "walk";
+          }
+          return;
+        }
+        if (b.state === "sniff") {
+          b.timer -= dt;
+          if (!hidden && b.timer < 3.5 - HALL.findAfter && dist(b.x, b.z, player2.x, player2.z) < HALL.find) return lunge();
+          if (b.timer <= 0) b.state = "walk";
+          return;
+        }
+        const f = b.clock % BEAT / BEAT, speed = 1.5 * (f < 0.12 ? 0.15 : f > 0.5 && f < 0.85 ? 1.7 : 1.15);
+        b.moving = true;
+        const check = b.state === "check", [tx, tz, wait] = check ? b.spot : HALL.path[b.i];
+        if (step(tx, tz, speed * (check ? 1 : 0.8) * dt) > 0.05) return;
+        if (check) {
+          b.state = "sniff";
+          b.timer = 3.5;
+        } else if (wait) {
+          b.state = "listen";
+          b.timer = wait;
+        } else b.i = (b.i + 1) % HALL.path.length;
       }
     };
     function lunge() {
@@ -43645,8 +43868,8 @@ void main() {
       this.c.height = innerHeight;
     }
     update(list, current) {
-      const g = this.g, W2 = this.c.width, H5 = this.c.height;
-      g.clearRect(0, 0, W2, H5);
+      const g = this.g, W3 = this.c.width, H6 = this.c.height;
+      g.clearRect(0, 0, W3, H6);
       for (const it of list) {
         if (!it.icon || !it.pos || it.enabled && !it.enabled()) continue;
         const reach = it.radius ?? 2.2, d = v3.copy(it.pos).distanceTo(this.camera.position);
@@ -43654,7 +43877,7 @@ void main() {
         v3.project(this.camera);
         if (alpha <= 0 || v3.z > 1 || Math.abs(v3.x) > 1 || Math.abs(v3.y) > 1) continue;
         g.save();
-        g.translate((v3.x + 1) / 2 * W2, (1 - v3.y) / 2 * H5);
+        g.translate((v3.x + 1) / 2 * W3, (1 - v3.y) / 2 * H6);
         const big = it === current ? 1.25 : 1;
         g.scale(big, big);
         g.globalAlpha = alpha * (it === current ? 1 : 0.85);
@@ -44171,6 +44394,56 @@ void main() {
         if ((still += dt) > 0.15) pull *= Math.exp(-dt / fade);
       }
       // drains only once the finger has stopped
+    };
+  }
+  function makeWheel({ pixels = 260, speed = 0.35, onChange, onDone } = {}) {
+    let v5 = 0, target = 0, done2 = false;
+    return {
+      limit: 1,
+      get value() {
+        return v5;
+      },
+      get done() {
+        return done2;
+      },
+      get progress() {
+        return v5;
+      },
+      reset() {
+        v5 = target = 0;
+        done2 = false;
+        this.limit = 1;
+        onChange?.(0);
+      },
+      restore() {
+        v5 = target = 1;
+        done2 = true;
+        onChange?.(1);
+      },
+      move(dx, dy) {
+        if (!done2) target = Math.min(this.limit, target + Math.hypot(dx, dy) / pixels);
+      },
+      auto(dt) {
+        if (!done2) target = Math.min(this.limit, target + dt * speed);
+      },
+      finish() {
+        if (done2) return;
+        v5 = target = 1;
+        done2 = true;
+        onChange?.(1);
+        onDone?.();
+      },
+      update(dt) {
+        if (done2 || v5 >= target) return;
+        v5 = Math.min(target, v5 + speed * dt);
+        onChange?.(v5);
+        if (v5 >= 0.995) {
+          v5 = 1;
+          done2 = true;
+          onChange?.(1);
+          onDone?.();
+        }
+      }
     };
   }
 
@@ -46162,6 +46435,103 @@ void main(){
     };
   }
 
+  // src/entities/figureFx.js
+  function createHaunt(ctx2, figure, brain) {
+    const { player: player2, shake: shake2 } = ctx2;
+    let forcedOff = false, blink = 0, dying = false, dieT = 0, scare = null;
+    const eye = new Vector3();
+    function updateScare(dt) {
+      scare.t += dt;
+      const { x, z } = scare, o = figure.object.position;
+      if (scare.from === null) {
+        figure.object.updateMatrixWorld(true);
+        figure.eyes(eye, 0);
+        scare.from = Math.max(0.3, (eye.x - player2.pos.x) * x + (eye.z - player2.pos.z) * z);
+      }
+      const k = Math.min(1, scare.t / 0.5), d = scare.from + (0.17 - scare.from) * k ** 1.4;
+      scare.body.heading = Math.atan2(-x, -z);
+      scare.body.clock += dt;
+      figure.animate(dt, ctx2.time, scare.body, player2.pos.z);
+      figure.fade.value = 1;
+      figure.shadow.visible = false;
+      figure.object.updateMatrixWorld(true);
+      figure.eyes(eye, k).sub(o);
+      scare.body.x = o.x = player2.pos.x + x * d - eye.x;
+      scare.body.z = o.z = player2.pos.z + z * d - eye.z;
+      const turn = Math.atan2(-x, -z) - player2.yaw, ease = Math.min(1, dt * 16);
+      player2.yaw += Math.atan2(Math.sin(turn), Math.cos(turn)) * ease;
+      player2.eye += (eye.y + o.y - player2.eye) * k;
+      player2.height = player2.eye;
+      player2.pitch += (0 - player2.pitch) * ease;
+      if (!settings.reduceFlashing) shake2.add(dt * 1.5 * k);
+      if (scare.t >= 0.7) {
+        scare.done = true;
+        ctx2.death();
+      }
+    }
+    return {
+      get scaring() {
+        return !!scare;
+      },
+      blink() {
+        if (blink <= 0) blink = 0.45;
+      },
+      get blinkLeft() {
+        return blink;
+      },
+      // the flashlight flickers and dies when the figure is within 6 m (switched really off), and comes back once it is further than 9 m
+      flash(dt) {
+        const d = brain.active ? Math.hypot(brain.x - player2.pos.x, brain.z - player2.pos.z) : 99;
+        if (d < 6) dying = true;
+        else if (d > 9) dying = false;
+        const calm = settings.reduceFlashing, top = calm ? 2.5 : 1.6;
+        dieT = dying ? Math.min(top, dieT + dt) : Math.max(0, dieT - dt * 1.2);
+        let m = 1;
+        if (dieT > 0) m = calm ? 1 - dieT / top : dieT < 1.2 ? Math.sin(dieT * 55) > 0.1 ? 1 : 0.06 : 0;
+        if (blink > 0) {
+          blink = Math.max(0, blink - dt);
+          m *= calm ? 1 - 0.9 * Math.sin(Math.PI * (1 - blink / 0.45)) : Math.sin(blink * 70) > 0 ? 1 : 0.05;
+        }
+        player2.flashMul = m;
+        if (dying && dieT >= top) {
+          if (player2.flashOn) {
+            player2.flashOn = false;
+            forcedOff = true;
+          }
+        } else if (!dying && forcedOff) {
+          player2.flashOn = true;
+          forcedOff = false;
+        }
+      },
+      // call after brain.update: true while the jump scare owns the frame. The lunge always ends in a catch.
+      caught(dt) {
+        if (!scare && brain.state === "lunge") {
+          const dx = brain.x - player2.pos.x, dz = brain.z - player2.pos.z, d = Math.hypot(dx, dz) || 1;
+          scare = { t: 0, x: dx / d, z: dz / d, from: null, done: false, body: { x: brain.x, z: brain.z, heading: 0, state: "lunge", moving: true, clock: brain.clock } };
+          figure.object.visible = true;
+          ctx2.scare(true, 0.6);
+          return true;
+        }
+        if (scare && !scare.done) updateScare(dt);
+        return !!scare;
+      },
+      leave() {
+        player2.flashMul = 1;
+        if (forcedOff) {
+          player2.flashOn = true;
+          forcedOff = false;
+        }
+      },
+      reset() {
+        scare = null;
+        blink = dieT = 0;
+        dying = forcedOff = false;
+        player2.flashMul = 1;
+        figure.eyes(eye, 0);
+      }
+    };
+  }
+
   // src/world/sublevel1.js
   var END2 = -45;
   var H2 = 3.1;
@@ -46505,11 +46875,11 @@ void main(){
         pos: new Vector3(0, 1.2, END2 + 0.2),
         radius: 2.4,
         icon: "hand",
-        promptKey: "p_enter_sec",
+        promptKey: "p_enter_pump",
         enabled: () => brain.state === "gone",
         use() {
           ctx2.hands.play("press", 0.8);
-          ctx2.goto("security");
+          ctx2.goto("pump");
         }
       }
     ];
@@ -46536,13 +46906,14 @@ void main(){
     group.add(dust);
     const brain = makeBrain(), figure = createShadowFigure({ bulbZ: BULB_Z });
     group.add(figure.object, figure.shadow);
+    const haunt = createHaunt(ctx2, figure, brain);
     const glimpse = [createShadowFigure(), createShadowFigure()], GL_AT = [[0.4, -23], [-2.25, -29.8]], fake = { x: 0, z: 0, heading: 0, state: "listen", moving: false, clock: 0 };
     for (const g of glimpse) {
       g.object.visible = false;
       group.add(g.object);
     }
     const gs = [0, 0], gSeen = [0, 0], gAway = [0, 0];
-    let forcedOff = false, blink = 0, dying = false, dieT = 0, enteredAt = 0, titleUntil = 0;
+    let enteredAt = 0, titleUntil = 0;
     const thud = Patterns.thudDrag(BEAT);
     const palm = [0, 1, 2].map(() => {
       const m = new Mesh(new RingGeometry(0.92, 1, 40), new MeshBasicMaterial({ color: COLORS.amber, transparent: true, opacity: 0, depthWrite: false }));
@@ -46586,74 +46957,20 @@ void main(){
         g.shadow.visible = false;
         if (look2 > 0.85) gSeen[i] += dt;
         else gAway[i] += dt;
-        if (gSeen[i] > 2 && blink <= 0) blink = 0.45;
-        if (gSeen[i] > 2 && blink > 0 && blink < 0.25 || gAway[i] > 0.4 || look2 < 0.4) {
+        if (gSeen[i] > 2) haunt.blink();
+        if (gSeen[i] > 2 && haunt.blinkLeft > 0 && haunt.blinkLeft < 0.25 || gAway[i] > 0.4 || look2 < 0.4) {
           g.object.visible = false;
           gs[i] = 2;
         }
       });
     }
-    function updateFlash(dt) {
-      const d = brain.active ? Math.hypot(brain.x - player2.pos.x, brain.z - player2.pos.z) : 99;
-      if (d < 6) dying = true;
-      else if (d > 9) dying = false;
-      const calm = settings.reduceFlashing, top = calm ? 2.5 : 1.6;
-      dieT = dying ? Math.min(top, dieT + dt) : Math.max(0, dieT - dt * 1.2);
-      let m = 1;
-      if (dieT > 0) m = calm ? 1 - dieT / top : dieT < 1.2 ? Math.sin(dieT * 55) > 0.1 ? 1 : 0.06 : 0;
-      if (blink > 0) {
-        blink = Math.max(0, blink - dt);
-        m *= calm ? 1 - 0.9 * Math.sin(Math.PI * (1 - blink / 0.45)) : Math.sin(blink * 70) > 0 ? 1 : 0.05;
-      }
-      player2.flashMul = m;
-      if (dying && dieT >= top) {
-        if (player2.flashOn) {
-          player2.flashOn = false;
-          forcedOff = true;
-        }
-      } else if (!dying && forcedOff) {
-        player2.flashOn = true;
-        forcedOff = false;
-      }
-    }
-    const eye = new Vector3();
-    let scare = null;
-    function updateScare(dt) {
-      scare.t += dt;
-      const { x, z } = scare, o = figure.object.position;
-      if (scare.from === null) {
-        figure.object.updateMatrixWorld(true);
-        figure.eyes(eye, 0);
-        scare.from = Math.max(0.3, (eye.x - player2.pos.x) * x + (eye.z - player2.pos.z) * z);
-      }
-      const k = Math.min(1, scare.t / 0.5), d = scare.from + (0.17 - scare.from) * k ** 1.4;
-      scare.body.heading = Math.atan2(-x, -z);
-      scare.body.clock += dt;
-      figure.animate(dt, ctx2.time, scare.body, player2.pos.z);
-      figure.fade.value = 1;
-      figure.shadow.visible = false;
-      figure.object.updateMatrixWorld(true);
-      figure.eyes(eye, k).sub(o);
-      scare.body.x = o.x = player2.pos.x + x * d - eye.x;
-      scare.body.z = o.z = player2.pos.z + z * d - eye.z;
-      const turn = Math.atan2(-x, -z) - player2.yaw, ease = Math.min(1, dt * 16);
-      player2.yaw += Math.atan2(Math.sin(turn), Math.cos(turn)) * ease;
-      player2.eye += (eye.y + o.y - player2.eye) * k;
-      player2.height = player2.eye;
-      player2.pitch += (0 - player2.pitch) * ease;
-      if (!settings.reduceFlashing) shake2.add(dt * 1.5 * k);
-      if (scare.t >= 0.7) {
-        scare.done = true;
-        ctx2.death();
-      }
-    }
     function updateFigure(dt) {
-      if (scare) {
-        if (!scare.done) updateScare(dt);
+      if (haunt.scaring) {
+        haunt.caught(dt);
         return;
       }
       updateGlimpses(dt);
-      updateFlash(dt);
+      haunt.flash(dt);
       if (brain.state === "off" && player2.pos.z < -9.5 && ctx2.time - enteredAt > 5.5 && gs[0] !== 1 && gs[1] !== 1) {
         brain.start(4);
         ctx2.location(null);
@@ -46668,11 +46985,9 @@ void main(){
         ctx2.objective("obj_security");
         ctx2.checkpoint("afterFigure");
       }
-      if (brain.state === "lunge") {
-        const dx = brain.x - player2.pos.x, dz = brain.z - player2.pos.z, d = Math.hypot(dx, dz) || 1;
-        scare = { t: 0, x: dx / d, z: dz / d, from: null, done: false, body: { x: brain.x, z: brain.z, heading: 0, state: "lunge", moving: true, clock: brain.clock } };
-        ctx2.scare(true, 0.6);
+      if (haunt.caught(dt)) {
         for (const m of palm) m.visible = false;
+        return;
       }
       figure.object.visible = !["off", "wait", "gone"].includes(brain.state);
       if (figure.object.visible) {
@@ -46729,11 +47044,7 @@ void main(){
       },
       onLeave() {
         for (const m of palm) m.visible = false;
-        player2.flashMul = 1;
-        if (forcedOff) {
-          player2.flashOn = true;
-          forcedOff = false;
-        }
+        haunt.leave();
       },
       hideIcons: () => ["wait", "walk", "check", "listen", "sniff", "lunge"].includes(brain.state),
       // at: undefined = first time down the stairs, otherwise the checkpoint being loaded
@@ -46741,14 +47052,10 @@ void main(){
         const passed = at === "afterFigure";
         brain.reset();
         if (passed) brain.state = "gone";
-        scare = null;
-        figure.eyes(eye, 0);
+        haunt.reset();
         enteredAt = ctx2.time;
         titleUntil = at ? 0 : ctx2.time + 5.2;
         gs[0] = gs[1] = passed ? 2 : 0;
-        blink = dieT = 0;
-        dying = forcedOff = false;
-        player2.flashMul = 1;
         for (const g of glimpse) g.object.visible = false;
         figure.object.visible = false;
         beat = -1;
@@ -46816,6 +47123,594 @@ void main(){
         halo.material.opacity = 0.4 * k;
         cone.material.uniforms.uK.value = 0.09 * k;
         red.intensity = RED * (0.9 + 0.1 * Math.sin(ctx2.time * 1.3));
+      }
+    };
+    return area2;
+  }
+
+  // src/world/pumproom.js
+  var W = 9.2;
+  var EDGE = -24.2;
+  var END3 = -34;
+  var H3 = 5;
+  var DEEP = -2.2;
+  var PUMPS = [[-1, -7], [1, -14], [-1, -19.5]];
+  var SHALLOW = [0.12, 0.09, 0.06, 0.015];
+  var BASIN = [0.07, -0.6, -1.35, -2.5];
+  var SURGE = 8;
+  var CYCLE = 14;
+  var HIDES = [
+    { x0: -W, x1: -6.9, z0: -8.7, z1: -5.3, lean: [-6.6, 2.1] },
+    { x0: 6.9, x1: W, z0: -15.7, z1: -12.3, lean: [6.6, 2.1] },
+    { x0: -W, x1: -6.9, z0: -21.2, z1: -17.8, lean: [-6.6, 2.1] },
+    { x0: 7.05, x1: W, z0: -23.6, z1: -18.6, lean: [6.3, 1.6] }
+    // under the walkway
+  ];
+  function buildPumproom(ctx2) {
+    const { player: player2, ripples: ripples2, shake: shake2 } = ctx2;
+    const group = new Group(), colliders = [];
+    const Box = (x02, z02, x12, z12, y0 = 0, y1 = 6) => new Box3(new Vector3(x02, y0, z02), new Vector3(x12, y1, z12));
+    const box = (...a) => colliders.push(Box(...a));
+    let seed3 = 23;
+    const R4 = (a, b2) => a + (b2 - a) * ((seed3 = seed3 * 16807 % 2147483647) / 2147483647);
+    const concrete = surface("concrete", { color: 9870753 });
+    const trim = surface("concrete", { color: 6712947 });
+    const floor = surface("floor", { color: 5659995 });
+    const rust = surface("rust", { metalness: 0.45, color: 11046012 });
+    const metal = surface("metal", { metalness: 0.65, color: 10134700 });
+    const dark = surface("metal", { color: 1842978, roughness: 0.9 });
+    const green = surface("metal", { color: 5202520, metalness: 0.5, roughness: 0.6 });
+    const yellow = surface("metal", { color: 11044650, metalness: 0.35, roughness: 0.65 });
+    const red = surface("metal", { color: 9185824, metalness: 0.5, roughness: 0.5, vertexColors: false });
+    const cyl = (r0, r1, h, seg = 12) => new CylinderGeometry(r0, r1, h, seg);
+    const b = new Batch();
+    const part = (w, h, d, x, y, z, mat = concrete, o = {}) => b.add(rbox(w, h, d, 0.03), mat, x, y, z, o);
+    part(W * 2, 0.4, -EDGE, 0, -0.21, EDGE / 2, floor, { ao: 0 });
+    part(W * 2, 0.4, EDGE - END3, 0, DEEP - 0.2, (EDGE + END3) / 2, floor, { ao: 0, tint: 0.5 });
+    part(W * 2, -DEEP, 0.3, 0, DEEP / 2, EDGE + 0.15, trim, { ao: 0, tint: 0.6 });
+    part(W * 2 + 1, 0.3, -END3 + 1, 0, H3 + 0.15, END3 / 2, trim, { ao: 0, tint: 0.5 });
+    for (const s of [-1, 1]) part(0.6, H3 - DEEP, -END3 + 1, s * (W + 0.3), (H3 + DEEP) / 2, END3 / 2);
+    part(W * 2 + 1, H3, 0.6, 0, H3 / 2, 0.3, concrete, { tint: 0.7 });
+    for (const s of [-1, 1]) part(W - 0.85, H3 - DEEP, 0.6, s * (W + 0.85) / 2, (H3 + DEEP) / 2, END3 - 0.3);
+    part(1.7, H3 - 2.3, 0.6, 0, (H3 + 2.3) / 2, END3 - 0.3);
+    part(1.7, -DEEP, 0.6, 0, DEEP / 2, END3 - 0.3);
+    box(-W - 1, 0, W + 1, 1);
+    box(-W - 1, END3 - 1, W + 1, END3);
+    box(-W - 1, END3, -W, 0);
+    box(W, END3, W + 1, 0);
+    box(-W, END3, W, 0, H3, 6);
+    part(1.5, 2, 0.1, 0, 1, -0.04, rust);
+    for (let i = 0; i < 7; i++) part(1.7, 0.2, 0.32, 0, -0.1 - i * 0.19, END3 - 0.6 - i * 0.3, trim, { ao: 0, tint: 0.8 - i * 0.1 });
+    for (const s of [-1, 1]) part(0.2, 4.4, 2.6, s * 0.95, 0.4, END3 - 1.8, dark, { ao: 0, tint: 0.4 });
+    part(2.1, 0.2, 2.6, 0, 2.4, END3 - 1.8, dark, { ao: 0, tint: 0.3 });
+    const black = new Mesh(new PlaneGeometry(2.1, 4.4), new MeshBasicMaterial({ color: 0 }));
+    black.position.set(0, 0.4, END3 - 2.6);
+    group.add(black);
+    part(3.2, -DEEP, 2.4, 0, DEEP / 2, END3 + 1.2, trim, { ao: 0 });
+    for (let z = -4; z > END3; z -= 5) {
+      for (const s of [-1, 1]) part(0.3, H3, 0.6, s * (W - 0.12), H3 / 2, z, trim);
+      part(W * 2, 0.35, 0.5, 0, H3 - 0.17, z, trim, { ao: 0 });
+    }
+    part(W * 2, 0.02, 0.18, 0, 0.01, EDGE + 0.12, yellow, { ao: 0 });
+    for (const x of [-8, -6, -4, -2, 2, 4, 6, 8]) b.add(cyl(0.04, 0.04, 1, 8), yellow, x, 0.5, EDGE + 0.12);
+    for (const s of [-1, 1]) {
+      part(W - 1.2, 0.05, 0.05, s * (W + 1.2) / 2, 0.95, EDGE + 0.12, yellow, { ao: 0 });
+      for (const y of [-0.6, -1.35]) part(0.04, 0.07, EDGE - END3, s * (W - 0.02), y, (EDGE + END3) / 2, yellow, { ao: 0 });
+    }
+    box(-W, EDGE - 0.2, -1.2, EDGE + 0.2, 0, 0.6);
+    box(1.2, EDGE - 0.2, W, EDGE + 0.2, 0, 0.6);
+    box(-1.45, END3 + 2.4, -1.2, EDGE, 0, 0.6);
+    box(1.2, END3 + 2.4, 1.45, EDGE, 0, 0.6);
+    box(-W, END3, -1.45, END3 + 2.6, 0, 0.6);
+    box(1.45, END3, W, END3 + 2.6, 0, 0.6);
+    const gate = Box(-1.2, EDGE - 0.2, 1.2, EDGE + 0.2, 0, 0.6);
+    colliders.push(gate);
+    for (const [s, z] of PUMPS) {
+      const x = s * 5.6;
+      part(2.6, 1.55, 3, x, 0.775, z, green);
+      part(2.75, 0.18, 3.15, x, 1.66, z, metal, { ao: 0 });
+      b.add(cyl(0.62, 0.62, 2.2, 16), green, x, 2.2, z, { rx: Math.PI / 2, ao: 0 });
+      for (const dz of [-1.12, 1.12]) b.add(cyl(0.72, 0.72, 0.14, 16), rust, x, 2.2, z + dz, { rx: Math.PI / 2, ao: 0 });
+      for (let i = 0; i < 5; i++) part(0.04, 0.08, 2.2, s * 4.28, 0.5 + i * 0.22, z, dark, { ao: 0 });
+      box(Math.min(s * 4.3, s * 6.9), z - 1.5, Math.max(s * 4.3, s * 6.9), z + 1.5, 0, 1.75);
+      part(1.5, 0.05, 3.6, s * 3.55, 0.025, z, metal, { ao: 0, tint: 0.7 });
+      for (let i = 0; i < 9; i++) part(1.4, 0.02, 0.05, s * 3.55, 0.058, z - 1.6 + i * 0.4, dark, { ao: 0 });
+      b.add(cyl(0.09, 0.11, 1.25, 10), rust, s * 4.14, 0.625, z);
+      b.add(cyl(0.05, 0.05, 0.42, 8), metal, s * 3.93, 1.25, z, { rz: Math.PI / 2, ao: 0 });
+    }
+    part(2.3, 0.1, 5.4, 8.05, 1.9, -21.1, metal, { ao: 0, tint: 0.7 });
+    for (const z of [-18.6, -21.1, -23.6]) {
+      b.add(cyl(0.05, 0.05, 1.9, 8), rust, 6.98, 0.95, z);
+      b.add(cyl(0.035, 0.035, 0.95, 6), yellow, 6.98, 2.42, z);
+    }
+    part(0.05, 0.05, 5.2, 6.98, 2.88, -21.1, yellow, { ao: 0 });
+    part(0.7, 1, 1.9, 6.75, 0.5, -21.6, rust, { tint: 0.7 });
+    box(6.4, -22.55, 7.1, -20.65, 0, 1);
+    part(1.1, 0.06, 0.6, 2.6, 0.9, -0.75, rust, { ao: 0 });
+    for (const x of [2.12, 3.08]) part(0.06, 0.9, 0.5, x, 0.45, -0.75, dark);
+    box(2.05, -1.05, 3.15, -0.45, 0, 0.95);
+    for (let i = 0; i < 60; i++) {
+      const s = i % 2 ? 1 : -1;
+      b.add(jitter(new IcosahedronGeometry(R4(0.05, 0.15), 0), 0.04), trim, s * R4(8.5, 9.05), 0.03, R4(EDGE + 1, -1), { ry: R4(0, 3), ao: 0 });
+    }
+    b.build(group);
+    const pipeGeo = cyl(1, 1, 1, 10);
+    const pipes = [];
+    const pipe = (r, len2, x, y, z, rx = 0, rz = 0) => {
+      const m = new Mesh(pipeGeo, rust);
+      m.scale.set(r, len2, r);
+      m.position.set(x, y, z);
+      m.rotation.set(rx, 0, rz);
+      group.add(m);
+      pipes.push({ m, x, y });
+    };
+    for (const s of [-1, 1]) pipe(0.19, -EDGE, s * 7.6, 3.9, EDGE / 2, Math.PI / 2);
+    pipe(0.11, -EDGE, -1.1, 4.45, EDGE / 2, Math.PI / 2);
+    for (const [s, z] of PUMPS) {
+      pipe(0.16, 1.2, s * 5.6, 3.3, z);
+      pipe(0.16, 2, s * 6.6, 3.9, z, 0, Math.PI / 2);
+    }
+    for (const s of [-1, 1]) {
+      const low = glow(-EDGE, 0.9, 0, 0.75, false);
+      low.rotation.set(-Math.PI / 2, 0, Math.PI / 2);
+      low.position.set(s * (W - 0.1), 6e-3, EDGE / 2);
+      group.add(low);
+      const top = glow(-END3, 1.2, 0, 0.7, false);
+      top.rotation.y = -s * Math.PI / 2;
+      top.position.set(s * (W - 0.04), H3, END3 / 2);
+      group.add(top);
+    }
+    const span = END3 + 2.3 - EDGE;
+    const bridge = new Group();
+    bridge.position.set(0, 0, END3 + 2.3);
+    group.add(bridge);
+    const bb = new Batch(), len = -span;
+    bb.add(rbox(2.4, 0.12, len, 0.03), metal, 0, -0.06, len / 2, { ao: 0, tint: 0.75 });
+    for (let i = 0; i < 16; i++) bb.add(rbox(2.3, 0.03, 0.06, 0.01), dark, 0, 0.015, 0.3 + i * (len - 0.5) / 15, { ao: 0 });
+    for (const s of [-1, 1]) {
+      bb.add(rbox(0.06, 0.06, len, 0.015), yellow, s * 1.16, 0.95, len / 2, { ao: 0 });
+      for (let i = 0; i < 4; i++) bb.add(cyl(0.035, 0.035, 0.95, 6), yellow, s * 1.16, 0.47, 0.3 + i * (len - 0.6) / 3, { ao: 0 });
+    }
+    bb.build(bridge);
+    const grate = new Group();
+    grate.position.set(-4.4, DEEP + 0.02, -28.6);
+    group.add(grate);
+    const gb = new Batch();
+    for (let i = 0; i < 9; i++) gb.add(rbox(0.08, 0.06, 2.2, 0.015), rust, -1 + i * 0.25, 0.03, 0, { ao: 0 });
+    gb.build(grate);
+    const drainHole = new Mesh(new PlaneGeometry(2.3, 2.3), new MeshBasicMaterial({ color: 0 }));
+    drainHole.rotation.x = -Math.PI / 2;
+    drainHole.position.y = 5e-3;
+    grate.add(drainHole);
+    const wheelGeo = new Batch(), wheelRoot = new Group();
+    wheelGeo.add(new TorusGeometry(0.4, 0.04, 10, 32), red, 0, 0, 0, { ry: Math.PI / 2, ao: 0 });
+    for (let i = 0; i < 3; i++) wheelGeo.add(cyl(0.025, 0.025, 0.8, 8), red, 0, 0, 0, { rx: i * Math.PI / 3, ao: 0 });
+    wheelGeo.add(cyl(0.08, 0.08, 0.1, 12), metal, 0, 0, 0, { rz: Math.PI / 2, ao: 0 });
+    wheelGeo.build(wheelRoot);
+    const lampOff = new Color(8002066), lampOn = new Color(3735402);
+    const valves = PUMPS.map(([s, z]) => {
+      const mesh = wheelRoot.clone();
+      mesh.position.set(s * 3.72, 1.25, z);
+      group.add(mesh);
+      const light = new Mesh(new SphereGeometry(0.06, 10, 8), new MeshBasicMaterial({ color: lampOff, fog: false }));
+      light.position.set(s * 4.22, 1.95, z + 0.9);
+      group.add(light);
+      const spot = glow(1.4, 1.4, 16761466, 0.16);
+      spot.position.set(s * 4.2, 1.4, z);
+      spot.rotation.y = -s * Math.PI / 2;
+      group.add(spot);
+      return { s, z, mesh, light, pos: mesh.position };
+    });
+    const shallowMat = makeWater(0), basinMat = makeWater(0);
+    shallowMat.uniforms.uOpacity.value = 0.55;
+    basinMat.uniforms.uOpacity.value = 0.93;
+    const shallow = new Mesh(new PlaneGeometry(W * 2, -EDGE), shallowMat);
+    shallow.rotation.x = -Math.PI / 2;
+    shallow.position.set(0, SHALLOW[0], EDGE / 2);
+    group.add(shallow);
+    const basin = new Mesh(new PlaneGeometry(W * 2, EDGE - END3), basinMat);
+    basin.rotation.x = -Math.PI / 2;
+    basin.position.set(0, BASIN[0], (EDGE + END3) / 2);
+    group.add(basin);
+    for (const m of [shallowMat, basinMat]) {
+      m.uniforms.uLightPos.value[0].set(0, H3 - 0.8, -8);
+      m.uniforms.uLightCol.value[0].set(16761466);
+      m.uniforms.uLightPos.value[1].set(0, H3 - 0.8, -19);
+      m.uniforms.uLightCol.value[1].set(16761466);
+    }
+    const ring = (x, z, s) => (z > EDGE ? shallowMat : basinMat).userData.addDrop(x, z, s, ctx2.time);
+    group.add(new HemisphereLight(7177384, 1840914, 1.7));
+    const lamps = [-8, -19].map((z) => {
+      const l = new PointLight(16761466, 16, 17, 1.5);
+      l.position.set(0, H3 - 0.8, z);
+      const bulb = new Mesh(new SphereGeometry(0.09, 10, 8), new MeshBasicMaterial({ color: 16768170, fog: false }));
+      bulb.position.copy(l.position);
+      const halo = glow(2.2, 2.2, 16761466, 0.32);
+      halo.position.copy(l.position);
+      const cone = lightCone(3.8, 2.6, 16761466, 0.07);
+      cone.rotation.x = -Math.PI / 2;
+      cone.position.copy(l.position);
+      group.add(l, bulb, halo, cone);
+      return l;
+    });
+    const exitLight = new PointLight(16722464, 2.5, 10, 1.6);
+    exitLight.position.set(0, 2.9, END3 + 0.7);
+    const exitGlass = new Mesh(rbox(0.3, 0.14, 0.12, 0.04), new MeshBasicMaterial({ color: 16726570, fog: false }));
+    exitGlass.position.set(0, 2.65, END3 + 0.15);
+    group.add(exitLight, exitGlass);
+    chalkArrow(group, -W + 0.02, 1.5, -2.5, Math.PI / 2);
+    lamp(group, -1.9, 0.12, -1.6);
+    const memoArt = card(384, 512, (g) => {
+      g.fillStyle = "#4c5358";
+      g.fillRect(0, 0, 384, 512);
+      g.fillStyle = "#d6cfb6";
+      g.fillRect(22, 44, 340, 450);
+      g.fillStyle = "#7d848a";
+      g.fillRect(132, 14, 120, 48);
+      g.textAlign = "center";
+      g.fillStyle = "#17130f";
+      g.font = "700 30px " + FONT;
+      g.fillText(t("pumpmemo_title"), 192, 108, 300);
+      g.fillRect(48, 124, 288, 3);
+      g.font = "400 27px " + FONT;
+      let y = 176;
+      for (const line of t("pumpmemo_body").split("\n")) y = wrap(g, line, 192, y, 318, 42) + 16;
+      g.fillStyle = "rgba(90,60,20,.18)";
+      g.beginPath();
+      g.arc(290, 430, 58, 0, 7);
+      g.fill();
+    });
+    const paper = (art, w, h) => new Mesh(new PlaneGeometry(w, h), new MeshBasicMaterial({ map: art.tex, color: 10132122, side: DoubleSide }));
+    const memo = paper(memoArt, 0.24, 0.32);
+    memo.rotation.set(-Math.PI / 2, 0, 0.2);
+    memo.position.set(2.55, 0.94, -0.75);
+    group.add(memo);
+    const makeHat = () => {
+      const g = new Group();
+      const shell = surface("rust", { color: 13212462, vertexColors: false, roughness: 0.5, side: DoubleSide });
+      g.add(new Mesh(new SphereGeometry(0.13, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), shell));
+      const brim = new Mesh(cyl(0.165, 0.165, 0.012, 28), shell);
+      g.add(brim);
+      const ridge = new Mesh(new TorusGeometry(0.132, 0.014, 6, 24, Math.PI), shell);
+      ridge.rotation.y = Math.PI / 2;
+      g.add(ridge);
+      return g;
+    };
+    const hat = makeHat();
+    group.add(hat);
+    const has = (id) => ctx2.inventory.has(id);
+    const look = (id, obj, make2, thought) => () => {
+      obj.visible = false;
+      ctx2.found.add(id);
+      ctx2.inspect.open(make2(), {
+        titleKey: "item_" + id,
+        details: [{ normal: new Vector3(0, 0, 1), captionKey: thought }],
+        onKeep() {
+          ctx2.inventory.add(id);
+        },
+        onBack() {
+          obj.visible = true;
+        }
+      });
+    };
+    const brain = makeHallBrain(), figure = createShadowFigure();
+    figure.object.visible = false;
+    group.add(figure.object);
+    const haunt = createHaunt(ctx2, figure, brain);
+    let stage, kicked, clock, surging, down, creak, pulse, beat, status, told, deepTold;
+    const hide = () => player2.crouching ? HIDES.find((h) => player2.pos.x > h.x0 && player2.pos.x < h.x1 && player2.pos.z > h.z0 && player2.pos.z < h.z1) : null;
+    function valveDone() {
+      stage++;
+      ctx2.hands.kick();
+      shake2.add(0.5);
+      clock = 0;
+      if (stage === 1) {
+        brain.start(6);
+        ctx2.tutorial("warn_pump_figure", 7, true);
+      } else if (stage === 3) {
+        brain.drain();
+        surging = false;
+        ctx2.tutorial(null);
+        ctx2.objective("obj_pump_stairs");
+        ctx2.checkpoint("pump_done");
+      }
+    }
+    const onTurn = (i) => (v5) => {
+      valves[i].mesh.rotation.x = v5 * Math.PI * 6;
+    };
+    const wheels = [
+      makeWheel({ pixels: 260, onChange: onTurn(0), onDone: valveDone }),
+      makeWheel({ pixels: 260, onChange: onTurn(1), onDone: valveDone }),
+      makeWheel({ pixels: 260, onChange: onTurn(2), onDone: valveDone })
+    ];
+    const stuck = () => !kicked && !wheels[1].done && wheels[1].value >= wheels[1].limit - 0.01;
+    const valveItems = valves.map((v5, i) => ({
+      pos: v5.pos,
+      radius: 2.3,
+      icon: "drag",
+      drag: wheels[i],
+      promptKey: "p_valve",
+      holdKey: "p_valve_hold",
+      enabled: () => !wheels[i].done && !(i === 1 && stuck()) && !haunt.scaring
+    }));
+    const interactables = [
+      ...valveItems,
+      {
+        pos: valves[1].pos,
+        radius: 2.3,
+        icon: "hand",
+        promptKey: "p_kick",
+        enabled: stuck,
+        use() {
+          kicked = true;
+          wheels[1].limit = 1;
+          ctx2.hands.kick();
+          shake2.add(0.55);
+          ctx2.vibes.emit({ pos: valves[1].pos.clone(), strength: 7, source: "valve" });
+          ripples2.emit({ pos: valves[1].pos, color: COLORS.silver, strength: 1 });
+        }
+      },
+      {
+        pos: memo.position,
+        radius: 2.4,
+        icon: "eye",
+        promptKey: "p_pumpmemo",
+        enabled: () => !has("pumpmemo"),
+        use: look("pumpmemo", memo, () => {
+          memoArt.paint();
+          return paper(memoArt, 0.24, 0.32);
+        }, "pumpmemo_thought")
+      },
+      {
+        pos: hat.position,
+        radius: 2.4,
+        icon: "eye",
+        promptKey: "p_hardhat",
+        enabled: () => !has("hardhat"),
+        use: look("hardhat", hat, makeHat, "hardhat_thought")
+      },
+      // shortcut: straight to the Security Wing, until the dormitory (step 11) and the work room (step 12) sit in between
+      {
+        pos: new Vector3(0, 1.2, END3 + 0.4),
+        radius: 2.8,
+        icon: "hand",
+        promptKey: "p_pumpstairs",
+        enabled: () => down >= 1,
+        use() {
+          ctx2.hands.play("press", 0.8);
+          ctx2.goto("security");
+        }
+      }
+    ];
+    for (const h of HIDES) {
+      interactables.push({ marker: true, icon: "foot", pos: new Vector3((h.x0 + h.x1) / 2, 0.4, (h.z0 + h.z1) / 2), radius: 7, enabled: () => brain.active && !hide() });
+    }
+    const canGeo = cyl(0.04, 0.04, 0.12, 14), canMat = surface("rust", { vertexColors: false, color: 11575440, metalness: 0.6 });
+    for (const [x, z] of [[-2.6, -1.6], [-2.2, -2], [-7.6, -6], [-7.9, -8], [7.7, -12.9], [8.1, -15], [-7.7, -18.5], [-8, -20.4], [7.7, -19.2], [8.2, -23]])
+      interactables.push(ctx2.thrower.rock(group, x, z, { y: 0.06, geo: canGeo, mat: canMat, promptKey: "p_pick_can" }));
+    const soft = softDotTexture();
+    const drops = new Particles(group, 40, { color: 12374240, size: 0.05, map: soft, gravity: -9.8, opacity: 0.9 });
+    const drips = [[-7.6, 3.7, -4], [7.6, 3.7, -9], [-1.1, 4.3, -13], [7.6, 3.7, -18], [-7.6, 3.7, -23]].map(([x, y, z]) => ({ x, y, z, every: R4(1.8, 4), left: R4(0.3, 3), falling: -1 }));
+    const n = 320, dustPos = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) dustPos.set([R4(-W, W), R4(0.1, H3), R4(END3, 0)], i * 3);
+    const dustGeo = new BufferGeometry();
+    dustGeo.setAttribute("position", new BufferAttribute(dustPos, 3));
+    group.add(new Points(dustGeo, new PointsMaterial({ map: soft, size: 0.025, opacity: 0.4, color: 10466508, transparent: true, depthWrite: false })));
+    const thud = Patterns.thudDrag(BEAT);
+    const leanOut = new Vector3();
+    let paintedFor = "";
+    function repaint() {
+      if (paintedFor !== settings.lang) {
+        paintedFor = settings.lang;
+        memoArt.paint();
+      }
+    }
+    function setStatus(key) {
+      if (key !== status) {
+        status = key;
+        ctx2.status(key);
+      }
+    }
+    function updatePumps(dt) {
+      const was = surging;
+      surging = stage > 0 && stage < 3 && clock % CYCLE < SURGE;
+      clock += dt;
+      brain.masked = surging;
+      if (surging && !was) {
+        const [s, z] = PUMPS[wheels.findLastIndex((w) => w.done)] ?? PUMPS[0];
+        if (clock > 7) ctx2.vibes.emit({ pos: new Vector3(s * 4.2, 1, z), strength: 9, source: "pump" });
+      }
+      if (surging && brain.active && !told.mask) {
+        told.mask = true;
+        ctx2.tutorial("tut_mask", 0, false, () => !surging);
+      }
+      pulse -= dt;
+      if (surging && pulse <= 0) {
+        pulse = 0.75;
+        wheels.forEach((w, i) => {
+          if (!w.done) return;
+          const [s, z] = PUMPS[i];
+          ripples2.emit({ pos: new Vector3(s * 5.6, 1.5, z), color: COLORS.silver, strength: 1, range: 30, life: 1.3 });
+          ring(s * 3.6, z, 2.6);
+        });
+        shake2.add(0.1);
+      }
+      const amp = surging ? 0.018 : 0;
+      for (const p of pipes) {
+        p.m.position.x = p.x + amp * Math.sin(ctx2.time * 41 + p.y);
+        p.m.position.y = p.y + amp * Math.sin(ctx2.time * 53 + p.x);
+      }
+      setStatus(surging ? "bct_masked" : brain.active ? "bct_warning" : "bct_listening");
+    }
+    function updateValves(dt) {
+      valves.forEach((v5, i2) => v5.light.material.color.copy(wheels[i2].done ? lampOn : lampOff));
+      const it = ctx2.interact.current, i = valveItems.indexOf(it);
+      creak -= dt;
+      if (i >= 0 && wheels[i].value !== (it.last ?? 0)) {
+        if (creak <= 0 && wheels[i].value > (it.last ?? 0)) {
+          creak = 1.3;
+          ripples2.emit({ pos: v32.copy(valves[i].pos), color: COLORS.silver, strength: 0.6, life: 1 });
+          ctx2.vibes.emit({ pos: valves[i].pos.clone(), strength: 6, source: "valve" });
+        }
+        it.last = wheels[i].value;
+      }
+      if (stuck() && !told.kick) {
+        told.kick = true;
+        ctx2.tutorial("tut_kick", 0, false, () => kicked);
+      }
+    }
+    const v32 = new Vector3();
+    function updateFigure(dt) {
+      if (haunt.scaring) {
+        haunt.caught(dt);
+        return;
+      }
+      haunt.flash(dt);
+      const event = brain.update(dt, player2.pos, !!hide());
+      if (event === "gone") {
+        ctx2.tutorial(null);
+      }
+      if (haunt.caught(dt)) return;
+      figure.object.visible = !["off", "wait", "gone"].includes(brain.state);
+      if (!figure.object.visible) return;
+      figure.animate(dt, ctx2.time, brain);
+      figure.fade.value = 1 - brain.sink;
+      figure.object.position.y = -2.3 * brain.sink;
+      ctx2.enemyAt(figure.object.position);
+      const now = Math.floor(brain.clock / BEAT);
+      if (brain.moving && now !== beat) {
+        beat = now;
+        shake2.add(0.4 * Math.max(0, 1 - Math.hypot(brain.x - player2.pos.x, brain.z - player2.pos.z) / 18));
+        ring(brain.x, brain.z, 2);
+      }
+    }
+    const area2 = {
+      group,
+      colliders,
+      interactables,
+      envIntensity: 0.25,
+      brain,
+      wheels,
+      fog: new FogExp2(ACT1.fog, 0.048),
+      get stage() {
+        return stage;
+      },
+      get surging() {
+        return surging;
+      },
+      splash(p) {
+        if (stage >= 3) return false;
+        ring(p.x, p.z, 2.5);
+        return true;
+      },
+      throwFrom() {
+        const h = hide();
+        return h ? leanOut.set(h.lean[0], h.lean[1], Math.max(h.z0 + 0.4, Math.min(h.z1 - 0.4, player2.pos.z))) : null;
+      },
+      hint() {
+        if (down >= 1) return ["stairs", "hint_pumpstairs"];
+        if (stage >= 3 || brain.active) return null;
+        if (stuck()) return ["kick", "hint_kick"];
+        const next = valveItems.find((it) => !it.drag.done);
+        return next && ["valve" + stage + next.drag.progress, player2.pos.distanceTo(next.pos) < 2.6 ? ["hint_valves", ctx2.interact.key(next)] : "hint_valves"];
+      },
+      setQuality(high) {
+        dustGeo.setDrawRange(0, high ? n : 90);
+        repaint();
+      },
+      onLeave() {
+        haunt.leave();
+      },
+      onEnter(at) {
+        const done2 = at === "pump_done";
+        haunt.reset();
+        brain.reset();
+        if (done2) brain.drain();
+        for (const w of wheels) {
+          w.reset();
+          if (done2) w.restore();
+        }
+        for (const it of valveItems) it.last = done2 ? 1 : 0;
+        wheels[1].limit = done2 ? 1 : 0.34;
+        stage = done2 ? 3 : 0;
+        kicked = done2;
+        clock = 0;
+        surging = false;
+        creak = pulse = 0;
+        beat = -1;
+        status = null;
+        told = { mask: done2, kick: done2, throw: done2 };
+        deepTold = -99;
+        down = done2 ? 1 : 0;
+        shallow.position.y = SHALLOW[stage];
+        basin.position.y = BASIN[stage];
+        bridge.rotation.x = done2 ? 0 : -Math.PI / 2;
+        if (done2) gate.makeEmpty();
+        else gate.set(new Vector3(-1.2, 0, EDGE - 0.2), new Vector3(1.2, 0.6, EDGE + 0.2));
+        figure.object.visible = false;
+        memo.visible = !has("pumpmemo");
+        hat.visible = !has("hardhat");
+        drops.clear();
+        repaint();
+        if (done2) player2.set(0, -21.5, 0);
+        else player2.set(0, -1.3, 0);
+        player2.inWater = !done2;
+        player2.onStep = (p) => {
+          if (stage < 3) ring(p.pos.x, p.pos.z, 1.2);
+        };
+        ctx2.vibes.subscribe((e) => {
+          if (brain.hear(e, player2.pos) && e.source === "valve" && brain.state === "check") ctx2.tutorial("warn_heard", 5, true);
+        });
+        ripples2.addEmitter({ getPos: () => brain, color: COLORS.amber, strength: 1, range: 30, active: () => brain.active, pattern: () => brain.moving ? thud(brain.clock) : 0 });
+        setStatus("bct_listening");
+        ctx2.objective(done2 ? "obj_pump_stairs" : "obj_valves");
+        if (!at) {
+          ctx2.location("loc_pump", 4);
+          ctx2.checkpoint("pump");
+        }
+      },
+      update(dt) {
+        if (ctx2.thrower.carried && !told.throw && brain.active) {
+          told.throw = true;
+          ctx2.tutorial("tut_throw", 9);
+        }
+        updatePumps(dt);
+        updateValves(dt);
+        updateFigure(dt);
+        player2.inWater = stage < 3;
+        ctx2.compass.set(v32.set(0, 0, END3), stage >= 3 ? 3 : 1);
+        if (stage < 3 && player2.pos.z < EDGE + 1.3 && ctx2.time - deepTold > 15) {
+          deepTold = ctx2.time;
+          ctx2.tutorial("tut_deep");
+        }
+        const ease = Math.min(1, dt * 0.7);
+        shallow.position.y += (SHALLOW[stage] - shallow.position.y) * ease;
+        basin.position.y += (BASIN[stage] - basin.position.y) * ease;
+        if (stage >= 3 && down < 1 && basin.position.y < -1.7) {
+          down = Math.min(1, down + dt / 3);
+          bridge.rotation.x = -Math.PI / 2 * (1 - down * down * (3 - 2 * down));
+          if (down >= 1) {
+            gate.makeEmpty();
+            shake2.add(0.6);
+          }
+        }
+        hat.position.set(7.9 + Math.sin(ctx2.time * 0.4) * 0.15, shallow.position.y + 0.01, -10.2);
+        hat.rotation.set(0.25, ctx2.time * 0.1, 0.12);
+        for (const d of drips) {
+          if (d.falling < 0) {
+            if ((d.left -= dt) > 0) continue;
+            d.left = d.every;
+            d.falling = Math.sqrt(2 * d.y / 9.8);
+            drops.spawn(d.x, d.y, d.z, 0, 0, 0, d.falling);
+          } else if ((d.falling -= dt) < 0) {
+            if (stage < 3) ring(d.x, d.z, 0.9);
+            ripples2.emit({ pos: new Vector3(d.x, 0, d.z), color: COLORS.silver, strength: 0.3, range: 9, life: 0.8 });
+          }
+        }
+        drops.update(dt);
+        const k = settings.reduceFlashing ? 0.88 + 0.12 * Math.sin(ctx2.time * 1.6) : Math.sin(ctx2.time * 11) + Math.sin(ctx2.time * 29) > 1.4 ? 0.35 : 1;
+        lamps[0].intensity = 16 * k;
+        lamps[1].intensity = 16 * (surging ? 0.6 + 0.4 * k : k);
       }
     };
     return area2;
@@ -47074,7 +47969,7 @@ void main(){
   };
 
   // src/entities/wailerBrain.js
-  var W = {
+  var W2 = {
     speed: 1.1,
     // m/s, straight through furniture
     first: 2.5,
@@ -47163,7 +48058,7 @@ void main(){
       start(grace = 0, arriving = false) {
         b.reset();
         b.state = "walk";
-        b.timer = grace + W.first;
+        b.timer = grace + W2.first;
         b.grace = grace;
         b.arriving = arriving;
       },
@@ -47173,15 +48068,15 @@ void main(){
       },
       // it stands and screams at the spot; the blast cycle keeps running. True if it noticed.
       distract(pos) {
-        if (!b.active || Math.hypot(pos.x - b.x, pos.z - b.z) > W.hear) return false;
+        if (!b.active || Math.hypot(pos.x - b.x, pos.z - b.z) > W2.hear) return false;
         b.lure = { x: pos.x, z: pos.z };
-        b.lureT = W.distract;
+        b.lureT = W2.distract;
         return true;
       },
       // Can the blast reach her? y = head height. Half of her head in view is not enough: cover is generous.
       sees(p) {
         const dx = p.x - b.x, dz = p.z - b.z, d = Math.hypot(dx, dz);
-        if (d > W.range) return false;
+        if (d > W2.range) return false;
         if (b.lureT > 0 && dx * Math.sin(b.heading) + dz * Math.cos(b.heading) < 0) return false;
         const from = { x: b.x, y: CHEST, z: b.z }, sx = (d ? -dz / d : 1) * 0.2, sz = (d ? dx / d : 0) * 0.2;
         return [-1, 1].every((k) => !blocked(from, { x: p.x + sx * k, y: p.y, z: p.z + sz * k }));
@@ -47199,36 +48094,36 @@ void main(){
         if (d > 0.05) b.heading = Math.atan2(dx, dz);
         const waiting = b.clock < b.grace;
         if (b.state === "walk" && !waiting && !b.lureT && d > 0.05) {
-          const k = Math.min(1, W.speed * dt / d);
+          const k = Math.min(1, W2.speed * dt / d);
           b.x += dx * k;
           b.z += dz * k;
           b.moving = true;
         }
-        if (b.z < 7.6 && Math.hypot(player2.x - b.x, player2.z - b.z) < W.touch) {
+        if (b.z < 7.6 && Math.hypot(player2.x - b.x, player2.z - b.z) < W2.touch) {
           b.state = "stopped";
           return "caught";
         }
-        if (b.arriving && b.z <= W.screamAt) {
+        if (b.arriving && b.z <= W2.screamAt) {
           b.arriving = false;
           b.state = "scream";
-          b.screamT = W.scream;
+          b.screamT = W2.scream;
           return "scream";
         }
         if (b.state === "scream" || b.timer > 0) return;
         if (b.state === "walk") {
           b.state = "telegraph";
-          b.timer = W.telegraph;
+          b.timer = W2.telegraph;
           return "telegraph";
         }
         if (b.state === "telegraph") {
           b.state = "recharge";
-          b.timer = W.recharge;
+          b.timer = W2.recharge;
           b.blasts++;
           b.hit = b.sees(player2);
           return "blast";
         }
         b.state = "walk";
-        b.timer = W.walk;
+        b.timer = W2.walk;
       }
     };
     b.reset();
@@ -47412,7 +48307,7 @@ void main(){
         const a = model.play(want, 0.2), once = want !== "walk" && want !== "idle";
         a.setLoop(once ? LoopOnce : LoopRepeat);
         a.clampWhenFinished = once;
-        a.timeScale = want === "telegraph" ? a.getClip().duration / W.telegraph : want === "lunge" ? a.getClip().duration / W.lunge : lunging ? 2.5 : 1;
+        a.timeScale = want === "telegraph" ? a.getClip().duration / W2.telegraph : want === "lunge" ? a.getClip().duration / W2.lunge : lunging ? 2.5 : 1;
       }
       model.update(dt);
     }
@@ -47463,7 +48358,7 @@ void main(){
 
   // src/world/chase.js
   var ARRIVE = 3;
-  var H3 = 3.6;
+  var H4 = 3.6;
   var rnd = (a, b) => a + (b - a) * Math.random();
   var v4 = new Vector3();
   var MIRRORS = [[-2.8, -0.14], [2.8, 0.14]];
@@ -47651,7 +48546,7 @@ void main(){
       onEscape();
     }
     function updateHunt(dt) {
-      const e = brain.update(ctx2.keypad.isOpen ? dt * W.atKeypad : dt, { x: player2.pos.x, y: player2.eye, z: player2.pos.z });
+      const e = brain.update(ctx2.keypad.isOpen ? dt * W2.atKeypad : dt, { x: player2.pos.x, y: player2.eye, z: player2.pos.z });
       if (e === "caught") dieIn = 0.01;
       if (e === "telegraph") {
         ctx2.status("bct_warning");
@@ -47669,7 +48564,7 @@ void main(){
           ripIn = 0.3;
           scream(1.4);
         }
-        for (let i = 0; i < 5; i++) snow.spawn(brain.x + rnd(-3, 3), H3 - 0.1, brain.z + rnd(-5, 1), rnd(-0.2, 0.2), -rnd(0.4, 1.2), rnd(-0.2, 0.2), 4);
+        for (let i = 0; i < 5; i++) snow.spawn(brain.x + rnd(-3, 3), H4 - 0.1, brain.z + rnd(-5, 1), rnd(-0.2, 0.2), -rnd(0.4, 1.2), rnd(-0.2, 0.2), 4);
       }
       const d = Math.hypot(brain.x - player2.pos.x, brain.z - player2.pos.z);
       if (brain.state === "telegraph") {
@@ -47693,7 +48588,7 @@ void main(){
       else fx2.haze.set(0, 0, 0);
       wailer.animate(dt, ctx2.time, brain);
       if (wailer.object.visible) ctx2.enemyAt(wailer.object.position);
-      lamp2.material.color.set(brain.blasts >= W.jamBlasts ? 3735402 : COLORS.crimson);
+      lamp2.material.color.set(brain.blasts >= W2.jamBlasts ? 3735402 : COLORS.crimson);
     }
     const fall = (dt) => {
       for (const h of homes) {
@@ -47737,7 +48632,7 @@ void main(){
         taught = true;
         player2.set(RESPAWN.x, RESPAWN.z, Math.PI);
         dark = 1;
-        hunt(W.grace);
+        hunt(W2.grace);
       },
       // wide cone and long reach: nothing to aim at precisely
       keypadItem: {
@@ -47747,7 +48642,7 @@ void main(){
         promptKey: "p_keypad",
         pos: new Vector3(2.05, 1.35, -7.85),
         enabled: () => state2 === "hunt",
-        use: () => ctx2.keypad.open({ locked: () => brain.blasts < W.jamBlasts, dead: () => !!dieIn || state2 !== "hunt", warn: () => brain.state === "telegraph", onRight: escape })
+        use: () => ctx2.keypad.open({ locked: () => brain.blasts < W2.jamBlasts, dead: () => !!dieIn || state2 !== "hunt", warn: () => brain.state === "telegraph", onRight: escape })
       },
       skip() {
         if (state2 !== "idle" && state2 !== "escaped" && state2 !== "dead") escape();
@@ -47805,7 +48700,7 @@ void main(){
         pane.material.opacity = 0.09 + 0.1 * rattle;
         if (coming && (snowIn -= dt) <= 0) {
           snowIn = 0.05;
-          for (let i = 0; i < (state2 === "arrive" ? 8 : 2); i++) snow.spawn(player2.pos.x + rnd(-5, 5), H3 - 0.3, player2.pos.z + rnd(-5, 5), rnd(-0.1, 0.1), -rnd(0.1, 0.5), rnd(-0.1, 0.1), 5);
+          for (let i = 0; i < (state2 === "arrive" ? 8 : 2); i++) snow.spawn(player2.pos.x + rnd(-5, 5), H4 - 0.3, player2.pos.z + rnd(-5, 5), rnd(-0.1, 0.1), -rnd(0.1, 0.5), rnd(-0.1, 0.1), 5);
         }
         if (waveT >= 0) {
           waveT += dt;
@@ -47875,7 +48770,7 @@ void main(){
   var TURN = BOOM + 3;
   var LOOK = TURN + 2.4;
   var FADE = LOOK + 4.5;
-  var END3 = FADE + 1.3;
+  var END4 = FADE + 1.3;
   function buildExit(ctx2) {
     const { player: player2, ripples: ripples2, shake: shake2, fx: fx2 } = ctx2;
     const group = new Group();
@@ -48039,7 +48934,7 @@ void main(){
           stage = 4;
           document.getElementById("fade").style.opacity = 1;
         }
-        if (clock >= END3) {
+        if (clock >= END4) {
           ended = true;
           ctx2.end();
         }
@@ -48405,7 +49300,7 @@ void main(){
   }
 
   // src/world/security.js
-  var H4 = 3.6;
+  var H5 = 3.6;
   var TAPE = 27;
   var FLARE = 23;
   var STROBE = 3;
@@ -48438,29 +49333,29 @@ void main(){
     const b = new Batch();
     const slab = (x, y, z, w, h, d, mat = concrete, opts) => b.add(rbox(w, h, d, 0.03), mat, x, y, z, opts);
     slab(0, -0.15, 0, 18.8, 0.3, 16.8, floor, { ao: 0 });
-    slab(0, H4 + 0.15, 0, 18.8, 0.3, 16.8, trim, { ao: 0, tint: 0.5 });
-    slab(0, H4 / 2, 8.2, 18.8, H4, 0.4);
-    slab(-9.2, H4 / 2, 0, 0.4, H4, 16);
-    slab(9.2, H4 / 2, -6.25, 0.4, H4, 3.5);
-    slab(9.2, H4 / 2, 4.75, 0.4, H4, 6.5);
+    slab(0, H5 + 0.15, 0, 18.8, 0.3, 16.8, trim, { ao: 0, tint: 0.5 });
+    slab(0, H5 / 2, 8.2, 18.8, H5, 0.4);
+    slab(-9.2, H5 / 2, 0, 0.4, H5, 16);
+    slab(9.2, H5 / 2, -6.25, 0.4, H5, 3.5);
+    slab(9.2, H5 / 2, 4.75, 0.4, H5, 6.5);
     slab(9.2, 0.5, -1.5, 0.4, 1, 6);
     slab(9.2, 3.1, -1.5, 0.4, 1, 6);
     for (const y of [1, 2.6]) slab(8.96, y, -1.5, 0.14, 0.1, 6.2, dark, { ao: 0 });
     for (const z of [-4.5, -2.5, -0.5, 1.5]) slab(8.96, 1.8, z, 0.14, 1.6, 0.1, dark, { ao: 0 });
-    for (const s of [-1, 1]) slab(s * 5.375, H4 / 2, -8.2, 8.05, H4, 0.4);
+    for (const s of [-1, 1]) slab(s * 5.375, H5 / 2, -8.2, 8.05, H5, 0.4);
     slab(0, 3.15, -8.2, 2.7, 0.9, 0.4);
     box(-10, -9, 10, -8);
     box(-10, 8, 10, 9);
     box(-10, -9, -9, 9);
     box(9, -9, 10, 9);
     for (const x of [-4.2, 4.2]) for (const z of [-3.6, 2.6]) {
-      slab(x, H4 / 2, z, 0.85, H4, 0.85);
+      slab(x, H5 / 2, z, 0.85, H5, 0.85);
       slab(x, 0.1, z, 1, 0.2, 1, trim);
-      slab(x, H4 - 0.1, z, 1, 0.2, 1, trim, { ao: 0 });
+      slab(x, H5 - 0.1, z, 1, 0.2, 1, trim, { ao: 0 });
       for (const y of [1.2, 2.4]) slab(x, y, z, 0.87, 0.03, 0.87, dark, { ao: 0 });
     }
-    for (let z = -6; z <= 6; z += 4) slab(0, H4 - 0.12, z, 18, 0.24, 0.35, trim, { ao: 0 });
-    for (const x of [-8.6, 8.6]) b.add(cyl(0.09, 0.09, 15.8), rust, x, H4 - 0.45, 0, { rx: Math.PI / 2, ao: 0 });
+    for (let z = -6; z <= 6; z += 4) slab(0, H5 - 0.12, z, 18, 0.24, 0.35, trim, { ao: 0 });
+    for (const x of [-8.6, 8.6]) b.add(cyl(0.09, 0.09, 15.8), rust, x, H5 - 0.45, 0, { rx: Math.PI / 2, ao: 0 });
     for (const s of [-1, 1]) slab(s * 8.97, 0.15, 0, 0.08, 0.3, 16, dark, { ao: 0 });
     for (const [x02, z02, x12, z12, y1] of FURNITURE) box(x02, z02, x12, z12, y1);
     slab(0, 1.05, 7.97, 1.3, 2.1, 0.12, metal, { tint: 0.75 });
@@ -48777,7 +49672,7 @@ void main(){
       ["wrapper", wrapper, () => paper(wrapArt, 0.16, 0.08), "wrapper_thought", [wrapArt]],
       ["printout", printout, () => paper(printArt, 0.36, 0.27), "print_thought", [printArt]]
     ];
-    mesh(new BoxGeometry(5, H4, 8), new MeshBasicMaterial({ color: 65794, side: BackSide, fog: false }), 11.9, H4 / 2, -1.5);
+    mesh(new BoxGeometry(5, H5, 8), new MeshBasicMaterial({ color: 65794, side: BackSide, fog: false }), 11.9, H5 / 2, -1.5);
     const brass = new MeshStandardMaterial({ color: 3812372, metalness: 0.7, roughness: 0.6, emissive: 657154, side: DoubleSide });
     const horn = mesh(new LatheGeometry([[0.12, 0], [0.16, 0.7], [0.28, 1.3], [0.55, 1.8], [1, 2.15], [1.45, 2.3]].map(([x, y]) => new Vector2(x, y)), 40), brass, 12.6, 1.75, -1.5);
     horn.rotation.z = Math.PI / 2;
@@ -48792,17 +49687,17 @@ void main(){
     const red = new PointLight(16722464, 3.5, 8, 1.6);
     red.position.set(BOX.x, 2.5, 7.2);
     const tubes = [new PointLight(14478308, 0, 16, 1.4), new PointLight(14478308, 0, 16, 1.4)];
-    tubes[0].position.set(-3, H4 - 0.5, 1.5);
-    tubes[1].position.set(3, H4 - 0.5, -3.5);
+    tubes[0].position.set(-3, H5 - 0.5, 1.5);
+    tubes[1].position.set(3, H5 - 0.5, -3.5);
     const crtLight = new PointLight(12572880, 0, 4, 2);
     crtLight.position.set(0, 1.45, -0.4);
     group.add(hemi, red, crtLight, ...tubes);
     const tubeMat = new MeshBasicMaterial({ color: 1448218 }), halos = [];
     for (const x of [-3, 3]) for (const z of [-5, -0.5, 4]) {
-      mesh(rbox(0.34, 0.07, 1.5, 0.02), dark, x, H4 - 0.28, z).material.vertexColors = true;
-      for (const dx of [-0.08, 0.08]) mesh(cyl(0.028, 0.028, 1.4, 8), tubeMat, x + dx, H4 - 0.33, z).rotation.x = Math.PI / 2;
+      mesh(rbox(0.34, 0.07, 1.5, 0.02), dark, x, H5 - 0.28, z).material.vertexColors = true;
+      for (const dx of [-0.08, 0.08]) mesh(cyl(0.028, 0.028, 1.4, 8), tubeMat, x + dx, H5 - 0.33, z).rotation.x = Math.PI / 2;
       const halo = glow(1.1, 2.4, 13625050, 0);
-      halo.position.set(x, H4 - 0.36, z);
+      halo.position.set(x, H5 - 0.36, z);
       halo.rotation.x = Math.PI / 2;
       group.add(halo);
       halos.push(halo);
@@ -48816,16 +49711,16 @@ void main(){
     redGlass.userData.noAO = true;
     for (const s of [[-4.4, -8, 6, 0.8], [3, -8, 4, 1.2], [-8.98, -2, 5, 1], [8.98, 5, 4, 1]]) {
       const m = glow(s[3], R4(1.4, 2.6), 0, 0.6, false);
-      m.position.set(s[0], H4 - 1, s[1] === -8 ? -7.985 : s[1]);
+      m.position.set(s[0], H5 - 1, s[1] === -8 ? -7.985 : s[1]);
       if (Math.abs(s[0]) > 8) {
-        m.position.set(s[0], H4 - 1, s[1]);
+        m.position.set(s[0], H5 - 1, s[1]);
         m.rotation.y = -Math.sign(s[0]) * Math.PI / 2;
       }
       group.add(m);
     }
     const soft = softDotTexture();
     const n = 260, dustPos = new Float32Array(n * 3);
-    for (let i = 0; i < n; i++) dustPos.set([R4(-8.5, 8.5), R4(0.1, H4 - 0.2), R4(-7.5, 7.5)], i * 3);
+    for (let i = 0; i < n; i++) dustPos.set([R4(-8.5, 8.5), R4(0.1, H5 - 0.2), R4(-7.5, 7.5)], i * 3);
     const dustGeo = new BufferGeometry();
     dustGeo.setAttribute("position", new BufferAttribute(dustPos, 3));
     const dust = new Points(dustGeo, new PointsMaterial({ map: soft, size: 0.022, opacity: 0.35, color: 11056316, transparent: true, depthWrite: false }));
@@ -49187,7 +50082,7 @@ void main(){
       chase,
       // testing only (F8): read the tape, then end the chase, then skip the door
       // what to say if she has not moved on for a while (main.js shows it)
-      hint: () => out < 0 && chase.state === "hunt" && !ctx2.keypad.isOpen && chase.brain.blasts >= W.jamBlasts && chase.brain.state !== "telegraph" ? ["keypad", "hint_keypad"] : null,
+      hint: () => out < 0 && chase.state === "hunt" && !ctx2.keypad.isOpen && chase.brain.blasts >= W2.jamBlasts && chase.brain.state !== "telegraph" ? ["keypad", "hint_keypad"] : null,
       debugSkip() {
         if (out >= 0) return ctx2.goto("exit");
         if (state2 === "done") return chase.skip();
@@ -49342,7 +50237,7 @@ void main(){
   }
 
   // src/systems/checkpoint.js
-  var AREA_OF = { car: "prologue", outside: "prologue", shed: "prologue", sl1: "sl1", afterFigure: "sl1", security: "security", security_tape: "security", chase: "security" };
+  var AREA_OF = { car: "prologue", outside: "prologue", shed: "prologue", sl1: "sl1", afterFigure: "sl1", pump: "pump", pump_done: "pump", security: "security", security_tape: "security", chase: "security" };
   var KEY2 = "silent_frequency_save_v1";
   function makeCheckpoints(inventory, found) {
     let at = null, seen = [], kept = [];
@@ -49521,7 +50416,7 @@ void main(){
   }
   var player = new Player(camera, scene);
   var interact = new Interact(camera, $("prompt"));
-  var builders = { flashback: buildFlashback, prologue: buildPrologue, sl1: buildSublevel1, security: buildSecurity, exit: buildExit, testroom: buildTestroom };
+  var builders = { flashback: buildFlashback, prologue: buildPrologue, sl1: buildSublevel1, pump: buildPumproom, security: buildSecurity, exit: buildExit, testroom: buildTestroom };
   var areas = {};
   var fx = { fish: 0, chroma: 0, red: 0, haze: new Vector3() };
   var area = null;
@@ -50049,15 +50944,15 @@ void main(){
   document.documentElement.style.setProperty("--title-mask", `url(${url("porcelain_mask")})`);
   var scope = $("scope").getContext("2d");
   function drawScope(time) {
-    const W2 = 210, H5 = 56;
+    const W3 = 210, H6 = 56;
     scope.fillStyle = "rgba(3,16,18,0.5)";
-    scope.fillRect(0, 0, W2, H5);
+    scope.fillRect(0, 0, W3, H6);
     scope.strokeStyle = hands.red ? COLORS.crimson : COLORS.cyan;
     scope.lineWidth = 2.5;
     scope.beginPath();
     const amp = 2 + player.noise * 2.6;
-    for (let x = 0; x < W2; x++) {
-      const y = H5 / 2 + Math.sin(x * 0.12 + time * 9) * amp * (0.6 + 0.4 * Math.sin(x * 0.031 + time * 2)) + (Math.random() - 0.5) * player.noise;
+    for (let x = 0; x < W3; x++) {
+      const y = H6 / 2 + Math.sin(x * 0.12 + time * 9) * amp * (0.6 + 0.4 * Math.sin(x * 0.031 + time * 2)) + (Math.random() - 0.5) * player.noise;
       x ? scope.lineTo(x, y) : scope.moveTo(x, y);
     }
     scope.stroke();

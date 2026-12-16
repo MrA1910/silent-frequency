@@ -42,3 +42,23 @@ export function makeJerk({ count = 4, need = 28, fade = 0.6, cooldown = 0.8, onJ
     update(dt) { cool -= dt; if ((still += dt) > 0.15) pull *= Math.exp(-dt / fade); },   // drains only once the finger has stopped
   };
 }
+
+// A valve wheel: any stroke turns it, by the length of the movement, so circles and plain up/down strokes both work
+// (pointer lock gives no cursor position to read a circle from). It never unwinds. limit: the area lowers it for a wheel that sticks.
+export function makeWheel({ pixels = 260, speed = 0.35, onChange, onDone } = {}) {
+  let v = 0, target = 0, done = false;
+  return {
+    limit: 1,
+    get value() { return v; }, get done() { return done; }, get progress() { return v; },
+    reset() { v = target = 0; done = false; this.limit = 1; onChange?.(0); },
+    restore() { v = target = 1; done = true; onChange?.(1); },
+    move(dx, dy) { if (!done) target = Math.min(this.limit, target + Math.hypot(dx, dy) / pixels); },
+    auto(dt) { if (!done) target = Math.min(this.limit, target + dt * speed); },
+    finish() { if (done) return; v = target = 1; done = true; onChange?.(1); onDone?.(); },
+    update(dt) {
+      if (done || v >= target) return;
+      v = Math.min(target, v + speed * dt); onChange?.(v);
+      if (v >= 0.995) { v = 1; done = true; onChange?.(1); onDone?.(); }
+    },
+  };
+}

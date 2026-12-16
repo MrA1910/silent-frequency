@@ -61,7 +61,7 @@ A mouse is easier than a touchpad, but a touchpad works. If dragging is hard, pr
 
 ## How long
 
-About **25 to 35 minutes**. The game saves a checkpoint in each part. To go on after closing the window,
+About **35 to 45 minutes**. The game saves a checkpoint in each part. To go on after closing the window,
 open the game again and press **Continue** on the title screen. **New Game** starts again and replaces the save.
 The save stays on that PC and browser, so a student must use the same PC, and two students who share a PC
 share one save.
@@ -74,6 +74,8 @@ The game shows a tip after about 12 seconds on the same step.
 - **Ghost:** hide behind a desk and crouch. Move when it is resting. The keypad works only after two blasts.
 - **Door code:** it is in the journal (Q), tab "Found".
 - **Padlock on the first door:** follow the footprints to the shed, pry it open and take the bolt cutters from the tool wall.
+- **Pump room:** turn the three red wheels (circles or up-and-down strokes). The second one sticks: press E to kick it.
+  When the figure comes, crouch behind a pump. Walk only while the wrist display says **STEPS MASKED**.
 
 ## Troubleshooting
 
