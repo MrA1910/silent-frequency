@@ -44873,7 +44873,7 @@ void main(){
     const toWindow = new Vector3(), fwd3 = new Vector3();
     function updateScare(dt) {
       if (walk === null) {
-        if (scared || !has() || !inside() || ctx2.inspect.isOpen) return;
+        if (scared || !has() || !inside() || ctx2.inspect.isOpen || noteOpen() || ctx2.journal.isOpen) return;
         toWindow.set(x0, 1.8, -15.5).sub(player2.camera.position).normalize();
         look = player2.forward(fwd3).dot(toWindow) > 0.8 ? look + dt : 0;
         wait += dt;

@@ -5,7 +5,7 @@ import { COLORS } from '../fx.js';
 import { settings } from '../settings.js';
 import { surface, rbox, Batch, glow, card, FONT } from '../look.js';
 import { t } from '../i18n.js';
-import { openNote } from '../ui/notes.js';
+import { openNote, noteOpen } from '../ui/notes.js';
 import { makeSlider, makeJerk } from '../systems/drag.js';
 import { footprints, lamp } from '../systems/guide.js';
 import { createShadowFigure } from '../entities/shadowFigure.js';
@@ -191,7 +191,7 @@ export function buildShed(ctx, { group, colliders, doorPoint, noise, outside, ar
   const toWindow = new THREE.Vector3(), fwd = new THREE.Vector3();
   function updateScare(dt) {
     if (walk === null) {
-      if (scared || !has() || !inside() || ctx.inspect.isOpen) return;
+      if (scared || !has() || !inside() || ctx.inspect.isOpen || noteOpen() || ctx.journal.isOpen) return;
       toWindow.set(x0, 1.8, -15.5).sub(player.camera.position).normalize();
       look = player.forward(fwd).dot(toWindow) > 0.8 ? look + dt : 0;
       wait += dt;
