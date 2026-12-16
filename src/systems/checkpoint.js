@@ -1,5 +1,5 @@
 // Checkpoints (no DOM). Kept items survive a death; things only looked at go back to what they were at the save.
-export const AREA_OF = { car: 'prologue', outside: 'prologue', sl1: 'sl1', afterFigure: 'sl1', security: 'security', security_tape: 'security', chase: 'security' };
+export const AREA_OF = { car: 'prologue', outside: 'prologue', shed: 'prologue', sl1: 'sl1', afterFigure: 'sl1', security: 'security', security_tape: 'security', chase: 'security' };
 
 const KEY = 'silent_frequency_save_v1';
 

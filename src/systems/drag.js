@@ -9,6 +9,7 @@ export function makeSlider({ axis = [0, -1], pixels = 200, speed = 1.6, falls = 
   return {
     get value() { return v; }, get done() { return done; }, get progress() { return v; },
     reset() { v = target = 0; done = false; onChange?.(0); },
+    restore() { v = target = 1; done = true; onChange?.(1); },   // checkpoint load: already open, no effects
     move(dx, dy) { if (!done) target = clamp(target + (dx * axis[0] + dy * axis[1]) / pixels); },
     auto(dt) { if (!done) target = clamp(target + dt * 0.7); },
     finish() { if (done) return; v = target = 1; done = true; onChange?.(1); onDone?.(); },

@@ -8,10 +8,12 @@ import { t } from '../i18n.js';
 import { img } from '../assets.js';
 import { makeSlider, makeJerk } from '../systems/drag.js';
 import { footprints, lamp } from '../systems/guide.js';
+import { buildShed, SHED } from './shed.js';
 
 const CAR_Z = 8, DOOR_Z = -24, BASE_HEMI = 1.7, BASE_MOON = 2.4;
 const CAR_YAW = -Math.PI / 4;   // parked at an angle, so the driver's side window looks at the building
 const R = (a, b) => a + (b - a) * rand();
+const nearShed = (x, z, m) => x > SHED.x0 - m && x < SHED.x1 + m * 0.2 && z > SHED.z0 - m * 0.5 && z < SHED.z1 + m * 0.5;
 
 // A head from a concept crop, cut as a soft oval. (cx, cy, rx, ry) = the head inside the picture, 0..1.
 function head(name, [cx, cy, rx, ry]) {
@@ -143,7 +145,8 @@ export function buildPrologue(ctx) {
   const o = new THREE.Object3D(), tint = new THREE.Color();
   for (let i = 0; i < rocks.count; i++) {
     const s = 0.25 + rand() ** 3 * 2.2, x = s > 1 ? (i % 2 ? 1 : -1) * R(3.2, 8) : R(-6, 6);
-    o.position.set(x, 0.02 * s, R(DOOR_Z + 0.6, 14)); o.rotation.set(rand() * 6, rand() * 6, rand() * 6);
+    o.position.set(x, 0.02 * s, R(DOOR_Z + 0.6, 14));
+    if (nearShed(x, o.position.z, 0.5)) o.position.x = -x; o.rotation.set(rand() * 6, rand() * 6, rand() * 6);
     o.scale.set(s, s * R(0.4, 0.8), s * R(0.7, 1.3)); o.updateMatrix(); rocks.setMatrixAt(i, o.matrix);
     rocks.setColorAt(i, tint.setScalar(R(0.5, 1.1)));
   }
@@ -151,6 +154,7 @@ export function buildPrologue(ctx) {
   const debris = new Batch();
   for (let i = 0; i < 26; i++) {
     const x = (i % 2 ? 1 : -1) * R(1.8, 6), z = R(DOOR_Z + 3, 10), a = R(0, 3.14), len = R(0.5, 1.4);
+    if (nearShed(x, z, 1)) continue;
     debris.add(jitter(cyl(0.015, 0.045, len, 5), 0.02), bark, x, 0.05, z, { rz: Math.PI / 2, ry: a, ao: 0 });
     debris.add(cyl(0.008, 0.02, len * 0.5, 4), bark, x + 0.1, 0.07, z + 0.1, { rz: Math.PI / 2 - 0.3, ry: a + 0.8, ao: 0 });
   }
@@ -161,14 +165,15 @@ export function buildPrologue(ctx) {
   const forests = [0, 1, 2].map(() => new THREE.InstancedMesh(treeGeometry(), treeMat, 48));
   for (const f of forests) {
     for (let i = 0; i < f.count; i++) {
-      const x = (i % 2 ? 1 : -1) * R(5.8, 20), z = R(-23, 22), s = R(0.75, 1.55);
+      let x = (i % 2 ? 1 : -1) * R(5.8, 20); const z = R(-23, 22), s = R(0.75, 1.55);
+      if (nearShed(x, z, 4)) x -= 9;
       o.position.set(x, 0, z); o.rotation.set((rand() - 0.5) * 0.09, rand() * 6, (rand() - 0.5) * 0.09);
       o.scale.set(s, s * R(0.85, 1.25), s); o.updateMatrix(); f.setMatrixAt(i, o.matrix);
       f.setColorAt(i, tint.setScalar(R(0.6, 1.1)));
     }
     group.add(f);
   }
-  wall(-6, DOOR_Z, -4.5, 13); wall(4.5, DOOR_Z, 6, 13); wall(-4.5, 12, 4.5, 13);   // invisible path walls
+  wall(-6, DOOR_Z, -4.6, SHED.z0); wall(-6, SHED.z1, -4.5, 13); wall(4.5, DOOR_Z, 6, 13); wall(-4.5, 12, 4.5, 13);   // invisible path walls
 
   /* ---------- observatory ---------- */
   const faceZ = DOOR_Z - 4, F = DOOR_Z;   // F = front face of the building
@@ -396,7 +401,6 @@ export function buildPrologue(ctx) {
     m.rotation.set(i % 2 ? 1.2 : 0, 0, slope * 0.41); m.castShadow = true; group.add(m);
     links.push({ m, home, vy: 0 });
   }
-  const lock = new THREE.Mesh(rbox(0.18, 0.22, 0.08, 0.02), chainMat); lock.position.set(0, 1.05, DOOR_Z + 0.26); group.add(lock);
 
   /* ---------- crowbar (in the trunk), trunk lid, foggy side window ---------- */
   const barGeo = tube([[0, -0.85, 0], [0, -0.1, 0], [0, 0.03, 0], [-0.07, 0.07, 0]], 0.022);
@@ -527,7 +531,7 @@ export function buildPrologue(ctx) {
   function breakChain() {
     opening = true; falling = true; player.frozen = true;
     ctx.hands.holdTool(null); ctx.hands.set('idle'); ctx.objective(null);
-    lock.visible = false; shake.add(0.6);
+    shake.add(0.6);
     noise(doorPoint, 9, 1.2, 1);
     ctx.after(2, () => ctx.goto('sl1'));
   }
@@ -700,7 +704,8 @@ export function buildPrologue(ctx) {
   const trunkItem = { pos: inCar(0, 0.92, 1.9), radius: 2.4, icon: 'drag', drag: trunk,
     promptKey: 'p_trunk', holdKey: 'p_trunk_hold', enabled: () => outside() && !trunk.done };
   const pryItem = { pos: doorPoint, radius: 2.4, icon: 'drag', drag: pry,
-    promptKey: 'p_pry', holdKey: 'p_pry_hold', enabled: () => outside() && armed() };
+    promptKey: 'p_pry', holdKey: 'p_pry_hold', enabled: () => outside() && armed() && shed.cut };
+  const shed = buildShed(ctx, { group, colliders, doorPoint, noise, outside, armed, lightning: () => { nextStrike = 0; } });
   const interactables = [
     photoItem,
     wipeItem,
@@ -731,11 +736,7 @@ export function buildPrologue(ctx) {
           onBack() { trunkBar.visible = true; },
         });
       } },
-    { pos: doorPoint, radius: 2.4, icon: 'hand', promptKey: 'p_door', enabled: () => outside() && !armed(),
-      use() {
-        ctx.hands.play('press', 1.3); noise(doorPoint, 3, 0.6);
-        ctx.tutorial('door_need_crowbar', 0, false, armed); ctx.objective('obj_get_tool');
-      } },
+    ...shed.interactables,
     pryItem,
     { ...footprints(group, [1.5, -19.9], [0.15, DOOR_Z + 1.7], 0.6), enabled: () => !seated },   // Julian's, from the van to the door
     ...[[-2.6, 4.2], [1.9, 1.5], [-1.7, -5], [2.2, -9.5], [-2.1, -14], [-2.4, -20.5]].map(([x, z]) => ctx.thrower.rock(group, x, z)),
@@ -766,9 +767,10 @@ export function buildPrologue(ctx) {
       }
       if (opening) return null;
       const drag = (id, key, item) => [id + item.drag.progress, player.pos.distanceTo(item.pos) < 2.6 ? [key, ctx.interact.key(item)] : key];
-      if (armed()) return drag('pry', 'hint_pry', pryItem);
+      if (armed()) return shed.cut ? drag('pry', 'hint_pry', pryItem) : shed.hint(drag);
       return trunk.done ? ['crowbar', 'hint_crowbar'] : drag('trunk', 'hint_trunk', trunkItem);
     },
+    debugSkip: () => shed.debugSkip(),
     splash(p) {
       const wet = puddles.some(([x, z, r]) => Math.hypot(p.x - x, p.z - z) < r);
       if (wet) waterMat.userData.addDrop(p.x, p.z, 2, ctx.time);
@@ -780,12 +782,13 @@ export function buildPrologue(ctx) {
       mist.geometry.setDrawRange(0, high ? 90 : 30);
     },
     onEnter(at) {
-      const out = at === 'outside';
+      const out = at === 'outside' || at === 'shed';
       readPhone = false; called = false; remembering = false; remembered = false; wiped = false; tapping = false; tapped = false; seated = true; opening = false; falling = false; strike = 0; nextStrike = 5;
-      hinge.rotation.y = 0; lock.visible = true; cabin.intensity = 1.1;
+      hinge.rotation.y = 0; cabin.intensity = 1.1;
       paintTag(); signArt.paint(); badgeArt.paint(); orderArt.paint(); vanSlider.reset();
       photo.visible = order.visible = true;
-      if (!out) { ctx.found.clear(); ctx.inventory.delete('badge'); ctx.inventory.delete('crowbar'); }
+      if (!out) { ctx.found.clear(); ctx.inventory.delete('badge'); ctx.inventory.delete('crowbar'); ctx.inventory.delete('cutters'); }
+      shed.onEnter(at);
       badge.visible = !ctx.inventory.has('badge'); trunkBar.visible = !ctx.inventory.has('crowbar'); trunk.reset(); pry.reset();
       paintFog();
       for (const l of links) { l.m.position.copy(l.home); l.vy = 0; }
@@ -799,6 +802,7 @@ export function buildPrologue(ctx) {
       ctx.status('bct_offline');
       ctx.objective(null);
       if (out) { wiped = tapped = called = remembered = true; fogGlass.material.opacity = 0; getOut(true); }
+      if (at === 'shed') { trunk.restore(); player.set(SHED.x1 - 1.5, -15.5, Math.PI / 2); }
     },
     intro() {
       ctx.location('intro_1', 3);
@@ -820,6 +824,7 @@ export function buildPrologue(ctx) {
     onModeChange() { if (seated && remembered && !wiped) wipeTip(); },
     update(dt) {
       updateWipe(dt);
+      shed.update(dt);
       glassWait += dt;
       if (seated && glassWait > 0.05) {
         rainGlass.update(glassWait); glassWait = 0;
@@ -830,12 +835,13 @@ export function buildPrologue(ctx) {
       // she leans her head to the right while her hand is at her ear
       const lean = hands.gesture === 'tap' && hands.left > 0 ? -0.09 : 0;
       player.roll += (lean - player.roll) * Math.min(1, dt * 6);
-      hands.set(now === pryItem ? 'pull' : now === wipeItem ? 'wipe' : now === trunkItem || now === vanItem ? 'reach' : 'idle');
+      hands.set(now === pryItem || shed.cutTool(now) ? 'pull' : now === wipeItem ? 'wipe' : now === trunkItem || now === vanItem ? 'reach' : 'idle');
       hands.offset[0] = (cursor.u - 0.5) * 0.3; hands.offset[1] = (0.5 - cursor.v) * 0.14;
-      if (now === pryItem) hands.holdTool(doorBar);
-      else if (hands.tool === doorBar) hands.holdTool(ctx.thrower.carried ? ctx.thrower.held : null);
+      const tool = now === pryItem || shed.pryTool(now) ? doorBar : shed.cutTool(now) ? shed.handCutters : null;
+      if (tool) hands.holdTool(tool);
+      else if (hands.tool === doorBar || hands.tool === shed.handCutters) hands.holdTool(ctx.thrower.carried ? ctx.thrower.held : null);
       doorPoint.x = THREE.MathUtils.clamp(player.pos.x, -0.9, 0.9);
-      if (!seated) { player.inWater = inPuddle(); rain.update(dt, player.pos.x, player.pos.z); }
+      if (!seated) { rain.mesh.visible = !shed.inside(); player.inWater = inPuddle(); rain.update(dt, player.pos.x, player.pos.z); }
       sky.position.set(player.pos.x, 0, player.pos.z);
       dust.position.set(Math.sin(ctx.time * 0.11) * 0.6, Math.sin(ctx.time * 0.3) * 0.08, Math.sin(ctx.time * 0.07) * 0.6 - 4);
       mist.position.set(Math.sin(ctx.time * 0.05) * 2, 0, Math.cos(ctx.time * 0.04) * 2 - 6);
@@ -863,8 +869,8 @@ export function buildPrologue(ctx) {
         k = settings.reduceFlashing ? Math.sin(age / 2.5 * Math.PI) * 0.12
           : age < 0.12 ? 0.8 : age < 0.22 ? 0.1 : Math.max(0, 0.6 - (age - 0.22));
       }
-      hemi.intensity = BASE_HEMI + k * 2;
-      moon.intensity = BASE_MOON + k * 4;
+      hemi.intensity = (BASE_HEMI + k * 2) * shed.dim;
+      moon.intensity = (BASE_MOON + k * 4) * shed.dim;
       sky.material.uniforms.uHor.value.copy(HOR).lerp(FLASH, k);
       sky.material.uniforms.uTop.value.copy(TOP).lerp(FLASH, k * 0.5);
     },

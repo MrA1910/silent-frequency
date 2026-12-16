@@ -73,6 +73,7 @@ The game shows a tip after about 12 seconds on the same step.
 - **Tape:** stand at the middle screen and keep zooming (Z) on the man who speaks. Press E to replay.
 - **Ghost:** hide behind a desk and crouch. Move when it is resting. The keypad works only after two blasts.
 - **Door code:** it is in the journal (Q), tab "Found".
+- **Padlock on the first door:** follow the footprints to the shed, pry it open and take the bolt cutters from the tool wall.
 
 ## Troubleshooting
 
