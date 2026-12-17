@@ -115,28 +115,6 @@ export function jitter(geo, amount) {
   return geo;
 }
 
-export function treeGeometry() {
-  const parts = [];
-  const tinted = (g, r, gr, b) => {
-    g = g.index ? g.toNonIndexed() : g;
-    const col = new Float32Array(g.attributes.position.count * 3);
-    for (let i = 0; i < col.length; i += 3) { const k = 0.7 + rand() * 0.6; col[i] = r * k; col[i + 1] = gr * k; col[i + 2] = b * k; }
-    g.setAttribute('color', new THREE.BufferAttribute(col, 3));
-    parts.push(g);
-  };
-  const trunk = new THREE.CylinderGeometry(0.05, 0.24, 6, 7, 6); trunk.translate(0, 3, 0);
-  tinted(jitter(trunk, 0.07), 0.045, 0.036, 0.03);
-  for (let i = 0; i < 10; i++) {
-    const y = 1.7 + i * 0.48 + rand() * 0.2, r = (1.55 - i * 0.13) * (0.75 + rand() * 0.5);
-    const layer = new THREE.ConeGeometry(r, 0.7 + rand() * 0.4, 11, 2, true);
-    jitter(layer, r * 0.45);
-    layer.rotateY(rand() * 6); layer.rotateX((rand() - 0.5) * 0.3); layer.rotateZ((rand() - 0.5) * 0.3);
-    layer.translate((rand() - 0.5) * 0.25, y, (rand() - 0.5) * 0.25);
-    tinted(layer, 0.022, 0.048, 0.034);
-  }
-  return mergeGeometries(parts);
-}
-
 /* ---------- painted cards ---------- */
 export const FONT = "'NotoSans', 'NotoThai', 'NotoLao', sans-serif";
 // A canvas texture whose text follows the chosen language: call paint() again after a change.

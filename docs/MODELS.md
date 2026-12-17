@@ -53,7 +53,7 @@ A missing clip falls back to `Idle`.
 
 ## Outdoor props (Poly Haven, CC0)
 
-`assets/models/props/` holds ten CC0 files from Poly Haven (polyhaven.com), bundled like the other models (sub-folders are read by `tools/build.js`).
+`assets/models/props/` holds eleven CC0 files from Poly Haven (polyhaven.com), bundled like the other models (sub-folders are read by `tools/build.js`).
 They are not characters: `world/props.js` loads each file once (`loadParts` in `src/assets.js`) and places every named piece with an `InstancedMesh`
 (shared geometry and materials, no extra lights, frustum culling on). All placements are fixed lists at the top of `props.js`; the prologue calls `buildProps`.
 
@@ -66,6 +66,7 @@ They are not characters: `world/props.js` loads each file once (`loadParts` in `
 | `rocks_moss.glb` | `rock_07`-`rock_13` | mossy rocks, scale 0.6-0.9 |
 | `rock_09.glb` | `rock_09` (pebble scan) | boulders at scale x7-10; registered as `boulder_09` (the mossy set also has a `rock_09`) |
 | `weeds.glb`, `shrub_03.glb` | `weed_a`-`weed_e`, `shrub_a`-`shrub_d` | weeds (x3-4.5) and shrubs (x1.6-2); Low graphics draws every other one |
+| `fir_cards.glb` (Poly Haven `fir_sapling_medium`, CC0) | `fir_a` (9.7 m), `fir_b` (8 m), `fir_c` (7.9 m) | the forest: 3 crossed alpha-MASK quads each (6 triangles). 144 hand-free spots in `prologue.js`, one InstancedMesh per variant, scale 0.8-1.4, at least 6 m from anywhere she can walk (up close they look flat), so no colliders. Lambert + `murk()`, near-black blue-green, no shadows. Replaced the code-built cone pines |
 | `fence.glb` | `fence_post_middle`, `fence_post_end`, `fence_panel_wide`, `fence_panel`, `fence_corner` | chain-link fence; the gate pieces are not used |
 
 Fence snap rules (measured): a post sits at its origin; a panel spans *back* from its post (wide 2 m step, narrow 1 m step); the corner reaches 1 m along +x and -z.

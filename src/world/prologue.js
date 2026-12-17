@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { COLORS, makeWater, Rain, WindshieldRain, softDotTexture } from '../fx.js';
 import { withRepeat, rand } from '../textures.js';
 import { settings } from '../settings.js';
-import { ACT1, surface, rbox, Batch, jitter, treeGeometry, murk, skyDome, lightCone, glow, card, FONT } from '../look.js';
+import { ACT1, surface, rbox, Batch, jitter, skyDome, lightCone, glow, card, FONT } from '../look.js';
 import { t } from '../i18n.js';
 import { img } from '../assets.js';
 import { makeSlider, makeJerk } from '../systems/drag.js';
@@ -161,18 +161,14 @@ export function buildPrologue(ctx) {
   }
   debris.build(group);
 
-  /* ---------- trees: three uneven shapes ---------- */
-  const treeMat = murk(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, color: 0x2e3a3c }), 0.35);   // near-black silhouettes; the fog takes the far ones
-  const forests = [0, 1, 2].map(() => new THREE.InstancedMesh(treeGeometry(), treeMat, 48));
-  for (const f of forests) {
-    for (let i = 0; i < f.count; i++) {
-      let x = (i % 2 ? 1 : -1) * R(8.2, 22); const z = R(-23, 22), s = R(0.75, 1.55);
-      if (nearShed(x, z, 4)) x -= 9;
-      o.position.set(x, 0, z); o.rotation.set((rand() - 0.5) * 0.09, rand() * 6, (rand() - 0.5) * 0.09);
-      o.scale.set(s, s * R(0.85, 1.25), s); o.updateMatrix(); f.setMatrixAt(i, o.matrix);
-      f.setColorAt(i, tint.setScalar(R(0.6, 1.1)));
-    }
-    group.add(f);
+  /* ---------- forest: fir cards (world/props.js draws them; the old cone pines are gone) ---------- */
+  // 144 spots, at least 6 m from anywhere she can walk (the path is |x| < 4.5): up close a card looks flat. Fence band (|x| 12-14) is skipped.
+  const firs = [];
+  for (let i = 0; i < 144; i++) {
+    let x = (i % 2 ? 1 : -1) * R(10.6, 24); const z = R(-23, 22), s = R(0.8, 1.4);
+    if (nearShed(x, z, 4)) x -= 9;
+    if (z < -6 && Math.abs(x) < 14) x = Math.sign(x) * R(14, 20);
+    firs.push([x, z, rand() * 6.28, s]);
   }
   wall(-6, DOOR_Z, -4.6, SHED.z0); wall(-6, SHED.z1, -4.5, 13); wall(4.5, DOOR_Z, 6, 13); wall(-4.5, 12, 4.5, 13);   // invisible path walls
 
@@ -549,7 +545,7 @@ export function buildPrologue(ctx) {
   gate.add(cyl(0.05, 0.05, 1.3, 8), rust, -2.9, 0.65, GATE_Z - 0.05);
   gate.build(group);
   let props = null, wantHigh = false;   // the chain-link fence and the CC0 outdoor props (world/props.js), added when their models are read
-  buildProps(group, colliders).then(p => { props = p; props?.setQuality(wantHigh); });
+  buildProps(group, colliders, firs).then(p => { props = p; props?.setQuality(wantHigh); });
   const signArt = card(512, 352, g => {
     g.fillStyle = '#b9b29c'; g.fillRect(0, 0, 512, 352);
     for (let i = 0; i < 260; i++) { g.fillStyle = `rgba(${90 + i % 40},${45 + i % 20},15,${0.05 + (i % 7) * 0.025})`; const x = i * 97 % 512, y = i * 53 % 352, e = Math.min(x, 512 - x, y, 352 - y) < 40 ? 3 : 1; g.fillRect(x, y, (2 + i % 9) * e, (3 + i % 23) * e); }

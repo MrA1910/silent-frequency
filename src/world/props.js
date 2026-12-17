@@ -29,14 +29,15 @@ const WEED_NAMES = ['weed_a', 'weed_b', 'weed_c', 'weed_d', 'weed_e'];
 const HALF = { log_big: [2.03, 0.53], log_long: [1.52, 0.2], stump_01: [0.71, 0.8], stump_02: [0.76, 0.7], rock_07: [0.85, 0.61], rock_08: [0.6, 0.49],
   rock_09: [0.81, 0.51], boulder_09: [0.04, 0.07], rock_10: [1.1, 0.77], rock_11: [0.98, 0.77], rock_12: [0.79, 0.72], rock_13: [1.05, 0.57] };
 
-const FILES = ['log_big', 'log_long', 'stump_01', 'stump_02', 'branches', 'rocks_moss', 'rock_09', 'weeds', 'shrub_03', 'fence'];
+const FILES = ['log_big', 'log_long', 'stump_01', 'stump_02', 'branches', 'rocks_moss', 'rock_09', 'weeds', 'shrub_03', 'fence', 'fir_cards'];
 // Material tuning: the scans are bright and shiny; in the dark they would glow under the flashlight.
 // sat = how much colour stays: the scans are orange and green, at night they must be dark cold grey-brown shapes
 const TUNE = { fence: { color: [0.5, 0.5, 0.5], sat: 0.6 }, default: { color: [0.2, 0.2, 0.24], sat: 0.3 } };
+TUNE.fir_cards = { color: [0.05, 0.07, 0.08], sat: 0.3 };   // near-black blue-green silhouettes; the fog takes the far ones
 const WOOD = { color: [0.11, 0.11, 0.14], sat: 0.25 };   // bare wood is pale: it must be dark or the moon makes it glow
 for (const f of ['log_big', 'log_long', 'stump_01', 'stump_02']) TUNE[f] = WOOD;
 
-export async function buildProps(group, colliders) {
+export async function buildProps(group, colliders, firs = []) {
   const maps = await Promise.all(FILES.map(f => loadParts(f)));
   if (maps.some(m => !m)) return null;   // a file is missing: no props, the game still plays
   const parts = new Map();
@@ -110,7 +111,7 @@ export async function buildProps(group, colliders) {
       const c = new THREE.MeshLambertMaterial({ name: m.name, map: m.map, normalMap: m.normalMap, normalScale: m.normalScale, side: m.side, alphaTest: m.alphaTest });
       c.color.setRGB(...t.color);
       murk(c, t.sat);
-      if (c.alphaTest) wire(c);
+      if (file === 'fence' && c.alphaTest) wire(c);
       mats.set(m, c);
     }
     return mats.get(m);
@@ -129,6 +130,16 @@ export async function buildProps(group, colliders) {
       if (/^(weed|shrub)/.test(name)) thin.push([inst, list.length]);
     });
   }
+  // fir cards: one InstancedMesh per variant, no shadows, no collision (all are 6 m or more from the walkable area)
+  ['fir_a', 'fir_b', 'fir_c'].forEach((name, v) => {
+    const list = firs.filter((_, i) => i % 3 === v);
+    parts.get(name).o.traverse(mesh => {
+      if (!mesh.isMesh) return;
+      const inst = new THREE.InstancedMesh(mesh.geometry, tune(mesh.material, 'fir_cards'), list.length);
+      list.forEach(([x, z, yaw, s], i) => inst.setMatrixAt(i, tmp.multiplyMatrices(M.compose(new THREE.Vector3(x, 0, z), q.setFromAxisAngle(up, yaw), new THREE.Vector3(s, s, s)), mesh.matrixWorld)));
+      group.add(inst);
+    });
+  });
   return {   // Low draws every other weed and shrub (they are the most triangles)
     setQuality(high) { for (const [inst, n] of thin) inst.count = high ? n : Math.ceil(n / 2); },
   };
