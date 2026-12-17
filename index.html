@@ -77,18 +77,23 @@ input[type=range] { width:200px; accent-color:var(--blood); }
 
 /* ---------- HUD ---------- */
 #hud { position:fixed; inset:0; pointer-events:none; z-index:10; }
-/* in-game text is small and clean (the notebook look is for menus and the journal); it follows the subtitle size */
-#objective, #prompt, #tutorial { position:absolute; background:rgba(6,8,10,.6); color:#e4e8ea; border-radius:6px; text-shadow:0 1px 2px #000;
-  font-size:max(14px, calc(var(--sub-size) * .68)); line-height:1.4; transition:opacity .6s; }
-body[data-lang="th"] :is(#objective, #prompt, #tutorial), body[data-lang="lo"] :is(#objective, #prompt, #tutorial) { font-size:max(15px, calc(var(--sub-size) * .72)); line-height:1.65; }
+/* in-game text: scraps of Julian's paper (dimmed to ~85% so they do not glow in dark scenes), dark ink; follows the subtitle size */
+#objective, #prompt, #tutorial { position:absolute; color:var(--ink); font-family:var(--hand); font-weight:700;
+  background:linear-gradient(rgba(0,0,0,.15), rgba(0,0,0,.15)), var(--paper, #cfc4a6);
+  box-shadow:inset 0 0 22px rgba(80,55,20,.5); font-size:max(15px, calc(var(--sub-size) * .76)); line-height:1.4; transition:opacity .6s; }
+body[data-lang="th"] :is(#objective, #prompt, #tutorial), body[data-lang="lo"] :is(#objective, #prompt, #tutorial) { font-size:max(15px, calc(var(--sub-size) * .72)); line-height:1.65; font-weight:700; }
 #objective.faded, #tutorial.faded { opacity:0; }
 body[data-lang="th"] #bct :is(.head, .status, #compass), body[data-lang="lo"] #bct :is(.head, .status, #compass) { font-size:12px; }
 body[data-lang="th"] #bct .head, body[data-lang="lo"] #bct .head { flex-direction:column; gap:0; line-height:1.5; }
 body[data-lang="th"] #hud div, body[data-lang="lo"] #hud div { font-family:'NotoThai', 'NotoLao', 'NotoSans', sans-serif; }
-#objective { left:16px; top:14px; max-width:min(380px,40vw); padding:5px 11px; }
-#objective small { display:block; color:#9aa4aa; font-size:.72em; letter-spacing:.15em; }
-#prompt { left:50%; top:66%; transform:translateX(-50%); padding:5px 12px; white-space:nowrap; }
-#prompt .bar { height:3px; background:#e4e8ea; border-radius:2px; margin-top:3px; width:0; }
+#objective { left:16px; top:20px; max-width:min(380px,40vw); padding:7px 13px 6px; transform:rotate(-1deg); border-radius:2px; }
+#objective::before { content:''; position:absolute; top:-9px; left:50%; width:54px; height:17px; margin-left:-27px;
+  background:rgba(214,200,150,.6); box-shadow:0 1px 3px rgba(0,0,0,.35); transform:rotate(3deg); }
+#objective small { display:block; color:var(--blood); font-size:.7em; font-variant:small-caps; letter-spacing:.15em; }
+#prompt { left:50%; top:66%; transform:translateX(-50%) rotate(.8deg); padding:5px 14px 5px 26px; white-space:nowrap;
+  clip-path:polygon(12px 0, 100% 0, 100% 100%, 12px 100%, 0 50%); }   /* a paper tag */
+#prompt::before { content:''; position:absolute; left:11px; top:50%; width:7px; height:7px; margin-top:-3.5px; border-radius:50%; background:#0b0a09; box-shadow:0 0 0 2px rgba(80,55,20,.5); }
+#prompt .bar { height:3px; background:var(--ink); border-radius:2px; margin-top:3px; width:0; }
 #crosshair { position:absolute; left:50%; top:50%; width:4px; height:4px; margin:-2px; border-radius:50%; background:rgba(255,255,255,.55); }
 #subs { position:absolute; left:50%; bottom:120px; transform:translateX(-50%); width:min(900px,80vw); display:flex;
   align-items:center; justify-content:center; gap:14px; }
@@ -96,11 +101,17 @@ body[data-lang="th"] #hud div, body[data-lang="lo"] #hud div { font-family:'Noto
 #subs .speaker { color:var(--amber); font-weight:700; font-size:.8em; display:block; }
 #subs .hidden-txt { color:#55656c; }
 #hands { width:120px; height:90px; background:rgba(0,0,0,.6); border-radius:3px; }
-#tutorial { left:50%; bottom:16px; transform:translateX(-50%); width:max-content; max-width:min(560px, calc(100vw - 410px)); padding:6px 14px; text-align:center; text-wrap:balance; }
+#tutorial { left:50%; bottom:16px; transform:translateX(-50%) rotate(-.4deg); width:max-content; max-width:min(560px, calc(100vw - 410px)); padding:8px 18px; text-align:center; text-wrap:balance;
+  clip-path:polygon(0 4px, 3% 0, 7% 3px, 12% 0, 19% 4px, 26% 1px, 34% 3px, 42% 0, 50% 3px, 58% 1px, 66% 4px, 74% 0, 82% 3px, 90% 1px, 96% 4px, 100% 1px, 100% calc(100% - 3px), 97% 100%, 91% calc(100% - 4px), 84% calc(100% - 1px), 76% 100%, 68% calc(100% - 3px), 60% calc(100% - 1px), 52% 100%, 44% calc(100% - 4px), 36% calc(100% - 1px), 27% 100%, 19% calc(100% - 3px), 11% calc(100% - 1px), 5% 100%, 0 calc(100% - 4px)); }   /* torn strip */
 #tutorial span { display:block; }
-#tutorial.lowered { left:16px; bottom:auto; top:30%; transform:none; max-width:min(300px,30vw); text-align:left; }   /* a creature is on screen: keep the middle clear */
-#tutorial.danger { border:2px solid var(--crimson); color:#ffc9cc; font-weight:700; }
-#tutorial.pulse { animation:tippulse .7s ease-in-out infinite; }
+#tutorial.lowered { left:16px; bottom:auto; top:30%; transform:rotate(-.6deg); max-width:min(300px,30vw); text-align:left; }   /* a creature is on screen: keep the middle clear */
+#tutorial.danger { color:#6a070b; clip-path:none; border:3px solid #6a070b; border-radius:3px; outline:1px solid rgba(106,7,11,.7); outline-offset:-7px;
+  transform:translateX(-50%) rotate(-1deg); animation:dshake .5s ease-in-out infinite; }   /* red ink stamp */
+#tutorial.danger.lowered { transform:rotate(-1deg); }
+#tutorial.pulse { animation:tipwiggle .8s ease-in-out infinite; }
+body.calm #tutorial.danger, body.calm #tutorial.pulse { animation:none; }   /* Reduce flashing */
+@keyframes dshake { 0%, 100% { translate:0 0; } 25% { translate:-1.5px 1px; } 75% { translate:1.5px -1px; } }
+@keyframes tipwiggle { 50% { translate:0 -3px; } }
 @keyframes tippulse { 50% { box-shadow:0 0 0 6px var(--cyan); } }
 #toast { position:absolute; right:24px; top:20px; color:var(--cyan); letter-spacing:.2em; font-size:14px; opacity:0; transition:opacity .6s; }
 #location { position:fixed; z-index:16; pointer-events:none; left:0; right:0; top:38%; padding:0 8vw; text-align:center; font-size:clamp(24px,4vw,46px); letter-spacing:.35em;

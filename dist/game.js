@@ -52677,6 +52677,7 @@ void main(){
   }
   function refreshOptions() {
     $("o-flash").textContent = t(settings.reduceFlashing ? "on" : "off");
+    document.body.classList.toggle("calm", settings.reduceFlashing);
     $("o-gore").textContent = t(settings.reduceGore ? "on" : "off");
     $("o-sub").textContent = settings.subSize;
     $("o-hold").textContent = t(settings.holdE ? "on" : "off");

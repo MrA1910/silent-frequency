@@ -411,6 +411,7 @@ function show(id) {
 
 function refreshOptions() {
   $('o-flash').textContent = t(settings.reduceFlashing ? 'on' : 'off');
+  document.body.classList.toggle('calm', settings.reduceFlashing);   // calms the danger-tip shake (CSS)
   $('o-gore').textContent = t(settings.reduceGore ? 'on' : 'off');
   $('o-sub').textContent = settings.subSize;
   $('o-hold').textContent = t(settings.holdE ? 'on' : 'off');
