@@ -41,7 +41,7 @@ silent-frequency/
     player/               ✅ player.js (FPS controller: WASD, run, crouch, collision vs Box3, flashlight, noise 0–10, zoom), hands.js (§14: arms from maya_arms.glb, a modelled BCT whose glass shows the HUD scope canvas, open hands code-built with a knit glove, code arms if the file is missing)
     textures.js           ✅ procedural canvas textures (concrete, floor, rust, metal, mud, coat, tiles, cracked screen) + blood/paint decals
     look.js               ✅ §13 toolkit: surface() maps, rbox/Batch, sky, lightCone, glow, ground fog, act grade
-    world/                ✅ prologue.js, shed.js (step 9, part of the prologue area), flashback.js, sublevel1.js, pumproom.js (step 10), testroom.js (F9 debug), security.js, tape.js (the 1978 CCTV tape: 3D mini-scene → 160×120 target), chase.js (the Wailer chase), exit.js (blast door + ending)
+    world/                ✅ prologue.js, shed.js (step 9, part of the prologue area), flashback.js, sublevel1.js, pumproom.js (step 10), dorm.js (step 11), testroom.js (F9 debug), security.js, tape.js (the 1978 CCTV tape: 3D mini-scene → 160×120 target), chase.js (the Wailer chase), exit.js (blast door + ending)
     entities/             ✅ shadowFigure.js (look), figureBrain.js (hearing, path, both encounters; no Three.js), figureFx.js (flashlight failure + catch, shared by both)  ✅ wailer.js (look: wailer.glb clips Idle/Walk/Telegraph/Blast/Lunge, ghost shader, code-built fallback), wailerBrain.js (blast cycle, line of sight, tuning `W`, furniture boxes; no Three.js)
     ui/                   ✅ notebook.js (menu paper art, brightness symbol), phone.js, videoCall.js, signHands.js, journal.js, icons.js, inspect.js, compass.js  ✅ death.js (jump scare visual; checkpoint load in step 7)  ✅ notes.js, subtitles.js (lip reading), keypad.js (blast door)
     systems/              ✅ interact.js, drag.js, throw.js, vibration.js, guide.js (§14), checkpoint.js
@@ -262,7 +262,7 @@ Chapter 1 expansion (details in §19):
 
 9. ✅ Maintenance shed: padlocked service door, shed pry, bolt cutters, window scare, logbook page. Checkpoint `shed`.
 10. ✅ Flooded pump room: 3 valves, draining water, Shadow Figure #2, footstep masking. Checkpoints `pump`, `pump_done`.
-11. ⬜ 1978 staff dormitory: lockers, diary, photo, roster, radio, Listeners hint, fake scare. Checkpoint `dorm`.
+11. ✅ 1978 staff dormitory: lockers, diary, photo, roster, radio, Listeners hint, fake scare. Checkpoint `dorm`.
 12. ⬜ Julian's work room + hospital flashback: laptop voicemail, keycard into the Security Wing. Checkpoint `workroom`.
 13. ⬜ CCTV tracking in the Wailer chase: live camera feeds that break with the blasts.
 14. ⬜ Vent crawl escape: duct after the keypad, out into the Sub-Level 4 stairwell, end card. Checkpoint `vent`.

@@ -29,6 +29,7 @@ import { buildFlashback } from './world/flashback.js';
 import { buildPrologue } from './world/prologue.js';
 import { buildSublevel1 } from './world/sublevel1.js';
 import { buildPumproom } from './world/pumproom.js';
+import { buildDorm } from './world/dorm.js';
 import { buildSecurity } from './world/security.js';
 import { buildExit } from './world/exit.js';
 import { makeKeypad } from './ui/keypad.js';
@@ -117,7 +118,7 @@ const shake = new Shake();
 // An area: {group, colliders, fog, background?, interactables, onEnter(), update(dt)}. Built once, cached.
 const player = new Player(camera, scene);
 const interact = new Interact(camera, $('prompt'));
-const builders = { flashback: buildFlashback, prologue: buildPrologue, sl1: buildSublevel1, pump: buildPumproom, security: buildSecurity, exit: buildExit, testroom: buildTestroom };
+const builders = { flashback: buildFlashback, prologue: buildPrologue, sl1: buildSublevel1, pump: buildPumproom, dorm: buildDorm, security: buildSecurity, exit: buildExit, testroom: buildTestroom };
 const areas = {};
 const fx = { fish: 0, chroma: 0, red: 0, haze: new THREE.Vector3() };   // haze: screen x, y, radius
 let area = null, timers = [], busy = false, visiting = null, signed = null;

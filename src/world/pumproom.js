@@ -144,7 +144,8 @@ export function buildPumproom(ctx) {
   }
   bb.build(bridge);
   const grate = new THREE.Group();   // the drain she finds at the bottom
-  grate.position.set(HALL.drain[0], 0, HALL.drain[1]);   // where the figure rises from, and sinks back into group.add(grate);
+  grate.position.set(HALL.drain[0], 0, HALL.drain[1]);   // where the figure rises from, and sinks back into
+  group.add(grate);
   const gb = new Batch();
   for (let i = 0; i < 9; i++) gb.add(rbox(0.08, 0.06, 2.2, 0.015), rust, -1 + i * 0.25, 0.03, 0, { ao: 0 });
   gb.build(grate);
@@ -275,9 +276,8 @@ export function buildPumproom(ctx) {
       use: look('pumpmemo', memo, () => { memoArt.paint(); return paper(memoArt, 0.24, 0.32); }, 'pumpmemo_thought') },
     { pos: hat.position, radius: 2.4, icon: 'eye', promptKey: 'p_hardhat', enabled: () => !has('hardhat'),
       use: look('hardhat', hat, makeHat, 'hardhat_thought') },
-    // shortcut: straight to the Security Wing, until the dormitory (step 11) and the work room (step 12) sit in between
     { pos: new THREE.Vector3(0, 1.2, END + 0.4), radius: 2.8, icon: 'hand', promptKey: 'p_pumpstairs', enabled: () => down >= 1,
-      use() { ctx.hands.play('press', 0.8); ctx.goto('security'); } },
+      use() { ctx.hands.play('press', 0.8); ctx.goto('dorm'); } },
   ];
   for (const h of HIDES) {
     interactables.push({ marker: true, icon: 'foot', pos: new THREE.Vector3((h.x0 + h.x1) / 2, 0.4, (h.z0 + h.z1) / 2), radius: 7, enabled: () => brain.active && !hide() });

@@ -37213,14 +37213,14 @@ void main() {
     const [mask, g] = canvas2d(S, S);
     const feet = [];
     if (kind === "hand") {
-      const H6 = HANDS[seed3 % 4], cx = 256, cy = 190, c = Math.cos(rot), s = Math.sin(rot);
+      const H7 = HANDS[seed3 % 4], cx = 256, cy = 190, c = Math.cos(rot), s = Math.sin(rot);
       const at = (x, y) => [cx + x * c - y * s, cy + x * s + y * c];
       for (let i = 0; i < 26; i++) {
         const a = R4(0, 6.3), r = R4(30, 62), [x, y] = at(Math.cos(a) * r * 0.95, Math.sin(a) * r);
         dab(g, x, y, R4(14, 30), R4(12, 26), R4(0, 3), R4(0.25, 0.8));
       }
       const slots = [[-68, 5, -1.05, 72], [-42, -58, -0.28, 88], [-8, -70, -0.05, 100], [28, -64, 0.14, 90], [58, -42, 0.38, 66]];
-      for (const f of H6.fingers) {
+      for (const f of H7.fingers) {
         const [fx2, fy, fa, len] = slots[f], L = len * R4(0.75, 1.05), bend = R4(-4e-3, 4e-3), press = R4(0.55, 0.95);
         for (let d = R4(0, 18); d < L; d += 4) {
           if (Math.abs(d / L - 0.42) < 0.07 && R4(0, 1) < 0.85) continue;
@@ -37230,14 +37230,14 @@ void main() {
         const [tx, ty] = at(fx2 + Math.sin(fa) * L * 0.75, fy - Math.cos(fa) * L * 0.75);
         for (let k = 0; k < 4; k++) {
           let x = tx + R4(-10, 10);
-          const run = H6.slide * R4(0.55, 1.15) + (cy - ty), wd = R4(2.5, 6.5), a0 = R4(0.3, 0.75);
+          const run = H7.slide * R4(0.55, 1.15) + (cy - ty), wd = R4(2.5, 6.5), a0 = R4(0.3, 0.75);
           for (let d = 0; d < run && ty + d < 470; d += 3) {
             x += R4(-0.9, 0.9) + s * 0.25;
             dab(g, x, ty + d, wd, 6, 0, a0 * Math.pow(1 - d / run, 0.8));
           }
         }
       }
-      for (let i = 0; i < H6.drips; i++) feet.push([cx + R4(-65, 65), cy + R4(30, 75)]);
+      for (let i = 0; i < H7.drips; i++) feet.push([cx + R4(-65, 65), cy + R4(30, 75)]);
     } else {
       const slope = R4(-0.25, 0.25);
       for (let k = 0; k < 34; k++) {
@@ -37927,7 +37927,49 @@ void main() {
     tut_deep: "Too deep to cross.",
     hint_valves: "Find the red valve wheels beside the pumps. A green light means done.",
     hint_kick: "The second valve is stuck. Press E at it to kick the pump.",
-    hint_pumpstairs: "Cross the bridge. The stairs are under the red light (E)."
+    hint_pumpstairs: "Cross the bridge. The stairs are under the red light (E).",
+    loc_dorm: "Staff Dormitory, 1978",
+    obj_dorm: "Search the dormitory. The way on is under the red light.",
+    p_locker: "Hold the mouse button and drag left: open the locker",
+    p_locker_click: "Click, then move left: open the locker",
+    p_locker_hold: "Hold E: open the locker",
+    p_diary: "E: Read the diary page",
+    p_teamphoto: "E: Look at the photograph",
+    p_roster: "E: Read the staff roster",
+    p_radio: "E: Look at the radio",
+    p_dorm_exit: "E: Go on",
+    hint_dorm: "Look for diary pages: on a bunk, and inside the lockers at the far end.",
+    hint_locker: "Open the locker.",
+    hint_dorm_exit: "The door under the red light leads on (E).",
+    dorm_below_thought: "Dust, coming up through the floor. Something is moving down there.",
+    dorm_locker_thought: "...Just a coat. Old hinges. Just a coat.",
+    radio_thought: "There are no batteries in it. The needle won't stay still.",
+    item_radio: "Transistor radio",
+    found_radio: "No batteries. The dial glows and the needle moves by itself.",
+    item_diary1: "Okafor's diary, page 1",
+    item_diary2: "Okafor's diary, page 2",
+    item_diary3: "Okafor's diary, page 3",
+    found_diary1: "A new job, and a young man proud of it.",
+    found_diary2: '"The hum follows me to bed."',
+    found_diary3: "It sang his dead mother's lullaby.",
+    diary1_title: "J. Okafor, 3 September 1978",
+    diary1_body: "First week! They gave me a bunk, a badge and a white coat that is too long.\nI am not allowed to tell Ada what we do here, so I told her I count earthquakes. She says it sounds boring.\nIt is the best job in the world.",
+    diary1_thought: "The badge in the water. This was his bed.",
+    diary2_title: "J. Okafor, 29 September 1978",
+    diary2_body: "The hum follows me to bed.\nI put the pillow over my head and it is exactly as loud. So it is not coming in through my ears.\nThe others pretend to sleep. I can see their eyes open.",
+    diary2_thought: "Not through the ears. That is how my BCT works.",
+    diary3_title: "J. Okafor, 13 October 1978",
+    diary3_body: "it sang my mother's lullaby tonight.\nshe died in 1969.\nfull power test is tomorrow. i want to hear her finish the song.",
+    diary3_thought: "It did this to him too. Julian...",
+    item_teamphoto: "Team photograph, 1978",
+    found_teamphoto: "Four scientists in lab coats, smiling. The team behind Project SIREN.",
+    teamphoto_caption: "SIREN team. August 1978.",
+    teamphoto_thought: "Two months before. They look happy.",
+    item_roster: "Staff roster",
+    found_roster: "Eleven names. Dr. Arthur Vance (no relation to us) has been crossed out in pen.",
+    roster_title: "SIREN STAFF, BUNKS 1-11",
+    roster_names: "Dr. Arthur Vance\nDr. Helen Marsh\nDr. Samuel Reed\nPeter Lindqvist\nJ. Okafor\nRuth Alder\nTom Becker\nLuis Ortega\nDavid Cho\nMary Quinn\nFrank Dole",
+    roster_thought: "Dr. Arthur Vance. Our name, no relation. Someone crossed him out. Twice."
   };
 
   // lang/th.json
@@ -38480,7 +38522,49 @@ void main() {
     tut_deep: "\u0E19\u0E49\u0E33\u0E25\u0E36\u0E01\u0E40\u0E01\u0E34\u0E19\u0E01\u0E27\u0E48\u0E32\u0E08\u0E30\u0E02\u0E49\u0E32\u0E21",
     hint_valves: "\u0E2B\u0E32\u0E27\u0E32\u0E25\u0E4C\u0E27\u0E2A\u0E35\u0E41\u0E14\u0E07\u0E02\u0E49\u0E32\u0E07\u0E40\u0E04\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E2A\u0E39\u0E1A \u0E44\u0E1F\u0E40\u0E02\u0E35\u0E22\u0E27\u0E41\u0E1B\u0E25\u0E27\u0E48\u0E32\u0E40\u0E2A\u0E23\u0E47\u0E08\u0E41\u0E25\u0E49\u0E27",
     hint_kick: "\u0E27\u0E32\u0E25\u0E4C\u0E27\u0E15\u0E31\u0E27\u0E17\u0E35\u0E48\u0E2A\u0E2D\u0E07\u0E15\u0E34\u0E14 \u0E01\u0E14 E \u0E17\u0E35\u0E48\u0E27\u0E32\u0E25\u0E4C\u0E27\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E40\u0E15\u0E30\u0E40\u0E04\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E2A\u0E39\u0E1A",
-    hint_pumpstairs: "\u0E02\u0E49\u0E32\u0E21\u0E2A\u0E30\u0E1E\u0E32\u0E19\u0E44\u0E1B \u0E1A\u0E31\u0E19\u0E44\u0E14\u0E2D\u0E22\u0E39\u0E48\u0E43\u0E15\u0E49\u0E44\u0E1F\u0E41\u0E14\u0E07 (E)"
+    hint_pumpstairs: "\u0E02\u0E49\u0E32\u0E21\u0E2A\u0E30\u0E1E\u0E32\u0E19\u0E44\u0E1B \u0E1A\u0E31\u0E19\u0E44\u0E14\u0E2D\u0E22\u0E39\u0E48\u0E43\u0E15\u0E49\u0E44\u0E1F\u0E41\u0E14\u0E07 (E)",
+    loc_dorm: "\u0E2B\u0E2D\u0E1E\u0E31\u0E01\u0E40\u0E08\u0E49\u0E32\u0E2B\u0E19\u0E49\u0E32\u0E17\u0E35\u0E48 \u0E1B\u0E35 1978",
+    obj_dorm: "\u0E04\u0E49\u0E19\u0E2B\u0E2D\u0E1E\u0E31\u0E01 \u0E17\u0E32\u0E07\u0E44\u0E1B\u0E15\u0E48\u0E2D\u0E2D\u0E22\u0E39\u0E48\u0E43\u0E15\u0E49\u0E44\u0E1F\u0E2A\u0E35\u0E41\u0E14\u0E07",
+    p_locker: "\u0E01\u0E14\u0E40\u0E21\u0E32\u0E2A\u0E4C\u0E04\u0E49\u0E32\u0E07\u0E41\u0E25\u0E49\u0E27\u0E25\u0E32\u0E01\u0E44\u0E1B\u0E17\u0E32\u0E07\u0E0B\u0E49\u0E32\u0E22: \u0E40\u0E1B\u0E34\u0E14\u0E15\u0E39\u0E49",
+    p_locker_click: "\u0E04\u0E25\u0E34\u0E01 \u0E41\u0E25\u0E49\u0E27\u0E40\u0E25\u0E37\u0E48\u0E2D\u0E19\u0E44\u0E1B\u0E17\u0E32\u0E07\u0E0B\u0E49\u0E32\u0E22: \u0E40\u0E1B\u0E34\u0E14\u0E15\u0E39\u0E49",
+    p_locker_hold: "\u0E01\u0E14 E \u0E04\u0E49\u0E32\u0E07: \u0E40\u0E1B\u0E34\u0E14\u0E15\u0E39\u0E49",
+    p_diary: "E: \u0E2D\u0E48\u0E32\u0E19\u0E2B\u0E19\u0E49\u0E32\u0E44\u0E14\u0E2D\u0E32\u0E23\u0E35\u0E48",
+    p_teamphoto: "E: \u0E14\u0E39\u0E23\u0E39\u0E1B\u0E16\u0E48\u0E32\u0E22",
+    p_roster: "E: \u0E2D\u0E48\u0E32\u0E19\u0E23\u0E32\u0E22\u0E0A\u0E37\u0E48\u0E2D\u0E40\u0E08\u0E49\u0E32\u0E2B\u0E19\u0E49\u0E32\u0E17\u0E35\u0E48",
+    p_radio: "E: \u0E14\u0E39\u0E27\u0E34\u0E17\u0E22\u0E38",
+    p_dorm_exit: "E: \u0E44\u0E1B\u0E15\u0E48\u0E2D",
+    hint_dorm: "\u0E2B\u0E32\u0E2B\u0E19\u0E49\u0E32\u0E44\u0E14\u0E2D\u0E32\u0E23\u0E35\u0E48: \u0E1A\u0E19\u0E40\u0E15\u0E35\u0E22\u0E07 \u0E41\u0E25\u0E30\u0E43\u0E19\u0E15\u0E39\u0E49\u0E25\u0E47\u0E2D\u0E01\u0E40\u0E01\u0E2D\u0E23\u0E4C\u0E17\u0E49\u0E32\u0E22\u0E2B\u0E49\u0E2D\u0E07",
+    hint_locker: "\u0E40\u0E1B\u0E34\u0E14\u0E15\u0E39\u0E49\u0E25\u0E47\u0E2D\u0E01\u0E40\u0E01\u0E2D\u0E23\u0E4C",
+    hint_dorm_exit: "\u0E1B\u0E23\u0E30\u0E15\u0E39\u0E43\u0E15\u0E49\u0E44\u0E1F\u0E2A\u0E35\u0E41\u0E14\u0E07\u0E04\u0E37\u0E2D\u0E17\u0E32\u0E07\u0E44\u0E1B\u0E15\u0E48\u0E2D (E)",
+    dorm_below_thought: "\u0E1D\u0E38\u0E48\u0E19\u0E25\u0E2D\u0E22\u0E02\u0E36\u0E49\u0E19\u0E21\u0E32\u0E08\u0E32\u0E01\u0E1E\u0E37\u0E49\u0E19 \u0E21\u0E35\u0E1A\u0E32\u0E07\u0E2D\u0E22\u0E48\u0E32\u0E07\u0E02\u0E22\u0E31\u0E1A\u0E2D\u0E22\u0E39\u0E48\u0E02\u0E49\u0E32\u0E07\u0E25\u0E48\u0E32\u0E07",
+    dorm_locker_thought: "...\u0E41\u0E04\u0E48\u0E40\u0E2A\u0E37\u0E49\u0E2D\u0E42\u0E04\u0E49\u0E15 \u0E1A\u0E32\u0E19\u0E1E\u0E31\u0E1A\u0E40\u0E01\u0E48\u0E32 \u0E41\u0E04\u0E48\u0E40\u0E2A\u0E37\u0E49\u0E2D\u0E42\u0E04\u0E49\u0E15",
+    radio_thought: "\u0E43\u0E19\u0E19\u0E31\u0E49\u0E19\u0E44\u0E21\u0E48\u0E21\u0E35\u0E16\u0E48\u0E32\u0E19 \u0E41\u0E15\u0E48\u0E40\u0E02\u0E47\u0E21\u0E44\u0E21\u0E48\u0E22\u0E2D\u0E21\u0E2D\u0E22\u0E39\u0E48\u0E19\u0E34\u0E48\u0E07",
+    item_radio: "\u0E27\u0E34\u0E17\u0E22\u0E38\u0E17\u0E23\u0E32\u0E19\u0E0B\u0E34\u0E2A\u0E40\u0E15\u0E2D\u0E23\u0E4C",
+    found_radio: "\u0E44\u0E21\u0E48\u0E21\u0E35\u0E16\u0E48\u0E32\u0E19 \u0E41\u0E15\u0E48\u0E2B\u0E19\u0E49\u0E32\u0E1B\u0E31\u0E14\u0E40\u0E23\u0E37\u0E2D\u0E07\u0E41\u0E2A\u0E07\u0E41\u0E25\u0E30\u0E40\u0E02\u0E47\u0E21\u0E02\u0E22\u0E31\u0E1A\u0E40\u0E2D\u0E07",
+    item_diary1: "\u0E44\u0E14\u0E2D\u0E32\u0E23\u0E35\u0E48\u0E02\u0E2D\u0E07\u0E42\u0E2D\u0E04\u0E32\u0E1F\u0E2D\u0E23\u0E4C \u0E2B\u0E19\u0E49\u0E32 1",
+    item_diary2: "\u0E44\u0E14\u0E2D\u0E32\u0E23\u0E35\u0E48\u0E02\u0E2D\u0E07\u0E42\u0E2D\u0E04\u0E32\u0E1F\u0E2D\u0E23\u0E4C \u0E2B\u0E19\u0E49\u0E32 2",
+    item_diary3: "\u0E44\u0E14\u0E2D\u0E32\u0E23\u0E35\u0E48\u0E02\u0E2D\u0E07\u0E42\u0E2D\u0E04\u0E32\u0E1F\u0E2D\u0E23\u0E4C \u0E2B\u0E19\u0E49\u0E32 3",
+    found_diary1: "\u0E07\u0E32\u0E19\u0E43\u0E2B\u0E21\u0E48 \u0E41\u0E25\u0E30\u0E0A\u0E32\u0E22\u0E2B\u0E19\u0E38\u0E48\u0E21\u0E17\u0E35\u0E48\u0E20\u0E39\u0E21\u0E34\u0E43\u0E08\u0E01\u0E31\u0E1A\u0E21\u0E31\u0E19",
+    found_diary2: '"\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E2B\u0E36\u0E48\u0E07\u0E15\u0E32\u0E21\u0E1C\u0E21\u0E21\u0E32\u0E16\u0E36\u0E07\u0E40\u0E15\u0E35\u0E22\u0E07"',
+    found_diary3: "\u0E21\u0E31\u0E19\u0E23\u0E49\u0E2D\u0E07\u0E40\u0E1E\u0E25\u0E07\u0E01\u0E25\u0E48\u0E2D\u0E21\u0E40\u0E14\u0E47\u0E01\u0E02\u0E2D\u0E07\u0E41\u0E21\u0E48\u0E40\u0E02\u0E32\u0E17\u0E35\u0E48\u0E15\u0E32\u0E22\u0E44\u0E1B\u0E41\u0E25\u0E49\u0E27",
+    diary1_title: "\u0E40\u0E08. \u0E42\u0E2D\u0E04\u0E32\u0E1F\u0E2D\u0E23\u0E4C 3 \u0E01\u0E31\u0E19\u0E22\u0E32\u0E22\u0E19 1978",
+    diary1_body: "\u0E2A\u0E31\u0E1B\u0E14\u0E32\u0E2B\u0E4C\u0E41\u0E23\u0E01! \u0E40\u0E02\u0E32\u0E43\u0E2B\u0E49\u0E40\u0E15\u0E35\u0E22\u0E07 \u0E1B\u0E49\u0E32\u0E22\u0E0A\u0E37\u0E48\u0E2D \u0E41\u0E25\u0E30\u0E40\u0E2A\u0E37\u0E49\u0E2D\u0E01\u0E32\u0E27\u0E19\u0E4C\u0E2A\u0E35\u0E02\u0E32\u0E27\u0E17\u0E35\u0E48\u0E22\u0E32\u0E27\u0E40\u0E01\u0E34\u0E19\u0E44\u0E1B\n\u0E1C\u0E21\u0E2B\u0E49\u0E32\u0E21\u0E1A\u0E2D\u0E01\u0E40\u0E2D\u0E14\u0E49\u0E32\u0E27\u0E48\u0E32\u0E40\u0E23\u0E32\u0E17\u0E33\u0E2D\u0E30\u0E44\u0E23\u0E17\u0E35\u0E48\u0E19\u0E35\u0E48 \u0E40\u0E25\u0E22\u0E1A\u0E2D\u0E01\u0E40\u0E18\u0E2D\u0E27\u0E48\u0E32\u0E1C\u0E21\u0E19\u0E31\u0E1A\u0E41\u0E1C\u0E48\u0E19\u0E14\u0E34\u0E19\u0E44\u0E2B\u0E27 \u0E40\u0E18\u0E2D\u0E27\u0E48\u0E32\u0E1F\u0E31\u0E07\u0E14\u0E39\u0E19\u0E48\u0E32\u0E40\u0E1A\u0E37\u0E48\u0E2D\n\u0E19\u0E35\u0E48\u0E04\u0E37\u0E2D\u0E07\u0E32\u0E19\u0E17\u0E35\u0E48\u0E14\u0E35\u0E17\u0E35\u0E48\u0E2A\u0E38\u0E14\u0E43\u0E19\u0E42\u0E25\u0E01",
+    diary1_thought: "\u0E1B\u0E49\u0E32\u0E22\u0E0A\u0E37\u0E48\u0E2D\u0E43\u0E19\u0E19\u0E49\u0E33\u0E19\u0E31\u0E48\u0E19 \u0E19\u0E35\u0E48\u0E04\u0E37\u0E2D\u0E40\u0E15\u0E35\u0E22\u0E07\u0E02\u0E2D\u0E07\u0E40\u0E02\u0E32",
+    diary2_title: "\u0E40\u0E08. \u0E42\u0E2D\u0E04\u0E32\u0E1F\u0E2D\u0E23\u0E4C 29 \u0E01\u0E31\u0E19\u0E22\u0E32\u0E22\u0E19 1978",
+    diary2_body: "\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E2B\u0E36\u0E48\u0E07\u0E15\u0E32\u0E21\u0E1C\u0E21\u0E21\u0E32\u0E16\u0E36\u0E07\u0E40\u0E15\u0E35\u0E22\u0E07\n\u0E1C\u0E21\u0E40\u0E2D\u0E32\u0E2B\u0E21\u0E2D\u0E19\u0E1B\u0E34\u0E14\u0E2B\u0E31\u0E27 \u0E41\u0E15\u0E48\u0E21\u0E31\u0E19\u0E14\u0E31\u0E07\u0E40\u0E17\u0E48\u0E32\u0E40\u0E14\u0E34\u0E21 \u0E41\u0E1B\u0E25\u0E27\u0E48\u0E32\u0E21\u0E31\u0E19\u0E44\u0E21\u0E48\u0E44\u0E14\u0E49\u0E40\u0E02\u0E49\u0E32\u0E21\u0E32\u0E17\u0E32\u0E07\u0E2B\u0E39\n\u0E04\u0E19\u0E2D\u0E37\u0E48\u0E19\u0E41\u0E01\u0E25\u0E49\u0E07\u0E2B\u0E25\u0E31\u0E1A \u0E1C\u0E21\u0E40\u0E2B\u0E47\u0E19\u0E15\u0E32\u0E02\u0E2D\u0E07\u0E1E\u0E27\u0E01\u0E40\u0E02\u0E32\u0E25\u0E37\u0E21\u0E2D\u0E22\u0E39\u0E48",
+    diary2_thought: "\u0E44\u0E21\u0E48\u0E44\u0E14\u0E49\u0E1C\u0E48\u0E32\u0E19\u0E17\u0E32\u0E07\u0E2B\u0E39 BCT \u0E02\u0E2D\u0E07\u0E09\u0E31\u0E19\u0E01\u0E47\u0E17\u0E33\u0E07\u0E32\u0E19\u0E41\u0E1A\u0E1A\u0E19\u0E31\u0E49\u0E19",
+    diary3_title: "\u0E40\u0E08. \u0E42\u0E2D\u0E04\u0E32\u0E1F\u0E2D\u0E23\u0E4C 13 \u0E15\u0E38\u0E25\u0E32\u0E04\u0E21 1978",
+    diary3_body: "\u0E04\u0E37\u0E19\u0E19\u0E35\u0E49\u0E21\u0E31\u0E19\u0E23\u0E49\u0E2D\u0E07\u0E40\u0E1E\u0E25\u0E07\u0E01\u0E25\u0E48\u0E2D\u0E21\u0E40\u0E14\u0E47\u0E01\u0E02\u0E2D\u0E07\u0E41\u0E21\u0E48\u0E1C\u0E21\n\u0E41\u0E21\u0E48\u0E15\u0E32\u0E22\u0E40\u0E21\u0E37\u0E48\u0E2D\u0E1B\u0E35 1969\n\u0E1E\u0E23\u0E38\u0E48\u0E07\u0E19\u0E35\u0E49\u0E17\u0E14\u0E2A\u0E2D\u0E1A\u0E40\u0E15\u0E47\u0E21\u0E01\u0E33\u0E25\u0E31\u0E07 \u0E1C\u0E21\u0E2D\u0E22\u0E32\u0E01\u0E1F\u0E31\u0E07\u0E41\u0E21\u0E48\u0E23\u0E49\u0E2D\u0E07\u0E40\u0E1E\u0E25\u0E07\u0E43\u0E2B\u0E49\u0E08\u0E1A",
+    diary3_thought: "\u0E21\u0E31\u0E19\u0E17\u0E33\u0E41\u0E1A\u0E1A\u0E19\u0E35\u0E49\u0E01\u0E31\u0E1A\u0E40\u0E02\u0E32\u0E14\u0E49\u0E27\u0E22 \u0E08\u0E39\u0E40\u0E25\u0E35\u0E22\u0E19...",
+    item_teamphoto: "\u0E23\u0E39\u0E1B\u0E16\u0E48\u0E32\u0E22\u0E17\u0E35\u0E21 \u0E1B\u0E35 1978",
+    found_teamphoto: "\u0E19\u0E31\u0E01\u0E27\u0E34\u0E17\u0E22\u0E32\u0E28\u0E32\u0E2A\u0E15\u0E23\u0E4C\u0E2A\u0E35\u0E48\u0E04\u0E19\u0E43\u0E19\u0E40\u0E2A\u0E37\u0E49\u0E2D\u0E01\u0E32\u0E27\u0E19\u0E4C \u0E01\u0E33\u0E25\u0E31\u0E07\u0E22\u0E34\u0E49\u0E21 \u0E17\u0E35\u0E21\u0E02\u0E2D\u0E07\u0E42\u0E04\u0E23\u0E07\u0E01\u0E32\u0E23\u0E44\u0E0B\u0E40\u0E23\u0E19",
+    teamphoto_caption: "\u0E17\u0E35\u0E21\u0E44\u0E0B\u0E40\u0E23\u0E19 \u0E2A\u0E34\u0E07\u0E2B\u0E32\u0E04\u0E21 1978",
+    teamphoto_thought: "\u0E2A\u0E2D\u0E07\u0E40\u0E14\u0E37\u0E2D\u0E19\u0E01\u0E48\u0E2D\u0E19\u0E40\u0E01\u0E34\u0E14\u0E40\u0E2B\u0E15\u0E38 \u0E1E\u0E27\u0E01\u0E40\u0E02\u0E32\u0E14\u0E39\u0E21\u0E35\u0E04\u0E27\u0E32\u0E21\u0E2A\u0E38\u0E02",
+    item_roster: "\u0E23\u0E32\u0E22\u0E0A\u0E37\u0E48\u0E2D\u0E40\u0E08\u0E49\u0E32\u0E2B\u0E19\u0E49\u0E32\u0E17\u0E35\u0E48",
+    found_roster: "\u0E2A\u0E34\u0E1A\u0E40\u0E2D\u0E47\u0E14\u0E0A\u0E37\u0E48\u0E2D \u0E0A\u0E37\u0E48\u0E2D \u0E14\u0E23. \u0E2D\u0E32\u0E40\u0E18\u0E2D\u0E23\u0E4C \u0E41\u0E27\u0E19\u0E0B\u0E4C (\u0E44\u0E21\u0E48\u0E40\u0E01\u0E35\u0E48\u0E22\u0E27\u0E02\u0E49\u0E2D\u0E07\u0E01\u0E31\u0E1A\u0E40\u0E23\u0E32) \u0E16\u0E39\u0E01\u0E02\u0E35\u0E14\u0E06\u0E48\u0E32\u0E14\u0E49\u0E27\u0E22\u0E1B\u0E32\u0E01\u0E01\u0E32",
+    roster_title: "\u0E40\u0E08\u0E49\u0E32\u0E2B\u0E19\u0E49\u0E32\u0E17\u0E35\u0E48\u0E44\u0E0B\u0E40\u0E23\u0E19 \u0E40\u0E15\u0E35\u0E22\u0E07 1-11",
+    roster_names: "\u0E14\u0E23. \u0E2D\u0E32\u0E40\u0E18\u0E2D\u0E23\u0E4C \u0E41\u0E27\u0E19\u0E0B\u0E4C\n\u0E14\u0E23. \u0E40\u0E2E\u0E40\u0E25\u0E19 \u0E21\u0E32\u0E23\u0E4C\u0E0A\n\u0E14\u0E23. \u0E0B\u0E32\u0E21\u0E39\u0E40\u0E2D\u0E25 \u0E23\u0E35\u0E14\n\u0E1B\u0E35\u0E40\u0E15\u0E2D\u0E23\u0E4C \u0E25\u0E34\u0E19\u0E14\u0E4C\u0E04\u0E27\u0E34\u0E2A\u0E15\u0E4C\n\u0E40\u0E08. \u0E42\u0E2D\u0E04\u0E32\u0E1F\u0E2D\u0E23\u0E4C\n\u0E23\u0E39\u0E18 \u0E2D\u0E31\u0E25\u0E40\u0E14\u0E2D\u0E23\u0E4C\n\u0E17\u0E2D\u0E21 \u0E40\u0E1A\u0E47\u0E04\u0E40\u0E01\u0E2D\u0E23\u0E4C\n\u0E2B\u0E25\u0E38\u0E22\u0E2A\u0E4C \u0E2D\u0E2D\u0E23\u0E4C\u0E40\u0E15\u0E01\u0E32\n\u0E40\u0E14\u0E27\u0E34\u0E14 \u0E42\u0E0A\n\u0E41\u0E21\u0E23\u0E35 \u0E04\u0E27\u0E34\u0E19\u0E19\u0E4C\n\u0E41\u0E1F\u0E23\u0E07\u0E01\u0E4C \u0E42\u0E14\u0E25",
+    roster_thought: "\u0E14\u0E23. \u0E2D\u0E32\u0E40\u0E18\u0E2D\u0E23\u0E4C \u0E41\u0E27\u0E19\u0E0B\u0E4C \u0E19\u0E32\u0E21\u0E2A\u0E01\u0E38\u0E25\u0E40\u0E14\u0E35\u0E22\u0E27\u0E01\u0E31\u0E19 \u0E41\u0E15\u0E48\u0E44\u0E21\u0E48\u0E40\u0E01\u0E35\u0E48\u0E22\u0E27\u0E02\u0E49\u0E2D\u0E07\u0E01\u0E31\u0E19 \u0E21\u0E35\u0E04\u0E19\u0E02\u0E35\u0E14\u0E06\u0E48\u0E32\u0E0A\u0E37\u0E48\u0E2D\u0E40\u0E02\u0E32 \u0E2A\u0E2D\u0E07\u0E04\u0E23\u0E31\u0E49\u0E07"
   };
 
   // lang/lo.json
@@ -39033,7 +39117,49 @@ void main() {
     tut_deep: "\u0E99\u0EC9\u0EB3\u0EC0\u0EA5\u0EB4\u0E81\u0EC0\u0E81\u0EB5\u0E99\u0E81\u0EA7\u0EC8\u0EB2\u0E88\u0EB0\u0E82\u0EC9\u0EB2\u0EA1",
     hint_valves: "\u0E8A\u0EAD\u0E81\u0EAB\u0EB2\u0EA7\u0EB2\u0EA7\u0EAA\u0EB5\u0EC1\u0E94\u0E87\u0E82\u0EC9\u0EB2\u0E87\u0EC0\u0E84\u0EB7\u0EC8\u0EAD\u0E87\u0EAA\u0EB9\u0E9A. \u0EC4\u0E9F\u0E82\u0EBD\u0EA7\u0EC1\u0E9B\u0EA7\u0EC8\u0EB2\u0EC1\u0EA5\u0EC9\u0EA7",
     hint_kick: "\u0EA7\u0EB2\u0EA7\u0EAD\u0EB1\u0E99\u0E97\u0EB5\u0EAA\u0EAD\u0E87\u0E95\u0EB4\u0E94. \u0E81\u0EBB\u0E94 E \u0E97\u0EB5\u0EC8\u0EA7\u0EB2\u0EA7\u0EC0\u0E9E\u0EB7\u0EC8\u0EAD\u0EC0\u0E95\u0EB0\u0EC0\u0E84\u0EB7\u0EC8\u0EAD\u0E87\u0EAA\u0EB9\u0E9A",
-    hint_pumpstairs: "\u0E82\u0EC9\u0EB2\u0EA1\u0E82\u0EBB\u0EA7\u0EC4\u0E9B. \u0E82\u0EB1\u0EC9\u0E99\u0EC4\u0E94\u0EA2\u0EB9\u0EC8\u0E81\u0EC9\u0EAD\u0E87\u0EC4\u0E9F\u0EC1\u0E94\u0E87 (E)"
+    hint_pumpstairs: "\u0E82\u0EC9\u0EB2\u0EA1\u0E82\u0EBB\u0EA7\u0EC4\u0E9B. \u0E82\u0EB1\u0EC9\u0E99\u0EC4\u0E94\u0EA2\u0EB9\u0EC8\u0E81\u0EC9\u0EAD\u0E87\u0EC4\u0E9F\u0EC1\u0E94\u0E87 (E)",
+    loc_dorm: "\u0EAB\u0ECD\u0E9E\u0EB1\u0E81\u0E9E\u0EB0\u0E99\u0EB1\u0E81\u0E87\u0EB2\u0E99 \u0E9B\u0EB5 1978",
+    obj_dorm: "\u0E84\u0EBB\u0EC9\u0E99\u0EAB\u0ECD\u0E9E\u0EB1\u0E81. \u0E97\u0EB2\u0E87\u0EC4\u0E9B\u0E95\u0ECD\u0EC8\u0EA2\u0EB9\u0EC8\u0EC3\u0E95\u0EC9\u0EC4\u0E9F\u0EAA\u0EB5\u0EC1\u0E94\u0E87.",
+    p_locker: "\u0E81\u0EBB\u0E94\u0EC0\u0EA1\u0EBB\u0EC9\u0EB2\u0E84\u0EC9\u0EB2\u0E87\u0EC1\u0EA5\u0EC9\u0EA7\u0EA5\u0EB2\u0E81\u0EC4\u0E9B\u0E97\u0EB2\u0E87\u0E8A\u0EC9\u0EB2\u0E8D: \u0EC0\u0E9B\u0EB5\u0E94\u0E95\u0EB9\u0EC9",
+    p_locker_click: "\u0E84\u0EA5\u0EB4\u0E81 \u0EC1\u0EA5\u0EC9\u0EA7\u0EC0\u0EA5\u0EB7\u0EC8\u0EAD\u0E99\u0EC4\u0E9B\u0E97\u0EB2\u0E87\u0E8A\u0EC9\u0EB2\u0E8D: \u0EC0\u0E9B\u0EB5\u0E94\u0E95\u0EB9\u0EC9",
+    p_locker_hold: "\u0E81\u0EBB\u0E94 E \u0E84\u0EC9\u0EB2\u0E87: \u0EC0\u0E9B\u0EB5\u0E94\u0E95\u0EB9\u0EC9",
+    p_diary: "E: \u0EAD\u0EC8\u0EB2\u0E99\u0EDC\u0EC9\u0EB2\u0E9A\u0EB1\u0E99\u0E97\u0EB6\u0E81",
+    p_teamphoto: "E: \u0EC0\u0E9A\u0EB4\u0EC8\u0E87\u0EAE\u0EB9\u0E9A\u0E96\u0EC8\u0EB2\u0E8D",
+    p_roster: "E: \u0EAD\u0EC8\u0EB2\u0E99\u0EA5\u0EB2\u0E8D\u0E8A\u0EB7\u0EC8\u0E9E\u0EB0\u0E99\u0EB1\u0E81\u0E87\u0EB2\u0E99",
+    p_radio: "E: \u0EC0\u0E9A\u0EB4\u0EC8\u0E87\u0EA7\u0EB4\u0E97\u0EB0\u0E8D\u0EB8",
+    p_dorm_exit: "E: \u0EC4\u0E9B\u0E95\u0ECD\u0EC8",
+    hint_dorm: "\u0E8A\u0EAD\u0E81\u0EAB\u0EB2\u0EDC\u0EC9\u0EB2\u0E9A\u0EB1\u0E99\u0E97\u0EB6\u0E81: \u0EC0\u0E97\u0EB4\u0E87\u0E95\u0EBD\u0E87 \u0EC1\u0EA5\u0EB0 \u0EC3\u0E99\u0E95\u0EB9\u0EC9\u0EA5\u0EB1\u0EAD\u0E81\u0EC0\u0E81\u0EB5\u0E97\u0EC9\u0EB2\u0E8D\u0EAB\u0EC9\u0EAD\u0E87.",
+    hint_locker: "\u0EC0\u0E9B\u0EB5\u0E94\u0E95\u0EB9\u0EC9\u0EA5\u0EB1\u0EAD\u0E81\u0EC0\u0E81\u0EB5.",
+    hint_dorm_exit: "\u0E9B\u0EB0\u0E95\u0EB9\u0EC3\u0E95\u0EC9\u0EC4\u0E9F\u0EAA\u0EB5\u0EC1\u0E94\u0E87\u0E84\u0EB7\u0E97\u0EB2\u0E87\u0EC4\u0E9B\u0E95\u0ECD\u0EC8 (E).",
+    dorm_below_thought: "\u0E82\u0EB5\u0EC9\u0E9D\u0EB8\u0EC8\u0E99\u0EA5\u0EAD\u0E8D\u0E82\u0EB6\u0EC9\u0E99\u0EA1\u0EB2\u0E88\u0EB2\u0E81\u0E9E\u0EB7\u0EC9\u0E99. \u0EA1\u0EB5\u0E9A\u0EB2\u0E87\u0EA2\u0EC8\u0EB2\u0E87\u0EC0\u0E84\u0EB7\u0EC8\u0EAD\u0E99\u0EC4\u0EAB\u0EA7\u0EA2\u0EB9\u0EC8\u0E82\u0EC9\u0EB2\u0E87\u0EA5\u0EB8\u0EC8\u0EA1.",
+    dorm_locker_thought: "...\u0EC1\u0E84\u0EC8\u0EC0\u0EAA\u0EB7\u0EC9\u0EAD\u0E84\u0EB8\u0EA1. \u0E9A\u0EB2\u0E99\u0E9E\u0EB1\u0E9A\u0EC0\u0E81\u0EBB\u0EC8\u0EB2. \u0EC1\u0E84\u0EC8\u0EC0\u0EAA\u0EB7\u0EC9\u0EAD\u0E84\u0EB8\u0EA1.",
+    radio_thought: "\u0EC3\u0E99\u0E99\u0EB1\u0EC9\u0E99\u0E9A\u0ECD\u0EC8\u0EA1\u0EB5\u0E96\u0EC8\u0EB2\u0E99. \u0EC1\u0E95\u0EC8\u0EC0\u0E82\u0EB1\u0EA1\u0E9A\u0ECD\u0EC8\u0E8D\u0EAD\u0EA1\u0EA2\u0EB9\u0EC8\u0E99\u0EB4\u0EC9\u0E87.",
+    item_radio: "\u0EA7\u0EB4\u0E97\u0EB0\u0E8D\u0EB8\u0E97\u0EA3\u0EB2\u0E99\u0E8A\u0EB4\u0E94\u0EAA\u0EB0\u0EC0\u0E95\u0EB5",
+    found_radio: "\u0E9A\u0ECD\u0EC8\u0EA1\u0EB5\u0E96\u0EC8\u0EB2\u0E99. \u0EC1\u0E95\u0EC8\u0EDC\u0EC9\u0EB2\u0E9B\u0EB1\u0E94\u0EC0\u0EAE\u0EB7\u0EAD\u0E87\u0EC1\u0EAA\u0E87 \u0EC1\u0EA5\u0EB0 \u0EC0\u0E82\u0EB1\u0EA1\u0E82\u0EB0\u0EAB\u0E8D\u0EB1\u0E9A\u0EC0\u0EAD\u0E87.",
+    item_diary1: "\u0E9A\u0EB1\u0E99\u0E97\u0EB6\u0E81\u0E82\u0EAD\u0E87\u0EC2\u0EAD\u0E84\u0EB2\u0E9F\u0ECD \u0EDC\u0EC9\u0EB2 1",
+    item_diary2: "\u0E9A\u0EB1\u0E99\u0E97\u0EB6\u0E81\u0E82\u0EAD\u0E87\u0EC2\u0EAD\u0E84\u0EB2\u0E9F\u0ECD \u0EDC\u0EC9\u0EB2 2",
+    item_diary3: "\u0E9A\u0EB1\u0E99\u0E97\u0EB6\u0E81\u0E82\u0EAD\u0E87\u0EC2\u0EAD\u0E84\u0EB2\u0E9F\u0ECD \u0EDC\u0EC9\u0EB2 3",
+    found_diary1: "\u0EA7\u0EBD\u0E81\u0EC3\u0EDD\u0EC8 \u0EC1\u0EA5\u0EB0 \u0E8A\u0EB2\u0E8D\u0EDC\u0EB8\u0EC8\u0EA1\u0E97\u0EB5\u0EC8\u0E9E\u0EB9\u0EA1\u0EC3\u0E88\u0E81\u0EB1\u0E9A\u0EA1\u0EB1\u0E99.",
+    found_diary2: '"\u0EAA\u0EBD\u0E87\u0EAB\u0EB6\u0EC8\u0E87\u0E95\u0EB2\u0EA1\u0E82\u0EC9\u0EAD\u0E8D\u0EA1\u0EB2\u0EAE\u0EAD\u0E94\u0E95\u0EBD\u0E87"',
+    found_diary3: "\u0EA1\u0EB1\u0E99\u0EAE\u0EC9\u0EAD\u0E87\u0EC0\u0E9E\u0E87\u0E81\u0EC8\u0EAD\u0EA1\u0EA5\u0EB9\u0E81\u0E82\u0EAD\u0E87\u0EC1\u0EA1\u0EC8\u0EA5\u0EB2\u0EA7\u0E97\u0EB5\u0EC8\u0E95\u0EB2\u0E8D\u0EC4\u0E9B\u0EC1\u0EA5\u0EC9\u0EA7.",
+    diary1_title: "\u0EC0\u0E88. \u0EC2\u0EAD\u0E84\u0EB2\u0E9F\u0ECD 3 \u0E81\u0EB1\u0E99\u0E8D\u0EB2 1978",
+    diary1_body: "\u0EAD\u0EB2\u0E97\u0EB4\u0E94\u0E97\u0EB3\u0EAD\u0EB4\u0E94! \u0EC0\u0E82\u0EBB\u0EB2\u0EC3\u0EAB\u0EC9\u0E95\u0EBD\u0E87 \u0E9B\u0EC9\u0EB2\u0E8D\u0E8A\u0EB7\u0EC8 \u0EC1\u0EA5\u0EB0 \u0EC0\u0EAA\u0EB7\u0EC9\u0EAD\u0E81\u0EB2\u0EA7\u0EAA\u0EB5\u0E82\u0EB2\u0EA7\u0E97\u0EB5\u0EC8\u0E8D\u0EB2\u0EA7\u0EC0\u0E81\u0EB5\u0E99\u0EC4\u0E9B.\n\u0E82\u0EC9\u0EAD\u0E8D\u0EAB\u0EC9\u0EB2\u0EA1\u0E9A\u0EAD\u0E81\u0EC0\u0EAD\u0E94\u0EB2\u0EA7\u0EC8\u0EB2\u0E9E\u0EA7\u0E81\u0EC0\u0EAE\u0EBB\u0EB2\u0EC0\u0EAE\u0EB1\u0E94\u0EAB\u0E8D\u0EB1\u0E87\u0EA2\u0EB9\u0EC8\u0E99\u0EB5\u0EC9 \u0EC0\u0EA5\u0EB5\u0E8D\u0E9A\u0EAD\u0E81\u0E99\u0EB2\u0E87\u0EA7\u0EC8\u0EB2\u0E82\u0EC9\u0EAD\u0E8D\u0E99\u0EB1\u0E9A\u0EC1\u0E9C\u0EC8\u0E99\u0E94\u0EB4\u0E99\u0EC4\u0EAB\u0EA7. \u0E99\u0EB2\u0E87\u0EA7\u0EC8\u0EB2\u0E9F\u0EB1\u0E87\u0EC1\u0EA5\u0EC9\u0EA7\u0EDC\u0EC9\u0EB2\u0EC0\u0E9A\u0EB7\u0EC8\u0EAD.\n\u0E99\u0EB5\u0EC9\u0E84\u0EB7\u0EA7\u0EBD\u0E81\u0E97\u0EB5\u0EC8\u0E94\u0EB5\u0E97\u0EB5\u0EC8\u0EAA\u0EB8\u0E94\u0EC3\u0E99\u0EC2\u0EA5\u0E81.",
+    diary1_thought: "\u0E9B\u0EC9\u0EB2\u0E8D\u0E8A\u0EB7\u0EC8\u0EC3\u0E99\u0E99\u0EC9\u0EB3\u0E99\u0EB1\u0EC9\u0E99. \u0E99\u0EB5\u0EC9\u0E84\u0EB7\u0E95\u0EBD\u0E87\u0E82\u0EAD\u0E87\u0EA5\u0EB2\u0EA7.",
+    diary2_title: "\u0EC0\u0E88. \u0EC2\u0EAD\u0E84\u0EB2\u0E9F\u0ECD 29 \u0E81\u0EB1\u0E99\u0E8D\u0EB2 1978",
+    diary2_body: "\u0EAA\u0EBD\u0E87\u0EAB\u0EB6\u0EC8\u0E87\u0E95\u0EB2\u0EA1\u0E82\u0EC9\u0EAD\u0E8D\u0EA1\u0EB2\u0EAE\u0EAD\u0E94\u0E95\u0EBD\u0E87.\n\u0E82\u0EC9\u0EAD\u0E8D\u0EC0\u0EAD\u0EBB\u0EB2\u0EDD\u0EAD\u0E99\u0E9B\u0EB4\u0E94\u0EAB\u0EBB\u0EA7 \u0EC1\u0E95\u0EC8\u0EA1\u0EB1\u0E99\u0E94\u0EB1\u0E87\u0EC0\u0E97\u0EBB\u0EC8\u0EB2\u0EC0\u0E81\u0EBB\u0EC8\u0EB2. \u0EC1\u0E9B\u0EA7\u0EC8\u0EB2\u0EA1\u0EB1\u0E99\u0E9A\u0ECD\u0EC8\u0EC4\u0E94\u0EC9\u0EC0\u0E82\u0EBB\u0EC9\u0EB2\u0EA1\u0EB2\u0E97\u0EB2\u0E87\u0EAB\u0EB9.\n\u0E84\u0EBB\u0E99\u0EAD\u0EB7\u0EC8\u0E99\u0EC1\u0E81\u0EC9\u0E87\u0E99\u0EAD\u0E99\u0EAB\u0EBC\u0EB1\u0E9A. \u0E82\u0EC9\u0EAD\u0E8D\u0EC0\u0EAB\u0EB1\u0E99\u0E95\u0EB2\u0E82\u0EAD\u0E87\u0EC0\u0E82\u0EBB\u0EB2\u0EC0\u0E88\u0EBB\u0EC9\u0EB2\u0EA1\u0EB7\u0E99\u0EA2\u0EB9\u0EC8.",
+    diary2_thought: "\u0E9A\u0ECD\u0EC8\u0EC4\u0E94\u0EC9\u0E9C\u0EC8\u0EB2\u0E99\u0E97\u0EB2\u0E87\u0EAB\u0EB9. BCT \u0E82\u0EAD\u0E87\u0E82\u0EC9\u0EAD\u0E8D\u0E81\u0ECD\u0EC0\u0EAE\u0EB1\u0E94\u0EA7\u0EBD\u0E81\u0EC1\u0E9A\u0E9A\u0E99\u0EB1\u0EC9\u0E99.",
+    diary3_title: "\u0EC0\u0E88. \u0EC2\u0EAD\u0E84\u0EB2\u0E9F\u0ECD 13 \u0E95\u0EB8\u0EA5\u0EB2 1978",
+    diary3_body: "\u0E84\u0EB7\u0E99\u0E99\u0EB5\u0EC9\u0EA1\u0EB1\u0E99\u0EAE\u0EC9\u0EAD\u0E87\u0EC0\u0E9E\u0E87\u0E81\u0EC8\u0EAD\u0EA1\u0EA5\u0EB9\u0E81\u0E82\u0EAD\u0E87\u0EC1\u0EA1\u0EC8\u0E82\u0EC9\u0EAD\u0E8D.\n\u0EC1\u0EA1\u0EC8\u0E95\u0EB2\u0E8D\u0EC0\u0EA1\u0EB7\u0EC8\u0EAD\u0E9B\u0EB5 1969.\n\u0EA1\u0EB7\u0EC9\u0EAD\u0EB7\u0EC8\u0E99\u0E97\u0EBB\u0E94\u0EAA\u0EAD\u0E9A\u0EC0\u0E95\u0EB1\u0EA1\u0E81\u0EB3\u0EA5\u0EB1\u0E87. \u0E82\u0EC9\u0EAD\u0E8D\u0EA2\u0EB2\u0E81\u0E9F\u0EB1\u0E87\u0EC1\u0EA1\u0EC8\u0EAE\u0EC9\u0EAD\u0E87\u0EC0\u0E9E\u0E87\u0EC3\u0EAB\u0EC9\u0E88\u0EBB\u0E9A.",
+    diary3_thought: "\u0EA1\u0EB1\u0E99\u0EC0\u0EAE\u0EB1\u0E94\u0EC1\u0E9A\u0E9A\u0E99\u0EB5\u0EC9\u0E81\u0EB1\u0E9A\u0EA5\u0EB2\u0EA7\u0E84\u0EB7\u0E81\u0EB1\u0E99. \u0E88\u0EB9\u0EA5\u0EBD\u0E99...",
+    item_teamphoto: "\u0EAE\u0EB9\u0E9A\u0E96\u0EC8\u0EB2\u0E8D\u0E97\u0EB5\u0EA1 \u0E9B\u0EB5 1978",
+    found_teamphoto: "\u0E99\u0EB1\u0E81\u0EA7\u0EB4\u0E97\u0EB0\u0E8D\u0EB2\u0EAA\u0EB2\u0E94\u0EAA\u0EB5\u0EC8\u0E84\u0EBB\u0E99\u0EC3\u0E99\u0EC0\u0EAA\u0EB7\u0EC9\u0EAD\u0E81\u0EB2\u0EA7 \u0E81\u0EB3\u0EA5\u0EB1\u0E87\u0E8D\u0EB4\u0EC9\u0EA1. \u0E97\u0EB5\u0EA1\u0E82\u0EAD\u0E87\u0EC2\u0E84\u0E87\u0E81\u0EB2\u0E99\u0EC4\u0E8A\u0EC0\u0EA3\u0E99.",
+    teamphoto_caption: "\u0E97\u0EB5\u0EA1\u0EC4\u0E8A\u0EC0\u0EA3\u0E99. \u0EAA\u0EB4\u0E87\u0EAB\u0EB2 1978",
+    teamphoto_thought: "\u0EAA\u0EAD\u0E87\u0EC0\u0E94\u0EB7\u0EAD\u0E99\u0E81\u0EC8\u0EAD\u0E99\u0EC0\u0E81\u0EB5\u0E94\u0EC0\u0EAB\u0E94. \u0EC0\u0E82\u0EBB\u0EB2\u0EC0\u0E88\u0EBB\u0EC9\u0EB2\u0EC0\u0E9A\u0EB4\u0EC8\u0E87\u0EA1\u0EB5\u0E84\u0EA7\u0EB2\u0EA1\u0EAA\u0EB8\u0E81.",
+    item_roster: "\u0EA5\u0EB2\u0E8D\u0E8A\u0EB7\u0EC8\u0E9E\u0EB0\u0E99\u0EB1\u0E81\u0E87\u0EB2\u0E99",
+    found_roster: "\u0EAA\u0EB4\u0E9A\u0EC0\u0EAD\u0EB1\u0E94\u0E8A\u0EB7\u0EC8. \u0E8A\u0EB7\u0EC8 \u0E94\u0EA3. \u0EAD\u0EB2\u0EC0\u0E97\u0EB5 \u0EC1\u0EA7\u0E99\u0EAA\u0ECC (\u0E9A\u0ECD\u0EC8\u0E81\u0EC8\u0EBD\u0EA7\u0E82\u0EC9\u0EAD\u0E87\u0E81\u0EB1\u0E9A\u0E9E\u0EA7\u0E81\u0EC0\u0EAE\u0EBB\u0EB2) \u0E96\u0EB7\u0E81\u0E82\u0EB5\u0E94\u0E84\u0EC8\u0EB2\u0E94\u0EC9\u0EA7\u0E8D\u0E9B\u0EB2\u0E81\u0E81\u0EB2.",
+    roster_title: "\u0E9E\u0EB0\u0E99\u0EB1\u0E81\u0E87\u0EB2\u0E99\u0EC4\u0E8A\u0EC0\u0EA3\u0E99 \u0E95\u0EBD\u0E87 1-11",
+    roster_names: "\u0E94\u0EA3. \u0EAD\u0EB2\u0EC0\u0E97\u0EB5 \u0EC1\u0EA7\u0E99\u0EAA\u0ECC\n\u0E94\u0EA3. \u0EC0\u0EAE\u0EC0\u0EA5\u0E99 \u0EA1\u0EB2\u0E8A\n\u0E94\u0EA3. \u0E8A\u0EB2\u0EA1\u0EB9\u0EC0\u0EAD\u0E99 \u0EA3\u0EB5\u0E94\n\u0E9B\u0EB5\u0EC0\u0E95\u0EB5 \u0EA5\u0EB4\u0E99\u0E84\u0EA7\u0EB4\u0E94\n\u0EC0\u0E88. \u0EC2\u0EAD\u0E84\u0EB2\u0E9F\u0ECD\n\u0EA3\u0EB9\u0E94 \u0EAD\u0EB1\u0E99\u0EC0\u0E94\u0EB5\n\u0E97\u0EAD\u0EA1 \u0EC0\u0E9A\u0EB1\u0E81\u0EC0\u0E81\u0EB5\n\u0EAB\u0EA5\u0EB8\u0E8D \u0EAD\u0ECD\u0EC0\u0E95\u0E81\u0EB2\n\u0EC0\u0E94\u0EA7\u0EB4\u0E94 \u0EC2\u0E8A\n\u0EC1\u0EA1\u0EA3\u0EB5 \u0E84\u0EA7\u0EB4\u0E99\n\u0EC1\u0E9F\u0EA3\u0EB1\u0E87 \u0EC2\u0E94\u0EA5",
+    roster_thought: "\u0E94\u0EA3. \u0EAD\u0EB2\u0EC0\u0E97\u0EB5 \u0EC1\u0EA7\u0E99\u0EAA\u0ECC. \u0E99\u0EB2\u0EA1\u0EAA\u0EB0\u0E81\u0EB8\u0E99\u0E94\u0EBD\u0EA7\u0E81\u0EB1\u0E99 \u0EC1\u0E95\u0EC8\u0E9A\u0ECD\u0EC8\u0E81\u0EC8\u0EBD\u0EA7\u0E82\u0EC9\u0EAD\u0E87\u0E81\u0EB1\u0E99. \u0EA1\u0EB5\u0E84\u0EBB\u0E99\u0E82\u0EB5\u0E94\u0E84\u0EC8\u0EB2\u0E8A\u0EB7\u0EC8\u0EA5\u0EB2\u0EA7. \u0EAA\u0EAD\u0E87\u0EC0\u0E97\u0EB7\u0EC8\u0EAD."
   };
 
   // src/i18n.js
@@ -41833,21 +41959,21 @@ void main() {
   };
   var lo = null;
   var noise = null;
-  function helpers(W3, H6) {
+  function helpers(W4, H7) {
     if (lo) return;
     lo = document.createElement("canvas");
-    lo.width = W3 / 8;
-    lo.height = Math.ceil(H6 / 8);
+    lo.width = W4 / 8;
+    lo.height = Math.ceil(H7 / 8);
     noise = document.createElement("canvas");
-    noise.width = W3 / 2 + 64;
-    noise.height = H6 / 2 + 64;
+    noise.width = W4 / 2 + 64;
+    noise.height = H7 / 2 + 64;
     const g = noise.getContext("2d"), px2 = g.createImageData(noise.width, noise.height);
     for (let i = 0; i < px2.data.length; i++) px2.data[i] = i % 4 === 3 ? 26 : Math.random() * 256;
     g.putImageData(px2, 0, 0);
   }
   function drawCall(g, time, line) {
-    const W3 = g.canvas.width, H6 = g.canvas.height, calm = settings.reduceFlashing;
-    helpers(W3, H6);
+    const W4 = g.canvas.width, H7 = g.canvas.height, calm = settings.reduceFlashing;
+    helpers(W4, H7);
     const stall = time % 5.3 > 4.75 || line > 2 && time % 3.1 > 2.75;
     if (stall && g.shown) return;
     const n = Math.floor(time * 12);
@@ -41857,11 +41983,11 @@ void main() {
     if (frame2 === 3 && settings.reduceGore) frame2 = 2;
     const photo = img("julian_call_" + frame2), t2 = n / 12;
     const z = 1.07 + 0.025 * Math.sin(t2 * 0.43);
-    const dx = (Math.sin(t2 * 0.71) + 0.4 * Math.sin(t2 * 1.9)) * W3 * 0.014, dy = (Math.cos(t2 * 0.53) + 0.4 * Math.sin(t2 * 2.3)) * H6 * 9e-3;
-    g.drawImage(photo, (W3 - W3 * z) / 2 + dx, (H6 - H6 * z) / 2 + dy, W3 * z, H6 * z);
+    const dx = (Math.sin(t2 * 0.71) + 0.4 * Math.sin(t2 * 1.9)) * W4 * 0.014, dy = (Math.cos(t2 * 0.53) + 0.4 * Math.sin(t2 * 2.3)) * H7 * 9e-3;
+    g.drawImage(photo, (W4 - W4 * z) / 2 + dx, (H7 - H7 * z) / 2 + dy, W4 * z, H7 * z);
     const pump = (Math.sin(t2 * 1.3) + Math.sin(t2 * 3.7) * 0.6) * (calm ? 0.035 : 0.09);
     g.fillStyle = pump > 0 ? `rgba(190,205,215,${pump})` : `rgba(0,0,0,${-pump * 1.4})`;
-    g.fillRect(0, 0, W3, H6);
+    g.fillRect(0, 0, W4, H7);
     const lg = lo.getContext("2d");
     lg.drawImage(g.canvas, 0, 0, lo.width, lo.height);
     g.imageSmoothingEnabled = false;
@@ -41874,27 +42000,27 @@ void main() {
       g.drawImage(lo, x, y, w, h, x * 8 + slip, y * 8, w * 8, h * 8);
     }
     g.imageSmoothingEnabled = true;
-    g.drawImage(noise, Math.floor(hash(n) * 60), Math.floor(hash(n + 3) * 60), W3 / 2, H6 / 2, 0, 0, W3, H6);
+    g.drawImage(noise, Math.floor(hash(n) * 60), Math.floor(hash(n + 3) * 60), W4 / 2, H7 / 2, 0, 0, W4, H7);
   }
   function drawTear(g, frozen, k, time) {
-    const W3 = g.canvas.width, H6 = g.canvas.height;
+    const W4 = g.canvas.width, H7 = g.canvas.height;
     const step = Math.floor(time * (settings.reduceFlashing ? 4 : 18));
     const rnd2 = (n) => hash(n + step);
-    g.clearRect(0, 0, W3, H6);
+    g.clearRect(0, 0, W4, H7);
     g.drawImage(frozen, 0, 0);
     for (let i = 0; i < 4 + k * 14; i++) {
-      const y = rnd2(i) * H6, h = 4 + rnd2(i + 40) * 30;
-      g.drawImage(frozen, 0, y, W3, h, (rnd2(i + 80) - 0.5) * 90 * k, y, W3, h);
+      const y = rnd2(i) * H7, h = 4 + rnd2(i + 40) * 30;
+      g.drawImage(frozen, 0, y, W4, h, (rnd2(i + 80) - 0.5) * 90 * k, y, W4, h);
     }
     const grey = settings.reduceFlashing ? 90 : 200;
     for (let i = 0; i < 900 * k; i++) {
       const v5 = rnd2(i + 200) * grey | 0;
       g.fillStyle = `rgb(${v5},${v5},${v5})`;
-      g.fillRect(rnd2(i + 1300) * W3, rnd2(i + 2400) * H6, 6, 3);
+      g.fillRect(rnd2(i + 1300) * W4, rnd2(i + 2400) * H7, 6, 3);
     }
     if (k > 0.75) {
       g.fillStyle = `rgba(0,0,0,${(k - 0.75) * 4})`;
-      g.fillRect(0, 0, W3, H6);
+      g.fillRect(0, 0, W4, H7);
     }
   }
 
@@ -42168,8 +42294,8 @@ void main() {
     }
     update(dt, cam2) {
       this.time += dt;
-      const g = this.g, W3 = this.c.width, H6 = this.c.height;
-      g.clearRect(0, 0, W3, H6);
+      const g = this.g, W4 = this.c.width, H7 = this.c.height;
+      g.clearRect(0, 0, W4, H7);
       if (!this.enabled) return;
       const list = [];
       for (const e of this.emitters) {
@@ -42200,10 +42326,10 @@ void main() {
       for (const r of list) this.drawRipple(r.a, Math.min(1.2, r.k * scale), r.color, r.jag);
     }
     drawRipple(a, k, color, jag) {
-      const g = this.g, W3 = this.c.width, H6 = this.c.height;
+      const g = this.g, W4 = this.c.width, H7 = this.c.height;
       const s = Math.sin(a), c = Math.cos(a), m = Math.max(Math.abs(s), Math.abs(c));
-      const px2 = W3 / 2 + s / m * W3 / 2, py2 = H6 / 2 - c / m * H6 / 2;
-      const base = Math.min(W3, H6) * 0.06;
+      const px2 = W4 / 2 + s / m * W4 / 2, py2 = H7 / 2 - c / m * H7 / 2;
+      const base = Math.min(W4, H7) * 0.06;
       const gr = g.createRadialGradient(px2, py2, 0, px2, py2, base * 4);
       gr.addColorStop(0, hexA(color, 0.35 * k));
       gr.addColorStop(1, hexA(color, 0));
@@ -42518,16 +42644,16 @@ void main() {
       this.rings = [];
     }
     update(dt) {
-      const g = this.g, W3 = this.c.width, H6 = this.c.height;
+      const g = this.g, W4 = this.c.width, H7 = this.c.height;
       if (Math.random() < dt * 45) {
-        const x = Math.random() * W3, y = Math.random() * H6;
+        const x = Math.random() * W4, y = Math.random() * H7;
         this.drops.push({ x, y, r: 0.8 + Math.random() ** 3 * 3.2, v: 0 });
         this.rings.push({ x, y, r: 1, a: 0.35 });
       }
       if (this.drops.length > 260) this.drops.splice(0, 30);
-      g.clearRect(0, 0, W3, H6);
+      g.clearRect(0, 0, W4, H7);
       g.fillStyle = "rgba(12,18,26,0.18)";
-      g.fillRect(0, 0, W3, H6);
+      g.fillRect(0, 0, W4, H7);
       for (const d of this.drops) {
         if (d.r > 2.8) {
           d.v += dt * 34;
@@ -42549,7 +42675,7 @@ void main() {
         g.arc(d.x, d.y, d.r * 0.8, 0.3, 2.8);
         g.stroke();
       }
-      this.drops = this.drops.filter((d) => d.y < H6 + 14);
+      this.drops = this.drops.filter((d) => d.y < H7 + 14);
       for (const r of this.rings) {
         r.r += dt * 22;
         r.a -= dt * 0.9;
@@ -43868,8 +43994,8 @@ void main() {
       this.c.height = innerHeight;
     }
     update(list, current) {
-      const g = this.g, W3 = this.c.width, H6 = this.c.height;
-      g.clearRect(0, 0, W3, H6);
+      const g = this.g, W4 = this.c.width, H7 = this.c.height;
+      g.clearRect(0, 0, W4, H7);
       for (const it of list) {
         if (!it.icon || !it.pos || it.enabled && !it.enabled()) continue;
         const reach = it.radius ?? 2.2, d = v3.copy(it.pos).distanceTo(this.camera.position);
@@ -43877,7 +44003,7 @@ void main() {
         v3.project(this.camera);
         if (alpha <= 0 || v3.z > 1 || Math.abs(v3.x) > 1 || Math.abs(v3.y) > 1) continue;
         g.save();
-        g.translate((v3.x + 1) / 2 * W3, (1 - v3.y) / 2 * H6);
+        g.translate((v3.x + 1) / 2 * W4, (1 - v3.y) / 2 * H7);
         const big = it === current ? 1.25 : 1;
         g.scale(big, big);
         g.globalAlpha = alpha * (it === current ? 1 : 0.85);
@@ -47274,6 +47400,7 @@ void main(){
     bb.build(bridge);
     const grate = new Group();
     grate.position.set(HALL.drain[0], 0, HALL.drain[1]);
+    group.add(grate);
     const gb = new Batch();
     for (let i = 0; i < 9; i++) gb.add(rbox(0.08, 0.06, 2.2, 0.015), rust, -1 + i * 0.25, 0.03, 0, { ao: 0 });
     gb.build(grate);
@@ -47468,7 +47595,6 @@ void main(){
         enabled: () => !has("hardhat"),
         use: look("hardhat", hat, makeHat, "hardhat_thought")
       },
-      // shortcut: straight to the Security Wing, until the dormitory (step 11) and the work room (step 12) sit in between
       {
         pos: new Vector3(0, 1.2, END3 + 0.4),
         radius: 2.8,
@@ -47477,7 +47603,7 @@ void main(){
         enabled: () => down >= 1,
         use() {
           ctx2.hands.play("press", 0.8);
-          ctx2.goto("security");
+          ctx2.goto("dorm");
         }
       }
     ];
@@ -47714,6 +47840,501 @@ void main(){
       }
     };
     return area2;
+  }
+
+  // src/world/dorm.js
+  var W2 = 5.5;
+  var END4 = -20;
+  var H4 = 3.1;
+  var BUNKS = [...[0, 1, 2, 3, 4, 5].map((i) => [-1, -2.6 - i * 2.35]), ...[0, 1, 2, 3, 4].map((i) => [1, -2.6 - i * 2.6])];
+  var LOCKERS = [-14.7, -15.25, -15.8, -16.35, -16.9, -17.45, -18];
+  var OPENABLE = [1, 3, 5];
+  var GHOST = 6;
+  var GRATES = [[0, -4.4], [-0.9, -9], [0.8, -13.4], [-0.3, -17.6]];
+  function buildDorm(ctx2) {
+    const { player: player2, ripples: ripples2, shake: shake2 } = ctx2;
+    const group = new Group(), colliders = [];
+    const box = (x02, z02, x12, z12, y0 = 0, y1 = H4) => colliders.push(new Box3(new Vector3(x02, y0, z02), new Vector3(x12, y1, z12)));
+    let seed3 = 11;
+    const R4 = (a, b2) => a + (b2 - a) * ((seed3 = seed3 * 16807 % 2147483647) / 2147483647);
+    const concrete = surface("concrete", { color: 9410202 });
+    const trim = surface("concrete", { color: 6252396 });
+    const floor = surface("floor", { color: 5264463 });
+    const rust = surface("rust", { metalness: 0.45, color: 10257783 });
+    const dark = surface("metal", { color: 1842978, roughness: 0.9 });
+    const olive = surface("metal", { color: 5857359, metalness: 0.5, roughness: 0.62 });
+    const blanket = surface("concrete", { color: 5988168 });
+    const sheet = surface("concrete", { color: 11775387 });
+    const cyl = (r0, r1, h, seg = 8) => new CylinderGeometry(r0, r1, h, seg);
+    const b = new Batch();
+    const part = (w, h, d, x, y, z, mat = concrete, o = {}) => b.add(rbox(w, h, d, Math.min(0.03, w / 3, h / 3, d / 3)), mat, x, y, z, o);
+    part(W2 * 2, 0.4, -END4, 0, -0.21, END4 / 2, floor, { ao: 0 });
+    part(W2 * 2 + 1, 0.3, -END4 + 1, 0, H4 + 0.15, END4 / 2, trim, { ao: 0, tint: 0.5 });
+    for (const s of [-1, 1]) part(0.6, H4, -END4 + 1, s * (W2 + 0.3), H4 / 2, END4 / 2);
+    part(W2 * 2 + 1, H4, 0.6, 0, H4 / 2, 0.3, concrete, { tint: 0.7 });
+    part(W2 * 2 + 1, H4, 0.6, 0, H4 / 2, END4 - 0.3);
+    box(-W2 - 1, 0, W2 + 1, 1);
+    box(-W2 - 1, END4 - 1, W2 + 1, END4);
+    box(-W2 - 1, END4, -W2, 0);
+    box(W2, END4, W2 + 1, 0);
+    box(-W2, END4, W2, 0, H4, H4 + 1);
+    for (const [z, face] of [[0, -1], [END4, 1]]) {
+      part(1.2, 2.1, 0.1, 0, 1.05, z + face * 0.04, rust);
+      for (const s of [-1, 1]) part(0.12, 2.25, 0.16, s * 0.68, 1.125, z + face * 0.06, dark);
+      part(1.48, 0.14, 0.16, 0, 2.25, z + face * 0.06, dark, { ao: 0 });
+      b.add(cyl(0.03, 0.03, 0.2), dark, 0.42, 1.05, z + face * 0.12, { rz: Math.PI / 2, ao: 0 });
+    }
+    for (let z = -3.8; z > END4; z -= 5.2) {
+      for (const s of [-1, 1]) part(0.22, H4, 0.45, s * (W2 - 0.09), H4 / 2, z, trim);
+      part(W2 * 2, 0.25, 0.4, 0, H4 - 0.12, z, trim, { ao: 0 });
+    }
+    for (const s of [-1, 1]) b.add(cyl(0.07, 0.07, -END4, 10), rust, s * 4.6, H4 - 0.35, END4 / 2, { rx: Math.PI / 2, ao: 0 });
+    BUNKS.forEach(([s, z], i) => {
+      const x = s * 4.45;
+      for (const dx of [-0.98, 0.98]) for (const dz of [-0.4, 0.4]) b.add(cyl(0.025, 0.025, dx * s > 0 ? 0.95 : 0.7), dark, x + dx, dx * s > 0 ? 0.475 : 0.35, z + dz);
+      for (const h of [0.7, 0.92]) b.add(cyl(0.02, 0.02, 0.8), dark, x + s * 0.98, h, z, { rx: Math.PI / 2, ao: 0 });
+      part(2, 0.05, 0.84, x, 0.4, z, dark, { ao: 0 });
+      part(1.94, 0.13, 0.8, x, 0.49, z, sheet, { ao: 0, tint: R4(0.7, 1) });
+      part(0.42, 0.12, 0.56, x + s * 0.7, 0.61, z + R4(-0.08, 0.08), sheet, { ao: 0, ry: R4(-0.3, 0.3) });
+      if (i % 3 !== 1) part(R4(0.9, 1.3), 0.09, 0.88, x - s * R4(0.25, 0.4), 0.59, z, blanket, { ao: 0, ry: R4(-0.12, 0.12), tint: R4(0.7, 1) });
+      part(0.6, 0.32, 0.42, x - s * 0.5, 0.16, z + R4(-0.15, 0.15), olive, { ry: R4(-0.25, 0.25) });
+      box(x - 1.02, z - 0.45, x + 1.02, z + 0.45, 0, 1);
+    });
+    for (let i = 0; i < 16; i++) part(R4(0.08, 0.24), R4(0.01, 0.05), R4(0.1, 0.3), R4(-3, 3), 0.015, R4(END4 + 1, -1), i % 3 ? sheet : rust, { ao: 0, ry: R4(0, 3) });
+    for (let i = 0; i < LOCKERS.length; i++) {
+      const z = LOCKERS[i], open = OPENABLE.includes(i) || i === GHOST;
+      if (!open) {
+        part(0.5, 1.9, 0.53, 5.25, 0.95, z, olive);
+        for (const y of [1.6, 1.68, 1.76]) part(0.02, 0.025, 0.3, 4.99, y, z, dark, { ao: 0 });
+        continue;
+      }
+      part(0.04, 1.9, 0.53, 5.48, 0.95, z, dark, { ao: 0, tint: 0.6 });
+      for (const dz of [-0.255, 0.255]) part(0.5, 1.9, 0.02, 5.25, 0.95, z + dz, olive);
+      for (const y of [0.03, 1.88]) part(0.5, 0.04, 0.53, 5.25, y, z, olive, { ao: 0 });
+      if (i !== GHOST) part(0.46, 0.025, 0.49, 5.25, 1.2, z, olive, { ao: 0 });
+    }
+    box(4.95, LOCKERS.at(-1) - 0.3, W2, LOCKERS[0] + 0.3);
+    part(0.6, 0.05, 1.3, -5.15, 0.78, -17.7, rust, { ao: 0 });
+    for (const dz of [-0.58, 0.58]) part(0.5, 0.78, 0.06, -5.15, 0.39, -17.7 + dz, dark);
+    box(-W2, -18.4, -4.8, -17, 0, 0.85);
+    b.build(group);
+    const doorGeo = new Batch(), doorProto = new Group();
+    doorGeo.add(rbox(0.025, 1.84, 0.5, 8e-3), olive, 0, 0.95, -0.25, { ao: 0 });
+    for (const y of [1.6, 1.68, 1.76]) doorGeo.add(rbox(0.03, 0.025, 0.3, 8e-3), dark, -0.01, y, -0.25, { ao: 0 });
+    doorGeo.add(rbox(0.05, 0.14, 0.035, 0.01), dark, -0.03, 1.05, -0.43, { ao: 0 });
+    doorGeo.build(doorProto);
+    const hinge = (i) => {
+      const g = doorProto.clone();
+      g.position.set(4.99, 0, LOCKERS[i] + 0.25);
+      group.add(g);
+      return g;
+    };
+    const doors = OPENABLE.map(hinge), ghostDoor = hinge(GHOST);
+    ghostDoor.position.z -= 0.5;
+    ghostDoor.scale.z = -1;
+    const coat = new Group();
+    const cb = new Batch();
+    cb.add(cyl(0.14, 0.2, 0.95, 10), sheet, 0, 1.1, 0, { ao: 0, tint: 0.8 });
+    cb.add(cyl(0.07, 0.07, 0.62, 10), sheet, 0, 1.53, 0, { rx: Math.PI / 2, ao: 0, tint: 0.8 });
+    for (const dz of [-0.28, 0.28]) cb.add(cyl(0.055, 0.065, 0.75, 8), sheet, 0, 1.17, dz, { ao: 0, tint: 0.65 });
+    cb.add(cyl(8e-3, 8e-3, 0.2), dark, 0, 1.68, 0, { ao: 0 });
+    cb.build(coat);
+    coat.scale.x = 0.6;
+    coat.scale.z = 0.72;
+    coat.position.set(5.22, 0, LOCKERS[GHOST]);
+    group.add(coat);
+    for (const s of [-1, 1]) {
+      const low = glow(-END4, 0.8, 0, 0.75, false);
+      low.rotation.set(-Math.PI / 2, 0, Math.PI / 2);
+      low.position.set(s * (W2 - 0.1), 6e-3, END4 / 2);
+      group.add(low);
+      const top = glow(-END4, 1, 0, 0.7, false);
+      top.rotation.y = -s * Math.PI / 2;
+      top.position.set(s * (W2 - 0.04), H4, END4 / 2);
+      group.add(top);
+    }
+    const grates = GRATES.map(([x, z]) => {
+      const g = new Group();
+      g.position.set(x, 0, z);
+      const hole = new Mesh(new PlaneGeometry(0.95, 0.65), new MeshBasicMaterial({ color: 0 }));
+      hole.rotation.x = -Math.PI / 2;
+      hole.position.y = 4e-3;
+      const bars = new Group(), gb = new Batch();
+      for (let i = 0; i < 7; i++) gb.add(rbox(0.035, 0.03, 0.7, 8e-3), rust, -0.42 + i * 0.14, 0.02, 0, { ao: 0 });
+      gb.build(bars);
+      g.add(hole, bars);
+      group.add(g);
+      return { x, z, bars };
+    });
+    group.add(new HemisphereLight(7177384, 1840914, 1.6));
+    const lamps = [-5, -15.5].map((z) => {
+      const l = new PointLight(16761466, 7, 11, 1.6);
+      l.position.set(0, H4 - 0.5, z);
+      const bulb = new Mesh(new SphereGeometry(0.07, 10, 8), new MeshBasicMaterial({ color: 16768170, fog: false }));
+      bulb.position.copy(l.position);
+      const halo2 = glow(1.6, 1.6, 16761466, 0.28);
+      halo2.position.copy(l.position);
+      const cone = lightCone(2.5, 2.1, 16761466, 0.06);
+      cone.rotation.x = -Math.PI / 2;
+      cone.position.copy(l.position);
+      group.add(l, bulb, halo2, cone);
+      return l;
+    });
+    const exitLight = new PointLight(16722464, 1.8, 7, 1.6);
+    exitLight.position.set(0, 2.7, END4 + 0.6);
+    const exitGlass = new Mesh(rbox(0.3, 0.14, 0.12, 0.04), new MeshBasicMaterial({ color: 16726570, fog: false }));
+    exitGlass.position.set(0, 2.55, END4 + 0.15);
+    group.add(exitLight, exitGlass);
+    chalkArrow(group, -W2 + 0.02, 1.5, -1.6, Math.PI / 2);
+    lamp(group, -1.4, 0.12, -1.3);
+    const lined = card(128, 176, (g) => {
+      g.fillStyle = "#cfc6a8";
+      g.fillRect(0, 0, 128, 176);
+      g.fillStyle = "#2b251d";
+      for (let y = 28, i = 0; y < 160; y += 15, i++) g.fillRect(14, y, 58 + i * 37 % 44, 3);
+    });
+    lined.paint();
+    const paperMat = new MeshBasicMaterial({ map: lined.tex, color: 9276813, side: DoubleSide });
+    const page = (x, y, z, rx, ry, rz) => {
+      const m = new Mesh(new PlaneGeometry(0.18, 0.25), paperMat);
+      m.position.set(x, y, z);
+      m.rotation.set(rx, ry, rz, "YXZ");
+      group.add(m);
+      return m;
+    };
+    const pages = [
+      page(-4.1, 0.69, BUNKS[2][1], -Math.PI / 2, 0, 0.3),
+      page(5.22, 1.35, LOCKERS[OPENABLE[0]], -0.25, -Math.PI / 2, 0),
+      page(5.22, 1.35, LOCKERS[OPENABLE[2]], -0.25, -Math.PI / 2, 0)
+    ];
+    const photoArt = card(512, 384, (g) => {
+      g.fillStyle = "#d9d0b8";
+      g.fillRect(0, 0, 512, 384);
+      g.fillStyle = "#4a4034";
+      g.fillRect(22, 22, 468, 296);
+      g.fillStyle = "#5d5142";
+      g.fillRect(22, 252, 468, 66);
+      [["#8d8a84", "#b59a84", true, false], ["#2a1b10", "#a88570", false, true], ["#0e0d0c", "#6e5044", false, false], ["#4a3420", "#b08d78", false, false]].forEach(([hair, skin, glasses, long], i) => {
+        const x = 92 + i * 110, y = 128;
+        g.fillStyle = "#b8b2a2";
+        g.beginPath();
+        g.roundRect(x - 46, y + 38, 92, 152, 24);
+        g.fill();
+        g.fillStyle = "#2b2722";
+        g.beginPath();
+        g.moveTo(x - 17, y + 38);
+        g.lineTo(x + 17, y + 38);
+        g.lineTo(x, y + 92);
+        g.fill();
+        if (long) {
+          g.fillStyle = hair;
+          g.beginPath();
+          g.roundRect(x - 40, y - 34, 80, 104, 30);
+          g.fill();
+        }
+        g.fillStyle = skin;
+        g.beginPath();
+        g.ellipse(x, y, 30, 39, 0, 0, 7);
+        g.fill();
+        g.fillStyle = hair;
+        g.beginPath();
+        g.ellipse(x, y - 26, 32, 20, 0, Math.PI, 0);
+        g.fill();
+        g.fillStyle = "#1b1712";
+        for (const e of [-11, 11]) {
+          g.beginPath();
+          g.arc(x + e, y - 4, 3.5, 0, 7);
+          g.fill();
+        }
+        g.strokeStyle = "#1b1712";
+        g.lineWidth = 3;
+        g.beginPath();
+        g.arc(x, y + 10, 15, 0.6, Math.PI - 0.6);
+        g.stroke();
+        if (glasses) {
+          g.strokeStyle = "#1b1712";
+          g.lineWidth = 2.5;
+          for (const e of [-11, 11]) {
+            g.beginPath();
+            g.arc(x + e, y - 4, 10, 0, 7);
+            g.stroke();
+          }
+        }
+      });
+      g.textAlign = "center";
+      g.fillStyle = "#2b2118";
+      g.font = "400 25px " + FONT;
+      g.fillText(t("teamphoto_caption"), 256, 360, 470);
+    });
+    const rosterArt = card(384, 544, (g) => {
+      g.fillStyle = "#d6cfb6";
+      g.fillRect(0, 0, 384, 544);
+      g.textAlign = "left";
+      g.fillStyle = "#17130f";
+      g.font = "700 23px " + FONT;
+      let y = wrap(g, t("roster_title"), 30, 58, 328, 38) - 10;
+      g.fillRect(30, y, 324, 3);
+      y += 42;
+      g.font = "400 23px " + FONT;
+      t("roster_names").split("\n").forEach((name, i) => {
+        g.fillStyle = "#17130f";
+        g.fillText(`${i + 1}.  ${name}`, 34, y, 318);
+        if (i === 0) {
+          const w = Math.min(318, g.measureText(`1.  ${name}`).width);
+          g.strokeStyle = settings.reduceGore ? "#0c0a08" : "#7a0a0e";
+          g.lineWidth = 3.5;
+          for (const d of [-9, -5]) {
+            g.beginPath();
+            g.moveTo(64, y + d);
+            g.lineTo(42 + w, y + d - 5);
+            g.stroke();
+          }
+        }
+        y += 36;
+      });
+    });
+    const sheetOf = (art, w, h) => new Mesh(new PlaneGeometry(w, h), new MeshBasicMaterial({ map: art.tex, color: 10132122, side: DoubleSide }));
+    const photo = sheetOf(photoArt, 0.32, 0.24);
+    photo.position.set(5.2, 1.38, LOCKERS[OPENABLE[1]]);
+    photo.rotation.set(-0.2, -Math.PI / 2, 0, "YXZ");
+    group.add(photo);
+    const roster = sheetOf(rosterArt, 0.48, 0.68);
+    roster.position.set(-W2 + 0.02, 1.55, -17.7);
+    roster.rotation.y = Math.PI / 2;
+    group.add(roster);
+    const radio = new Group();
+    const rb = new Batch();
+    rb.add(rbox(0.34, 0.2, 0.11, 0.02), rust, 0, 0.1, 0, { ao: 0 });
+    rb.add(rbox(0.13, 0.14, 0.02, 8e-3), dark, -0.085, 0.1, 0.06, { ao: 0 });
+    rb.add(cyl(4e-3, 4e-3, 0.34, 6), dark, 0.13, 0.35, -0.03, { rz: -0.35, ao: 0 });
+    rb.build(radio);
+    const dialMat = new MeshBasicMaterial({ color: 16758880 });
+    const dial = new Mesh(new PlaneGeometry(0.13, 0.075), dialMat);
+    dial.position.set(0.075, 0.125, 0.057);
+    const needle = new Mesh(new PlaneGeometry(7e-3, 0.068), new MeshBasicMaterial({ color: 1705990 }));
+    needle.position.set(0.075, 0.125, 0.059);
+    const halo = glow(0.8, 0.6, 16758880, 0.22);
+    halo.position.set(0.07, 0.13, 0.08);
+    radio.add(dial, needle, halo);
+    radio.position.set(3.75, 0.56, BUNKS[8][1]);
+    radio.rotation.y = -1.15;
+    group.add(radio);
+    const has = (id) => ctx2.inventory.has(id);
+    const look = (id, obj, art, w, h, thought) => () => {
+      obj.visible = false;
+      ctx2.found.add(id);
+      art.paint();
+      ctx2.inspect.open(sheetOf(art, w, h), {
+        titleKey: "item_" + id,
+        details: [{ normal: new Vector3(0, 0, 1), captionKey: thought }],
+        onKeep() {
+          ctx2.inventory.add(id);
+        },
+        onBack() {
+          obj.visible = true;
+        }
+      });
+    };
+    const read = (n) => () => {
+      ctx2.hands.play("reach", 0.6);
+      ctx2.found.add("diary" + n);
+      openNote(`diary${n}_body`, () => ctx2.say(`diary${n}_thought`, 4.5), `diary${n}_title`);
+    };
+    const swing = (i) => (v5) => {
+      doors[i].rotation.y = v5 * 1.9;
+    };
+    const opened = () => {
+      ctx2.hands.kick();
+      shake2.add(0.12);
+      ripples2.emit({ pos: new Vector3(5, 1.2, player2.pos.z), color: COLORS.silver, strength: 0.5 });
+    };
+    const sliders = [
+      makeSlider({ axis: [-1, 0], pixels: 150, falls: 0.15, onChange: swing(0), onDone: opened }),
+      makeSlider({ axis: [-1, 0], pixels: 150, falls: 0.15, onChange: swing(1), onDone: opened }),
+      makeSlider({ axis: [-1, 0], pixels: 150, falls: 0.15, onChange: swing(2), onDone: opened })
+    ];
+    const lockerItems = sliders.map((drag, i) => ({
+      pos: new Vector3(4.95, 1.15, LOCKERS[OPENABLE[i]]),
+      radius: 2.1,
+      icon: "drag",
+      drag,
+      promptKey: "p_locker",
+      holdKey: "p_locker_hold",
+      enabled: () => !drag.done
+    }));
+    const interactables = [
+      ...lockerItems,
+      { pos: pages[0].position, radius: 2.3, icon: "eye", promptKey: "p_diary", use: read(1) },
+      { pos: pages[1].position, radius: 2.1, icon: "eye", promptKey: "p_diary", enabled: () => sliders[0].done, use: read(2) },
+      { pos: pages[2].position, radius: 2.1, icon: "eye", promptKey: "p_diary", enabled: () => sliders[2].done, use: read(3) },
+      {
+        pos: photo.position,
+        radius: 2.1,
+        icon: "eye",
+        promptKey: "p_teamphoto",
+        enabled: () => sliders[1].done && !has("teamphoto"),
+        use: look("teamphoto", photo, photoArt, 0.32, 0.24, "teamphoto_thought")
+      },
+      {
+        pos: roster.position,
+        radius: 2.4,
+        icon: "eye",
+        promptKey: "p_roster",
+        enabled: () => !has("roster"),
+        use: look("roster", roster, rosterArt, 0.24, 0.34, "roster_thought")
+      },
+      {
+        pos: radio.position,
+        radius: 2.3,
+        icon: "eye",
+        promptKey: "p_radio",
+        use() {
+          ctx2.found.add("radio");
+          ctx2.hands.play("reach", 0.6);
+          ctx2.say("radio_thought", 5);
+        }
+      },
+      // shortcut: straight to the Security Wing, until Julian's work room (step 12) sits in between
+      {
+        pos: new Vector3(0, 1.5, END4 + 0.15),
+        radius: 2.7,
+        icon: "hand",
+        promptKey: "p_dorm_exit",
+        use() {
+          ctx2.hands.play("press", 0.8);
+          ctx2.goto("security");
+        }
+      }
+    ];
+    const soft = softDotTexture();
+    const puffs = new Particles(group, 180, { color: 9142642, size: 0.045, map: soft, gravity: -0.25, drag: 1.3, opacity: 0.4 });
+    let grate, wait, beat, clock, scratch, tick, needleTo, told, ghost;
+    function underFloor(dt) {
+      clock += dt;
+      if ((wait -= dt) <= 0) {
+        if (beat < 3) {
+          if (beat === 0) {
+            const d = (g) => g === grate ? 1e9 : Math.hypot(g.x - player2.pos.x, g.z - player2.pos.z);
+            grate = grates.reduce((a, g) => d(g) < d(a) ? g : a);
+          }
+          for (let i = 0; i < 16; i++) puffs.spawn(grate.x + R4(-0.4, 0.4), 0.04, grate.z + R4(-0.28, 0.28), R4(-0.15, 0.15), R4(0.5, 1.3), R4(-0.15, 0.15), R4(1.6, 3));
+          ripples2.emit({ pos: new Vector3(grate.x, -1.5, grate.z), color: COLORS.amber, strength: 0.6, range: 16, life: 0.9 });
+          shake2.add(0.07);
+          needleTo = R4(-0.05, 0.05);
+          beat++;
+          wait = 0.75;
+        } else {
+          scratch = 1.6;
+          beat = 0;
+          wait = R4(6, 9);
+          if (!told) {
+            told = true;
+            ctx2.say("dorm_below_thought", 5);
+          }
+        }
+      }
+      if (scratch > 0) {
+        scratch -= dt;
+        if ((tick -= dt) <= 0) {
+          tick = 0.22;
+          ripples2.emit({ pos: new Vector3(grate.x, -1.5, grate.z), color: COLORS.amber, strength: 0.28, range: 12, life: 0.5, jag: 1 });
+        }
+      }
+      for (const g of grates) g.bars.position.x = g === grate && scratch > 0 ? Math.sin(clock * 47) * 0.012 : 0;
+      puffs.update(dt);
+      if (Math.random() < dt * 0.6) needleTo = R4(-0.05, 0.05);
+      needle.position.x += (0.075 + needleTo - needle.position.x) * Math.min(1, dt * 14);
+      const k = settings.reduceFlashing ? 0.85 + 0.15 * Math.sin(clock * 1.3) : 0.75 + 0.25 * Math.sin(clock * 5) * Math.sin(clock * 1.7);
+      dialMat.color.setRGB(k, 0.62 * k, 0.28 * k);
+    }
+    const fwd3 = new Vector2(), to2 = new Vector2();
+    function ghostLocker(dt) {
+      if (ghost < 0) {
+        if (player2.pos.z > -12) return;
+        fwd3.set(-Math.sin(player2.yaw), -Math.cos(player2.yaw));
+        to2.set(5 - player2.pos.x, LOCKERS[GHOST] - player2.pos.z).normalize();
+        if (fwd3.dot(to2) < 0.8) return;
+        ghost = 0;
+      }
+      if (ghost > 8) return;
+      const was = ghost;
+      ghost += dt;
+      const p = Math.min(1, Math.max(0, (ghost - 0.6) / 3.2));
+      ghostDoor.rotation.y = -1.75 * p * p * (3 - 2 * p);
+      if (was < 0.6 && ghost >= 0.6) ripples2.emit({ pos: new Vector3(5, 1.2, LOCKERS[GHOST]), color: COLORS.silver, strength: 0.7, life: 2.2 });
+      if (was < 3.8 && ghost >= 3.8) {
+        shake2.add(0.25);
+        ctx2.say("dorm_locker_thought", 4.5);
+      }
+    }
+    let paintedFor = "";
+    function repaint() {
+      const key = settings.lang + settings.reduceGore;
+      if (paintedFor !== key) {
+        paintedFor = key;
+        photoArt.paint();
+        rosterArt.paint();
+      }
+    }
+    const exitPos = new Vector3(0, 0, END4);
+    const dustN = 220, dustPos = new Float32Array(dustN * 3);
+    for (let i = 0; i < dustN; i++) dustPos.set([R4(-W2, W2), R4(0.1, H4), R4(END4, 0)], i * 3);
+    const dustGeo = new BufferGeometry();
+    dustGeo.setAttribute("position", new BufferAttribute(dustPos, 3));
+    group.add(new Points(dustGeo, new PointsMaterial({ map: soft, size: 0.022, opacity: 0.4, color: 12169376, transparent: true, depthWrite: false })));
+    return {
+      group,
+      colliders,
+      interactables,
+      envIntensity: 0.25,
+      sliders,
+      fog: new FogExp2(ACT1.fog, 0.055),
+      get ghost() {
+        return ghost;
+      },
+      hint() {
+        const pages2 = [1, 2, 3].filter((n) => ctx2.found.has("diary" + n)).length;
+        if (pages2 === 3) return ["dormexit", "hint_dorm_exit"];
+        const near = lockerItems.find((it) => !it.drag.done && player2.pos.distanceTo(it.pos) < 2.3);
+        if (near) return ["locker" + near.drag.progress, ["hint_locker", ctx2.interact.key(near)]];
+        return ["dorm" + pages2, "hint_dorm"];
+      },
+      setQuality(high) {
+        dustGeo.setDrawRange(0, high ? dustN : 70);
+        repaint();
+      },
+      onEnter(at) {
+        for (const s of sliders) s.reset();
+        grate = grates[0];
+        wait = 4;
+        beat = 0;
+        clock = scratch = tick = needleTo = 0;
+        told = false;
+        ghost = -1;
+        ghostDoor.rotation.y = 0;
+        photo.visible = !has("teamphoto");
+        roster.visible = !has("roster");
+        puffs.clear();
+        repaint();
+        player2.set(0, -1.2, 0);
+        player2.inWater = false;
+        player2.onStep = null;
+        ctx2.status("bct_listening");
+        ctx2.objective("obj_dorm");
+        if (!at) {
+          ctx2.location("loc_dorm", 4);
+          ctx2.checkpoint("dorm");
+        }
+      },
+      update(dt) {
+        underFloor(dt);
+        ghostLocker(dt);
+        ctx2.compass.set(exitPos, 2);
+        const k = settings.reduceFlashing ? 0.9 + 0.1 * Math.sin(ctx2.time * 1.4) : Math.sin(ctx2.time * 9) + Math.sin(ctx2.time * 23) > 1.55 ? 0.45 : 1;
+        lamps[0].intensity = 7;
+        lamps[1].intensity = 7 * k;
+      }
+    };
   }
 
   // src/ui/subtitles.js
@@ -47969,7 +48590,7 @@ void main(){
   };
 
   // src/entities/wailerBrain.js
-  var W2 = {
+  var W3 = {
     speed: 1.1,
     // m/s, straight through furniture
     first: 2.5,
@@ -48058,7 +48679,7 @@ void main(){
       start(grace = 0, arriving = false) {
         b.reset();
         b.state = "walk";
-        b.timer = grace + W2.first;
+        b.timer = grace + W3.first;
         b.grace = grace;
         b.arriving = arriving;
       },
@@ -48068,15 +48689,15 @@ void main(){
       },
       // it stands and screams at the spot; the blast cycle keeps running. True if it noticed.
       distract(pos) {
-        if (!b.active || Math.hypot(pos.x - b.x, pos.z - b.z) > W2.hear) return false;
+        if (!b.active || Math.hypot(pos.x - b.x, pos.z - b.z) > W3.hear) return false;
         b.lure = { x: pos.x, z: pos.z };
-        b.lureT = W2.distract;
+        b.lureT = W3.distract;
         return true;
       },
       // Can the blast reach her? y = head height. Half of her head in view is not enough: cover is generous.
       sees(p) {
         const dx = p.x - b.x, dz = p.z - b.z, d = Math.hypot(dx, dz);
-        if (d > W2.range) return false;
+        if (d > W3.range) return false;
         if (b.lureT > 0 && dx * Math.sin(b.heading) + dz * Math.cos(b.heading) < 0) return false;
         const from = { x: b.x, y: CHEST, z: b.z }, sx = (d ? -dz / d : 1) * 0.2, sz = (d ? dx / d : 0) * 0.2;
         return [-1, 1].every((k) => !blocked(from, { x: p.x + sx * k, y: p.y, z: p.z + sz * k }));
@@ -48094,36 +48715,36 @@ void main(){
         if (d > 0.05) b.heading = Math.atan2(dx, dz);
         const waiting = b.clock < b.grace;
         if (b.state === "walk" && !waiting && !b.lureT && d > 0.05) {
-          const k = Math.min(1, W2.speed * dt / d);
+          const k = Math.min(1, W3.speed * dt / d);
           b.x += dx * k;
           b.z += dz * k;
           b.moving = true;
         }
-        if (b.z < 7.6 && Math.hypot(player2.x - b.x, player2.z - b.z) < W2.touch) {
+        if (b.z < 7.6 && Math.hypot(player2.x - b.x, player2.z - b.z) < W3.touch) {
           b.state = "stopped";
           return "caught";
         }
-        if (b.arriving && b.z <= W2.screamAt) {
+        if (b.arriving && b.z <= W3.screamAt) {
           b.arriving = false;
           b.state = "scream";
-          b.screamT = W2.scream;
+          b.screamT = W3.scream;
           return "scream";
         }
         if (b.state === "scream" || b.timer > 0) return;
         if (b.state === "walk") {
           b.state = "telegraph";
-          b.timer = W2.telegraph;
+          b.timer = W3.telegraph;
           return "telegraph";
         }
         if (b.state === "telegraph") {
           b.state = "recharge";
-          b.timer = W2.recharge;
+          b.timer = W3.recharge;
           b.blasts++;
           b.hit = b.sees(player2);
           return "blast";
         }
         b.state = "walk";
-        b.timer = W2.walk;
+        b.timer = W3.walk;
       }
     };
     b.reset();
@@ -48307,7 +48928,7 @@ void main(){
         const a = model.play(want, 0.2), once = want !== "walk" && want !== "idle";
         a.setLoop(once ? LoopOnce : LoopRepeat);
         a.clampWhenFinished = once;
-        a.timeScale = want === "telegraph" ? a.getClip().duration / W2.telegraph : want === "lunge" ? a.getClip().duration / W2.lunge : lunging ? 2.5 : 1;
+        a.timeScale = want === "telegraph" ? a.getClip().duration / W3.telegraph : want === "lunge" ? a.getClip().duration / W3.lunge : lunging ? 2.5 : 1;
       }
       model.update(dt);
     }
@@ -48358,7 +48979,7 @@ void main(){
 
   // src/world/chase.js
   var ARRIVE = 3;
-  var H4 = 3.6;
+  var H5 = 3.6;
   var rnd = (a, b) => a + (b - a) * Math.random();
   var v4 = new Vector3();
   var MIRRORS = [[-2.8, -0.14], [2.8, 0.14]];
@@ -48546,7 +49167,7 @@ void main(){
       onEscape();
     }
     function updateHunt(dt) {
-      const e = brain.update(ctx2.keypad.isOpen ? dt * W2.atKeypad : dt, { x: player2.pos.x, y: player2.eye, z: player2.pos.z });
+      const e = brain.update(ctx2.keypad.isOpen ? dt * W3.atKeypad : dt, { x: player2.pos.x, y: player2.eye, z: player2.pos.z });
       if (e === "caught") dieIn = 0.01;
       if (e === "telegraph") {
         ctx2.status("bct_warning");
@@ -48564,7 +49185,7 @@ void main(){
           ripIn = 0.3;
           scream(1.4);
         }
-        for (let i = 0; i < 5; i++) snow.spawn(brain.x + rnd(-3, 3), H4 - 0.1, brain.z + rnd(-5, 1), rnd(-0.2, 0.2), -rnd(0.4, 1.2), rnd(-0.2, 0.2), 4);
+        for (let i = 0; i < 5; i++) snow.spawn(brain.x + rnd(-3, 3), H5 - 0.1, brain.z + rnd(-5, 1), rnd(-0.2, 0.2), -rnd(0.4, 1.2), rnd(-0.2, 0.2), 4);
       }
       const d = Math.hypot(brain.x - player2.pos.x, brain.z - player2.pos.z);
       if (brain.state === "telegraph") {
@@ -48588,7 +49209,7 @@ void main(){
       else fx2.haze.set(0, 0, 0);
       wailer.animate(dt, ctx2.time, brain);
       if (wailer.object.visible) ctx2.enemyAt(wailer.object.position);
-      lamp2.material.color.set(brain.blasts >= W2.jamBlasts ? 3735402 : COLORS.crimson);
+      lamp2.material.color.set(brain.blasts >= W3.jamBlasts ? 3735402 : COLORS.crimson);
     }
     const fall = (dt) => {
       for (const h of homes) {
@@ -48632,7 +49253,7 @@ void main(){
         taught = true;
         player2.set(RESPAWN.x, RESPAWN.z, Math.PI);
         dark = 1;
-        hunt(W2.grace);
+        hunt(W3.grace);
       },
       // wide cone and long reach: nothing to aim at precisely
       keypadItem: {
@@ -48642,7 +49263,7 @@ void main(){
         promptKey: "p_keypad",
         pos: new Vector3(2.05, 1.35, -7.85),
         enabled: () => state2 === "hunt",
-        use: () => ctx2.keypad.open({ locked: () => brain.blasts < W2.jamBlasts, dead: () => !!dieIn || state2 !== "hunt", warn: () => brain.state === "telegraph", onRight: escape })
+        use: () => ctx2.keypad.open({ locked: () => brain.blasts < W3.jamBlasts, dead: () => !!dieIn || state2 !== "hunt", warn: () => brain.state === "telegraph", onRight: escape })
       },
       skip() {
         if (state2 !== "idle" && state2 !== "escaped" && state2 !== "dead") escape();
@@ -48700,7 +49321,7 @@ void main(){
         pane.material.opacity = 0.09 + 0.1 * rattle;
         if (coming && (snowIn -= dt) <= 0) {
           snowIn = 0.05;
-          for (let i = 0; i < (state2 === "arrive" ? 8 : 2); i++) snow.spawn(player2.pos.x + rnd(-5, 5), H4 - 0.3, player2.pos.z + rnd(-5, 5), rnd(-0.1, 0.1), -rnd(0.1, 0.5), rnd(-0.1, 0.1), 5);
+          for (let i = 0; i < (state2 === "arrive" ? 8 : 2); i++) snow.spawn(player2.pos.x + rnd(-5, 5), H5 - 0.3, player2.pos.z + rnd(-5, 5), rnd(-0.1, 0.1), -rnd(0.1, 0.5), rnd(-0.1, 0.1), 5);
         }
         if (waveT >= 0) {
           waveT += dt;
@@ -48770,7 +49391,7 @@ void main(){
   var TURN = BOOM + 3;
   var LOOK = TURN + 2.4;
   var FADE = LOOK + 4.5;
-  var END4 = FADE + 1.3;
+  var END5 = FADE + 1.3;
   function buildExit(ctx2) {
     const { player: player2, ripples: ripples2, shake: shake2, fx: fx2 } = ctx2;
     const group = new Group();
@@ -48934,7 +49555,7 @@ void main(){
           stage = 4;
           document.getElementById("fade").style.opacity = 1;
         }
-        if (clock >= END4) {
+        if (clock >= END5) {
           ended = true;
           ctx2.end();
         }
@@ -49300,7 +49921,7 @@ void main(){
   }
 
   // src/world/security.js
-  var H5 = 3.6;
+  var H6 = 3.6;
   var TAPE = 27;
   var FLARE = 23;
   var STROBE = 3;
@@ -49333,29 +49954,29 @@ void main(){
     const b = new Batch();
     const slab = (x, y, z, w, h, d, mat = concrete, opts) => b.add(rbox(w, h, d, 0.03), mat, x, y, z, opts);
     slab(0, -0.15, 0, 18.8, 0.3, 16.8, floor, { ao: 0 });
-    slab(0, H5 + 0.15, 0, 18.8, 0.3, 16.8, trim, { ao: 0, tint: 0.5 });
-    slab(0, H5 / 2, 8.2, 18.8, H5, 0.4);
-    slab(-9.2, H5 / 2, 0, 0.4, H5, 16);
-    slab(9.2, H5 / 2, -6.25, 0.4, H5, 3.5);
-    slab(9.2, H5 / 2, 4.75, 0.4, H5, 6.5);
+    slab(0, H6 + 0.15, 0, 18.8, 0.3, 16.8, trim, { ao: 0, tint: 0.5 });
+    slab(0, H6 / 2, 8.2, 18.8, H6, 0.4);
+    slab(-9.2, H6 / 2, 0, 0.4, H6, 16);
+    slab(9.2, H6 / 2, -6.25, 0.4, H6, 3.5);
+    slab(9.2, H6 / 2, 4.75, 0.4, H6, 6.5);
     slab(9.2, 0.5, -1.5, 0.4, 1, 6);
     slab(9.2, 3.1, -1.5, 0.4, 1, 6);
     for (const y of [1, 2.6]) slab(8.96, y, -1.5, 0.14, 0.1, 6.2, dark, { ao: 0 });
     for (const z of [-4.5, -2.5, -0.5, 1.5]) slab(8.96, 1.8, z, 0.14, 1.6, 0.1, dark, { ao: 0 });
-    for (const s of [-1, 1]) slab(s * 5.375, H5 / 2, -8.2, 8.05, H5, 0.4);
+    for (const s of [-1, 1]) slab(s * 5.375, H6 / 2, -8.2, 8.05, H6, 0.4);
     slab(0, 3.15, -8.2, 2.7, 0.9, 0.4);
     box(-10, -9, 10, -8);
     box(-10, 8, 10, 9);
     box(-10, -9, -9, 9);
     box(9, -9, 10, 9);
     for (const x of [-4.2, 4.2]) for (const z of [-3.6, 2.6]) {
-      slab(x, H5 / 2, z, 0.85, H5, 0.85);
+      slab(x, H6 / 2, z, 0.85, H6, 0.85);
       slab(x, 0.1, z, 1, 0.2, 1, trim);
-      slab(x, H5 - 0.1, z, 1, 0.2, 1, trim, { ao: 0 });
+      slab(x, H6 - 0.1, z, 1, 0.2, 1, trim, { ao: 0 });
       for (const y of [1.2, 2.4]) slab(x, y, z, 0.87, 0.03, 0.87, dark, { ao: 0 });
     }
-    for (let z = -6; z <= 6; z += 4) slab(0, H5 - 0.12, z, 18, 0.24, 0.35, trim, { ao: 0 });
-    for (const x of [-8.6, 8.6]) b.add(cyl(0.09, 0.09, 15.8), rust, x, H5 - 0.45, 0, { rx: Math.PI / 2, ao: 0 });
+    for (let z = -6; z <= 6; z += 4) slab(0, H6 - 0.12, z, 18, 0.24, 0.35, trim, { ao: 0 });
+    for (const x of [-8.6, 8.6]) b.add(cyl(0.09, 0.09, 15.8), rust, x, H6 - 0.45, 0, { rx: Math.PI / 2, ao: 0 });
     for (const s of [-1, 1]) slab(s * 8.97, 0.15, 0, 0.08, 0.3, 16, dark, { ao: 0 });
     for (const [x02, z02, x12, z12, y1] of FURNITURE) box(x02, z02, x12, z12, y1);
     slab(0, 1.05, 7.97, 1.3, 2.1, 0.12, metal, { tint: 0.75 });
@@ -49672,7 +50293,7 @@ void main(){
       ["wrapper", wrapper, () => paper(wrapArt, 0.16, 0.08), "wrapper_thought", [wrapArt]],
       ["printout", printout, () => paper(printArt, 0.36, 0.27), "print_thought", [printArt]]
     ];
-    mesh(new BoxGeometry(5, H5, 8), new MeshBasicMaterial({ color: 65794, side: BackSide, fog: false }), 11.9, H5 / 2, -1.5);
+    mesh(new BoxGeometry(5, H6, 8), new MeshBasicMaterial({ color: 65794, side: BackSide, fog: false }), 11.9, H6 / 2, -1.5);
     const brass = new MeshStandardMaterial({ color: 3812372, metalness: 0.7, roughness: 0.6, emissive: 657154, side: DoubleSide });
     const horn = mesh(new LatheGeometry([[0.12, 0], [0.16, 0.7], [0.28, 1.3], [0.55, 1.8], [1, 2.15], [1.45, 2.3]].map(([x, y]) => new Vector2(x, y)), 40), brass, 12.6, 1.75, -1.5);
     horn.rotation.z = Math.PI / 2;
@@ -49687,17 +50308,17 @@ void main(){
     const red = new PointLight(16722464, 3.5, 8, 1.6);
     red.position.set(BOX.x, 2.5, 7.2);
     const tubes = [new PointLight(14478308, 0, 16, 1.4), new PointLight(14478308, 0, 16, 1.4)];
-    tubes[0].position.set(-3, H5 - 0.5, 1.5);
-    tubes[1].position.set(3, H5 - 0.5, -3.5);
+    tubes[0].position.set(-3, H6 - 0.5, 1.5);
+    tubes[1].position.set(3, H6 - 0.5, -3.5);
     const crtLight = new PointLight(12572880, 0, 4, 2);
     crtLight.position.set(0, 1.45, -0.4);
     group.add(hemi, red, crtLight, ...tubes);
     const tubeMat = new MeshBasicMaterial({ color: 1448218 }), halos = [];
     for (const x of [-3, 3]) for (const z of [-5, -0.5, 4]) {
-      mesh(rbox(0.34, 0.07, 1.5, 0.02), dark, x, H5 - 0.28, z).material.vertexColors = true;
-      for (const dx of [-0.08, 0.08]) mesh(cyl(0.028, 0.028, 1.4, 8), tubeMat, x + dx, H5 - 0.33, z).rotation.x = Math.PI / 2;
+      mesh(rbox(0.34, 0.07, 1.5, 0.02), dark, x, H6 - 0.28, z).material.vertexColors = true;
+      for (const dx of [-0.08, 0.08]) mesh(cyl(0.028, 0.028, 1.4, 8), tubeMat, x + dx, H6 - 0.33, z).rotation.x = Math.PI / 2;
       const halo = glow(1.1, 2.4, 13625050, 0);
-      halo.position.set(x, H5 - 0.36, z);
+      halo.position.set(x, H6 - 0.36, z);
       halo.rotation.x = Math.PI / 2;
       group.add(halo);
       halos.push(halo);
@@ -49711,16 +50332,16 @@ void main(){
     redGlass.userData.noAO = true;
     for (const s of [[-4.4, -8, 6, 0.8], [3, -8, 4, 1.2], [-8.98, -2, 5, 1], [8.98, 5, 4, 1]]) {
       const m = glow(s[3], R4(1.4, 2.6), 0, 0.6, false);
-      m.position.set(s[0], H5 - 1, s[1] === -8 ? -7.985 : s[1]);
+      m.position.set(s[0], H6 - 1, s[1] === -8 ? -7.985 : s[1]);
       if (Math.abs(s[0]) > 8) {
-        m.position.set(s[0], H5 - 1, s[1]);
+        m.position.set(s[0], H6 - 1, s[1]);
         m.rotation.y = -Math.sign(s[0]) * Math.PI / 2;
       }
       group.add(m);
     }
     const soft = softDotTexture();
     const n = 260, dustPos = new Float32Array(n * 3);
-    for (let i = 0; i < n; i++) dustPos.set([R4(-8.5, 8.5), R4(0.1, H5 - 0.2), R4(-7.5, 7.5)], i * 3);
+    for (let i = 0; i < n; i++) dustPos.set([R4(-8.5, 8.5), R4(0.1, H6 - 0.2), R4(-7.5, 7.5)], i * 3);
     const dustGeo = new BufferGeometry();
     dustGeo.setAttribute("position", new BufferAttribute(dustPos, 3));
     const dust = new Points(dustGeo, new PointsMaterial({ map: soft, size: 0.022, opacity: 0.35, color: 11056316, transparent: true, depthWrite: false }));
@@ -50082,7 +50703,7 @@ void main(){
       chase,
       // testing only (F8): read the tape, then end the chase, then skip the door
       // what to say if she has not moved on for a while (main.js shows it)
-      hint: () => out < 0 && chase.state === "hunt" && !ctx2.keypad.isOpen && chase.brain.blasts >= W2.jamBlasts && chase.brain.state !== "telegraph" ? ["keypad", "hint_keypad"] : null,
+      hint: () => out < 0 && chase.state === "hunt" && !ctx2.keypad.isOpen && chase.brain.blasts >= W3.jamBlasts && chase.brain.state !== "telegraph" ? ["keypad", "hint_keypad"] : null,
       debugSkip() {
         if (out >= 0) return ctx2.goto("exit");
         if (state2 === "done") return chase.skip();
@@ -50237,7 +50858,7 @@ void main(){
   }
 
   // src/systems/checkpoint.js
-  var AREA_OF = { car: "prologue", outside: "prologue", shed: "prologue", sl1: "sl1", afterFigure: "sl1", pump: "pump", pump_done: "pump", security: "security", security_tape: "security", chase: "security" };
+  var AREA_OF = { car: "prologue", outside: "prologue", shed: "prologue", sl1: "sl1", afterFigure: "sl1", pump: "pump", pump_done: "pump", dorm: "dorm", security: "security", security_tape: "security", chase: "security" };
   var KEY2 = "silent_frequency_save_v1";
   function makeCheckpoints(inventory, found) {
     let at = null, seen = [], kept = [];
@@ -50416,7 +51037,7 @@ void main(){
   }
   var player = new Player(camera, scene);
   var interact = new Interact(camera, $("prompt"));
-  var builders = { flashback: buildFlashback, prologue: buildPrologue, sl1: buildSublevel1, pump: buildPumproom, security: buildSecurity, exit: buildExit, testroom: buildTestroom };
+  var builders = { flashback: buildFlashback, prologue: buildPrologue, sl1: buildSublevel1, pump: buildPumproom, dorm: buildDorm, security: buildSecurity, exit: buildExit, testroom: buildTestroom };
   var areas = {};
   var fx = { fish: 0, chroma: 0, red: 0, haze: new Vector3() };
   var area = null;
@@ -50944,15 +51565,15 @@ void main(){
   document.documentElement.style.setProperty("--title-mask", `url(${url("porcelain_mask")})`);
   var scope = $("scope").getContext("2d");
   function drawScope(time) {
-    const W3 = 210, H6 = 56;
+    const W4 = 210, H7 = 56;
     scope.fillStyle = "rgba(3,16,18,0.5)";
-    scope.fillRect(0, 0, W3, H6);
+    scope.fillRect(0, 0, W4, H7);
     scope.strokeStyle = hands.red ? COLORS.crimson : COLORS.cyan;
     scope.lineWidth = 2.5;
     scope.beginPath();
     const amp = 2 + player.noise * 2.6;
-    for (let x = 0; x < W3; x++) {
-      const y = H6 / 2 + Math.sin(x * 0.12 + time * 9) * amp * (0.6 + 0.4 * Math.sin(x * 0.031 + time * 2)) + (Math.random() - 0.5) * player.noise;
+    for (let x = 0; x < W4; x++) {
+      const y = H7 / 2 + Math.sin(x * 0.12 + time * 9) * amp * (0.6 + 0.4 * Math.sin(x * 0.031 + time * 2)) + (Math.random() - 0.5) * player.noise;
       x ? scope.lineTo(x, y) : scope.moveTo(x, y);
     }
     scope.stroke();
