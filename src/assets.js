@@ -27,6 +27,17 @@ function parse(name) {
   });
 }
 
+// Resolves to a Map of named pieces (scene root's descendants) from assets/models/<name>.glb, or null when missing.
+// Pieces are shared, not cloned: use them for InstancedMesh (src/world/props.js), never add them to a scene twice.
+export async function loadParts(name) {
+  const gltf = await parse(name);
+  if (!gltf) return null;
+  gltf.scene.updateMatrixWorld(true);
+  const parts = new Map();
+  gltf.scene.traverse(o => { if (o !== gltf.scene && o.name && !parts.has(o.name)) parts.set(o.name, o); });
+  return parts;
+}
+
 // Resolves to null when assets/models/<name>.glb is missing or broken: keep the code-built model then.
 // Otherwise {object, play(clip, fade), update(dt)}: add object to the scene, call update every frame.
 export async function loadModel(name) {

@@ -8,6 +8,9 @@ const esbuild = require('esbuild');
 const root = path.join(__dirname, '..');
 const KINDS = { images: ['assets/images', /\.(png|jpe?g)$/i], models: ['assets/models', /\.glb$/i] };
 
+const listFiles = (dir, sub = '') => fs.readdirSync(path.join(dir, sub), { withFileTypes: true })
+  .flatMap(e => e.isDirectory() ? listFiles(dir, sub + e.name + '/') : [sub + e.name]);
+
 // "virtual:assets" = { images: {name: dataurl}, models: {name: bytes} }, listing only files that exist
 const assets = {
   name: 'assets',
@@ -20,7 +23,7 @@ const assets = {
         const abs = path.join(root, dir);
         fs.mkdirSync(abs, { recursive: true });
         watchDirs.push(abs);
-        const entries = fs.readdirSync(abs).filter(f => pattern.test(f)).map(f => {
+        const entries = listFiles(abs).filter(f => pattern.test(f)).map(f => {   // sub-folders (assets/models/props) count too
           imports.push(`import a${n} from './${dir}/${f}';`);
           return `${JSON.stringify(path.parse(f).name)}: a${n++}`;
         });

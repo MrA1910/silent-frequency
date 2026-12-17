@@ -51,6 +51,28 @@ Mixamo exports FBX, and every clip is called `mixamo.com`. To make the GLB:
 Clip names are not case sensitive, and a clip only has to *contain* the name (`Wailer_Scream` works for `Scream`).
 A missing clip falls back to `Idle`.
 
+## Outdoor props (Poly Haven, CC0)
+
+`assets/models/props/` holds ten CC0 files from Poly Haven (polyhaven.com), bundled like the other models (sub-folders are read by `tools/build.js`).
+They are not characters: `world/props.js` loads each file once (`loadParts` in `src/assets.js`) and places every named piece with an `InstancedMesh`
+(shared geometry and materials, no extra lights, frustum culling on). All placements are fixed lists at the top of `props.js`; the prologue calls `buildProps`.
+
+| File | Pieces | Used as |
+|---|---|---|
+| `log_big.glb` | `log_big` (4 m) | lying log, and standing dead tree (rotated about z by ±π/2, 0.25 m sunk, about 3.8 m tall) |
+| `log_long.glb` | `log_long` (3 m) | thin fallen log |
+| `stump_01.glb`, `stump_02.glb` | `stump_01`, `stump_02` | stumps |
+| `branches.glb` | `branch_a`-`branch_c` | branches on the ground (no collision) |
+| `rocks_moss.glb` | `rock_07`-`rock_13` | mossy rocks, scale 0.6-0.9 |
+| `rock_09.glb` | `rock_09` (pebble scan) | boulders at scale x7-10; registered as `boulder_09` (the mossy set also has a `rock_09`) |
+| `weeds.glb`, `shrub_03.glb` | `weed_a`-`weed_e`, `shrub_a`-`shrub_d` | weeds (x3-4.5) and shrubs (x1.6-2); Low graphics draws every other one |
+| `fence.glb` | `fence_post_middle`, `fence_post_end`, `fence_panel_wide`, `fence_panel`, `fence_corner` | chain-link fence; the gate pieces are not used |
+
+Fence snap rules (measured): a post sits at its origin; a panel spans *back* from its post (wide 2 m step, narrow 1 m step); the corner reaches 1 m along +x and -z.
+The wire is alphaMode MASK and has thinner-than-pixel lines, so `props.js` lowers its cut-off from 0.5 to 0.12 (otherwise it vanishes at 5 m).
+Materials are copied once and darkened with a cold grey cast, rough and non-metallic (the bark was orange and shiny in the dark).
+Fence, standing trees, logs, stumps and rocks add `Box3` colliders; weeds, shrubs and branches do not.
+
 ## In code
 
 ```js

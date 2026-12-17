@@ -9,6 +9,7 @@ import { img } from '../assets.js';
 import { makeSlider, makeJerk } from '../systems/drag.js';
 import { footprints, lamp } from '../systems/guide.js';
 import { buildShed, SHED } from './shed.js';
+import { buildProps } from './props.js';
 
 const CAR_Z = 8, DOOR_Z = -24, BASE_HEMI = 1.7, BASE_MOON = 2.4;
 const CAR_YAW = -Math.PI / 4;   // parked at an angle, so the driver's side window looks at the building
@@ -165,7 +166,7 @@ export function buildPrologue(ctx) {
   const forests = [0, 1, 2].map(() => new THREE.InstancedMesh(treeGeometry(), treeMat, 48));
   for (const f of forests) {
     for (let i = 0; i < f.count; i++) {
-      let x = (i % 2 ? 1 : -1) * R(5.8, 20); const z = R(-23, 22), s = R(0.75, 1.55);
+      let x = (i % 2 ? 1 : -1) * R(8.2, 22); const z = R(-23, 22), s = R(0.75, 1.55);
       if (nearShed(x, z, 4)) x -= 9;
       o.position.set(x, 0, z); o.rotation.set((rand() - 0.5) * 0.09, rand() * 6, (rand() - 0.5) * 0.09);
       o.scale.set(s, s * R(0.85, 1.25), s); o.updateMatrix(); f.setMatrixAt(i, o.matrix);
@@ -544,14 +545,11 @@ export function buildPrologue(ctx) {
     // the gate leaf, swung open along the path
     for (let i = 0; i < 7; i++) gate.add(cyl(0.018, 0.018, 1.8, 6), rust, s * (4.25 - i * 0.04), 1.05, GATE_Z - 0.25 - i * 0.28, { ao: 0.4 });
     for (const y of [0.25, 1.85]) gate.add(rbox(0.05, 0.07, 2.0, 0.01), rust, s * 4.14, y, GATE_Z - 1.05, { ry: s * 0.14 });
-    for (const x of [6.2, 8.1, 10]) gate.add(cyl(0.05, 0.06, 2.3, 6), rust, s * x, 1.15, GATE_Z, { ao: 0.4 });
-    for (const y of [1.0, 1.55, 2.1]) {   // barbed wire into the trees
-      gate.add(cyl(0.006, 0.006, 5.8, 4), metal, s * 7.2, y, GATE_Z, { rz: Math.PI / 2, ao: 0 });
-      for (let x = 4.6; x < 10; x += 0.35) gate.add(new THREE.TetrahedronGeometry(0.035), metal, s * x, y, GATE_Z, { rx: x * 7, ry: x * 3, ao: 0 });
-    }
   }
   gate.add(cyl(0.05, 0.05, 1.3, 8), rust, -2.9, 0.65, GATE_Z - 0.05);
   gate.build(group);
+  let props = null, wantHigh = false;   // the chain-link fence and the CC0 outdoor props (world/props.js), added when their models are read
+  buildProps(group, colliders).then(p => { props = p; props?.setQuality(wantHigh); });
   const signArt = card(512, 352, g => {
     g.fillStyle = '#b9b29c'; g.fillRect(0, 0, 512, 352);
     for (let i = 0; i < 260; i++) { g.fillStyle = `rgba(${90 + i % 40},${45 + i % 20},15,${0.05 + (i % 7) * 0.025})`; const x = i * 97 % 512, y = i * 53 % 352, e = Math.min(x, 512 - x, y, 352 - y) < 40 ? 3 : 1; g.fillRect(x, y, (2 + i % 9) * e, (3 + i % 23) * e); }
@@ -777,7 +775,7 @@ export function buildPrologue(ctx) {
       return wet;
     },
     setQuality(high) {
-      shed.repaint();
+      shed.repaint(); wantHigh = high; props?.setQuality(high);
       rain.geo.setDrawRange(0, (high ? rain.n : 1500) * 2);
       dust.geometry.setDrawRange(0, high ? 700 : 200);
       mist.geometry.setDrawRange(0, high ? 90 : 30);

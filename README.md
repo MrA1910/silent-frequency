@@ -81,5 +81,6 @@ Made by **Ahnan Siphaxay**.
 | [Three.js](https://github.com/mrdoob/three.js) | MIT |
 | [Noto Sans fonts](https://fonts.google.com/noto) | [SIL Open Font License](fonts/LICENSE-noto-sans.txt) |
 | 3D models, made with [Tripo AI](https://www.tripo3d.ai/) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), credit Tripo AI |
+| Outdoor props (fence, trees, logs, rocks, plants), `assets/models/props/` | [Poly Haven](https://polyhaven.com) (polyhaven.com), CC0 |
 | Wailer rig and animations | Made in Blender (by Claude) |
 | Maya's first-person arms | [FREE GameReady [FPS Female Arms]](https://skfb.ly/pM9UI) by BAMEN, licensed under [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/). Modified: cut to forearms, added sleeves, fingerless gloves and a wrist device. |

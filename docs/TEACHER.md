@@ -97,4 +97,5 @@ The Thai and Lao text was drafted by an AI. **Please have a native speaker check
 ## Credits
 
 - Maya's first-person arms: 'FREE GameReady [FPS Female Arms]' (https://skfb.ly/pM9UI) by BAMEN, licensed under CC BY 4.0 (http://creativecommons.org/licenses/by/4.0/). Modified: cut to forearms, added sleeves, fingerless gloves and a wrist device.
+- Props: Poly Haven (polyhaven.com), CC0.
 - Other 3D models: Tripo AI (CC BY 4.0). Wailer rig and animations: made in Blender (by Claude). Concept art: made with AI.
