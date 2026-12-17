@@ -16,49 +16,19 @@ const CAR_YAW = -Math.PI / 4;   // parked at an angle, so the driver's side wind
 const R = (a, b) => a + (b - a) * rand();
 const nearShed = (x, z, m) => x > SHED.x0 - m && x < SHED.x1 + m * 0.2 && z > SHED.z0 - m * 0.5 && z < SHED.z1 + m * 0.5;
 
-// A head from a concept crop, cut as a soft oval. (cx, cy, rx, ry) = the head inside the picture, 0..1.
-function head(name, [cx, cy, rx, ry]) {
-  const source = img(name), w = rx * 2 * source.width, h = ry * 2 * source.height;
-  const c = document.createElement('canvas'); c.width = w; c.height = h;
-  const g = c.getContext('2d');
-  g.drawImage(source, (cx - rx) * source.width, (cy - ry) * source.height, w, h, 0, 0, w, h);
-  g.globalCompositeOperation = 'destination-in';
-  g.scale(w / 2, h / 2);
-  const soft = g.createRadialGradient(1, 1, 0.62, 1, 1, 1);
-  soft.addColorStop(0, '#000'); soft.addColorStop(1, 'rgba(0,0,0,0)');
-  g.fillStyle = soft; g.fillRect(0, 0, 2, 2);
-  return c;
-}
-
-// The family photo: painted bodies with the real faces, faded, stained, creased, with tape on two corners.
+// The family photo (family_photo.jpg on a porch), aged: faded, stained, creased, with tape on two corners.
 function photoTexture() {
   const c = document.createElement('canvas'); c.width = 640; c.height = 480;
   const g = c.getContext('2d');
   g.scale(2, 2);   // drawn in 320 x 240 units
-  g.fillStyle = '#d8d0bc'; g.fillRect(8, 8, 304, 224);
-  const sky = g.createLinearGradient(0, 20, 0, 200);
-  sky.addColorStop(0, '#b9ae94'); sky.addColorStop(0.65, '#a89a7c'); sky.addColorStop(0.66, '#8d8a66'); sky.addColorStop(1, '#6f6c4e');
-  g.fillStyle = sky; g.fillRect(20, 20, 280, 188);
-  g.save(); g.beginPath(); g.rect(20, 20, 280, 188); g.clip();   // the figures stay inside the print
-  const person = (x, top, h, shirt, face) => {
-    g.filter = 'blur(0.7px)';
-    g.fillStyle = '#a9846a'; g.fillRect(x - h * 0.065, top + h * 0.3, h * 0.13, h * 0.14);   // neck
-    const cloth = g.createLinearGradient(x - h * 0.3, 0, x + h * 0.3, 0);
-    cloth.addColorStop(0, '#332a22'); cloth.addColorStop(0.45, shirt); cloth.addColorStop(1, '#2b241e');
-    g.fillStyle = cloth; g.beginPath(); g.moveTo(x - h * 0.27, top + h);
-    g.bezierCurveTo(x - h * 0.3, top + h * 0.5, x - h * 0.2, top + h * 0.43, x - h * 0.06, top + h * 0.39);
-    g.quadraticCurveTo(x, top + h * 0.45, x + h * 0.06, top + h * 0.39);
-    g.bezierCurveTo(x + h * 0.2, top + h * 0.43, x + h * 0.3, top + h * 0.5, x + h * 0.27, top + h); g.fill();
-    g.filter = 'sepia(0.4) saturate(0.9) brightness(1.15) blur(0.5px)';
-    const fh = h * 0.5, fw = fh * face.width / face.height;
-    g.drawImage(face, x - fw / 2, top - h * 0.07, fw, fh);
-    g.filter = 'none';
-  };
-  person(162, 70, 150, '#7c4a42', head('mom_portrait', [0.5, 0.47, 0.42, 0.45]));
-  person(92, 82, 144, '#56684f', head('maya_face', [0.56, 0.42, 0.37, 0.4]));
-  person(232, 56, 164, '#46586a', head('julian_badge', [0.5, 0.42, 0.37, 0.41]));   // no glasses: a younger Julian
+  g.fillStyle = '#d8d0bc'; g.fillRect(8, 8, 304, 224);   // paper border
+  const src = img('family_photo'), W = 280, H = 188, k = Math.max(W / src.width, H / src.height);   // cover the print area
+  g.save(); g.beginPath(); g.rect(20, 20, W, H); g.clip();
+  g.filter = 'sepia(0.35) contrast(0.82) brightness(1.08) saturate(0.85) blur(0.4px)';   // old warm print, softer contrast
+  g.drawImage(src, 20 + (W - src.width * k) / 2, 20 + (H - src.height * k) / 2, src.width * k, src.height * k);
+  g.filter = 'none';
   g.restore();
-  g.fillStyle = 'rgba(216,208,188,0.2)'; g.fillRect(20, 20, 280, 188);   // faded
+  g.fillStyle = 'rgba(216,208,188,0.2)'; g.fillRect(20, 20, W, H);   // faded
   for (const [x, y, r] of [[284, 34, 30], [34, 196, 36], [190, 218, 14]]) {   // stains
     const s = g.createRadialGradient(x, y, r * 0.4, x, y, r);
     s.addColorStop(0, 'rgba(90,60,25,0.07)'); s.addColorStop(0.9, 'rgba(90,60,25,0.2)'); s.addColorStop(1, 'rgba(90,60,25,0)');
