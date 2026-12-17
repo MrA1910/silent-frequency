@@ -75,6 +75,7 @@ The game shows a tip after about 12 seconds on the same step.
 - **Door code:** it is in the journal (Q), tab "Found".
 - **Padlock on the first door:** follow the footprints to the shed, pry it open and take the bolt cutters from the tool wall.
 - **Dormitory:** nothing can hurt the student here. One diary page is on a bed; two are inside lockers at the far end (drag a door to the left).
+- **Julian's office:** press E on the laptop. It plays their late mother's voicemail and then a memory of her in hospital (about 30 seconds, hold E to skip). This scene can upset a student who has lost someone. Afterwards, take the keycard from the desk; it opens the door at the end.
   The way on is the door under the red light.
 - **Pump room:** turn the three red wheels (circles or up-and-down strokes). The second one sticks: press E to kick it.
   When the figure comes, crouch behind a pump. Walk only while the wrist display says **STEPS MASKED**.

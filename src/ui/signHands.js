@@ -27,6 +27,7 @@ export function signingHands(g, cx, cy, spread, s, time, { shake = 0, ily = fals
   for (const side of [1, -1]) {
     if (ily && side === -1) continue;
     const curls = ily ? ILY : [0, 1, 2, 3, 4].map(i => (hash(beat * 5 + i + side * 13) > 0.55 ? 0.9 : 0.05));
+    if (curls[2] < 0.5 && curls[1] > 0.5 && curls[3] > 0.5) curls[1] = 0.05;   // random shapes must never spell a middle finger
     const j = () => Math.sin(time * 37 + side * 3) * shake + Math.sin(time * 23 + side) * shake * 0.6;
     const x = ily ? cx : cx - side * spread + Math.sin(time * 3.1 + side) * 7 * s + j();
     const y = ily ? cy : cy + Math.cos(time * 4.3 + side * 2) * 6 * s + j();

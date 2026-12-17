@@ -31,6 +31,8 @@ import { buildSublevel1 } from './world/sublevel1.js';
 import { buildPumproom } from './world/pumproom.js';
 import { buildDorm } from './world/dorm.js';
 import { buildSecurity } from './world/security.js';
+import { buildWorkroom } from './world/workroom.js';
+import { buildHospital } from './world/hospital.js';
 import { buildExit } from './world/exit.js';
 import { makeKeypad } from './ui/keypad.js';
 import { makeCheckpoints, AREA_OF } from './systems/checkpoint.js';
@@ -118,7 +120,7 @@ const shake = new Shake();
 // An area: {group, colliders, fog, background?, interactables, onEnter(), update(dt)}. Built once, cached.
 const player = new Player(camera, scene);
 const interact = new Interact(camera, $('prompt'));
-const builders = { flashback: buildFlashback, prologue: buildPrologue, sl1: buildSublevel1, pump: buildPumproom, dorm: buildDorm, security: buildSecurity, exit: buildExit, testroom: buildTestroom };
+const builders = { flashback: buildFlashback, prologue: buildPrologue, sl1: buildSublevel1, pump: buildPumproom, dorm: buildDorm, workroom: buildWorkroom, hospital: buildHospital, security: buildSecurity, exit: buildExit, testroom: buildTestroom };
 const areas = {};
 const fx = { fish: 0, chroma: 0, red: 0, haze: new THREE.Vector3() };   // haze: screen x, y, radius
 let area = null, timers = [], busy = false, visiting = null, signed = null;
@@ -268,6 +270,7 @@ function activate(a) {
   const g = area.grade || ACT1, u = post.uniforms;
   u.uShadow.value.fromArray(g.shadow); u.uHigh.value.fromArray(g.high); u.uCrush.value = g.crush;
   u.uDream.value = area.memory ? 1 : 0;
+  u.uDreamTint.value.fromArray(area.dreamTint || [0.09, 0.05, 0.01]);
   document.body.classList.toggle('memory', !!area.memory);
   area.setQuality?.(settings.graphics === 'high');
 }
@@ -505,7 +508,7 @@ function frame(now) {
   shake.update(dt);
   fx.fish *= Math.exp(-dt * 2.5); fx.chroma *= Math.exp(-dt * 3); fx.red *= Math.exp(-dt * 3);
   player.applyCamera(shake.offsets());
-  handsPass.enabled = state !== 'menu' && !area.memory && !ctx.scaring;   // no hands (or stale icons) behind the menus
+  handsPass.enabled = state !== 'menu' && (!area.memory || area.hands) && !ctx.scaring;   // no hands (or stale icons) behind the menus
   if (state !== 'playing') icons.update([], null);
   if (state === 'playing') {
     const blocked = busy || ctx.scaring || inspect.isOpen || journal.isOpen || noteOpen() || area.memory || player.frozen && !player.seated;

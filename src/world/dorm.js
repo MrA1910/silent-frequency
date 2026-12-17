@@ -253,9 +253,8 @@ export function buildDorm(ctx) {
       use: look('roster', roster, rosterArt, 0.24, 0.34, 'roster_thought') },
     { pos: radio.position, radius: 2.3, icon: 'eye', promptKey: 'p_radio',
       use() { ctx.found.add('radio'); ctx.hands.play('reach', 0.6); ctx.say('radio_thought', 5); } },
-    // shortcut: straight to the Security Wing, until Julian's work room (step 12) sits in between
     { pos: new THREE.Vector3(0, 1.5, END + 0.15), radius: 2.7, icon: 'hand', promptKey: 'p_dorm_exit',
-      use() { ctx.hands.play('press', 0.8); ctx.goto('security'); } },
+      use() { ctx.hands.play('press', 0.8); ctx.goto('workroom'); } },
   ];
 
   /* ---------- the Listeners hint: three knocks under one grate, then scratching ---------- */

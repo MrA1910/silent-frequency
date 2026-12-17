@@ -18,11 +18,11 @@ const HANDS = [
 const METRE = 1.02 / BODY.h, TOP = 1.7;   // metres per sheet pixel; height of the top of her hair
 const toWorld = (x, y) => [(x - BODY.x - BODY.w / 2) * METRE, TOP - (y - BODY.y) * METRE];
 
-function canvasTexture(c) {
+export function canvasTexture(c) {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
   return t;
 }
-function trace(g, points, map) {
+export function trace(g, points, map) {
   g.beginPath();
   points.forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo'](...map(x, y)));
   g.closePath();

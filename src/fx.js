@@ -132,12 +132,12 @@ export const PostShader = {
   uniforms: {
     tDiffuse: { value: null }, uTime: { value: 0 }, uFish: { value: 0 }, uChroma: { value: 0 },
     uVig: { value: 0 }, uFlash: { value: 0 }, uGamma: { value: 1 }, uRed: { value: 0 }, uGrain: { value: 0.13 },
-    uZoomBlur: { value: 0 }, uHaze: { value: new THREE.Vector3() }, uDream: { value: 0 }, uShadow: { value: new THREE.Vector3() }, uHigh: { value: new THREE.Vector3(1, 1, 1) }, uCrush: { value: 0 },
+    uZoomBlur: { value: 0 }, uHaze: { value: new THREE.Vector3() }, uDream: { value: 0 }, uDreamTint: { value: new THREE.Vector3() }, uShadow: { value: new THREE.Vector3() }, uHigh: { value: new THREE.Vector3(1, 1, 1) }, uCrush: { value: 0 },
   },
   vertexShader: `varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
   fragmentShader: `
     uniform sampler2D tDiffuse; uniform float uTime,uFish,uChroma,uVig,uFlash,uGamma,uRed,uGrain,uZoomBlur,uCrush,uDream;
-    uniform vec3 uShadow, uHigh, uHaze;
+    uniform vec3 uShadow, uHigh, uHaze, uDreamTint;
     varying vec2 vUv;
     float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233))) * 43758.5453); }
     void main(){
@@ -172,7 +172,7 @@ export const PostShader = {
       col = pow(max(col, 0.0), vec3(1.0 / uGamma));   // the player's brightness setting
       float vig = smoothstep(0.95, 0.28, r * (1.0 + uVig));
       col *= mix(0.55, 1.0, vig);
-      col += vec3(0.09, 0.05, 0.01) * uDream * smoothstep(0.15, 0.7, r);
+      col += uDreamTint * uDream * smoothstep(0.15, 0.7, r);
       col += (hash(vUv * 900.0 + fract(uTime)) - 0.5) * uGrain * (1.0 - 0.7 * uDream) * (0.4 + 0.6 * sqrt(lum));
       col += vec3(0.35, 0.0, 0.02) * uRed * smoothstep(0.25, 0.75, r);
       col = mix(col, vec3(1.0), clamp(uFlash, 0.0, 1.0));
