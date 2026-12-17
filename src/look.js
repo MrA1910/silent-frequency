@@ -232,3 +232,13 @@ export function glow(w, h, color, opacity, additive = true) {
   m.userData.noAO = true;
   return m;
 }
+
+// Drains colour from a material (0 = grey, 1 = unchanged), after the map and vertex colours: scans and low-poly trees that are too colourful for the night.
+export function murk(material, sat) {
+  material.onBeforeCompile = s => {
+    s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>',
+      `#include <color_fragment>\n diffuseColor.rgb = mix(vec3(dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11))), diffuseColor.rgb, ${sat.toFixed(2)});`);
+  };
+  material.customProgramCacheKey = () => 'murk' + sat;
+  return material;
+}

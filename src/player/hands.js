@@ -28,7 +28,7 @@ const MODEL_POSES = {
   keypad: { r: [0.21, -0.15, -0.46, 0.45, 0.45, -0.4, 1, 1, 1] },   // last value 1: the Point clip (index out, the rest folded)
 };
 const FINGER_BONES = [...['index', 'middle', 'ring', 'pinky'].flatMap(f => [1, 2, 3, 4].map(i => f + i)), 'thumb1', 'thumb2', 'thumb3'];
-const _q = new THREE.Quaternion(), _v = new THREE.Vector3();
+const _q = new THREE.Quaternion(), _v = new THREE.Vector3(), _n = new THREE.Vector3();
 
 // One side of maya_arms.glb. Fingers are not played: the clips Open_*, Fist_*, Point_* are single poses whose finger quaternions
 // are read here, and every frame each finger bone is set to a blend of them (see Hands.update). The file holds both arms; the other is hidden.
@@ -103,7 +103,7 @@ function makeBct() {
   const screen = add(glass, new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }), 0, -0.01, 0.0245 - R);
   const glow = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, color: COLORS.cyan, opacity: 0.3,
     map: paint(64, 64, q => { const r = q.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, '#fff'); r.addColorStop(1, '#000'); q.fillStyle = r; q.fillRect(0, 0, 64, 64); }) });
-  add(new THREE.PlaneGeometry(0.085, 0.125), glow, 0, -0.01, 0.027);
+  const glowMesh = add(new THREE.PlaneGeometry(0.046, 0.066), glow, 0, -0.01, 0.027);
   // braided copper wire, from the case up into the sleeve
   const braid = paint(64, 16, q => {
     q.fillStyle = '#4a230c'; q.fillRect(0, 0, 64, 16);
@@ -116,7 +116,7 @@ function makeBct() {
   const path = new THREE.CatmullRomCurve3([[0, 0.043, 0.009], [0.004, 0.065, 0.017], [0.011, 0.098, 0.015], [0.009, 0.128, 0.006], [0.004, 0.15, -0.014]].map(p => new THREE.Vector3(...p)));
   add(new THREE.TubeGeometry(path, 40, 0.0032, 7), new THREE.MeshStandardMaterial({ map: braid, metalness: 0.55, roughness: 0.42 }), 0, 0, 0);
   add(post(0.0055, 0.008, 10).rotateX(Math.PI / 2), brass, 0, 0.049, 0.01);   // strain relief
-  g.userData = { screen: screen.material, glow };
+  g.userData = { screen: screen.material, glow, glowMesh };
   return g;
 }
 
@@ -187,8 +187,8 @@ export class Hands {
   constructor() {
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.01, 5);
-    this.hemi = new THREE.HemisphereLight(0x9fb0c8, 0x2a2018, 1.3);
-    this.key = new THREE.DirectionalLight(0xfff2dc, 1.4); this.key.position.set(0.5, 0.8, 0.4);
+    this.hemi = new THREE.HemisphereLight(0x9fb0c8, 0x2a2018, 1.0);
+    this.key = new THREE.DirectionalLight(0xdfe6ee, 0.9); this.key.position.set(0.5, 0.8, 0.4);
     const rim = new THREE.DirectionalLight(0x8fb0e0, 0.9); rim.position.set(-0.6, 0.4, -1);
     this.scene.add(this.hemi, this.key, rim);
     const mats = handMaterials();
@@ -268,13 +268,16 @@ export class Hands {
       }
     }
     // the BCT on her wrist follows the one on the HUD; its picture is uploaded about 20 times a second
-    const { screen, glow } = this.device;
+    const { screen, glow, glowMesh } = this.device;
+    // the glow is a flat plane over the glass: it only counts when that glass faces her eyes (seen edge-on it was a cyan strip along the sleeve)
+    glowMesh.getWorldPosition(_v); glowMesh.getWorldDirection(_n);
+    const face = THREE.MathUtils.smoothstep(_n.dot(_v.sub(this.camera.position).normalize().negate()), 0.2, 0.7);
     if ((this.texIn -= dt) <= 0) { this.texIn = 0.05; screen.map.needsUpdate = true; }
     const off = this.bct === 'bct_offline';
     const k2 = this.bct !== 'overload' ? 1 : settings.reduceFlashing ? 0.8 + 0.2 * Math.sin(time * 3) : Math.sin(time * 31) > 0 ? 1 : 0.25;
-    screen.color.setScalar(off ? 0.2 : k2);
+    screen.color.setScalar(off ? 0.2 : k2 * (0.4 + 0.6 * face));
     glow.color.set(this.red ? COLORS.crimson : COLORS.cyan);
-    glow.opacity = off ? 0.04 : 0.3 * k2;
+    glow.opacity = (off ? 0.04 : 0.2 * k2) * face;
     if (this.tool) {   // the tool follows her right hand
       if (this.rigs) { this.root.updateMatrixWorld(true); this.tool.position.copy(this.root.worldToLocal(this.rigs.r.hand.getWorldPosition(_v))); }
       else this.tool.position.copy(this.r.position);
@@ -282,6 +285,6 @@ export class Hands {
     }
     this.root.position.y = -zoom * 0.35;   // out of the way while zooming
     const light = lit ? 1 : 0.55;
-    this.hemi.intensity = 1.3 * light; this.key.intensity = 1.4 * light;
+    this.hemi.intensity = 1.0 * light; this.key.intensity = 0.9 * light;
   }
 }

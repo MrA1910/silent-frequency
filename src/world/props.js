@@ -2,6 +2,7 @@
 // Every piece is placed by hand (same every time). One InstancedMesh per piece and mesh: shared geometry and materials, few draw calls.
 import * as THREE from 'three';
 import { loadParts } from '../assets.js';
+import { murk } from '../look.js';
 
 // [piece, x, z, yaw, scale]. The fence uses its own snap steps (see fenceRuns): wide panel 2 m, narrow panel 1 m, corner arms 1 m.
 const TREES = [[-5.7, 3.4, 0.7, 1.0, 1], [5.8, -2.8, 2.1, 1.15, -1], [-5.9, -10.5, 4.0, 0.85, 1],
@@ -30,7 +31,10 @@ const HALF = { log_big: [2.03, 0.53], log_long: [1.52, 0.2], stump_01: [0.71, 0.
 
 const FILES = ['log_big', 'log_long', 'stump_01', 'stump_02', 'branches', 'rocks_moss', 'rock_09', 'weeds', 'shrub_03', 'fence'];
 // Material tuning: the scans are bright and shiny; in the dark they would glow under the flashlight.
-const TUNE = { fence: { color: [0.5, 0.5, 0.5], rough: 0.8, metal: 0.25 }, default: { color: [0.34, 0.33, 0.36], rough: 1, metal: 0 } };   // a cold grey cast: the bark is orange in the moonlight otherwise
+// sat = how much colour stays: the scans are orange and green, at night they must be dark cold grey-brown shapes
+const TUNE = { fence: { color: [0.5, 0.5, 0.5], sat: 0.6 }, default: { color: [0.2, 0.2, 0.24], sat: 0.3 } };
+const WOOD = { color: [0.11, 0.11, 0.14], sat: 0.25 };   // bare wood is pale: it must be dark or the moon makes it glow
+for (const f of ['log_big', 'log_long', 'stump_01', 'stump_02']) TUNE[f] = WOOD;
 
 export async function buildProps(group, colliders) {
   const maps = await Promise.all(FILES.map(f => loadParts(f)));
@@ -85,13 +89,28 @@ export async function buildProps(group, colliders) {
       new THREE.Box3(new THREE.Vector3(X - 0.2, 0, -24.2), new THREE.Vector3(X + 0.2, 2.5, -6.8)));
   }
 
+  // Chain-link wire is thinner than a pixel far away (a 0.5 cut-off drops it) but a hazy screen up close with a low one:
+  // the cut-off goes from 0.4 within 2.5 m to 0.12 beyond 8 m, so near diamonds stay crisp and far wire stays visible.
+  const wire = c => {
+    c.map.anisotropy = 8;
+    const colour = c.onBeforeCompile;
+    c.onBeforeCompile = s => {
+      colour(s);
+      s.fragmentShader = s.fragmentShader.replace('#include <alphatest_fragment>',
+        'if (diffuseColor.a < mix(0.4, 0.12, smoothstep(2.5, 8.0, vFogDepth))) discard;');
+    };
+    c.customProgramCacheKey = () => 'murkwire';
+  };
   // one InstancedMesh per mesh of each piece; materials are copied once per source material and tuned
   const mats = new Map(), thin = [];
   const tune = (m, file) => {
     if (!mats.has(m)) {
-      const c = m.clone(), t = TUNE[file] || TUNE.default;
-      if (c.alphaTest) c.alphaTest = 0.12;   // chain-link wire is thinner than a pixel at distance: 0.5 would drop it
-      c.color.multiply(new THREE.Color(...t.color)); c.roughness = t.rough; c.metalness = t.metal; c.envMapIntensity = 0; c.emissive?.set(0);
+      // Lambert, not the scan's Standard material: the car's 110-candela headlights add a specular sheen that ignores the dark albedo (it read as a glow)
+      const t = TUNE[file] || TUNE.default;
+      const c = new THREE.MeshLambertMaterial({ name: m.name, map: m.map, normalMap: m.normalMap, normalScale: m.normalScale, side: m.side, alphaTest: m.alphaTest });
+      c.color.setRGB(...t.color);
+      murk(c, t.sat);
+      if (c.alphaTest) wire(c);
       mats.set(m, c);
     }
     return mats.get(m);

@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { COLORS, makeWater, Rain, WindshieldRain, softDotTexture } from '../fx.js';
 import { withRepeat, rand } from '../textures.js';
 import { settings } from '../settings.js';
-import { ACT1, surface, rbox, Batch, jitter, treeGeometry, skyDome, lightCone, glow, card, FONT } from '../look.js';
+import { ACT1, surface, rbox, Batch, jitter, treeGeometry, murk, skyDome, lightCone, glow, card, FONT } from '../look.js';
 import { t } from '../i18n.js';
 import { img } from '../assets.js';
 import { makeSlider, makeJerk } from '../systems/drag.js';
@@ -162,7 +162,7 @@ export function buildPrologue(ctx) {
   debris.build(group);
 
   /* ---------- trees: three uneven shapes ---------- */
-  const treeMat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
+  const treeMat = murk(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, color: 0x2e3a3c }), 0.35);   // near-black silhouettes; the fog takes the far ones
   const forests = [0, 1, 2].map(() => new THREE.InstancedMesh(treeGeometry(), treeMat, 48));
   for (const f of forests) {
     for (let i = 0; i < f.count; i++) {

@@ -37555,6 +37555,17 @@ void main() {
     m.userData.noAO = true;
     return m;
   }
+  function murk(material, sat) {
+    material.onBeforeCompile = (s) => {
+      s.fragmentShader = s.fragmentShader.replace(
+        "#include <color_fragment>",
+        `#include <color_fragment>
+ diffuseColor.rgb = mix(vec3(dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11))), diffuseColor.rgb, ${sat.toFixed(2)});`
+      );
+    };
+    material.customProgramCacheKey = () => "murk" + sat;
+    return material;
+  }
 
   // lang/en.json
   var en_default = {
@@ -43639,6 +43650,7 @@ void main() {
   var FINGER_BONES = [...["index", "middle", "ring", "pinky"].flatMap((f) => [1, 2, 3, 4].map((i) => f + i)), "thumb1", "thumb2", "thumb3"];
   var _q = new Quaternion();
   var _v = new Vector3();
+  var _n = new Vector3();
   function rigArm(model, side) {
     const n = side < 0 ? "L" : "R", obj = model.object;
     const root = obj.getObjectByName("arm" + n), other = obj.getObjectByName("arm" + (side < 0 ? "R" : "L"));
@@ -43743,7 +43755,7 @@ void main() {
         q2.fillRect(0, 0, 64, 64);
       })
     });
-    add(new PlaneGeometry(0.085, 0.125), glow2, 0, -0.01, 0.027);
+    const glowMesh = add(new PlaneGeometry(0.046, 0.066), glow2, 0, -0.01, 0.027);
     const braid = paint2(64, 16, (q2) => {
       q2.fillStyle = "#4a230c";
       q2.fillRect(0, 0, 64, 16);
@@ -43761,7 +43773,7 @@ void main() {
     const path = new CatmullRomCurve3([[0, 0.043, 9e-3], [4e-3, 0.065, 0.017], [0.011, 0.098, 0.015], [9e-3, 0.128, 6e-3], [4e-3, 0.15, -0.014]].map((p) => new Vector3(...p)));
     add(new TubeGeometry(path, 40, 32e-4, 7), new MeshStandardMaterial({ map: braid, metalness: 0.55, roughness: 0.42 }), 0, 0, 0);
     add(post2(55e-4, 8e-3, 10).rotateX(Math.PI / 2), brass, 0, 0.049, 0.01);
-    g.userData = { screen: screen.material, glow: glow2 };
+    g.userData = { screen: screen.material, glow: glow2, glowMesh };
     return g;
   }
   function capsule(r, len, mat) {
@@ -43853,8 +43865,8 @@ void main() {
     constructor() {
       this.scene = new Scene();
       this.camera = new PerspectiveCamera(60, innerWidth / innerHeight, 0.01, 5);
-      this.hemi = new HemisphereLight(10465480, 2760728, 1.3);
-      this.key = new DirectionalLight(16773852, 1.4);
+      this.hemi = new HemisphereLight(10465480, 2760728, 1);
+      this.key = new DirectionalLight(14673646, 0.9);
       this.key.position.set(0.5, 0.8, 0.4);
       const rim = new DirectionalLight(9416928, 0.9);
       rim.position.set(-0.6, 0.4, -1);
@@ -43964,16 +43976,19 @@ void main() {
           rig.hand.rotateX(this.jolt * 0.35);
         }
       }
-      const { screen, glow: glow2 } = this.device;
+      const { screen, glow: glow2, glowMesh } = this.device;
+      glowMesh.getWorldPosition(_v);
+      glowMesh.getWorldDirection(_n);
+      const face = MathUtils.smoothstep(_n.dot(_v.sub(this.camera.position).normalize().negate()), 0.2, 0.7);
       if ((this.texIn -= dt) <= 0) {
         this.texIn = 0.05;
         screen.map.needsUpdate = true;
       }
       const off = this.bct === "bct_offline";
       const k2 = this.bct !== "overload" ? 1 : settings.reduceFlashing ? 0.8 + 0.2 * Math.sin(time * 3) : Math.sin(time * 31) > 0 ? 1 : 0.25;
-      screen.color.setScalar(off ? 0.2 : k2);
+      screen.color.setScalar(off ? 0.2 : k2 * (0.4 + 0.6 * face));
       glow2.color.set(this.red ? COLORS.crimson : COLORS.cyan);
-      glow2.opacity = off ? 0.04 : 0.3 * k2;
+      glow2.opacity = (off ? 0.04 : 0.2 * k2) * face;
       if (this.tool) {
         if (this.rigs) {
           this.root.updateMatrixWorld(true);
@@ -43983,8 +43998,8 @@ void main() {
       }
       this.root.position.y = -zoom * 0.35;
       const light = lit ? 1 : 0.55;
-      this.hemi.intensity = 1.3 * light;
-      this.key.intensity = 1.4 * light;
+      this.hemi.intensity = 1 * light;
+      this.key.intensity = 0.9 * light;
     }
   };
 
@@ -45541,7 +45556,9 @@ void main(){
     rock_13: [1.05, 0.57]
   };
   var FILES = ["log_big", "log_long", "stump_01", "stump_02", "branches", "rocks_moss", "rock_09", "weeds", "shrub_03", "fence"];
-  var TUNE = { fence: { color: [0.5, 0.5, 0.5], rough: 0.8, metal: 0.25 }, default: { color: [0.34, 0.33, 0.36], rough: 1, metal: 0 } };
+  var TUNE = { fence: { color: [0.5, 0.5, 0.5], sat: 0.6 }, default: { color: [0.2, 0.2, 0.24], sat: 0.3 } };
+  var WOOD = { color: [0.11, 0.11, 0.14], sat: 0.25 };
+  for (const f of ["log_big", "log_long", "stump_01", "stump_02"]) TUNE[f] = WOOD;
   async function buildProps(group, colliders) {
     const maps2 = await Promise.all(FILES.map((f) => loadParts(f)));
     if (maps2.some((m) => !m)) return null;
@@ -45597,16 +45614,26 @@ void main(){
         new Box3(new Vector3(X2 - 0.2, 0, -24.2), new Vector3(X2 + 0.2, 2.5, -6.8))
       );
     }
+    const wire = (c) => {
+      c.map.anisotropy = 8;
+      const colour = c.onBeforeCompile;
+      c.onBeforeCompile = (s) => {
+        colour(s);
+        s.fragmentShader = s.fragmentShader.replace(
+          "#include <alphatest_fragment>",
+          "if (diffuseColor.a < mix(0.4, 0.12, smoothstep(2.5, 8.0, vFogDepth))) discard;"
+        );
+      };
+      c.customProgramCacheKey = () => "murkwire";
+    };
     const mats = /* @__PURE__ */ new Map(), thin = [];
     const tune = (m, file) => {
       if (!mats.has(m)) {
-        const c = m.clone(), t2 = TUNE[file] || TUNE.default;
-        if (c.alphaTest) c.alphaTest = 0.12;
-        c.color.multiply(new Color(...t2.color));
-        c.roughness = t2.rough;
-        c.metalness = t2.metal;
-        c.envMapIntensity = 0;
-        c.emissive?.set(0);
+        const t2 = TUNE[file] || TUNE.default;
+        const c = new MeshLambertMaterial({ name: m.name, map: m.map, normalMap: m.normalMap, normalScale: m.normalScale, side: m.side, alphaTest: m.alphaTest });
+        c.color.setRGB(...t2.color);
+        murk(c, t2.sat);
+        if (c.alphaTest) wire(c);
         mats.set(m, c);
       }
       return mats.get(m);
@@ -45838,7 +45865,7 @@ void main(){
       debris.add(cyl(8e-3, 0.02, len * 0.5, 4), bark, x + 0.1, 0.07, z + 0.1, { rz: Math.PI / 2 - 0.3, ry: a + 0.8, ao: 0 });
     }
     debris.build(group);
-    const treeMat = new MeshLambertMaterial({ vertexColors: true, side: DoubleSide });
+    const treeMat = murk(new MeshLambertMaterial({ vertexColors: true, side: DoubleSide, color: 3029564 }), 0.35);
     const forests = [0, 1, 2].map(() => new InstancedMesh(treeGeometry(), treeMat, 48));
     for (const f of forests) {
       for (let i = 0; i < f.count; i++) {
