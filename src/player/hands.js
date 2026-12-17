@@ -17,6 +17,9 @@ const P = {
   check: { l: [-0.24, -0.20, -0.50, 0.12, -0.3, 0.45, 0.55, 0.45] },   // wrist up to read the display
   keypad: { r: [0.21, -0.15, -0.46, 0.45, 0.45, -0.4, 0.9, 0.05] },   // beside the panel, not behind it
   press: { l: [-0.09, -0.09, -0.52, 1.45, 0, 0, 0.02, 0] },
+  // crawling: palms down on the metal, fingers spread, one arm reaching while the other pulls back (Hands.set alternates A and B)
+  crawlA: { l: [-0.20, -0.30, -0.66, 0.0, -0.1, 0.0, 0, 0], r: [0.20, -0.25, -0.42, 0.0, 0.1, 0.0, 0, 0] },
+  crawlB: { l: [-0.20, -0.25, -0.42, 0.0, -0.1, 0.0, 0, 0], r: [0.20, -0.30, -0.66, 0.0, 0.1, 0.0, 0, 0] },
   wall:  { l: [-0.34, -0.17, -0.55, 1.35, 0.45, 0.15, 0.02, 0] },   // palm on a wall beside her, out of the view
 };
 

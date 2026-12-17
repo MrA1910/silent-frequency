@@ -22,6 +22,7 @@ export class Player {
     this.seated = false;     // lower eye height
     this.inWater = false;
     this.zoom = 0;
+    this.crawl = false;      // in a duct: crouch only, slow, a low swaying camera (world/vent.js)
 
     // flashlight
     this.flashOn = true;
@@ -65,10 +66,10 @@ export class Player {
       if (keys.KeyW) mz -= 1; if (keys.KeyS) mz += 1;
       if (keys.KeyA) mx -= 1; if (keys.KeyD) mx += 1;
     }
-    this.crouching = !this.frozen && (keys.KeyC || keys.ControlLeft || keys.ControlRight);
+    this.crouching = !this.frozen && (this.crawl || keys.KeyC || keys.ControlLeft || keys.ControlRight);
     this.running = !this.crouching && (keys.ShiftLeft || keys.ShiftRight) && (mx || mz);
     const len = Math.hypot(mx, mz);
-    const speed = this.crouching ? 1.4 : this.running ? 5.4 : 3.0;
+    const speed = this.crawl ? 0.8 : this.crouching ? 1.4 : this.running ? 5.4 : 3.0;
     if (len > 0) {
       mx /= len; mz /= len;
       const s = Math.sin(this.yaw), c = Math.cos(this.yaw);
@@ -79,8 +80,8 @@ export class Player {
       const moved = Math.hypot(this.pos.x - ox, this.pos.z - oz);
       this.moveAmount = moved / dt;
       this.stepDist += moved;
-      this.bob += moved * (this.running ? 2.4 : 2.9);
-      const stride = this.crouching ? 0.6 : this.running ? 1.1 : 0.8;
+      this.bob += moved * (this.crawl ? 3.6 : this.running ? 2.4 : 2.9);
+      const stride = this.crawl ? 0.5 : this.crouching ? 0.6 : this.running ? 1.1 : 0.8;
       if (this.stepDist > stride) { this.stepDist = 0; this.onStep && this.onStep(this);
         const loud = (this.crouching ? 1 : this.running ? 8 : 3) * (this.inWater ? 2 : 1);
         this.bus?.emit({ pos: this.pos.clone(), strength: loud, source: 'player' });
@@ -119,12 +120,12 @@ export class Player {
 
   applyCamera(sh) {
     const cam = this.camera;
-    const bobY = Math.sin(this.bob * Math.PI) * (this.moveAmount > 0.2 ? (this.crouching ? 0.015 : 0.035) : 0);
+    const bobY = Math.sin(this.bob * Math.PI) * (this.moveAmount > 0.2 ? (this.crawl ? 0.022 : this.crouching ? 0.015 : 0.035) : 0);
     cam.position.set(this.pos.x + sh.x, this.eye + bobY + sh.y, this.pos.z);
     cam.rotation.set(0, 0, 0, 'YXZ');
     cam.rotation.y = this.yaw + sh.yaw;
     cam.rotation.x = this.pitch + sh.pitch;
-    cam.rotation.z = sh.roll + this.roll;
+    cam.rotation.z = sh.roll + this.roll + (this.crawl && this.moveAmount > 0.2 ? Math.sin(this.bob * Math.PI * 0.5) * 0.012 : 0);   // the body rocks from arm to arm
   }
 
   forward(v = new THREE.Vector3()) { return this.camera.getWorldDirection(v); }

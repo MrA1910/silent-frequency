@@ -269,7 +269,7 @@ Chapter 1 expansion (details in §19):
 11. ✅ 1978 staff dormitory: lockers, diary, photo, roster, radio, Listeners hint, fake scare. Checkpoint `dorm`.
 12. ✅ Julian's work room + hospital flashback: laptop voicemail, keycard into the Security Wing. Checkpoint `workroom`.
 13. ✅ CCTV tracking in the Wailer chase: live camera feeds that break with the blasts (`world/cctv.js`, `cctvLogic.js`, card `cameras`).
-14. ⬜ Vent crawl escape: duct after the keypad, out into the Sub-Level 4 stairwell, end card. Checkpoint `vent`.
+14. ✅ Vent crawl escape (`world/vent.js`, `exit.js` in two modes): collapsed corridor, pry the wall grate, crawl the duct, Wailer under the floor grates, two blasts, collapse behind her, kick out the end grate, stairwell, end card. Checkpoint `vent`.
 
 **After every step:** run `npm run build`, open `index.html` from disk with Wi-Fi off, and check that there are no console errors and no audio calls (`grep -ri "audio" src/` should find nothing).
 
@@ -520,6 +520,8 @@ Sub-Level 4 stairwell → end card.
   removes feeds, so tracking gets harder as the chase goes on. Keep the existing reflections too.
 
 ### [14] Vent crawl escape (after the keypad, ~4 min)
+- **Done (step 14).** `exit.js` runs twice (`ctx.exitMode` 'door' then 'stairs'): door slams, collapse behind her, pry the low west-wall grate (`makeJerk`), fade to `vent.js`. The duct is 0.55 m cells (2 wide): three high-deck legs (y = 3.2), a scripted slide down a chute, three low-deck legs; `player.crawl` (crouch-only, 0.8 m/s, low swaying camera) and hand poses `crawlA/B` alternate with each stride. Beats are keyed on `s` (metres along the path, `G` in vent.js): Wailer appears under grate 1, stops and rises under grate 2 (`G.look`) and looks up, blast 1 (`G.b1`), drop, blast 2 (`G.b2`) with the ceiling cells at `G.collapse` falling and a blocker collider added. No death; after the collapse, standing still 7 s makes it creak and shows a nudge. End: kick the grate (`makeJerk`), `exitMode = 'stairs'`, stairwell, end card. Zoom on the CCTV bank now drifts onto it and fits all four monitors (`cctv.aim()`).
+- Original plan:
 - Behind the blast door the corridor has collapsed; the only way is a ventilation duct.
   Crawl: crouch-only movement, low camera, slow.
 - Dark metal duct with turns, one vertical drop (slide down), grates in the floor:

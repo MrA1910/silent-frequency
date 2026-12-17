@@ -555,7 +555,8 @@ export function buildSecurity(ctx) {
       else if (!at) { chase.newRun(); ctx.checkpoint('security'); }
     },
     chase, cctv,
-    zoomMore: () => cctv.aimed(),
+    zoomMore: () => cctv.aim()?.fit ?? 0,
+    zoomAim: () => cctv.aim(),
     // the how-to-play card for the cameras: power is back and the Wailer has not come yet
     cardReady: () => power && powerT > STROBE + 0.5 && chase.state === 'idle',
     // testing only (F8): read the tape, then end the chase, then skip the door

@@ -34,6 +34,7 @@ import { buildSecurity } from './world/security.js';
 import { buildWorkroom } from './world/workroom.js';
 import { buildHospital } from './world/hospital.js';
 import { buildExit } from './world/exit.js';
+import { buildVent } from './world/vent.js';
 import { makeKeypad } from './ui/keypad.js';
 import { makeCheckpoints, AREA_OF, ITEM_AREA } from './systems/checkpoint.js';
 import { noteOpen, closeNote } from './ui/notes.js';
@@ -121,7 +122,7 @@ const shake = new Shake();
 // An area: {group, colliders, fog, background?, interactables, onEnter(), update(dt)}. Built once, cached.
 const player = new Player(camera, scene);
 const interact = new Interact(camera, $('prompt'));
-const builders = { flashback: buildFlashback, prologue: buildPrologue, sl1: buildSublevel1, pump: buildPumproom, dorm: buildDorm, workroom: buildWorkroom, hospital: buildHospital, security: buildSecurity, exit: buildExit, testroom: buildTestroom };
+const builders = { flashback: buildFlashback, prologue: buildPrologue, sl1: buildSublevel1, pump: buildPumproom, dorm: buildDorm, workroom: buildWorkroom, hospital: buildHospital, security: buildSecurity, exit: buildExit, vent: buildVent, testroom: buildTestroom };
 const areas = {};
 const fx = { fish: 0, chroma: 0, red: 0, haze: new THREE.Vector3() };   // haze: screen x, y, radius
 let area = null, timers = [], busy = false, visiting = null, signed = null;
@@ -341,7 +342,7 @@ function enter(name, at) {
   shake.trauma = 0; fx.fish = fx.chroma = fx.red = 0; fx.haze.set(0, 0, 0);
   vibes.clear(); inspect.close(); closeNote(false); journal.toggle(false); keypad.close(); hands.reset(); compass.set(null);
   quiet(); phone.close();
-  Object.assign(player, { onStep: null, inWater: false, frozen: false, lookLimit: null, seated: false, flashOn: true, height: null, roll: 0 });
+  Object.assign(player, { onStep: null, inWater: false, frozen: false, lookLimit: null, seated: false, flashOn: true, height: null, roll: 0, crawl: false, radius: 0.32 });
   ctx.thrower.reset();
   area.onEnter(at);
 }
@@ -551,7 +552,13 @@ function frame(now) {
     compass.update(player);
     const zoomOn = !inspect.isOpen && !journal.isOpen && !keypad.isOpen && !noteOpen() && ((keys.RMB && !ctx.thrower.carried) || keys.KeyZ || zLatch);   // right mouse zooms only with empty hands; Z always
     player.zoom += ((zoomOn ? 1 : 0) - player.zoom) * Math.min(1, dt * 8);
-    zMore += (((area.zoomMore?.() ? 1 : 0)) - zMore) * Math.min(1, dt * 5);   // the camera bank: a little closer still
+    zMore += ((area.zoomMore?.() || 0) - zMore) * Math.min(1, dt * 5);   // the camera bank: closer still, as far as all four monitors fit
+    const aim = player.zoom > 0.6 && area.zoomAim?.();   // and the zoom drifts the view onto it, so none is cut off
+    if (aim) {
+      const k = Math.min(1, dt * 2.5);
+      player.yaw += Math.atan2(Math.sin(aim.yaw - player.yaw), Math.cos(aim.yaw - player.yaw)) * k;
+      player.pitch += (aim.pitch - player.pitch) * k;
+    }
     camera.fov = 70 - player.zoom * (46 + 11 * zMore); camera.updateProjectionMatrix();
     drawScope(ctx.time);
     cardWatch(); cards.update();

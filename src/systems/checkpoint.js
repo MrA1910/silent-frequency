@@ -1,5 +1,5 @@
 // Checkpoints (no DOM). Kept items survive a death; things only looked at go back to what they were at the save.
-export const AREA_OF = { car: 'prologue', outside: 'prologue', shed: 'prologue', sl1: 'sl1', afterFigure: 'sl1', pump: 'pump', pump_done: 'pump', dorm: 'dorm', workroom: 'workroom', security: 'security', security_tape: 'security', chase: 'security' };
+export const AREA_OF = { car: 'prologue', outside: 'prologue', shed: 'prologue', sl1: 'sl1', afterFigure: 'sl1', pump: 'pump', pump_done: 'pump', dorm: 'dorm', workroom: 'workroom', security: 'security', security_tape: 'security', chase: 'security', vent: 'vent' };
 
 // Which area builds the viewer for each keepable item (the journal looks them up again after a reload). test/figure.mjs checks the list.
 export const ITEM_AREA = { badge: 'prologue', crowbar: 'prologue', cutters: 'prologue', okafor: 'sl1', memo: 'sl1', pumpmemo: 'pump', hardhat: 'pump',

@@ -1,10 +1,12 @@
-// The other side of the blast door: it slams, something hits it, then Julian's trail goes down. Ends Chapter 1.
-// Nothing to do here, so nothing can be missed: the camera moves by itself. The corridor runs from z = 0 toward -z.
+// The other side of the blast door, in two visits (ctx.exitMode). 'door': it slams, something hits it, the corridor collapses behind her
+// and only a low vent grate is left (pry it: step 14 goes on in vent.js). 'stairs': she kicks out of the duct beside the stairs and Julian's
+// trail goes down; the end card. The corridor runs from z = 0 toward -z.
 import * as THREE from 'three';
 import { COLORS, Particles, softDotTexture } from '../fx.js';
 import { settings } from '../settings.js';
 import { t } from '../i18n.js';
-import { ACT1, surface, rbox, Batch, glow, card, FONT } from '../look.js';
+import { ACT1, surface, rbox, Batch, glow, card, FONT, jitter } from '../look.js';
+import { makeJerk } from '../systems/drag.js';
 import { chalkArrow, lamp } from '../systems/guide.js';
 
 // The steel door, hung from its top edge so scaling y raises it. dent(d) pushes the middle d metres toward -z.
@@ -44,7 +46,8 @@ export function makeBlastDoor() {
   };
 }
 
-const SLAM = 0.8, BOOM = SLAM + 1.2, TURN = BOOM + 3, LOOK = TURN + 2.4, FADE = LOOK + 4.5, END = FADE + 1.3;
+const SLAM = 0.8, BOOM = SLAM + 1.2, COLL = BOOM + 1.7, FREE = COLL + 2.6;   // 'door' timeline
+const OUT = 1.1, UP = OUT + 1.5, TURN = UP + 0.8, LOOK = TURN + 2.2, FADE = LOOK + 4, END = FADE + 1.3;   // 'stairs' timeline
 
 export function buildExit(ctx) {
   const { player, ripples, shake, fx } = ctx;
@@ -105,47 +108,143 @@ export function buildExit(ctx) {
   const rnd = (a, z) => a + (z - a) * Math.random();
   const fall = (n, speed) => { for (let i = 0; i < n; i++) dust.spawn(rnd(-1.5, 1.5), rnd(2.5, 2.95), rnd(-4, -0.2), rnd(-0.1, 0.1), -rnd(0.1, speed), rnd(-0.1, 0.1), rnd(1.5, 3)); };
 
-  let clock = 0, stage = 0, ended = false;
+  /* ---------- the collapse behind her: a heap across the corridor ---------- */
+  const rock = surface('concrete', { color: 0x70777d, vertexColors: false });
+  const heap = [];
+  [[6, 0.22, 0.6], [5, 0.62, 0.55], [3, 1.0, 0.5]].forEach(([n, y, size], layer) => {
+    for (let k = 0; k < n; k++) {
+      const w = size * rnd(0.8, 1.5), h = size * rnd(0.5, 0.9), d = size * rnd(0.7, 1.3);
+      const m = new THREE.Mesh(jitter(rbox(w, h, d, 0.03), 0.06), rock);
+      const x = (k - (n - 1) / 2) * (2.9 / n) + rnd(-0.1, 0.1);
+      m.userData.rest = new THREE.Vector3(x, y + h * 0.3 + layer * 0.03, -3.6 + rnd(-0.25, 0.25));
+      m.userData.drop = rnd(0, 0.35); m.rotation.set(rnd(-0.5, 0.5), rnd(0, 3), rnd(-0.5, 0.5));
+      group.add(m); heap.push(m);
+    }
+  });
+  const showHeap = k => {   // k = seconds since the collapse began (large = all down)
+    for (const m of heap) {
+      const u = m.userData, f = Math.max(0, Math.min(1, (k - u.drop) / 0.45));
+      m.visible = k > u.drop; m.position.set(u.rest.x, u.rest.y + (1 - f * f) * (2.9 - u.rest.y), u.rest.z);
+    }
+  };
+
+  /* ---------- the vent grate in the west wall, at floor level ---------- */
+  const barMat = new THREE.MeshStandardMaterial({ color: 0x5b6268, metalness: 0.6, roughness: 0.5 });
+  const vent = new THREE.Group(), leaf = new THREE.Group();   // leaf hinges at its bottom edge
+  {
+    const dark = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 0.55), new THREE.MeshBasicMaterial({ color: 0x010102 }));
+    dark.rotation.y = Math.PI / 2; dark.position.set(0.004, 0.31, 0); vent.add(dark);
+    leaf.position.set(0.03, 0.04, 0); vent.add(leaf);
+    const frame = new THREE.Mesh(rbox(0.04, 0.55, 0.97, 0.01), barMat); frame.position.y = 0.275; leaf.add(frame);
+    for (let k = -3; k <= 3; k++) { const bar = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.5, 0.04), barMat); bar.position.set(0.03, 0.275, k * 0.14); leaf.add(bar); }
+    vent.position.set(-1.6, 0, -1.6);
+    group.add(vent);
+  }
+  let opened = false, grateT = -1, freed = false;
+  const pry = makeJerk({
+    count: 3,
+    onJerk(n) { shake.add(0.35); ctx.hands.kick(); leaf.rotation.z = -0.2 * n; ripples.emit({ pos: new THREE.Vector3(-1.6, 0.4, -1.6), color: COLORS.silver, strength: 0.6, life: 0.8 }); },
+    onDone() { opened = true; grateT = 0; player.frozen = true; ctx.tutorial(null); ctx.hands.set('idle'); },
+  });
+  const ventItem = { pos: new THREE.Vector3(-1.3, 0.4, -1.6), radius: 2.3, cone: 60, icon: 'drag', drag: pry, promptKey: 'p_vent', holdKey: 'p_vent_hold',
+    enabled: () => freed && !opened };
+
+  // walls and the heap are solid while she walks here
+  const walls = [new THREE.Box3(new THREE.Vector3(-2.2, 0, -9), new THREE.Vector3(-1.62, 3, 0.4)), new THREE.Box3(new THREE.Vector3(1.62, 0, -9), new THREE.Vector3(2.2, 3, 0.4)),
+    new THREE.Box3(new THREE.Vector3(-2, 0, -0.45), new THREE.Vector3(2, 3, 0.4))];
+  const colliders = [...walls], rubbleBox = new THREE.Box3(new THREE.Vector3(-1.7, 0, -4.2), new THREE.Vector3(1.7, 3, -3.1));
+
+  let mode = 'door', clock = 0, stage = 0, ended = false;
   const ease = k => { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); };
   const at = new THREE.Vector3(0, 1.4, 0);
 
+  function doorUpdate(dt) {
+    ctx.hands.set(ctx.interact.current === ventItem ? 'pull' : 'idle');
+    // it drops
+    door.group.scale.y = 0.04 + 0.96 * Math.max(0, Math.min(1, (clock - SLAM + 0.3) / 0.3)) ** 2;
+    if (stage === 0 && clock >= SLAM) {
+      stage = 1; shake.add(0.8); fall(60, 0.6);
+      ripples.emit({ pos: at, color: COLORS.silver, strength: 1.2, life: 1, jag: 0.4 });
+    }
+    // then, from the other side
+    if (stage === 1 && clock >= BOOM) {
+      stage = 2; shake.add(1.6); fall(180, 1.4);
+      fx.fish = settings.reduceFlashing ? 0.55 : 1; fx.chroma = settings.reduceFlashing ? 0.4 : 1.2;
+      ripples.emit({ all: true, color: COLORS.crimson, strength: 1, life: 1.2, jag: 1 });
+      ctx.status('overload');
+    }
+    if (stage >= 2) door.dent(0.36 * Math.min(1, (clock - BOOM) / 0.1));
+    if (stage === 2 && clock >= BOOM + 1) { stage = 3; ctx.status('bct_listening'); }
+    // the shock runs down the corridor: the ceiling comes down behind her
+    if (stage === 3 && clock >= COLL) {
+      stage = 4; shake.add(1.2); fall(220, 1.6);
+      ripples.emit({ angle: Math.PI, color: COLORS.crimson, strength: 1.1, life: 1, jag: 1 });
+      colliders.push(rubbleBox);
+    }
+    if (stage >= 4) showHeap(clock - COLL);
+    if (stage === 4) {   // she turns to look
+      const k = ease((clock - COLL - 0.5) / 1.8);
+      player.yaw = Math.PI * (1 - k); player.pitch = -0.12 * k;
+    }
+    if (stage === 4 && clock >= FREE) {
+      stage = 5; freed = true; player.frozen = false;
+      ctx.objective('obj_vent');
+      ctx.tutorial('tut_exit_collapsed', 0, false, () => opened);
+    }
+    // the grate comes away
+    if (grateT >= 0) {
+      grateT += dt;
+      const k = ease(grateT / 0.5);
+      leaf.rotation.z = -0.6 - (Math.PI / 2 - 0.6) * k; leaf.position.y = 0.04 + 0.05 * Math.sin(k * Math.PI);
+      if (grateT >= 0.5 && stage !== 6) { stage = 6; shake.add(0.5); ctx.hands.kick(); dust.burst(new THREE.Vector3(-1.2, 0.3, -1.6), 40, 0.8, 1.6, 0.3); }
+      if (grateT >= 1.1 && stage === 6) { stage = 7; ctx.goto('vent'); }
+    }
+  }
+
+  function stairsUpdate(dt) {
+    ctx.hands.set('idle');
+    // the grate is kicked out from inside the duct (it was hinged at the bottom; here it flies free)
+    if (stage === 0) { stage = 1; shake.add(1.1); fall(120, 1.2); dust.burst(new THREE.Vector3(-1.2, 0.4, -4.6), 60, 1.2, 1.6, 0.4); ripples.emit({ pos: new THREE.Vector3(-1.6, 0.4, -4.6), color: COLORS.silver, strength: 1, life: 1, jag: 0.5 }); }
+    const f = ease(clock / 0.5);
+    leaf.rotation.z = -Math.PI / 2 * f; leaf.position.y = 0.04 + 0.12 * Math.sin(f * Math.PI);
+    const crawlOut = ease((clock - OUT) / 1.5);                       // out of the wall on her hands, then up
+    player.pos.set(-1.7 + 0.95 * crawlOut, 0, -4.6);
+    player.height = 0.5 + 1.15 * ease((clock - UP) / 1.6);
+    const k = ease((clock - TURN) / (LOOK - TURN));                    // turn to the way down
+    player.yaw = -Math.PI / 2 * (1 - k); player.pitch = -0.2 * ease((clock - LOOK) / 1.5);
+    if (clock > LOOK) player.pos.z = -4.6 - 0.5 * ease((clock - LOOK) / (FADE - LOOK));
+    if (clock > UP) player.height = null;
+    if (stage === 1 && clock >= FADE) { stage = 2; document.getElementById('fade').style.opacity = 1; }
+    if (clock >= END) { ended = true; ctx.end(); }
+  }
+
   return {
-    group, colliders: [], interactables: [], envIntensity: 0.15, grade: ACT1,
+    group, colliders, interactables: [ventItem], envIntensity: 0.15, grade: ACT1,
     fog: new THREE.FogExp2(ACT1.fog, 0.05),
+    hint: () => mode === 'door' && freed && !opened ? ['vent', 'hint_vent_grate'] : null,
     onEnter() {
-      clock = 0; stage = 0; ended = false;
-      signArt.paint(); dust.clear(); door.dent(0); door.group.scale.y = 0.04;
-      player.set(0, -2.5, Math.PI); player.frozen = true;
+      mode = ctx.exitMode === 'stairs' ? 'stairs' : 'door'; ctx.exitMode = 'door';
+      clock = 0; stage = 0; ended = false; opened = false; freed = false; grateT = -1;
+      signArt.paint(); dust.clear(); pry.reset(); leaf.rotation.set(0, 0, 0); leaf.position.y = 0.04;
+      colliders.length = 0; colliders.push(...walls);
       ctx.objective(null); ctx.status('bct_listening'); ctx.compass.set(null);
+      if (mode === 'door') {
+        door.dent(0); door.group.scale.y = 0.04; door.group.visible = true; showHeap(-1); vent.position.set(-1.6, 0, -1.6);
+        player.set(0, -1.2, Math.PI); player.frozen = true;
+      } else {   // she comes out of the vent beside the stairs; the heap is between her and the door
+        door.dent(0.36); door.group.scale.y = 1; showHeap(9);
+        vent.position.set(-1.6, 0, -4.6); leaf.rotation.z = 0;
+        player.set(-1.7, -4.6, -Math.PI / 2); player.height = 0.5; player.frozen = true;
+      }
     },
-    debugSkip() { if (!ended) { ended = true; ctx.end(); } },   // F8
+    debugSkip() {   // F8
+      if (mode === 'door') { if (freed && !opened) pry.finish(); }
+      else if (!ended) { ended = true; ctx.end(); }
+    },
     update(dt) {
       if (ended) return;
       clock += dt;
-      ctx.hands.set('idle');
-      // it drops
-      door.group.scale.y = 0.04 + 0.96 * Math.max(0, Math.min(1, (clock - SLAM + 0.3) / 0.3)) ** 2;
-      if (stage === 0 && clock >= SLAM) {
-        stage = 1; shake.add(0.8); fall(60, 0.6);
-        ripples.emit({ pos: at, color: COLORS.silver, strength: 1.2, life: 1, jag: 0.4 });
-      }
-      // then, from the other side
-      if (stage === 1 && clock >= BOOM) {
-        stage = 2; shake.add(1.6); fall(180, 1.4);
-        fx.fish = settings.reduceFlashing ? 0.55 : 1; fx.chroma = settings.reduceFlashing ? 0.4 : 1.2;
-        ripples.emit({ all: true, color: COLORS.crimson, strength: 1, life: 1.2, jag: 1 });
-        ctx.status('overload');
-      }
-      if (stage >= 2) door.dent(0.36 * Math.min(1, (clock - BOOM) / 0.1));
-      // silence
-      if (stage === 2 && clock >= BOOM + 1) { stage = 3; ctx.status('bct_listening'); }
-      // turn round: the way down
-      const k = ease((clock - TURN) / (LOOK - TURN));
-      player.yaw = Math.PI * (1 + k);
-      player.pitch = -0.2 * k;
-      player.pos.z = -2.5 - 1.2 * k - 0.35 * ease((clock - LOOK) / (FADE - LOOK));
-      if (stage === 3 && clock >= FADE) { stage = 4; document.getElementById('fade').style.opacity = 1; }
-      if (clock >= END) { ended = true; ctx.end(); }
+      if (mode === 'door') doorUpdate(dt); else stairsUpdate(dt);
       dust.update(dt);
     },
   };

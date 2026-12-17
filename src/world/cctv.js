@@ -176,13 +176,16 @@ export function makeCctv(ctx, { group, box, brain, wailer, hunting, hide = [] })
       return f.mesh.getWorldPosition(new THREE.Vector3());
     },
     setQuality(h) { high = h; },
-    // looking at the bank from afar: main.js zooms a little further
-    aimed() {
-      if (!power) return false;
+    // looking toward the bank (within about 20 degrees): where to turn so the whole bank is centred, and how far a zoom may close
+    // in while all four monitors still fit (fit 0..1 of the extra zoom; the bank is about 2.3 m wide and 1.7 m high)
+    aim() {
+      if (!power) return null;
       const cam = ctx.player.camera;
       tmpTo.set(BANK.x, BANK.y, BANK.z).sub(cam.position);
       const d = tmpTo.length();
-      return d > 2.5 && cam.getWorldDirection(tmpDir).angleTo(tmpTo) < 0.2;
+      if (d < 2.5 || cam.getWorldDirection(tmpDir).angleTo(tmpTo) > 0.35) return null;
+      const need = 2 * Math.atan(1.15 * Math.max(0.86, 1.13 / cam.aspect) / d) * 57.3;   // degrees of view that just fit it
+      return { fit: Math.max(0, Math.min(1, (24 - need) / 11)), yaw: Math.atan2(-tmpTo.x, -tmpTo.z), pitch: Math.atan2(tmpTo.y, Math.hypot(tmpTo.x, tmpTo.z)) };
     },
     update(dt) {
       if (!power) return;
