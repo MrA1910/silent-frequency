@@ -37,3 +37,11 @@ assert.ok(flags2.has('photo2'), 'the photo shows the figure after Continue');
 for (const id of inv2) assert.ok(id in ITEM_AREA, `${id} can be opened from the journal after Continue`);
 again.clear(); assert.equal(flags2.size, 1);   // clear() forgets the save, not the live flags (newGame clears those)
 console.log('items ok', Object.keys(ITEM_AREA).length);
+
+// an area built on demand for a journal item stays inert: hidden, never activated, never updated (checked in the browser too: no update, brain, checkpoint, vibration or collider change)
+const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+const onDemand = main.match(/ctx\.viewer = id => \{[\s\S]*?\n\};/)[0];
+assert.ok(onDemand.includes('group.visible = false'), 'built hidden');
+assert.ok(!/activate\(|onEnter|enter\(|\.update\(/.test(onDemand), 'on-demand build must not activate or run the area');
+assert.deepEqual([...main.matchAll(/\b(\w+)\.update\(dt\)/g)].map(m => m[1]).filter(x => x === 'area' || x.startsWith('areas')), ['area'], 'only the current area is updated');
+console.log('inert ok');
