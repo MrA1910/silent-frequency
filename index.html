@@ -107,7 +107,9 @@ body[data-lang="th"] #hud div, body[data-lang="lo"] #hud div { font-family:'Noto
 #tutorial.lowered { left:16px; bottom:auto; top:30%; transform:rotate(-.6deg); max-width:min(300px,30vw); text-align:left; }   /* a creature is on screen: keep the middle clear */
 #tutorial.danger { color:#6a070b; clip-path:none; border:3px solid #6a070b; border-radius:3px; outline:1px solid rgba(106,7,11,.7); outline-offset:-7px;
   transform:translateX(-50%) rotate(-1deg); animation:dshake .5s ease-in-out infinite; }   /* red ink stamp */
-#tutorial.danger.lowered { transform:rotate(-1deg); }
+#tutorial.danger { font-size:calc(max(15px, calc(var(--sub-size) * .76)) * 1.3); font-weight:800; -webkit-text-stroke:.4px currentColor; }   /* stands out at once */
+body[data-lang="th"] #tutorial.danger, body[data-lang="lo"] #tutorial.danger { font-size:calc(max(15px, calc(var(--sub-size) * .72)) * 1.3); }
+#tutorial.danger.lowered { transform:rotate(-1deg); max-width:min(420px,40vw); }
 #tutorial.pulse { animation:tipwiggle .8s ease-in-out infinite; }
 body.calm #tutorial.danger, body.calm #tutorial.pulse { animation:none; }   /* Reduce flashing */
 @keyframes dshake { 0%, 100% { translate:0 0; } 25% { translate:-1.5px 1px; } 75% { translate:1.5px -1px; } }
