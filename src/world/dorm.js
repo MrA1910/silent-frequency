@@ -9,6 +9,7 @@ import { ACT1, surface, rbox, Batch, lightCone, glow, card, wrap, FONT } from '.
 import { chalkArrow, lamp } from '../systems/guide.js';
 import { makeSlider } from '../systems/drag.js';
 import { openNote } from '../ui/notes.js';
+import { placeIndoor } from './indoor.js';
 
 const W = 5.5, END = -20, H = 3.1;
 const BUNKS = [...[0, 1, 2, 3, 4, 5].map(i => [-1, -2.6 - i * 2.35]), ...[0, 1, 2, 3, 4].map(i => [1, -2.6 - i * 2.6])];   // [side, z]: eleven
@@ -57,6 +58,7 @@ export function buildDorm(ctx) {
   for (const s of [-1, 1]) b.add(cyl(0.07, 0.07, -END, 10), rust, s * 4.6, H - 0.35, END / 2, { rx: Math.PI / 2, ao: 0 });
 
   /* ---------- the eleven bunks ---------- */
+  const props = [];
   BUNKS.forEach(([s, z], i) => {
     const x = s * 4.45;
     for (const dx of [-0.98, 0.98]) for (const dz of [-0.4, 0.4]) b.add(cyl(0.025, 0.025, dx * s > 0 ? 0.95 : 0.7), dark, x + dx, dx * s > 0 ? 0.475 : 0.35, z + dz);
@@ -65,7 +67,8 @@ export function buildDorm(ctx) {
     part(1.94, 0.13, 0.8, x, 0.49, z, sheet, { ao: 0, tint: R(0.7, 1) });
     part(0.42, 0.12, 0.56, x + s * 0.7, 0.61, z + R(-0.08, 0.08), sheet, { ao: 0, ry: R(-0.3, 0.3) });
     if (i % 3 !== 1) part(R(0.9, 1.3), 0.09, 0.88, x - s * R(0.25, 0.4), 0.59, z, blanket, { ao: 0, ry: R(-0.12, 0.12), tint: R(0.7, 1) });
-    part(0.6, 0.32, 0.42, x - s * 0.5, 0.16, z + R(-0.15, 0.15), olive, { ry: R(-0.25, 0.25) });   // footlocker under it
+    const dz = R(-0.15, 0.15), ry = R(-0.25, 0.25);
+    props.push(['military_crate_a', x - s * 0.5, z + dz, ry, { s: 0.8, nc: 1 }]);   // footlocker under it (the bunk's box covers it)
     box(x - 1.02, z - 0.45, x + 1.02, z + 0.45, 0, 1);
   });
   // small things people left
@@ -86,6 +89,12 @@ export function buildDorm(ctx) {
   for (const dz of [-0.58, 0.58]) part(0.5, 0.78, 0.06, -5.15, 0.39, -17.7 + dz, dark);
   box(-W, -18.4, -4.8, -17, 0, 0.85);
   b.build(group);
+  // Poly Haven props in the gaps between bunks and in the corners; the aisle, the lockers and the desk stay free
+  placeIndoor(group, colliders, [...props,
+    ['cardboard_box', 5.0, -3.9, 0.4], ['cardboard_box', 5.05, -3.85, 1.1, { y: 0.34, nc: 1 }], ['military_crate_a', 5.1, -6.5, Math.PI / 2], ['cardboard_box', 5.0, -1.0, 0.3],
+    ['cardboard_box', -5.1, -15.9, 0.2], ['cardboard_box', -5.05, -15.95, 0.8, { y: 0.34, nc: 1 }], ['cardboard_box', -5.05, -19.1, 0.5],
+    ['military_crate_b', 4.9, -19.3, Math.PI / 2],
+  ]);
 
   const doorGeo = new Batch(), doorProto = new THREE.Group();
   doorGeo.add(rbox(0.025, 1.84, 0.5, 0.008), olive, 0, 0.95, -0.25, { ao: 0 });

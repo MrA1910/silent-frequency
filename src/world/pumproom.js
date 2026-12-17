@@ -11,6 +11,7 @@ import { makeWheel } from '../systems/drag.js';
 import { makeHallBrain, HALL, BEAT } from '../entities/figureBrain.js';
 import { createShadowFigure } from '../entities/shadowFigure.js';
 import { createHaunt } from '../entities/figureFx.js';
+import { placeIndoor } from './indoor.js';
 
 const W = 9.2, EDGE = -24.2, END = -34, H = 5, DEEP = -2.2;
 const PUMPS = [[-1, -7], [1, -14], [-1, -19.5]];        // [side, z]; housings at |x| 4.3..6.9, valves face the aisle
@@ -102,7 +103,6 @@ export function buildPumproom(ctx) {
   part(2.3, 0.1, 5.4, 8.05, 1.9, -21.1, metal, { ao: 0, tint: 0.7 });
   for (const z of [-18.6, -21.1, -23.6]) { b.add(cyl(0.05, 0.05, 1.9, 8), rust, 6.98, 0.95, z); b.add(cyl(0.035, 0.035, 0.95, 6), yellow, 6.98, 2.42, z); }
   part(0.05, 0.05, 5.2, 6.98, 2.88, -21.1, yellow, { ao: 0 });
-  part(0.7, 1.0, 1.9, 6.75, 0.5, -21.6, rust, { tint: 0.7 });
   box(6.4, -22.55, 7.1, -20.65, 0, 1);
   // desk by the door, rubble
   part(1.1, 0.06, 0.6, 2.6, 0.9, -0.75, rust, { ao: 0 });
@@ -113,6 +113,15 @@ export function buildPumproom(ctx) {
     b.add(jitter(new THREE.IcosahedronGeometry(R(0.05, 0.15), 0), 0.04), trim, s * R(8.5, 9.05), 0.03, R(EDGE + 1, -1), { ry: R(0, 3), ao: 0 });
   }
   b.build(group);
+  // Poly Haven props along the walls. The aisle (|x| < 2.9) is the Shadow Figure's path and the pump housings are the cover: keep both clear.
+  // The three drums under the walkway replace the old box (its collider stays); the hat floats at (7.9, -10.2) and the cans lie in the hide spots.
+  placeIndoor(group, colliders, [
+    ['drum_steel', -8.7, -3.2], ['drum_steel', -8.2, -3.9], ['drum_plastic', -8.75, -4.8], ['drum_steel', 8.7, -2.3], ['drum_plastic', 8.3, -3.2], ['drum_plastic', 8.75, -1.2],
+    ['military_crate_a', 8.4, -8.4, Math.PI / 2], ['military_crate_a', 8.4, -8.4, Math.PI / 2, { y: 0.3, nc: 1 }], ['drum_steel', 8.7, -11.0],
+    ['drum_steel', -8.7, -11.2], ['drum_steel', -8.1, -11.9], ['military_crate_a', -8.4, -13.6, Math.PI / 2], ['military_crate_a', -8.4, -13.6, Math.PI / 2, { y: 0.3, nc: 1 }],
+    ['drum_plastic', -8.7, -16.2], ['military_crate_b', 8.4, -17.0, Math.PI / 2],
+    ['drum_steel', 6.75, -22.25, 0, { nc: 1 }], ['drum_steel', 6.75, -21.6, 0, { nc: 1 }], ['drum_steel', 6.75, -20.95, 0, { nc: 1 }],
+  ]);
 
   // pipes stay separate meshes: they shake while the pumps roar
   const pipeGeo = cyl(1, 1, 1, 10);

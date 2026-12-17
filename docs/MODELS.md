@@ -74,6 +74,23 @@ The wire is alphaMode MASK and has thinner-than-pixel lines, so `props.js` lower
 Materials are copied once and darkened with a cold grey cast, rough and non-metallic (the bark was orange and shiny in the dark).
 Fence, standing trees, logs, stumps and rocks add `Box3` colliders; weeds, shrubs and branches do not.
 
+## Indoor props (Poly Haven, CC0)
+
+Eight more CC0 files in `assets/models/props/` (Y-up, metres, origin at the centre of the base). `world/indoor.js` `placeIndoor(group, colliders, list)` places them
+with `[piece, x, z, yaw, {y, s, tilt, nc}]` lists (same recipe as `props.js`: Lambert + `murk()`, no shadows, one InstancedMesh per mesh; `nc` = no collider). Colliders are pushed at once and are 2 m tall.
+
+| File | Pieces | Used in |
+|---|---|---|
+| `shelf.glb` | `shelf` (1.0 x 0.26 x 2.08 m) | shed, south wall |
+| `cabinet.glb` | `cabinet_body`, `cabinet_door`, `cabinet_drawer1`-`4` (1.33 m) | shed, under the wall shelf; two drawers pulled out (static, no search puzzle yet) |
+| `drum_steel.glb`, `drum_plastic.glb` | `drum_steel`, `drum_plastic` | pump room (along the walls, three under the walkway) |
+| `cardboard_box.glb` | `cardboard_box` | shed, dormitory |
+| `ladder.glb` | `ladder` (2.13 m) | shed, leaning on the east wall beside the door |
+| `military_crates.glb` | `military_crate_a` (closed), `military_crate_b` (open) | pump room, dormitory (scaled 0.8 they are the 11 footlockers under the bunks) |
+| `crate_long.glb` | `crate_long`, `crate_long_lid` | shed, lid pushed aside |
+
+Screenshots with the flashlight on and off: `docs/screens/indoor/`.
+
 ## In code
 
 ```js

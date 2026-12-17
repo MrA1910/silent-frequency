@@ -9,6 +9,7 @@ import { openNote, noteOpen } from '../ui/notes.js';
 import { makeSlider, makeJerk } from '../systems/drag.js';
 import { footprints, lamp } from '../systems/guide.js';
 import { createShadowFigure } from '../entities/shadowFigure.js';
+import { placeIndoor } from './indoor.js';
 
 export const SHED = { x0: -8.6, x1: -4.6, z0: -17.5, z1: -13.5 };
 const { x0, x1, z0, z1 } = SHED, H = 2.65, DZ0 = -16.1, DZ1 = -14.9, WZ0 = -16.3, WZ1 = -14.7, WY0 = 1.2, WY1 = 2.35;
@@ -58,6 +59,11 @@ export function buildShed(ctx, { group, colliders, doorPoint, noise, outside, ar
     b.add(new THREE.TorusGeometry(0.035, 0.011, 5, 12, 5), steel, px, 1.4 + i * 0.025, -13.68 - i * 0.1, { ry: Math.PI / 2, ao: 0 });
   }
   b.build(group);
+  // Poly Haven props: metal shelf on the south wall, cabinet under the wall shelf, long crate, boxes; the ladder leans on the wall beside the door (z -16.1..-14.9 stays clear)
+  placeIndoor(group, colliders, [
+    ['shelf', -6.0, z1 - 0.14, Math.PI], ['cabinet', -6.3, z0 + 0.28, 0], ['ladder', -5.0, -17.1, Math.PI / 2, { tilt: 0.1 }],
+    ['crate_long', -7.5, -16.9, 0], ['cardboard_box', -5.05, -13.85, 0.3], ['cardboard_box', -5.1, -13.8, 0.9, { y: 0.34, nc: 1 }], ['cardboard_box', -7.45, -13.85, -0.2],
+  ]);
 
   // dirty glass and cobweb-grey grime on it
   const grime = card(256, 184, g => {
