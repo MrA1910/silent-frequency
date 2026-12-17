@@ -299,7 +299,7 @@ export function buildDorm(ctx) {
   const fwd = new THREE.Vector2(), to = new THREE.Vector2();
   function ghostLocker(dt) {
     if (ghost < 0) {
-      if (player.pos.z > -12) return;
+      if (player.pos.z > -8) return;
       fwd.set(-Math.sin(player.yaw), -Math.cos(player.yaw));
       to.set(5 - player.pos.x, LOCKERS[GHOST] - player.pos.z).normalize();
       // only while she is looking at it: with no sound, a door behind her never happened
@@ -308,10 +308,10 @@ export function buildDorm(ctx) {
     }
     if (ghost > 8) return;
     const was = ghost; ghost += dt;
-    const p = Math.min(1, Math.max(0, (ghost - 0.6) / 3.2));
+    const p = Math.min(1, Math.max(0, (ghost - 0.3) / 2.3));
     ghostDoor.rotation.y = -1.75 * p * p * (3 - 2 * p);
-    if (was < 0.6 && ghost >= 0.6) ripples.emit({ pos: new THREE.Vector3(5, 1.2, LOCKERS[GHOST]), color: COLORS.silver, strength: 0.7, life: 2.2 });
-    if (was < 3.8 && ghost >= 3.8) { shake.add(0.25); ctx.say('dorm_locker_thought', 4.5); }
+    if (was < 0.3 && ghost >= 0.3) ripples.emit({ pos: new THREE.Vector3(5, 1.2, LOCKERS[GHOST]), color: COLORS.silver, strength: 0.7, life: 2.2 });
+    if (was < 2.6 && ghost >= 2.6) { shake.add(0.25); ctx.say('dorm_locker_thought', 4.5); }
   }
 
   let paintedFor = '';

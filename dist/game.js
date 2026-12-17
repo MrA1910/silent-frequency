@@ -48250,7 +48250,7 @@ void main(){
     const fwd3 = new Vector2(), to2 = new Vector2();
     function ghostLocker(dt) {
       if (ghost < 0) {
-        if (player2.pos.z > -12) return;
+        if (player2.pos.z > -8) return;
         fwd3.set(-Math.sin(player2.yaw), -Math.cos(player2.yaw));
         to2.set(5 - player2.pos.x, LOCKERS[GHOST] - player2.pos.z).normalize();
         if (fwd3.dot(to2) < 0.8) return;
@@ -48259,10 +48259,10 @@ void main(){
       if (ghost > 8) return;
       const was = ghost;
       ghost += dt;
-      const p = Math.min(1, Math.max(0, (ghost - 0.6) / 3.2));
+      const p = Math.min(1, Math.max(0, (ghost - 0.3) / 2.3));
       ghostDoor.rotation.y = -1.75 * p * p * (3 - 2 * p);
-      if (was < 0.6 && ghost >= 0.6) ripples2.emit({ pos: new Vector3(5, 1.2, LOCKERS[GHOST]), color: COLORS.silver, strength: 0.7, life: 2.2 });
-      if (was < 3.8 && ghost >= 3.8) {
+      if (was < 0.3 && ghost >= 0.3) ripples2.emit({ pos: new Vector3(5, 1.2, LOCKERS[GHOST]), color: COLORS.silver, strength: 0.7, life: 2.2 });
+      if (was < 2.6 && ghost >= 2.6) {
         shake2.add(0.25);
         ctx2.say("dorm_locker_thought", 4.5);
       }
