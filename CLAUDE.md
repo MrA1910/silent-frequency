@@ -412,7 +412,7 @@ max 1024 px) and `assets/models/` (`.glb`).
 **Add a picture:** drop it in `assets/images/`, use its name, `npm run build`.
 **Change concept art:** replace the sheet (same layout), `node tools/crop-concepts.js`, `npm run build`.
 Crop boxes (video-call frames `julian_call_1-4`, Shadow Figure sprites `shadow_*`, whose eye positions are in `entities/shadowFigure.js`), cut-out outlines and Mom's hand outlines
-(`world/flashback.js`) are tied to the current layout.
+(`world/flashback.js`, `world/hospital.js`) are tied to the current layout.
 **Add a model:** see `docs/MODELS.md`.
 
 **Checkpoints:** `ctx.checkpoint(id)` saves and shows the toast; add the id to `AREA_OF` in `systems/checkpoint.js`, and make the

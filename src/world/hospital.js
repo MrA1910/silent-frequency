@@ -106,6 +106,8 @@ export function buildHospital(ctx) {
 
   const skip = document.getElementById('skip'), skipBar = skip.querySelector('.bar');
   const subs = document.getElementById('subs');
+  // at this angle the arm mesh is seen from inside in places: without back faces the bed shows through it
+  const sides = side => hands.rigs?.r.obj.traverse(o => { if (o.material) { o.material.side = side; o.material.needsUpdate = true; } });
   let clock = 0, held = 0, next = 0, sign = 0, fov = 60;
   return {
     group, colliders: [], interactables: [], memory: true, hands: true,
@@ -117,18 +119,18 @@ export function buildHospital(ctx) {
       player.set(0, 0, 0, 0);
       Object.assign(player, { height: EYE, eye: EYE, frozen: true, lookLimit: { yaw0: 0, yaw: 0.1, pitch: 0.07 } });
       // right hand laid over Mom's on the blanket, left arm out of the memory (the BCT came later)
-      hands.poses.holdMom = { l: [-0.6, -1.2, -0.3, 0, 0, 0, 0.5, 0.5], r: [0.075, -0.115, -0.5, 0.25, 0.7, -0.3, 0.6, 0.55] };
+      hands.poses.holdMom = { l: [-0.6, -1.2, -0.3, 0, 0, 0, 0.5, 0.5], r: [0.055, -0.112, -0.5, 0.25, 0.7, -0.3, 0.6, 0.55] };
       hands.reset(); hands.set('holdMom');
       Object.assign(hands.now, { l: [...hands.poses.holdMom.l], r: [...hands.poses.holdMom.r] });
       fov = hands.camera.fov; hands.camera.fov = 70; hands.camera.updateProjectionMatrix();
       subs.style.bottom = '2.5%';
       hands.scene.environmentIntensity = 1.8;   // no torch in a memory: without this her sleeve is a black hole
-      ctx.tutorial('tut_memory', 5);
+      sides(THREE.DoubleSide);
       skip.classList.remove('hidden'); skipBar.style.width = '0';
     },
     onLeave() {
       skip.classList.add('hidden'); subs.style.bottom = '';
-      hands.reset(); hands.root.rotation.set(0, 0, 0); hands.scene.environmentIntensity = 0.5;
+      hands.reset(); hands.root.rotation.set(0, 0, 0); hands.scene.environmentIntensity = 0.5; sides(THREE.FrontSide);
       hands.camera.fov = fov; hands.camera.updateProjectionMatrix();
     },
     debugSkip() { ctx.leave(); },   // F8

@@ -51527,6 +51527,12 @@ void main(){
     hand.position.y -= py2;
     const skip = document.getElementById("skip"), skipBar = skip.querySelector(".bar");
     const subs = document.getElementById("subs");
+    const sides = (side) => hands2.rigs?.r.obj.traverse((o) => {
+      if (o.material) {
+        o.material.side = side;
+        o.material.needsUpdate = true;
+      }
+    });
     let clock = 0, held = 0, next = 0, sign = 0, fov2 = 60;
     return {
       group,
@@ -51545,7 +51551,7 @@ void main(){
         sign = 0;
         player2.set(0, 0, 0, 0);
         Object.assign(player2, { height: EYE, eye: EYE, frozen: true, lookLimit: { yaw0: 0, yaw: 0.1, pitch: 0.07 } });
-        hands2.poses.holdMom = { l: [-0.6, -1.2, -0.3, 0, 0, 0, 0.5, 0.5], r: [0.075, -0.115, -0.5, 0.25, 0.7, -0.3, 0.6, 0.55] };
+        hands2.poses.holdMom = { l: [-0.6, -1.2, -0.3, 0, 0, 0, 0.5, 0.5], r: [0.055, -0.112, -0.5, 0.25, 0.7, -0.3, 0.6, 0.55] };
         hands2.reset();
         hands2.set("holdMom");
         Object.assign(hands2.now, { l: [...hands2.poses.holdMom.l], r: [...hands2.poses.holdMom.r] });
@@ -51554,7 +51560,7 @@ void main(){
         hands2.camera.updateProjectionMatrix();
         subs.style.bottom = "2.5%";
         hands2.scene.environmentIntensity = 1.8;
-        ctx2.tutorial("tut_memory", 5);
+        sides(DoubleSide);
         skip.classList.remove("hidden");
         skipBar.style.width = "0";
       },
@@ -51564,6 +51570,7 @@ void main(){
         hands2.reset();
         hands2.root.rotation.set(0, 0, 0);
         hands2.scene.environmentIntensity = 0.5;
+        sides(FrontSide);
         hands2.camera.fov = fov2;
         hands2.camera.updateProjectionMatrix();
       },
