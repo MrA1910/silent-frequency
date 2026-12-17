@@ -120,11 +120,19 @@ function drawThrow(g) {
 }
 function drawHide(g) {
   cap(g, 22, 18, 'C', 40, true);
-  box(g, 176, 26, 84, 116, 4, 'rgba(255,255,255,.25)'); line(g, [[176, 84], [260, 84]], 2); line(g, [[218, 26], [218, 142]], 2);
-  g.strokeStyle = INK; g.lineWidth = 3; g.beginPath(); g.arc(150, 104, 11, 0, Math.PI * 2); g.stroke(); line(g, [[150, 115], [150, 138], [168, 138]], 3);   // Maya, crouched
-  line(g, [[340, 30], [340, 128]], 3.4); line(g, [[340, 128], [326, 144]], 3.4); g.strokeStyle = INK; g.beginPath(); g.arc(340, 22, 8, 0, Math.PI * 2); g.stroke();   // the tall thin one
-  arcs(g, 340, 148, '#ffb02e', 2, Math.PI, 0);
-  line(g, [[18, 128], [130, 128]], 2.6, RED);
+  line(g, [[20, 144], [380, 144]], 1.8, INK, [2, 7]);   // the floor
+  // Maya, crouched: head and hunched shoulders just over the crate
+  g.strokeStyle = INK; g.lineWidth = 3; g.beginPath(); g.arc(150, 60, 11, 0, Math.PI * 2); g.stroke();
+  line(g, [[132, 84], [138, 72], [162, 72], [168, 84]], 3);
+  // the crate: planks, a cross brace, corner nails
+  box(g, 106, 82, 100, 62, 3, 'rgba(255,255,255,.35)');
+  line(g, [[106, 98], [206, 98]], 2); line(g, [[106, 82], [206, 144]], 2); line(g, [[206, 82], [106, 144]], 2);
+  [[112, 88], [200, 88], [112, 138], [200, 138]].forEach(([x, y]) => { g.fillStyle = INK; g.beginPath(); g.arc(x, y, 1.8, 0, Math.PI * 2); g.fill(); });
+  // the tall creature, far off, dragging a leg; crimson ripples = danger
+  g.strokeStyle = INK; g.lineWidth = 3; g.beginPath(); g.arc(320, 34, 6, 0, Math.PI * 2); g.stroke();
+  line(g, [[320, 40], [320, 104]], 3); line(g, [[320, 56], [306, 86]], 2.6); line(g, [[320, 56], [334, 84]], 2.6);
+  line(g, [[320, 104], [312, 126], [300, 142]], 3); line(g, [[320, 104], [328, 144]], 3);
+  arcs(g, 320, 144, '#ff2a3a', 3, Math.PI, 0);
 }
 function drawVibes(g) {
   [['#38e8ff', 62], ['#ffb02e', 152], ['#dfe7ef', 242], ['#ff2a3a', 332]].forEach(([c, x], i) => {
