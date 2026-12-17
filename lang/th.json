@@ -785,5 +785,7 @@
   "card_keypad_1": "เล็งเมาส์ไปที่ปุ่มแล้วคลิก หรือพิมพ์ตัวเลขบนแป้นพิมพ์",
   "_review_card_keypad_1": true,
   "card_keypad_2": "ใช้ตัวเลขจากบันทึกของเธอ กด Q เพื่อเปิดดูในสมุดบันทึก",
-  "_review_card_keypad_2": true
+  "_review_card_keypad_2": true,
+  "teamphoto_thought2": "...ใครยืนอยู่ตรงประตูนั่น",
+  "_review_teamphoto_thought2": true
 }

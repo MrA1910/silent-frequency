@@ -9,6 +9,7 @@ import { ACT1, surface, rbox, Batch, lightCone, glow, card, wrap, FONT } from '.
 import { chalkArrow, lamp } from '../systems/guide.js';
 import { makeSlider } from '../systems/drag.js';
 import { openNote } from '../ui/notes.js';
+import { img } from '../assets.js';
 import { placeIndoor } from './indoor.js';
 
 const W = 5.5, END = -20, H = 3.1;
@@ -166,24 +167,60 @@ export function buildDorm(ctx) {
     page(5.22, 1.35, LOCKERS[OPENABLE[2]], -0.25, -Math.PI / 2, 0),
   ];
 
-  const photoArt = card(512, 384, g => {
-    g.fillStyle = '#d9d0b8'; g.fillRect(0, 0, 512, 384);
-    g.fillStyle = '#4a4034'; g.fillRect(22, 22, 468, 296);
-    g.fillStyle = '#5d5142'; g.fillRect(22, 252, 468, 66);
-    // the four from the tape: Vance (grey, glasses), the woman with long hair, the dark-skinned man, the technician
-    [['#8d8a84', '#b59a84', true, false], ['#2a1b10', '#a88570', false, true], ['#0e0d0c', '#6e5044', false, false], ['#4a3420', '#b08d78', false, false]].forEach(([hair, skin, glasses, long], i) => {
-      const x = 92 + i * 110, y = 128;
-      g.fillStyle = '#b8b2a2'; g.beginPath(); g.roundRect(x - 46, y + 38, 92, 152, 24); g.fill();
-      g.fillStyle = '#2b2722'; g.beginPath(); g.moveTo(x - 17, y + 38); g.lineTo(x + 17, y + 38); g.lineTo(x, y + 92); g.fill();
-      if (long) { g.fillStyle = hair; g.beginPath(); g.roundRect(x - 40, y - 34, 80, 104, 30); g.fill(); }
-      g.fillStyle = skin; g.beginPath(); g.ellipse(x, y, 30, 39, 0, 0, 7); g.fill();
-      g.fillStyle = hair; g.beginPath(); g.ellipse(x, y - 26, 32, 20, 0, Math.PI, 0); g.fill();
-      g.fillStyle = '#1b1712'; for (const e of [-11, 11]) { g.beginPath(); g.arc(x + e, y - 4, 3.5, 0, 7); g.fill(); }
-      g.strokeStyle = '#1b1712'; g.lineWidth = 3; g.beginPath(); g.arc(x, y + 10, 15, 0.6, Math.PI - 0.6); g.stroke();
-      if (glasses) { g.strokeStyle = '#1b1712'; g.lineWidth = 2.5; for (const e of [-11, 11]) { g.beginPath(); g.arc(x + e, y - 4, 10, 0, 7); g.stroke(); } }
-    });
-    g.textAlign = 'center'; g.fillStyle = '#2b2118'; g.font = '400 25px ' + FONT;
-    g.fillText(t('teamphoto_caption'), 256, 360, 470);
+  // The team photo: the real print (team_photo_1978.jpg) aged hard, Dr. Vance's face scribbled out in pen (same ink as the roster),
+  // a caption in ink on the border. From the second look on a very faint figure stands in the doorway between the woman and Okafor.
+  const PW = 640, PH = 576, PX = 28, PY = 28, PRW = 584, PRH = 438;   // canvas, and the print area (4:3 like the file)
+  let looks = 0;
+  const INK = () => (settings.reduceGore ? '#0c0a08' : '#7a0a0e');
+  const photoArt = card(PW, PH, g => {
+    let sd = 7; const rnd = () => (sd = sd * 16807 % 2147483647) / 2147483647;   // fixed seed: the same dirt on every repaint
+    g.fillStyle = '#d6cdb3'; g.fillRect(0, 0, PW, PH);
+    for (let i = 0; i < 300; i++) { g.fillStyle = `rgba(110,85,45,${0.04 + rnd() * 0.09})`; g.fillRect(rnd() * PW, rnd() * PH, 1 + rnd() * 3, 1 + rnd() * 3); }
+    g.save(); g.beginPath(); g.rect(PX, PY, PRW, PRH); g.clip();
+    g.filter = 'sepia(0.6) saturate(0.55) contrast(0.68) brightness(1.12) blur(0.5px)';   // a 1970s print: yellow, washed out, soft
+    g.drawImage(img('team_photo_1978'), PX, PY, PRW, PRH); g.filter = 'none';
+    if (looks > 0) {   // the doorway: dark, small, faint, drawn before the grain so it sits in it
+      const sp = img('shadow_stand'), h = 0.19 * PRH, w = h * sp.width / sp.height;
+      g.save(); g.beginPath(); g.rect(PX + 0.465 * PRW, PY + 0.35 * PRH, 0.07 * PRW, 0.17 * PRH); g.clip();   // the gap above the two shoulders
+      g.globalAlpha = 0.5; g.filter = 'blur(1.1px)';
+      g.drawImage(sp, PX + 0.497 * PRW - w / 2, PY + 0.355 * PRH, w, h * 1.02);
+      g.restore();
+    }
+    g.globalCompositeOperation = 'multiply'; g.fillStyle = 'rgba(214,184,112,0.32)'; g.fillRect(PX, PY, PRW, PRH);   // yellowed
+    g.globalCompositeOperation = 'source-over'; g.fillStyle = 'rgba(232,222,196,0.22)'; g.fillRect(PX, PY, PRW, PRH);   // faded
+    const vg = g.createRadialGradient(PX + PRW / 2, PY + PRH / 2, PRH * 0.3, PX + PRW / 2, PY + PRH / 2, PRW * 0.62);   // darker corners
+    vg.addColorStop(0, 'rgba(40,25,8,0)'); vg.addColorStop(1, 'rgba(40,25,8,0.5)');
+    g.fillStyle = vg; g.fillRect(PX, PY, PRW, PRH);
+    const px = g.getImageData(PX, PY, PRW, PRH), d = px.data;   // film grain
+    for (let i = 0; i < d.length; i += 4) { const n = (rnd() - 0.5) * 40; d[i] += n; d[i + 1] += n; d[i + 2] += n * 0.9; }
+    g.putImageData(px, PX, PY);
+    for (const [x, y, r] of [[PX + 540, PY + 40, 60], [PX + 50, PY + 400, 80], [PX + 330, PY + 430, 40]]) {   // stains
+      const st = g.createRadialGradient(x, y, r * 0.4, x, y, r);
+      st.addColorStop(0, 'rgba(90,60,25,0.16)'); st.addColorStop(1, 'rgba(90,60,25,0)');   // soft blot, no ring
+      g.fillStyle = st; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+    }
+    g.lineWidth = 1;
+    for (let i = 0; i < 7; i++) {   // scratches: long, thin, pale
+      const x = PX + rnd() * PRW, y = PY + rnd() * PRH * 0.4, l = 60 + rnd() * 200;
+      g.strokeStyle = `rgba(255,250,235,${0.25 + rnd() * 0.3})`; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + (rnd() - 0.5) * 14, y + l / 2, x + (rnd() - 0.5) * 20, y + l); g.stroke();
+    }
+    for (let i = 0; i < 60; i++) { g.fillStyle = rnd() < 0.5 ? 'rgba(255,250,235,0.5)' : 'rgba(30,20,10,0.4)'; g.fillRect(PX + rnd() * PRW, PY + rnd() * PRH, 1 + rnd() * 2, 1 + rnd() * 2); }   // dust
+    g.restore();
+    // Dr. Vance (the one with grey hair and glasses, far left): his face scribbled out, angry back and forth
+    const fx = PX + 0.24 * PRW, fy = PY + 0.39 * PRH, fw = 0.04 * PRW, fh = 0.085 * PRH;
+    g.strokeStyle = INK(); g.lineWidth = 3; g.lineCap = g.lineJoin = 'round'; g.globalAlpha = 0.93;
+    g.beginPath(); g.moveTo(fx - fw, fy - fh);
+    for (let i = 1; i <= 26; i++) {   // fast strokes across the face, now and then jumping back up
+      const up = i % 9 === 0 ? -0.9 : 0;
+      g.lineTo(fx + (i % 2 ? 1 : -1) * fw * (0.8 + rnd() * 0.45), fy - fh + ((i * 0.9 / 26) * 2 * fh) + up * fh + (rnd() - 0.5) * 9);
+    }
+    for (let i = 0; i < 7; i++) g.lineTo(fx + (i % 2 ? -1 : 1) * fw * (0.9 + rnd() * 0.3), fy + fh - i * (2 * fh / 7) + (rnd() - 0.5) * 10);
+    g.moveTo(fx - fw * 1.1, fy + fh * 0.3); g.bezierCurveTo(fx - fw, fy - fh * 1.2, fx + fw, fy + fh * 1.2, fx + fw * 1.1, fy - fh * 0.4);   // one big slash
+    g.stroke(); g.globalAlpha = 1;
+    // the caption, in ink on the border
+    g.save(); g.translate(PW / 2, PY + PRH + 62); g.rotate(-0.014);
+    g.textAlign = 'center'; g.fillStyle = '#272131'; g.font = "400 36px 'Ink Free', 'Segoe Print', 'NotoSans', 'NotoThai', 'NotoLao', cursive";
+    g.fillText(t('teamphoto_caption'), 0, 0, 560); g.restore();
   });
   const rosterArt = card(384, 544, g => {
     g.fillStyle = '#d6cfb6'; g.fillRect(0, 0, 384, 544);
@@ -203,7 +240,7 @@ export function buildDorm(ctx) {
     });
   });
   const sheetOf = (art, w, h) => new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: art.tex, color: 0x9a9a9a, side: THREE.DoubleSide }));
-  const photo = sheetOf(photoArt, 0.32, 0.24);
+  const photo = sheetOf(photoArt, 0.32, 0.288);
   photo.position.set(5.2, 1.38, LOCKERS[OPENABLE[1]]); photo.rotation.set(-0.2, -Math.PI / 2, 0, 'YXZ'); group.add(photo);
   const roster = sheetOf(rosterArt, 0.48, 0.68);
   roster.position.set(-W + 0.02, 1.55, -17.7); roster.rotation.y = Math.PI / 2; group.add(roster);
@@ -224,13 +261,13 @@ export function buildDorm(ctx) {
 
   /* ---------- finds and doors ---------- */
   const has = id => ctx.inventory.has(id);
-  const look = (id, obj, art, w, h, thought) => () => {
+  const look = (id, obj, art, w, h, thought, after) => () => {
     obj.visible = false; ctx.found.add(id);
     art.paint();
     ctx.inspect.open(sheetOf(art, w, h), {
       titleKey: 'item_' + id,
-      details: [{ normal: new THREE.Vector3(0, 0, 1), captionKey: thought }],
-      onKeep() { ctx.inventory.add(id); }, onBack() { obj.visible = true; },
+      details: [{ normal: new THREE.Vector3(0, 0, 1), captionKey: typeof thought === 'function' ? thought() : thought }],
+      onKeep() { ctx.inventory.add(id); after?.(); }, onBack() { obj.visible = true; after?.(); },
     });
   };
   const read = n => () => {
@@ -257,7 +294,7 @@ export function buildDorm(ctx) {
     { pos: pages[1].position, radius: 2.1, icon: 'eye', promptKey: 'p_diary', enabled: () => sliders[0].done, use: read(2) },
     { pos: pages[2].position, radius: 2.1, icon: 'eye', promptKey: 'p_diary', enabled: () => sliders[2].done, use: read(3) },
     { pos: photo.position, radius: 2.1, icon: 'eye', promptKey: 'p_teamphoto', enabled: () => sliders[1].done && !has('teamphoto'),
-      use: look('teamphoto', photo, photoArt, 0.32, 0.24, 'teamphoto_thought') },
+      use: look('teamphoto', photo, photoArt, 0.32, 0.288, () => (looks ? 'teamphoto_thought2' : 'teamphoto_thought'), () => { looks++; photoArt.paint(); }) },
     { pos: roster.position, radius: 2.4, icon: 'eye', promptKey: 'p_roster', enabled: () => !has('roster'),
       use: look('roster', roster, rosterArt, 0.24, 0.34, 'roster_thought') },
     { pos: radio.position, radius: 2.3, icon: 'eye', promptKey: 'p_radio',
@@ -324,7 +361,7 @@ export function buildDorm(ctx) {
 
   let paintedFor = '';
   function repaint() {
-    const key = settings.lang + settings.reduceGore;
+    const key = settings.lang + settings.reduceGore + (looks > 0);
     if (paintedFor !== key) { paintedFor = key; photoArt.paint(); rosterArt.paint(); }
   }
   const exitPos = new THREE.Vector3(0, 0, END);
@@ -347,6 +384,7 @@ export function buildDorm(ctx) {
     setQuality(high) { dustGeo.setDrawRange(0, high ? dustN : 70); repaint(); },
     onEnter(at) {
       for (const s of sliders) s.reset();
+      if (!at) looks = 0;   // a new run: the first look is a normal one
       grate = grates[0]; wait = 4; beat = 0; clock = scratch = tick = needleTo = 0; told = false;
       ghost = -1; ghostDoor.rotation.y = 0;
       photo.visible = !has('teamphoto'); roster.visible = !has('roster');

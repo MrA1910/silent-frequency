@@ -785,5 +785,7 @@
   "card_keypad_1": "ເລັງເມົ້າໃສ່ປຸ່ມແລ້ວຄລິກ ຫຼື ພິມຕົວເລກເທິງແປ້ນພິມ",
   "_review_card_keypad_1": true,
   "card_keypad_2": "ໃຊ້ຕົວເລກຈາກບັນທຶກຂອງເຈົ້າ ກົດ Q ເພື່ອເບິ່ງໃນປຶ້ມບັນທຶກ",
-  "_review_card_keypad_2": true
+  "_review_card_keypad_2": true,
+  "teamphoto_thought2": "...ໃຜຢືນຢູ່ປະຕູນັ້ນ?",
+  "_review_teamphoto_thought2": true
 }
