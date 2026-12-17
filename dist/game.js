@@ -1364,17 +1364,17 @@
       let x02 = src0[srcOffset0 + 0], y0 = src0[srcOffset0 + 1], z02 = src0[srcOffset0 + 2], w0 = src0[srcOffset0 + 3];
       let x12 = src1[srcOffset1 + 0], y1 = src1[srcOffset1 + 1], z12 = src1[srcOffset1 + 2], w1 = src1[srcOffset1 + 3];
       if (w0 !== w1 || x02 !== x12 || y0 !== y1 || z02 !== z12) {
-        let dot2 = x02 * x12 + y0 * y1 + z02 * z12 + w0 * w1;
-        if (dot2 < 0) {
+        let dot3 = x02 * x12 + y0 * y1 + z02 * z12 + w0 * w1;
+        if (dot3 < 0) {
           x12 = -x12;
           y1 = -y1;
           z12 = -z12;
           w1 = -w1;
-          dot2 = -dot2;
+          dot3 = -dot3;
         }
         let s = 1 - t2;
-        if (dot2 < 0.9995) {
-          const theta = Math.acos(dot2);
+        if (dot3 < 0.9995) {
+          const theta = Math.acos(dot3);
           const sin = Math.sin(theta);
           s = Math.sin(s * theta) / sin;
           t2 = Math.sin(t2 * theta) / sin;
@@ -1814,17 +1814,17 @@
      */
     slerp(qb, t2) {
       let x = qb._x, y = qb._y, z = qb._z, w = qb._w;
-      let dot2 = this.dot(qb);
-      if (dot2 < 0) {
+      let dot3 = this.dot(qb);
+      if (dot3 < 0) {
         x = -x;
         y = -y;
         z = -z;
         w = -w;
-        dot2 = -dot2;
+        dot3 = -dot3;
       }
       let s = 1 - t2;
-      if (dot2 < 0.9995) {
-        const theta = Math.acos(dot2);
+      if (dot3 < 0.9995) {
+        const theta = Math.acos(dot3);
         const sin = Math.sin(theta);
         s = Math.sin(s * theta) / sin;
         t2 = Math.sin(t2 * theta) / sin;
@@ -25999,10 +25999,10 @@
   }
   function setValueT1(gl, v5, textures) {
     const cache = this.cache;
-    const unit = textures.allocateTextureUnit();
-    if (cache[0] !== unit) {
-      gl.uniform1i(this.addr, unit);
-      cache[0] = unit;
+    const unit2 = textures.allocateTextureUnit();
+    if (cache[0] !== unit2) {
+      gl.uniform1i(this.addr, unit2);
+      cache[0] = unit2;
     }
     let emptyTexture2D;
     if (this.type === gl.SAMPLER_2D_SHADOW) {
@@ -26010,23 +26010,23 @@
     } else {
       emptyTexture2D = emptyTexture;
     }
-    textures.setTexture2D(v5 || emptyTexture2D, unit);
+    textures.setTexture2D(v5 || emptyTexture2D, unit2);
   }
   function setValueT3D1(gl, v5, textures) {
     const cache = this.cache;
-    const unit = textures.allocateTextureUnit();
-    if (cache[0] !== unit) {
-      gl.uniform1i(this.addr, unit);
-      cache[0] = unit;
+    const unit2 = textures.allocateTextureUnit();
+    if (cache[0] !== unit2) {
+      gl.uniform1i(this.addr, unit2);
+      cache[0] = unit2;
     }
-    textures.setTexture3D(v5 || empty3dTexture, unit);
+    textures.setTexture3D(v5 || empty3dTexture, unit2);
   }
   function setValueT6(gl, v5, textures) {
     const cache = this.cache;
-    const unit = textures.allocateTextureUnit();
-    if (cache[0] !== unit) {
-      gl.uniform1i(this.addr, unit);
-      cache[0] = unit;
+    const unit2 = textures.allocateTextureUnit();
+    if (cache[0] !== unit2) {
+      gl.uniform1i(this.addr, unit2);
+      cache[0] = unit2;
     }
     let emptyTextureCube;
     if (this.type === gl.SAMPLER_CUBE_SHADOW) {
@@ -26034,16 +26034,16 @@
     } else {
       emptyTextureCube = emptyCubeTexture;
     }
-    textures.setTextureCube(v5 || emptyTextureCube, unit);
+    textures.setTextureCube(v5 || emptyTextureCube, unit2);
   }
   function setValueT2DArray1(gl, v5, textures) {
     const cache = this.cache;
-    const unit = textures.allocateTextureUnit();
-    if (cache[0] !== unit) {
-      gl.uniform1i(this.addr, unit);
-      cache[0] = unit;
+    const unit2 = textures.allocateTextureUnit();
+    if (cache[0] !== unit2) {
+      gl.uniform1i(this.addr, unit2);
+      cache[0] = unit2;
     }
-    textures.setTexture2DArray(v5 || emptyArrayTexture, unit);
+    textures.setTexture2DArray(v5 || emptyArrayTexture, unit2);
   }
   function getSingularSetter(type) {
     switch (type) {
@@ -38125,7 +38125,14 @@ void main() {
     card_keypad_1: "Aim at a key with the mouse and click, or type the numbers on your keyboard.",
     card_keypad_2: "Use the numbers from your notes. Press Q to look them up in the journal.",
     teamphoto_thought2: "...who is standing in the doorway?",
-    journal_help_kept: "A / D: change tab \xB7 W / S: choose \xB7 E: look again \xB7 Q: close"
+    journal_help_kept: "A / D: change tab \xB7 W / S: choose \xB7 E: look again \xB7 Q: close",
+    card_cameras_title: "Cameras",
+    card_cameras_1: "The monitors show the room from 4 cameras.",
+    card_cameras_2: "MOTION shows where it is. Hold right-click to look closer.",
+    card_cameras_3: "Blasts break the screens. Use them while you can.",
+    cctv_cam: "CAM",
+    cctv_motion: "MOTION",
+    cctv_nosig: "NO SIGNAL"
   };
 
   // lang/th.json
@@ -38920,7 +38927,21 @@ void main() {
     teamphoto_thought2: "...\u0E43\u0E04\u0E23\u0E22\u0E37\u0E19\u0E2D\u0E22\u0E39\u0E48\u0E15\u0E23\u0E07\u0E1B\u0E23\u0E30\u0E15\u0E39\u0E19\u0E31\u0E48\u0E19",
     _review_teamphoto_thought2: true,
     journal_help_kept: "A / D: \u0E40\u0E1B\u0E25\u0E35\u0E48\u0E22\u0E19\u0E41\u0E17\u0E47\u0E1A \xB7 W / S: \u0E40\u0E25\u0E37\u0E2D\u0E01 \xB7 E: \u0E14\u0E39\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07 \xB7 Q: \u0E1B\u0E34\u0E14",
-    _review_journal_help_kept: true
+    _review_journal_help_kept: true,
+    card_cameras_title: "\u0E01\u0E25\u0E49\u0E2D\u0E07\u0E27\u0E07\u0E08\u0E23\u0E1B\u0E34\u0E14",
+    _review_card_cameras_title: true,
+    card_cameras_1: "\u0E08\u0E2D\u0E21\u0E2D\u0E19\u0E34\u0E40\u0E15\u0E2D\u0E23\u0E4C\u0E41\u0E2A\u0E14\u0E07\u0E20\u0E32\u0E1E\u0E2B\u0E49\u0E2D\u0E07\u0E08\u0E32\u0E01\u0E01\u0E25\u0E49\u0E2D\u0E07 4 \u0E15\u0E31\u0E27",
+    _review_card_cameras_1: true,
+    card_cameras_2: '\u0E04\u0E33\u0E27\u0E48\u0E32 "\u0E40\u0E04\u0E25\u0E37\u0E48\u0E2D\u0E19\u0E44\u0E2B\u0E27" \u0E1A\u0E2D\u0E01\u0E27\u0E48\u0E32\u0E21\u0E31\u0E19\u0E2D\u0E22\u0E39\u0E48\u0E15\u0E23\u0E07\u0E44\u0E2B\u0E19 \u0E01\u0E14\u0E40\u0E21\u0E32\u0E2A\u0E4C\u0E02\u0E27\u0E32\u0E04\u0E49\u0E32\u0E07\u0E44\u0E27\u0E49\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E14\u0E39\u0E43\u0E01\u0E25\u0E49\u0E02\u0E36\u0E49\u0E19',
+    _review_card_cameras_2: true,
+    card_cameras_3: "\u0E41\u0E23\u0E07\u0E23\u0E30\u0E40\u0E1A\u0E34\u0E14\u0E17\u0E33\u0E43\u0E2B\u0E49\u0E08\u0E2D\u0E41\u0E15\u0E01 \u0E43\u0E0A\u0E49\u0E43\u0E2B\u0E49\u0E40\u0E1B\u0E47\u0E19\u0E1B\u0E23\u0E30\u0E42\u0E22\u0E0A\u0E19\u0E4C\u0E15\u0E2D\u0E19\u0E17\u0E35\u0E48\u0E22\u0E31\u0E07\u0E43\u0E0A\u0E49\u0E44\u0E14\u0E49",
+    _review_card_cameras_3: true,
+    cctv_cam: "\u0E01\u0E25\u0E49\u0E2D\u0E07",
+    _review_cctv_cam: true,
+    cctv_motion: "\u0E40\u0E04\u0E25\u0E37\u0E48\u0E2D\u0E19\u0E44\u0E2B\u0E27",
+    _review_cctv_motion: true,
+    cctv_nosig: "\u0E44\u0E21\u0E48\u0E21\u0E35\u0E2A\u0E31\u0E0D\u0E0D\u0E32\u0E13",
+    _review_cctv_nosig: true
   };
 
   // lang/lo.json
@@ -39715,7 +39736,21 @@ void main() {
     teamphoto_thought2: "...\u0EC3\u0E9C\u0EA2\u0EB7\u0E99\u0EA2\u0EB9\u0EC8\u0E9B\u0EB0\u0E95\u0EB9\u0E99\u0EB1\u0EC9\u0E99?",
     _review_teamphoto_thought2: true,
     journal_help_kept: "A / D: \u0E9B\u0EC8\u0EBD\u0E99\u0EC1\u0E96\u0E9A \xB7 W / S: \u0EC0\u0EA5\u0EB7\u0EAD\u0E81 \xB7 E: \u0EC0\u0E9A\u0EB4\u0EC8\u0E87\u0EAD\u0EB5\u0E81\u0E84\u0EB1\u0EC9\u0E87 \xB7 Q: \u0E9B\u0EB4\u0E94",
-    _review_journal_help_kept: true
+    _review_journal_help_kept: true,
+    card_cameras_title: "\u0E81\u0EC9\u0EAD\u0E87\u0EA7\u0EBB\u0E87\u0E88\u0EAD\u0E99\u0E9B\u0EB4\u0E94",
+    _review_card_cameras_title: true,
+    card_cameras_1: "\u0E88\u0ECD\u0EA1\u0EAD\u0E99\u0EB4\u0EC0\u0E95\u0EB5\u0EAA\u0EB0\u0EC1\u0E94\u0E87\u0EAB\u0EC9\u0EAD\u0E87\u0E88\u0EB2\u0E81\u0E81\u0EC9\u0EAD\u0E87 4 \u0E95\u0EBB\u0EA7",
+    _review_card_cameras_1: true,
+    card_cameras_2: '\u0E84\u0EB3\u0EA7\u0EC8\u0EB2 "\u0EC0\u0E84\u0EB7\u0EC8\u0EAD\u0E99\u0EC4\u0EAB\u0EA7" \u0E9A\u0EAD\u0E81\u0EA7\u0EC8\u0EB2\u0EA1\u0EB1\u0E99\u0EA2\u0EB9\u0EC8\u0E9A\u0EC8\u0EAD\u0E99\u0EC3\u0E94 \u0E81\u0EBB\u0E94\u0EC0\u0EA1\u0EBB\u0EC9\u0EB2\u0E82\u0EA7\u0EB2\u0E84\u0EC9\u0EB2\u0E87\u0EC4\u0EA7\u0EC9\u0EC0\u0E9E\u0EB7\u0EC8\u0EAD\u0EC0\u0E9A\u0EB4\u0EC8\u0E87\u0EC3\u0E81\u0EC9\u0E82\u0EB6\u0EC9\u0E99',
+    _review_card_cameras_2: true,
+    card_cameras_3: "\u0EC1\u0EAE\u0E87\u0EA5\u0EB0\u0EC0\u0E9A\u0EB5\u0E94\u0EC0\u0EAE\u0EB1\u0E94\u0EC3\u0EAB\u0EC9\u0E88\u0ECD\u0EC1\u0E95\u0E81 \u0EC3\u0E8A\u0EC9\u0EA1\u0EB1\u0E99\u0EC3\u0EAB\u0EC9\u0EC0\u0E9B\u0EB1\u0E99\u0E9B\u0EB0\u0EC2\u0EAB\u0E8D\u0E94\u0E95\u0EAD\u0E99\u0E97\u0EB5\u0EC8\u0E8D\u0EB1\u0E87\u0EC3\u0E8A\u0EC9\u0EC4\u0E94\u0EC9",
+    _review_card_cameras_3: true,
+    cctv_cam: "\u0E81\u0EC9\u0EAD\u0E87",
+    _review_cctv_cam: true,
+    cctv_motion: "\u0EC0\u0E84\u0EB7\u0EC8\u0EAD\u0E99\u0EC4\u0EAB\u0EA7",
+    _review_cctv_motion: true,
+    cctv_nosig: "\u0E9A\u0ECD\u0EC8\u0EA1\u0EB5\u0EAA\u0EB1\u0E99\u0E8D\u0EB2\u0E99",
+    _review_cctv_nosig: true
   };
 
   // src/i18n.js
@@ -43547,17 +43582,17 @@ void main() {
       this.camera.getWorldDirection(fwd);
       for (const it of list) {
         if (it.marker || it.enabled && !it.enabled()) continue;
-        let dot2 = 1;
+        let dot3 = 1;
         if (it.pos) {
           dir.subVectors(it.pos, this.camera.position);
           const d = dir.length();
           if (d > (it.radius ?? 2.2)) continue;
-          dot2 = dir.dot(fwd) / (d || 1);
-          if (dot2 < minDot(it)) continue;
+          dot3 = dir.dot(fwd) / (d || 1);
+          if (dot3 < minDot(it)) continue;
         }
-        if (dot2 > bestDot) {
+        if (dot3 > bestDot) {
           best = it;
-          bestDot = dot2;
+          bestDot = dot3;
         }
       }
       return best;
@@ -44661,7 +44696,8 @@ void main() {
     { id: "vibes", lines: 3, draw: drawVibes },
     { id: "checkpoint", lines: 2, draw: drawCheckpoint },
     { id: "journal", lines: 3, draw: drawJournal },
-    { id: "keypad", lines: 2, draw: drawKeypad }
+    { id: "keypad", lines: 2, draw: drawKeypad },
+    { id: "cameras", lines: 3, draw: drawCameras }
   ];
   var INK = "#17130f";
   var RED = "#7a0a0e";
@@ -44970,6 +45006,41 @@ void main() {
     });
     mouse(g, 290, 52, "L");
     arrow(g, 280, 74, 244, 52);
+  }
+  function drawCameras(g) {
+    line(g, [[16, 10], [16, 150]], 4);
+    for (let y = 26; y < 150; y += 22) line(g, [[16, y], [6, y + 10]], 1.6);
+    line(g, [[16, 56], [48, 56]], 3.4);
+    g.save();
+    g.translate(84, 64);
+    g.rotate(0.2);
+    box(g, -34, -18, 68, 36, 6, "rgba(255,255,255,.35)");
+    box(g, 34, -12, 14, 24, 3);
+    g.restore();
+    g.fillStyle = "#ff2a3a";
+    g.beginPath();
+    g.arc(70, 54, 4.5, 0, Math.PI * 2);
+    g.fill();
+    g.strokeStyle = INK;
+    g.lineWidth = 1.6;
+    g.stroke();
+    line(g, [[134, 70], [200, 42]], 1.8, INK, [4, 6]);
+    line(g, [[134, 82], [200, 120]], 1.8, INK, [4, 6]);
+    box(g, 212, 14, 176, 118, 8, "rgba(255,255,255,.3)");
+    box(g, 222, 24, 156, 90, 4, "rgba(23,19,15,.16)", INK, 2);
+    line(g, [[300, 132], [304, 148]], 3);
+    line(g, [[272, 148], [332, 148]], 3);
+    g.strokeStyle = INK;
+    g.lineWidth = 3;
+    g.beginPath();
+    g.arc(274, 60, 6, 0, Math.PI * 2);
+    g.stroke();
+    line(g, [[274, 66], [284, 84], [296, 104]], 3);
+    line(g, [[284, 84], [276, 104], [270, 112]], 3);
+    line(g, [[278, 70], [268, 58]], 2.6);
+    box(g, 322, 30, 48, 16, 3, "rgba(122,10,14,.6)", RED, 2);
+    line(g, [[330, 38], [362, 38]], 2.4);
+    arrow(g, 352, 62, 312, 90);
   }
   function makeCards(el3, o) {
     const title2 = el3.querySelector("h2"), cv = el3.querySelector("canvas"), box_ = el3.querySelector(".lines");
@@ -50331,8 +50402,8 @@ void main(){
         return headBone ? headBone.getWorldPosition(out) : out.set(object.position.x, 1.6, object.position.z);
       },
       // in a broken screen it shows as a pale shape, or nobody could make it out at that size
-      ghost(on) {
-        for (const m of mats2) m.emissive?.setScalar(on ? 0.11 : 0);
+      ghost(on, k = 0.11) {
+        for (const m of mats2) m.emissive?.setScalar(on ? k : 0);
       },
       animate(dt, time, brain) {
         if (gore !== settings.reduceGore) {
@@ -50374,7 +50445,7 @@ void main(){
   var MIRRORS = [[-2.8, -0.14], [2.8, 0.14]];
   var MIRROR_Y = 1.3;
   var MIRROR_Z = -7.69;
-  function buildChase(ctx2, { group, screens: screens2, sheets, pane, lamp: lamp2, deadMat, onEscape }) {
+  function buildChase(ctx2, { group, screens: screens2, sheets, pane, lamp: lamp2, deadMat, onBlast, onEscape }) {
     const { player: player2, ripples: ripples2, shake: shake2, fx: fx2 } = ctx2;
     const brain = makeWailer(), wailer = createWailer();
     group.add(wailer.object);
@@ -50484,6 +50555,8 @@ void main(){
         s.mesh.material = cracked;
         sparks.burst(v4, 18, 1.6, 0.7, 0.8);
       }
+      const dead = onBlast?.(x, z, brain.blasts);
+      if (dead) sparks.burst(dead, 26, 1.6, 0.8, 0.9);
       for (const h of homes) {
         const dx = h.m.position.x - x, dz = h.m.position.z - z, d = Math.hypot(dx, dz) || 1;
         if (d > 9) continue;
@@ -50620,6 +50693,9 @@ void main(){
     reset();
     return {
       brain,
+      wailer,
+      particles: [sparks.points, snow.points, lift.points],
+      // the camera feeds leave these out: at 160x120 they are blobs
       get state() {
         return state2;
       },
@@ -51309,6 +51385,304 @@ void main(){
     };
   }
 
+  // src/world/cctvLogic.js
+  var FEEDS = 4;
+  var CAMS = [
+    { pos: [-2.1, 3.1, -7.75], aim: [0.6, 0.9, 7.5], fov: 64 },
+    // 1: north wall, down the room to the south door
+    { pos: [8.5, 2.95, -7.5], aim: [-2, 0.8, 3], fov: 66 },
+    // 2: north-east corner
+    { pos: [-8.5, 2.95, 7.5], aim: [2, 0.8, 1.5], fov: 66 },
+    // 3: south-west corner, the door side-on
+    { pos: [8.5, 2.95, 7.5], aim: [-4, 0.8, 2], fov: 66 }
+    // 4: south-east corner
+  ];
+  var BANK = { x: -8.62, y: 2.15, z: -1.5, dy: 0.9, dz: 1.2 };
+  var monitorPos = (i) => [BANK.x, BANK.y + (i < 2 ? 1 : -1) * BANK.dy / 2, BANK.z + (i % 2 ? -1 : 1) * BANK.dz / 2];
+  var sub = (a, b) => a.map((v5, i) => v5 - b[i]);
+  var dot2 = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  var cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  var unit = (a) => {
+    const l = Math.hypot(...a);
+    return a.map((v5) => v5 / l);
+  };
+  function sees(cam2, p, boxes) {
+    const d = unit(sub(cam2.aim, cam2.pos)), right = unit(cross(d, [0, 1, 0])), up = cross(right, d);
+    const v5 = sub([p.x, p.y, p.z], cam2.pos), f = dot2(v5, d);
+    if (f < 0.1) return false;
+    const th = Math.tan(cam2.fov * Math.PI / 360);
+    if (Math.abs(dot2(v5, up) / f) > th || Math.abs(dot2(v5, right) / f) > th * 4 / 3) return false;
+    return !blocked({ x: cam2.pos[0], y: cam2.pos[1], z: cam2.pos[2] }, p, boxes);
+  }
+  function pickKill(alive, n, w) {
+    const left = alive.filter(Boolean).length;
+    if (!left || left === 1 && n < W3.jamBlasts + 2) return -1;
+    let best = -1, bd = Infinity;
+    alive.forEach((a, i) => {
+      const d = Math.hypot(CAMS[i].pos[0] - w.x, CAMS[i].pos[2] - w.z);
+      if (a && d < bd) {
+        bd = d;
+        best = i;
+      }
+    });
+    return best;
+  }
+
+  // src/world/cctv.js
+  var BURST = 0.7;
+  var FRAG3 = `
+uniform sampler2D tCam, tLabel, tCrack;
+uniform float uTime, uCalm, uPower, uDead, uKind, uGain;
+varying vec2 vUv;
+float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+void main(){
+  vec2 c = vUv - 0.5;
+  vec2 f = 0.5 + c * (1.0 + 0.3 * dot(c, c));   // a wide lens bulges the picture
+  float tick = floor(uTime * 12.0);
+  float y = 0.0;
+  if (f.x > 0.0 && f.x < 1.0 && f.y > 0.0 && f.y < 1.0)
+    y = pow(clamp(dot(texture2D(tCam, f).rgb, vec3(0.3, 0.59, 0.11)) * uGain, 0.0, 1.0), 0.4545);
+  y = smoothstep(0.02, 0.95, y);
+  float img = y, grain = hash(vUv * vec2(160.0, 120.0) + tick);
+  if (uDead >= 0.0) {
+    float k = clamp(uDead / ${BURST.toFixed(2)}, 0.0, 1.0);
+    float rest = uKind > 0.5 ? y * 0.45 + clamp(texture2D(tCrack, vUv).r * 3.5, 0.0, 1.0) * 0.9 : 0.0;   // a cracked frozen frame, or nothing
+    img = mix(y, rest, k);
+    img = mix(img, grain * 0.9, (1.0 - k) * (1.0 - 0.65 * uCalm));
+  }
+  img += (grain - 0.5) * mix(0.16, 0.06, uCalm) * (uDead >= ${BURST.toFixed(2)} && uKind < 0.5 ? 0.25 : 1.0);
+  img *= (0.82 + 0.18 * sin(vUv.y * 120.0 * 6.2832)) * (1.0 - 1.1 * dot(c, c));
+  vec3 col = clamp(img, 0.0, 1.0) * vec3(0.78, 1.0, 0.84);
+  vec4 o = texture2D(tLabel, vUv);
+  col = mix(col, o.rgb, o.a) * uPower;
+  gl_FragColor = vec4(pow(col, vec3(2.2)), 1.0);
+}`;
+  var VERT2 = "varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }";
+  function makeCctv(ctx2, { group, box: box2, brain, wailer, hunting, hide = [] }) {
+    const { renderer: renderer2, scene: scene2 } = ctx2;
+    const dark = surface("metal", { color: 1711392, roughness: 0.85 }), olive = surface("metal", { color: 6449231, metalness: 0.45, roughness: 0.55 });
+    const plain = new MeshStandardMaterial({ color: 2369579, roughness: 0.6, metalness: 0.5 });
+    const glass = new MeshStandardMaterial({ color: 329482, roughness: 0.1, metalness: 0.6 });
+    const b = new Batch();
+    b.add(rbox(0.56, 1.24, 2.9, 0.03), olive, -8.72, 0.62, BANK.z, { ao: 0 });
+    box2(-9, BANK.z - 1.45, -8.44, BANK.z + 1.45, 4);
+    const screenGeo = new PlaneGeometry(0.92, 0.69);
+    const feeds = Array.from({ length: FEEDS }, (_, i) => {
+      const [x, y, z] = monitorPos(i);
+      b.add(rbox(0.34, 0.82, 1.06, 0.03), dark, x - 0.17, y, z, { ao: 0 });
+      const cv = document.createElement("canvas");
+      cv.width = 256;
+      cv.height = 192;
+      const label = new CanvasTexture(cv);
+      const rt = new WebGLRenderTarget(160, 120, { minFilter: LinearFilter, magFilter: LinearFilter });
+      const uniforms = {
+        tCam: { value: rt.texture },
+        tLabel: { value: label },
+        tCrack: { value: TEX.cracked },
+        uTime: { value: 0 },
+        uCalm: { value: 1 },
+        uPower: { value: 0 },
+        uDead: { value: -1 },
+        uKind: { value: 0 },
+        uGain: { value: 5 }
+      };
+      const mesh = new Mesh(screenGeo, new ShaderMaterial({ uniforms, vertexShader: VERT2, fragmentShader: FRAG3 }));
+      mesh.position.set(x + 0.012, y, z);
+      mesh.rotation.y = Math.PI / 2;
+      mesh.userData.noAO = true;
+      group.add(mesh);
+      const cam2 = new PerspectiveCamera(CAMS[i].fov, 4 / 3, 0.1, 40);
+      cam2.position.set(...CAMS[i].pos);
+      cam2.lookAt(...CAMS[i].aim);
+      cam2.updateMatrixWorld();
+      const fwd3 = cam2.getWorldDirection(new Vector3());
+      cam2.position.addScaledVector(fwd3, 0.4);
+      cam2.updateMatrixWorld();
+      return { i, mesh, uniforms, cv, g: cv.getContext("2d"), label, rt, cam: cam2, dead: -1, kind: 0, seen: -9, motion: false, key: "", time: 0, led: null, tilt: null };
+    });
+    b.build(group);
+    feeds.forEach((f) => {
+      const [x, y, z] = CAMS[f.i].pos, side = Math.abs(x) > 7;
+      const rig = new Group();
+      rig.position.set(x, y, z);
+      rig.lookAt(...CAMS[f.i].aim);
+      group.add(rig);
+      f.tilt = new Group();
+      rig.add(f.tilt);
+      const part = (geo, mat, px2, py2, pz2) => {
+        const m = new Mesh(geo, mat);
+        m.position.set(px2, py2, pz2);
+        f.tilt.add(m);
+        return m;
+      };
+      part(rbox(0.2, 0.18, 0.4, 0.03), plain, 0, 0, 0);
+      part(new CylinderGeometry(0.058, 0.07, 0.1, 14), plain, 0, 0, 0.24).rotation.x = Math.PI / 2;
+      part(new CircleGeometry(0.05, 14), glass, 0, 0, 0.292);
+      f.led = new MeshBasicMaterial({ color: COLORS.crimson });
+      part(new SphereGeometry(0.014, 8, 6), f.led, 0.06, 0.098, 0.14);
+      const wall = side ? [Math.sign(x) * 8.98, y, z] : [x, y, -7.98];
+      const mid = [(x + wall[0]) / 2, y, (z + wall[2]) / 2], len = Math.hypot(x - wall[0], z - wall[2]);
+      const arm2 = new Mesh(new BoxGeometry(side ? len : 0.06, 0.06, side ? 0.06 : len), plain);
+      arm2.position.set(...mid);
+      group.add(arm2);
+      const plate = new Mesh(new BoxGeometry(side ? 0.03 : 0.2, 0.22, side ? 0.2 : 0.03), plain);
+      plate.position.set(...wall);
+      group.add(plate);
+    });
+    const bankBox = new Box3(new Vector3(-9, 1.2, BANK.z - 1.4), new Vector3(-8.5, 3.1, BANK.z + 1.4));
+    const frustum = new Frustum(), m4 = new Matrix4(), wp = { x: 0, y: CHEST, z: 0 };
+    let power = false, high = false, killed = 0, acc = 0, next = 0, eyeIn = 0, fresh = false;
+    const clockText = (f) => {
+      const s = 11640 + Math.floor(f.time);
+      return [s / 3600 | 0, s / 60 % 60 | 0, s % 60].map((n) => String(n).padStart(2, "0")).join(":");
+    };
+    function paint3(f) {
+      const { g } = f, gone = f.dead >= BURST && f.kind === 0, tag = f.motion && (settings.reduceFlashing || Math.floor(ctx2.time * 2.5) % 2 === 0);
+      const key = [settings.lang, gone, tag, Math.floor(f.time), f.dead >= 0].join();
+      if (key === f.key) return;
+      f.key = key;
+      g.clearRect(0, 0, 256, 192);
+      const text = (s, x, y, align, size = 15, col = "#d6f2dc") => {
+        g.font = `700 ${size}px ${FONT}`;
+        g.textAlign = align;
+        g.lineJoin = "round";
+        g.lineWidth = 4;
+        g.strokeStyle = "rgba(0,0,0,.85)";
+        g.strokeText(s, x, y, 140);
+        g.fillStyle = col;
+        g.fillText(s, x, y, 140);
+      };
+      text(`${t("cctv_cam")} ${f.i + 1}`, 10, 22, "left");
+      if (gone) text(t("cctv_nosig"), 128, 104, "center", 19, "#9fc7a8");
+      else text(clockText(f), 246, 182, "right", 13);
+      if (tag && !gone) {
+        g.font = `700 14px ${FONT}`;
+        const w = Math.min(130, g.measureText(t("cctv_motion")).width + 14);
+        g.fillStyle = "rgba(214,242,220,.92)";
+        g.fillRect(246 - w, 8, w, 22);
+        g.fillStyle = "#06100a";
+        g.textAlign = "center";
+        g.fillText(t("cctv_motion"), 246 - w / 2, 24, w - 8);
+      }
+      f.label.needsUpdate = true;
+    }
+    function renderFeed(f) {
+      const prev = renderer2.getRenderTarget(), au = renderer2.shadowMap.autoUpdate;
+      renderer2.shadowMap.autoUpdate = false;
+      wailer.ghost(true, 0.3);
+      f.mesh.visible = false;
+      for (const o of hide) o.visible = false;
+      renderer2.setRenderTarget(f.rt);
+      renderer2.render(scene2, f.cam);
+      wailer.ghost(false);
+      f.mesh.visible = true;
+      for (const o of hide) o.visible = true;
+      renderer2.setRenderTarget(prev);
+      renderer2.shadowMap.autoUpdate = au;
+    }
+    return {
+      feeds,
+      // for tests and the debug console
+      get power() {
+        return power;
+      },
+      setPower(on) {
+        power = on;
+        fresh = on;
+        for (const f of feeds) f.uniforms.uPower.value = on ? 1 : 0;
+      },
+      reset() {
+        killed = 0;
+        acc = 0;
+        for (const f of feeds) {
+          f.dead = -1;
+          f.motion = false;
+          f.seen = -9;
+          f.key = "";
+          f.time = 0;
+          f.led.color.set(COLORS.crimson);
+          f.tilt.rotation.x = 0;
+          f.uniforms.uDead.value = -1;
+          f.g.clearRect(0, 0, 256, 192);
+          f.label.needsUpdate = true;
+        }
+        fresh = power;
+      },
+      // blast number n at (x, z): returns where the dead monitor is (for sparks), or null
+      blast(x, z, n) {
+        if (!power) return null;
+        const i = pickKill(feeds.map((f2) => f2.dead < 0), n, { x, z });
+        if (i < 0) return null;
+        const f = feeds[i];
+        f.dead = 0;
+        f.kind = killed++ % 2 ? 0 : 1;
+        f.motion = false;
+        f.uniforms.uKind.value = f.kind;
+        f.led.color.set(2295302);
+        f.tilt.rotation.x = 0.5;
+        return f.mesh.getWorldPosition(new Vector3());
+      },
+      setQuality(h) {
+        high = h;
+      },
+      update(dt) {
+        if (!power) return;
+        const now = ctx2.time, calm = settings.reduceFlashing ? 1 : 0;
+        if ((eyeIn -= dt) <= 0) {
+          eyeIn = 0.1;
+          const on = hunting() && wailer.object.visible && brain.z < 7.9;
+          if (on) {
+            wp.x = brain.x;
+            wp.z = brain.z;
+          }
+          for (const f of feeds) {
+            if (f.dead >= 0) {
+              f.motion = false;
+              continue;
+            }
+            if (on && sees(CAMS[f.i], wp, FURNITURE)) f.seen = now;
+            f.motion = now - f.seen < 0.5;
+          }
+        }
+        for (const f of feeds) {
+          const u = f.uniforms;
+          if (f.dead >= 0) u.uDead.value = f.dead += dt;
+          else f.time += dt;
+          u.uTime.value = now;
+          u.uCalm.value = calm;
+          paint3(f);
+          f.led.color.set(f.dead >= 0 ? 2295302 : COLORS.crimson);
+          if (f.dead < 0 && !calm && Math.floor(now * 0.8) % 2) f.led.color.multiplyScalar(0.25);
+        }
+        if (ctx2.inspect.isOpen || ctx2.journal.isOpen) return;
+        m4.multiplyMatrices(ctx2.player.camera.projectionMatrix, ctx2.player.camera.matrixWorldInverse);
+        if (!frustum.setFromProjectionMatrix(m4).intersectsBox(bankBox)) return;
+        if (fresh) {
+          fresh = false;
+          for (const f of feeds) if (f.dead < 0) renderFeed(f);
+          return;
+        }
+        if ((acc += dt) < (high ? 0.025 : 0.05)) return;
+        acc = 0;
+        for (let k = 0; k < FEEDS; k++) {
+          const f = feeds[(next + k) % FEEDS];
+          if (f.dead < 0) {
+            next = f.i + 1;
+            renderFeed(f);
+            break;
+          }
+        }
+      },
+      dispose() {
+        for (const f of feeds) {
+          f.rt.dispose();
+          f.label.dispose();
+          f.mesh.material.dispose();
+        }
+      }
+    };
+  }
+
   // src/world/security.js
   var H6 = 3.6;
   var TAPE = 27;
@@ -51838,7 +52212,8 @@ void main(){
       cam2.getWorldDirection(fwd2);
       return cam2.position.z > SCREEN.z && d < 7 && fwd2.angleTo(to) < Math.atan(0.42 / d) + 0.09;
     }
-    const chase = buildChase(ctx2, { group, screens: screens2, sheets, pane, lamp: keyLamp, deadMat, onEscape() {
+    let cctv;
+    const chase = buildChase(ctx2, { group, screens: screens2, sheets, pane, lamp: keyLamp, deadMat, onBlast: (x, z, n2) => cctv.blast(x, z, n2), onEscape() {
       out = 0;
       outFrom.copy(player2.pos);
       outYaw = Math.atan2(Math.sin(player2.yaw), Math.cos(player2.yaw));
@@ -51847,6 +52222,7 @@ void main(){
       shake2.add(0.35);
       ripples2.emit({ pos: BLAST.clone(), color: COLORS.silver, strength: 1.1, life: 1.4, jag: 0.3 });
     } });
+    cctv = makeCctv(ctx2, { group, box: box2, brain: chase.brain, wailer: chase.wailer, hunting: () => chase.state === "hunt", hide: [dust, ...chase.particles] });
     let out = -1, outYaw = 0, outPitch = 0;
     const outFrom = new Vector3();
     const ease = (k) => {
@@ -51896,6 +52272,7 @@ void main(){
       powerT = 0;
       state2 = "idle";
       stuck = 0;
+      cctv.setPower(true);
       ctx2.objective("obj_tape");
       ctx2.tutorial(null);
       shake2.add(0.3);
@@ -52037,11 +52414,13 @@ void main(){
       setQuality(high) {
         dustGeo.setDrawRange(0, high ? n : 80);
         chase.setQuality(high);
+        cctv.setQuality(high);
         repaint();
       },
       onLeave() {
         hideLip();
         chase.dispose();
+        cctv.dispose();
         tape.dispose();
       },
       // at: undefined = first time through the door, otherwise the checkpoint being loaded
@@ -52080,6 +52459,8 @@ void main(){
         repaint();
         chase.reset();
         chase.subscribe();
+        cctv.reset();
+        cctv.setPower(done2);
         out = -1;
         blastDoor.group.scale.y = 1;
         if (!done2) ctx2.location("loc_sec", 4);
@@ -52091,6 +52472,9 @@ void main(){
         }
       },
       chase,
+      cctv,
+      // the how-to-play card for the cameras: power is back and the Wailer has not come yet
+      cardReady: () => power && powerT > STROBE + 0.5 && chase.state === "idle",
       // testing only (F8): read the tape, then end the chase, then skip the door
       // what to say if she has not moved on for a while (main.js shows it)
       danger: () => chase.state !== "idle" && chase.state !== "escaped",
@@ -52109,6 +52493,7 @@ void main(){
         updateTape(dt);
         updateHint(dt);
         chase.update(dt);
+        cctv.update(dt);
         const cur = ctx2.interact.current;
         ctx2.hands.set(cur?.drag ? "pull" : cur ? "reach" : ctx2.keypad.isOpen ? "keypad" : "idle");
         updateOut(dt);
@@ -53352,8 +53737,10 @@ void main(){
     // before the Shadow Figure comes
     vibes: () => curName === "sl1" && player.pos.z < -5 && area.brain.state === "off",
     journal: () => ctx.found.size > 0,
-    keypad: () => curName === "security"
+    keypad: () => curName === "security",
     // in the Security Wing, before the chase
+    cameras: () => curName === "security" && !!area.cardReady?.()
+    // power is back, the Wailer has not come
   };
   function cardWatch() {
     for (const id in TRIGGER) if (!ctx.cardsSeen.has(id) && TRIGGER[id]()) cards.queue(id);
