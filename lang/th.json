@@ -787,5 +787,7 @@
   "card_keypad_2": "ใช้ตัวเลขจากบันทึกของเธอ กด Q เพื่อเปิดดูในสมุดบันทึก",
   "_review_card_keypad_2": true,
   "teamphoto_thought2": "...ใครยืนอยู่ตรงประตูนั่น",
-  "_review_teamphoto_thought2": true
+  "_review_teamphoto_thought2": true,
+  "journal_help_kept": "A / D: เปลี่ยนแท็บ · W / S: เลือก · E: ดูอีกครั้ง · Q: ปิด",
+  "_review_journal_help_kept": true
 }

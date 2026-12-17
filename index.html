@@ -218,6 +218,9 @@ body.memory #bct, body.memory #objective, body.memory #crosshair { display:none;
 #journal .body b { display:block; }
 #journal .c { color:#3b342a; margin-top:12px; font-size:14px; }
 #journal .tabs span { cursor:pointer; }
+#journal .body b.pick { cursor:pointer; padding:2px 10px; border-left:4px solid transparent; margin-bottom:4px; }
+#journal .body b.pick.sel { border-color:var(--blood); background:rgba(122,10,14,.1); }
+body:has(#inspect:not(.hidden)) #subs { visibility:hidden; }   /* an item's own thought shows alone */
 #journal .body div.pick { cursor:pointer; font-weight:700; margin-left:0; padding:4px 10px; border-left:4px solid transparent; }
 #journal .body div.pick.sel { border-color:var(--blood); background:rgba(122,10,14,.1); }
 #card { position:fixed; inset:0; z-index:18; display:flex; align-items:center; justify-content:center; background:rgba(0,0,0,.62); }

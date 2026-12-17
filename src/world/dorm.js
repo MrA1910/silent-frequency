@@ -171,7 +171,8 @@ export function buildDorm(ctx) {
   // a caption in ink on the border. From the second look on a very faint figure stands in the doorway between the woman and Okafor.
   const PW = 640, PH = 576, PX = 28, PY = 28, PRW = 584, PRH = 438;   // canvas, and the print area (4:3 like the file)
   let looks = 0;
-  const INK = () => (settings.reduceGore ? '#0c0a08' : '#7a0a0e');
+  const INK = () => (settings.reduceGore ? '#0c0a08' : '#7a0a0e');          // the roster's red
+  const BIRO = () => (settings.reduceGore ? '#0c0a08' : '#4a1410');          // dark red-brown ballpoint
   const photoArt = card(PW, PH, g => {
     let sd = 7; const rnd = () => (sd = sd * 16807 % 2147483647) / 2147483647;   // fixed seed: the same dirt on every repaint
     g.fillStyle = '#d6cdb3'; g.fillRect(0, 0, PW, PH);
@@ -182,7 +183,7 @@ export function buildDorm(ctx) {
     if (looks > 0) {   // the doorway: dark, small, faint, drawn before the grain so it sits in it
       const sp = img('shadow_stand'), h = 0.19 * PRH, w = h * sp.width / sp.height;
       g.save(); g.beginPath(); g.rect(PX + 0.465 * PRW, PY + 0.35 * PRH, 0.07 * PRW, 0.17 * PRH); g.clip();   // the gap above the two shoulders
-      g.globalAlpha = 0.5; g.filter = 'blur(1.1px)';
+      g.globalAlpha = 0.65; g.filter = 'blur(1.1px)';
       g.drawImage(sp, PX + 0.497 * PRW - w / 2, PY + 0.355 * PRH, w, h * 1.02);
       g.restore();
     }
@@ -208,15 +209,28 @@ export function buildDorm(ctx) {
     g.restore();
     // Dr. Vance (the one with grey hair and glasses, far left): his face scribbled out, angry back and forth
     const fx = PX + 0.24 * PRW, fy = PY + 0.39 * PRH, fw = 0.04 * PRW, fh = 0.085 * PRH;
-    g.strokeStyle = INK(); g.lineWidth = 3; g.lineCap = g.lineJoin = 'round'; g.globalAlpha = 0.93;
-    g.beginPath(); g.moveTo(fx - fw, fy - fh);
-    for (let i = 1; i <= 26; i++) {   // fast strokes across the face, now and then jumping back up
-      const up = i % 9 === 0 ? -0.9 : 0;
-      g.lineTo(fx + (i % 2 ? 1 : -1) * fw * (0.8 + rnd() * 0.45), fy - fh + ((i * 0.9 / 26) * 2 * fh) + up * fh + (rnd() - 0.5) * 9);
-    }
-    for (let i = 0; i < 7; i++) g.lineTo(fx + (i % 2 ? -1 : 1) * fw * (0.9 + rnd() * 0.3), fy + fh - i * (2 * fh / 7) + (rnd() - 0.5) * 10);
-    g.moveTo(fx - fw * 1.1, fy + fh * 0.3); g.bezierCurveTo(fx - fw, fy - fh * 1.2, fx + fw, fy + fh * 1.2, fx + fw * 1.1, fy - fh * 0.4);   // one big slash
-    g.stroke(); g.globalAlpha = 1;
+    g.lineCap = g.lineJoin = 'round';
+    const scratch = (n, al) => {   // pale lines where the pen tore through the surface
+      for (let i = 0; i < n; i++) {
+        const x = fx + (rnd() - 0.5) * fw * 2.2, y = fy + (rnd() - 0.5) * fh * 2.2, a = rnd() * Math.PI, l = 14 + rnd() * 22;
+        g.strokeStyle = `rgba(247,240,222,${al * (0.6 + rnd() * 0.4)})`; g.lineWidth = 0.8 + rnd() * 0.6;
+        g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + Math.cos(a) * l / 2 + (rnd() - 0.5) * 6, y + Math.sin(a) * l / 2 + (rnd() - 0.5) * 6, x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke();
+      }
+    };
+    const hatch = (ang, n, w, al) => {   // fast back-and-forth strokes in one direction, uneven pressure
+      const dx = Math.cos(ang), dy = Math.sin(ang), px = -dy, py = dx;
+      const ext = (Math.abs(px) * fw + Math.abs(py) * fh) * 0.95, len = Math.abs(dx) * fw + Math.abs(dy) * fh;
+      for (let i = 0; i < n; i++) {
+        const o = (i / (n - 1) - 0.5) * 2 * ext + (rnd() - 0.5) * 5, half = len * (0.8 + rnd() * 0.4), sg = i % 2 ? 1 : -1;
+        g.strokeStyle = BIRO(); g.globalAlpha = al * (0.55 + rnd() * 0.45); g.lineWidth = w * (0.6 + rnd() * 0.9);
+        g.beginPath(); g.moveTo(fx + px * o - dx * half * sg + (rnd() - 0.5) * 4, fy + py * o - dy * half * sg + (rnd() - 0.5) * 4);
+        g.quadraticCurveTo(fx + px * o + (rnd() - 0.5) * 8, fy + py * o + (rnd() - 0.5) * 8, fx + px * o + dx * half * sg, fy + py * o + dy * half * sg + (rnd() - 0.5) * 4);
+        g.stroke();
+      }
+    };
+    scratch(6, 0.85);
+    hatch(0.35, 16, 1.7, 0.92); hatch(-0.5, 13, 1.5, 0.88); hatch(1.2, 10, 1.4, 0.8); hatch(-1.3, 8, 1.2, 0.72); hatch(0.05, 7, 2.1, 0.7);
+    scratch(4, 0.5); g.globalAlpha = 1;
     // the caption, in ink on the border
     g.save(); g.translate(PW / 2, PY + PRH + 62); g.rotate(-0.014);
     g.textAlign = 'center'; g.fillStyle = '#272131'; g.font = "400 36px 'Ink Free', 'Segoe Print', 'NotoSans', 'NotoThai', 'NotoLao', cursive";
@@ -244,6 +258,15 @@ export function buildDorm(ctx) {
   photo.position.set(5.2, 1.38, LOCKERS[OPENABLE[1]]); photo.rotation.set(-0.2, -Math.PI / 2, 0, 'YXZ'); group.add(photo);
   const roster = sheetOf(rosterArt, 0.48, 0.68);
   roster.position.set(-W + 0.02, 1.55, -17.7); roster.rotation.y = Math.PI / 2; group.add(roster);
+  // from the journal (Kept tab): look at the photo again. Counts as a later look.
+  ctx.viewers.teamphoto = Object.assign(done => {
+    photoArt.paint();
+    ctx.inspect.open(sheetOf(photoArt, 0.32, 0.288), {
+      titleKey: 'item_teamphoto', keepable: false, replay: true,
+      details: [{ normal: new THREE.Vector3(0, 0, 1), captionKey: looks ? 'teamphoto_thought2' : 'teamphoto_thought' }],
+      onBack() { looks++; photoArt.paint(); done?.(); },
+    });
+  }, { custom: true });
 
   /* ---------- the radio ---------- */
   const radio = new THREE.Group();

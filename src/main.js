@@ -132,7 +132,7 @@ function after(sec, fn) { timers.push({ left: sec, fn }); }
 // Text set from code keeps data-t, so a language change in the pause menu re-translates it.
 function setText(el, key) { el.dataset.t = key; el.textContent = t(key); }
 const seq = { tutorial: 0, objective: 0, location: 0, caption: 0 };
-let tipDone = null, lastTip = null;   // set while a must-act tip is up: returns true once the player has done it
+let tipDone = null, lastTip = null, heldSay = null;   // set while a must-act tip is up: returns true once the player has done it
 
 const phone = new Phone($('phone'));
 const vibes = new VibrationBus();
@@ -155,6 +155,7 @@ const ctx = {
     if (key) setText($('subs').querySelector('.line'), key);
   },
   say(key, sec, sign) {
+    if (inspect.isOpen) { heldSay = [key, sec, sign]; return; }   // an item's own thought shows alone; this one waits
     ctx.caption(key, sign);
     const n = seq.caption;
     after(sec, () => { if (n === seq.caption) ctx.caption(null); });
@@ -260,9 +261,20 @@ const ctx = {
   },
 };
 
+// Every item opened for the first time can be looked at again from the journal (Kept tab). An area may register its own viewer (custom).
+ctx.viewers = {};
+const openInspect = inspect.open.bind(inspect);
+inspect.open = (model, o = {}) => {
+  const id = o.titleKey?.startsWith('item_') ? o.titleKey.slice(5) : null;
+  if (id && !o.replay && !ctx.viewers[id]?.custom) {
+    const proto = model.clone(true);   // before open() moves it
+    ctx.viewers[id] = done => openInspect(proto.clone(true), { titleKey: o.titleKey, details: o.details, keepable: false, replay: true, onBack: done });
+  }
+  openInspect(model, o);
+};
 interact.onDragTip = it => { ctx.dragTip([interact.key(it)], () => it.drag.done); cards.queue('drag'); };
 
-function quiet() { ripples.clear(); interact.reset(); ctx.tutorial(null); ctx.location(null); ctx.caption(null); }
+function quiet() { heldSay = null; ripples.clear(); interact.reset(); ctx.tutorial(null); ctx.location(null); ctx.caption(null); }
 
 // Make an area the visible one: its fog, sky, colour grade and colliders.
 function activate(a) {
@@ -525,6 +537,7 @@ function frame(now) {
       drawCaptionHands(captionHands, ctx.time, signed);
     }
     inspect.update(dt, keys);
+    if (heldSay && !inspect.isOpen) { const h = heldSay; heldSay = null; ctx.say(...h); }
     hands.update(dt, ctx.time, { moving: Math.min(1, player.moveAmount / 3), zoom: player.zoom, lit: !player.seated && player.flashOn });
     compass.update(player);
     const zoomOn = !inspect.isOpen && !journal.isOpen && !keypad.isOpen && !noteOpen() && ((keys.RMB && !ctx.thrower.carried) || keys.KeyZ || zLatch);   // right mouse zooms only with empty hands; Z always

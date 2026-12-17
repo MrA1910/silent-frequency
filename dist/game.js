@@ -38124,7 +38124,8 @@ void main() {
     card_keypad_title: "Keypad",
     card_keypad_1: "Aim at a key with the mouse and click, or type the numbers on your keyboard.",
     card_keypad_2: "Use the numbers from your notes. Press Q to look them up in the journal.",
-    teamphoto_thought2: "...who is standing in the doorway?"
+    teamphoto_thought2: "...who is standing in the doorway?",
+    journal_help_kept: "A / D: change tab \xB7 W / S: choose \xB7 E: look again \xB7 Q: close"
   };
 
   // lang/th.json
@@ -38917,7 +38918,9 @@ void main() {
     card_keypad_2: "\u0E43\u0E0A\u0E49\u0E15\u0E31\u0E27\u0E40\u0E25\u0E02\u0E08\u0E32\u0E01\u0E1A\u0E31\u0E19\u0E17\u0E36\u0E01\u0E02\u0E2D\u0E07\u0E40\u0E18\u0E2D \u0E01\u0E14 Q \u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E40\u0E1B\u0E34\u0E14\u0E14\u0E39\u0E43\u0E19\u0E2A\u0E21\u0E38\u0E14\u0E1A\u0E31\u0E19\u0E17\u0E36\u0E01",
     _review_card_keypad_2: true,
     teamphoto_thought2: "...\u0E43\u0E04\u0E23\u0E22\u0E37\u0E19\u0E2D\u0E22\u0E39\u0E48\u0E15\u0E23\u0E07\u0E1B\u0E23\u0E30\u0E15\u0E39\u0E19\u0E31\u0E48\u0E19",
-    _review_teamphoto_thought2: true
+    _review_teamphoto_thought2: true,
+    journal_help_kept: "A / D: \u0E40\u0E1B\u0E25\u0E35\u0E48\u0E22\u0E19\u0E41\u0E17\u0E47\u0E1A \xB7 W / S: \u0E40\u0E25\u0E37\u0E2D\u0E01 \xB7 E: \u0E14\u0E39\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07 \xB7 Q: \u0E1B\u0E34\u0E14",
+    _review_journal_help_kept: true
   };
 
   // lang/lo.json
@@ -39710,7 +39713,9 @@ void main() {
     card_keypad_2: "\u0EC3\u0E8A\u0EC9\u0E95\u0EBB\u0EA7\u0EC0\u0EA5\u0E81\u0E88\u0EB2\u0E81\u0E9A\u0EB1\u0E99\u0E97\u0EB6\u0E81\u0E82\u0EAD\u0E87\u0EC0\u0E88\u0EBB\u0EC9\u0EB2 \u0E81\u0EBB\u0E94 Q \u0EC0\u0E9E\u0EB7\u0EC8\u0EAD\u0EC0\u0E9A\u0EB4\u0EC8\u0E87\u0EC3\u0E99\u0E9B\u0EB6\u0EC9\u0EA1\u0E9A\u0EB1\u0E99\u0E97\u0EB6\u0E81",
     _review_card_keypad_2: true,
     teamphoto_thought2: "...\u0EC3\u0E9C\u0EA2\u0EB7\u0E99\u0EA2\u0EB9\u0EC8\u0E9B\u0EB0\u0E95\u0EB9\u0E99\u0EB1\u0EC9\u0E99?",
-    _review_teamphoto_thought2: true
+    _review_teamphoto_thought2: true,
+    journal_help_kept: "A / D: \u0E9B\u0EC8\u0EBD\u0E99\u0EC1\u0E96\u0E9A \xB7 W / S: \u0EC0\u0EA5\u0EB7\u0EAD\u0E81 \xB7 E: \u0EC0\u0E9A\u0EB4\u0EC8\u0E87\u0EAD\u0EB5\u0E81\u0E84\u0EB1\u0EC9\u0E87 \xB7 Q: \u0E9B\u0EB4\u0E94",
+    _review_journal_help_kept: true
   };
 
   // src/i18n.js
@@ -45027,11 +45032,30 @@ void main() {
       this.ctx = ctx2;
       this.tab = "kept";
       this.sel = 0;
+      this.selK = 0;
       this.el.querySelectorAll(".tabs span").forEach((s) => {
         s.onclick = () => {
           this.tab = s.dataset.tab;
           this.render();
         };
+      });
+    }
+    keptList() {
+      const l = [...this.ctx.inventory];
+      l.sort((a, b) => (b === "code") - (a === "code"));
+      return l;
+    }
+    // the door code first: it is what gets looked up in a hurry
+    get viewable() {
+      return this.keptList().filter((id) => this.ctx.viewers[id]);
+    }
+    view(id) {
+      const open = this.ctx.viewers[id];
+      if (!open) return;
+      this.toggle(false);
+      open(() => {
+        this.tab = "kept";
+        this.toggle(true);
       });
     }
     get seenCards() {
@@ -45056,6 +45080,13 @@ void main() {
           this.sel = (this.sel + (code === "KeyW" || code === "ArrowUp" ? n - 1 : 1)) % n;
           return this.render();
         }
+      } else if (this.tab === "kept" && this.viewable.length) {
+        const v5 = this.viewable, n = v5.length;
+        if (code === "KeyE" || code === "Enter") return this.view(v5[this.selK % n]);
+        if (code === "KeyW" || code === "ArrowUp" || code === "KeyS" || code === "ArrowDown") {
+          this.selK = (this.selK + (code === "KeyW" || code === "ArrowUp" ? n - 1 : 1)) % n;
+          return this.render();
+        }
       } else if (code === "KeyE") return this.toggle(false);
       const body2 = this.el.querySelector(".body");
       if (code === "KeyW" || code === "ArrowUp") body2.scrollTop -= 60;
@@ -45071,7 +45102,7 @@ void main() {
       const body2 = this.el.querySelector(".body");
       body2.textContent = "";
       const help = this.el.querySelector(".c");
-      help.dataset.t = this.tab === "howto" ? "journal_help_howto" : "journal_help";
+      help.dataset.t = this.tab === "howto" ? "journal_help_howto" : this.tab === "kept" && this.viewable.length ? "journal_help_kept" : "journal_help";
       help.textContent = t(help.dataset.t);
       const row = (tag, text) => {
         const d = document.createElement(tag);
@@ -45098,11 +45129,20 @@ void main() {
         });
         return;
       }
-      const list = [...this.tab === "kept" ? this.ctx.inventory : this.ctx.found];
-      list.sort((a, b) => (b === "code") - (a === "code"));
+      const list = this.tab === "kept" ? this.keptList() : [...this.ctx.found].sort((a, b) => (b === "code") - (a === "code"));
+      const view = this.viewable;
+      this.selK = Math.min(this.selK, Math.max(0, view.length - 1));
       if (!list.length) row("div", t("journal_empty"));
       for (const id of list) {
         row("b", "\u2022 " + t("item_" + id));
+        if (this.tab === "kept" && this.ctx.viewers[id]) {
+          const b = body2.lastChild;
+          b.className = "pick" + (view[this.selK] === id ? " sel" : "");
+          b.onclick = () => {
+            this.selK = view.indexOf(id);
+            this.view(id);
+          };
+        }
         if (PORTRAIT[id]) {
           const face = new Image();
           face.src = url(PORTRAIT[id]);
@@ -49280,6 +49320,7 @@ void main(){
     const PW = 640, PH = 576, PX = 28, PY = 28, PRW = 584, PRH = 438;
     let looks = 0;
     const INK2 = () => settings.reduceGore ? "#0c0a08" : "#7a0a0e";
+    const BIRO = () => settings.reduceGore ? "#0c0a08" : "#4a1410";
     const photoArt = card(PW, PH, (g) => {
       let sd = 7;
       const rnd2 = () => (sd = sd * 16807 % 2147483647) / 2147483647;
@@ -49302,7 +49343,7 @@ void main(){
         g.beginPath();
         g.rect(PX + 0.465 * PRW, PY + 0.35 * PRH, 0.07 * PRW, 0.17 * PRH);
         g.clip();
-        g.globalAlpha = 0.5;
+        g.globalAlpha = 0.65;
         g.filter = "blur(1.1px)";
         g.drawImage(sp, PX + 0.497 * PRW - w / 2, PY + 0.355 * PRH, w, h * 1.02);
         g.restore();
@@ -49350,20 +49391,39 @@ void main(){
       }
       g.restore();
       const fx2 = PX + 0.24 * PRW, fy = PY + 0.39 * PRH, fw = 0.04 * PRW, fh = 0.085 * PRH;
-      g.strokeStyle = INK2();
-      g.lineWidth = 3;
       g.lineCap = g.lineJoin = "round";
-      g.globalAlpha = 0.93;
-      g.beginPath();
-      g.moveTo(fx2 - fw, fy - fh);
-      for (let i = 1; i <= 26; i++) {
-        const up = i % 9 === 0 ? -0.9 : 0;
-        g.lineTo(fx2 + (i % 2 ? 1 : -1) * fw * (0.8 + rnd2() * 0.45), fy - fh + i * 0.9 / 26 * 2 * fh + up * fh + (rnd2() - 0.5) * 9);
-      }
-      for (let i = 0; i < 7; i++) g.lineTo(fx2 + (i % 2 ? -1 : 1) * fw * (0.9 + rnd2() * 0.3), fy + fh - i * (2 * fh / 7) + (rnd2() - 0.5) * 10);
-      g.moveTo(fx2 - fw * 1.1, fy + fh * 0.3);
-      g.bezierCurveTo(fx2 - fw, fy - fh * 1.2, fx2 + fw, fy + fh * 1.2, fx2 + fw * 1.1, fy - fh * 0.4);
-      g.stroke();
+      const scratch2 = (n, al) => {
+        for (let i = 0; i < n; i++) {
+          const x = fx2 + (rnd2() - 0.5) * fw * 2.2, y = fy + (rnd2() - 0.5) * fh * 2.2, a = rnd2() * Math.PI, l = 14 + rnd2() * 22;
+          g.strokeStyle = `rgba(247,240,222,${al * (0.6 + rnd2() * 0.4)})`;
+          g.lineWidth = 0.8 + rnd2() * 0.6;
+          g.beginPath();
+          g.moveTo(x, y);
+          g.quadraticCurveTo(x + Math.cos(a) * l / 2 + (rnd2() - 0.5) * 6, y + Math.sin(a) * l / 2 + (rnd2() - 0.5) * 6, x + Math.cos(a) * l, y + Math.sin(a) * l);
+          g.stroke();
+        }
+      };
+      const hatch = (ang, n, w, al) => {
+        const dx = Math.cos(ang), dy = Math.sin(ang), px3 = -dy, py2 = dx;
+        const ext = (Math.abs(px3) * fw + Math.abs(py2) * fh) * 0.95, len = Math.abs(dx) * fw + Math.abs(dy) * fh;
+        for (let i = 0; i < n; i++) {
+          const o = (i / (n - 1) - 0.5) * 2 * ext + (rnd2() - 0.5) * 5, half = len * (0.8 + rnd2() * 0.4), sg = i % 2 ? 1 : -1;
+          g.strokeStyle = BIRO();
+          g.globalAlpha = al * (0.55 + rnd2() * 0.45);
+          g.lineWidth = w * (0.6 + rnd2() * 0.9);
+          g.beginPath();
+          g.moveTo(fx2 + px3 * o - dx * half * sg + (rnd2() - 0.5) * 4, fy + py2 * o - dy * half * sg + (rnd2() - 0.5) * 4);
+          g.quadraticCurveTo(fx2 + px3 * o + (rnd2() - 0.5) * 8, fy + py2 * o + (rnd2() - 0.5) * 8, fx2 + px3 * o + dx * half * sg, fy + py2 * o + dy * half * sg + (rnd2() - 0.5) * 4);
+          g.stroke();
+        }
+      };
+      scratch2(6, 0.85);
+      hatch(0.35, 16, 1.7, 0.92);
+      hatch(-0.5, 13, 1.5, 0.88);
+      hatch(1.2, 10, 1.4, 0.8);
+      hatch(-1.3, 8, 1.2, 0.72);
+      hatch(0.05, 7, 2.1, 0.7);
+      scratch2(4, 0.5);
       g.globalAlpha = 1;
       g.save();
       g.translate(PW / 2, PY + PRH + 62);
@@ -49410,6 +49470,20 @@ void main(){
     roster.position.set(-W2 + 0.02, 1.55, -17.7);
     roster.rotation.y = Math.PI / 2;
     group.add(roster);
+    ctx2.viewers.teamphoto = Object.assign((done2) => {
+      photoArt.paint();
+      ctx2.inspect.open(sheetOf(photoArt, 0.32, 0.288), {
+        titleKey: "item_teamphoto",
+        keepable: false,
+        replay: true,
+        details: [{ normal: new Vector3(0, 0, 1), captionKey: looks ? "teamphoto_thought2" : "teamphoto_thought" }],
+        onBack() {
+          looks++;
+          photoArt.paint();
+          done2?.();
+        }
+      });
+    }, { custom: true });
     const radio = new Group();
     const rb = new Batch();
     rb.add(rbox(0.34, 0.2, 0.11, 0.02), rust, 0, 0.1, 0, { ao: 0 });
@@ -52988,6 +53062,7 @@ void main(){
   var seq = { tutorial: 0, objective: 0, location: 0, caption: 0 };
   var tipDone = null;
   var lastTip = null;
+  var heldSay = null;
   var phone = new Phone($("phone"));
   var vibes = new VibrationBus();
   var inspect = new Inspect(hands, dimPass, $("inspect"));
@@ -53018,6 +53093,10 @@ void main(){
       if (key) setText($("subs").querySelector(".line"), key);
     },
     say(key, sec, sign) {
+      if (inspect.isOpen) {
+        heldSay = [key, sec, sign];
+        return;
+      }
       ctx.caption(key, sign);
       const n = seq.caption;
       after(sec, () => {
@@ -53180,11 +53259,22 @@ void main(){
       area.onReturn?.();
     }
   };
+  ctx.viewers = {};
+  var openInspect = inspect.open.bind(inspect);
+  inspect.open = (model, o = {}) => {
+    const id = o.titleKey?.startsWith("item_") ? o.titleKey.slice(5) : null;
+    if (id && !o.replay && !ctx.viewers[id]?.custom) {
+      const proto = model.clone(true);
+      ctx.viewers[id] = (done2) => openInspect(proto.clone(true), { titleKey: o.titleKey, details: o.details, keepable: false, replay: true, onBack: done2 });
+    }
+    openInspect(model, o);
+  };
   interact.onDragTip = (it) => {
     ctx.dragTip([interact.key(it)], () => it.drag.done);
     cards.queue("drag");
   };
   function quiet() {
+    heldSay = null;
     ripples.clear();
     interact.reset();
     ctx.tutorial(null);
@@ -53599,6 +53689,11 @@ void main(){
         drawCaptionHands(captionHands, ctx.time, signed);
       }
       inspect.update(dt, keys);
+      if (heldSay && !inspect.isOpen) {
+        const h = heldSay;
+        heldSay = null;
+        ctx.say(...h);
+      }
       hands.update(dt, ctx.time, { moving: Math.min(1, player.moveAmount / 3), zoom: player.zoom, lit: !player.seated && player.flashOn });
       compass.update(player);
       const zoomOn = !inspect.isOpen && !journal.isOpen && !keypad.isOpen && !noteOpen() && (keys.RMB && !ctx.thrower.carried || keys.KeyZ || zLatch);

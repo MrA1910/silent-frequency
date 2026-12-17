@@ -787,5 +787,7 @@
   "card_keypad_2": "ໃຊ້ຕົວເລກຈາກບັນທຶກຂອງເຈົ້າ ກົດ Q ເພື່ອເບິ່ງໃນປຶ້ມບັນທຶກ",
   "_review_card_keypad_2": true,
   "teamphoto_thought2": "...ໃຜຢືນຢູ່ປະຕູນັ້ນ?",
-  "_review_teamphoto_thought2": true
+  "_review_teamphoto_thought2": true,
+  "journal_help_kept": "A / D: ປ່ຽນແຖບ · W / S: ເລືອກ · E: ເບິ່ງອີກຄັ້ງ · Q: ປິດ",
+  "_review_journal_help_kept": true
 }
