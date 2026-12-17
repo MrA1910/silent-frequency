@@ -37,6 +37,7 @@ import { buildExit } from './world/exit.js';
 import { makeKeypad } from './ui/keypad.js';
 import { makeCheckpoints, AREA_OF } from './systems/checkpoint.js';
 import { noteOpen, closeNote } from './ui/notes.js';
+import { makeCards } from './ui/cards.js';
 import { buildTestroom } from './world/testroom.js';
 
 loadSettings();
@@ -131,7 +132,7 @@ function after(sec, fn) { timers.push({ left: sec, fn }); }
 // Text set from code keeps data-t, so a language change in the pause menu re-translates it.
 function setText(el, key) { el.dataset.t = key; el.textContent = t(key); }
 const seq = { tutorial: 0, objective: 0, location: 0, caption: 0 };
-let tipDone = null;   // set while a must-act tip is up: returns true once the player has done it
+let tipDone = null, lastTip = null;   // set while a must-act tip is up: returns true once the player has done it
 
 const phone = new Phone($('phone'));
 const vibes = new VibrationBus();
@@ -141,6 +142,7 @@ const compass = new Compass($('compass'), ripples);
 player.bus = vibes;
 const ctx = {
   phone, hands, vibes, inspect, interact, compass, renderer,
+  cardsSeen: new Set(),   // how-to-play cards already shown (saved with the checkpoint)
   inventory: new Set(),   // kept items
   found: new Set(),       // everything looked at (journal tab "Found")
   // signed = {name, shake?, ily?, hands?} adds the "[name signs]" label and, unless hands is false, the drawn hands
@@ -177,8 +179,11 @@ const ctx = {
   // key may be a list: one line each, two at most. A general tip fades after 5 s; a danger warning stays for sec (0 = until replaced).
   // With done() it is a must-act tip: it stays until done() is true or 12 s, and stuck-hints wait until it has gone.
   tutorial(key, sec = 0, danger = false, done = null) {
+    const same = JSON.stringify(key), el = $('tutorial');
+    if (key && same === lastTip && !el.classList.contains('hidden') && !el.classList.contains('faded')) { if (done) tipDone = done; return; }   // not the same text twice in a row
+    lastTip = same;
     tipDone = key && done;
-    const n = ++seq.tutorial, el = $('tutorial');
+    const n = ++seq.tutorial;
     if (!danger) sec = done ? 12 : Math.min(sec || 5, 5);
     el.classList.toggle('hidden', !key);
     el.classList.toggle('danger', danger);
@@ -211,7 +216,7 @@ const ctx = {
   },
   checkpoint(id) {
     checkpoints.save(id);
-    ctx.toast('checkpoint');
+    ctx.toast('checkpoint'); cards.queue('checkpoint');
   },
   toast(key) {
     setText($('toast'), key);
@@ -255,7 +260,7 @@ const ctx = {
   },
 };
 
-interact.onDragTip = it => ctx.dragTip([interact.key(it)], () => it.drag.done);
+interact.onDragTip = it => { ctx.dragTip([interact.key(it)], () => it.drag.done); cards.queue('drag'); };
 
 function quiet() { ripples.clear(); interact.reset(); ctx.tutorial(null); ctx.location(null); ctx.caption(null); }
 
@@ -276,7 +281,24 @@ function activate(a) {
 }
 
 ctx.thrower = new Thrower(ctx, scene, camera);
-const checkpoints = makeCheckpoints(ctx.inventory, ctx.found);
+const checkpoints = makeCheckpoints(ctx.inventory, ctx.found, ctx.cardsSeen);
+// How-to-play cards: queued by cardWatch() or by name, shown at the next safe moment (never near an enemy), and the game waits while one is open.
+const cards = ctx.cards = makeCards($('card'), { t, seen: ctx.cardsSeen, enabled: () => settings.howto, safe: () =>
+  state === 'playing' && !busy && !isDead() && !ctx.scaring && !area.memory && !phone.isOpen && !noteOpen() && !ctx.enemyOn && !area.brain?.active && !area.danger?.() });
+let curName = '';
+const TRIGGER = {
+  move: () => !player.seated && !player.frozen,
+  use: () => !!interact.current,
+  inspect: () => inspect.isOpen,
+  noise: () => curName === 'sl1',
+  flashlight: () => curName === 'sl1',
+  throw: () => !!ctx.thrower.carried,
+  hide: () => curName === 'sl1' && player.pos.z < -5 && area.brain.state === 'off',   // before the Shadow Figure comes
+  vibes: () => curName === 'sl1' && player.pos.z < -5 && area.brain.state === 'off',
+  journal: () => ctx.found.size > 0,
+  keypad: () => curName === 'security',   // in the Security Wing, before the chase
+};
+function cardWatch() { for (const id in TRIGGER) if (!ctx.cardsSeen.has(id) && TRIGGER[id]()) cards.queue(id); }
 let toastTimer;
 function respawn() {
   if (area === areas.testroom) return enter('testroom');
@@ -291,7 +313,7 @@ const keypad = ctx.keypad = makeKeypad(ctx);
 
 function enter(name, at) {
   if (!areas[name]) { areas[name] = builders[name](ctx); scene.add(areas[name].group); }
-  area?.onLeave?.(); visiting = null;
+  area?.onLeave?.(); visiting = null; curName = name;
   activate(areas[name]);
   timers = []; busy = false; zLatch = false;
   ctx.objective(null);   // so a reload of the same objective shows it again
@@ -311,7 +333,7 @@ function setFade(opacity) {   // instant, no CSS transition
 
 function newGame() {
   ctx.touchTipShown = false; interact.tipped.clear();   // a new player gets the tips again
-  ctx.inventory.clear(); ctx.found.clear();
+  ctx.inventory.clear(); ctx.found.clear(); cards.reset();
   enter('prologue'); setFade(1);
   checkpoints.save('car');
   busy = true;
@@ -331,6 +353,7 @@ addEventListener('keydown', e => {
   keys[e.code] = true;
   if (e.code === 'F9' && DEBUG) e.preventDefault();
   if (state !== 'playing') return;
+  if (cards.isOpen) { if (!e.repeat && (e.code === 'KeyE' || e.code === 'Enter')) cards.close(); return; }
   if (e.code === 'KeyH' && !e.repeat) { toggleHoldE(); return; }
   if (e.code === 'F8' && DEBUG) { e.preventDefault(); if (!e.repeat) debugSkip(); return; }
   if (ctx.scaring) return;
@@ -375,7 +398,7 @@ function debugSkip() {
 }
 addEventListener('mousemove', e => {
   if (state !== 'playing') return;
-  if (noteOpen()) return;
+  if (noteOpen() || cards.isOpen) return;
   if (inspect.isOpen) inspect.mouse(e.movementX, e.movementY);
   else if (keypad.isOpen) keypad.move(e.movementX, e.movementY);
   else if (interact.dragging) interact.mouse(e.movementX, e.movementY);
@@ -385,7 +408,8 @@ addEventListener('mousedown', e => {
   if (e.button === 2) keys.RMB = true;
   if (e.button === 0) keys.LMB = interact.lmb = true;   // at once, so the first movement already drags
   if (e.button === 0 && state === 'playing') {
-    if (phone.isOpen) phone.next();
+    if (cards.isOpen) cards.close();
+    else if (phone.isOpen) phone.next();
     else if (keypad.isOpen) keypad.click();
     else if (!inspect.isOpen && !noteOpen()) interact.click();
   }
@@ -414,6 +438,7 @@ function refreshOptions() {
   document.body.classList.toggle('calm', settings.reduceFlashing);   // calms the danger-tip shake (CSS)
   $('o-gore').textContent = t(settings.reduceGore ? 'on' : 'off');
   $('o-sub').textContent = settings.subSize;
+  $('o-howto').textContent = t(settings.howto ? 'on' : 'off');
   $('o-hold').textContent = t(settings.holdE ? 'on' : 'off');
   $('o-drag').textContent = t('drag_' + settings.dragMode);
   $('o-bright').value = settings.brightness; $('o-ripple').value = settings.ripple; $('o-sens').value = settings.sens;
@@ -443,6 +468,7 @@ $('o-flash').onclick = () => { settings.reduceFlashing = !settings.reduceFlashin
 $('o-gore').onclick = () => { settings.reduceGore = !settings.reduceGore; saveSettings(); refreshOptions(); };
 $('o-hold').onclick = () => { settings.holdE = !settings.holdE; saveSettings(); refreshOptions(); area?.onModeChange?.(); };
 $('o-drag').onclick = () => { settings.dragMode = settings.dragMode === 'toggle' ? 'hold' : 'toggle'; saveSettings(); refreshOptions(); interact.release(); area?.onModeChange?.(); };
+$('o-howto').onclick = () => { settings.howto = !settings.howto; saveSettings(); refreshOptions(); };
 $('o-sub').onclick = () => { const o = ['S', 'M', 'L', 'XL']; settings.subSize = o[(o.indexOf(settings.subSize) + 1) % 4]; saveSettings(); refreshOptions(); };
 for (const [id, k] of [['o-bright', 'brightness'], ['o-ripple', 'ripple'], ['o-sens', 'sens']])
   $(id).oninput = e => { settings[k] = parseFloat(e.target.value); saveSettings(); refreshOptions(); };
@@ -480,7 +506,7 @@ let last = performance.now();
 function frame(now) {
   requestAnimationFrame(frame);
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
-  if (state === 'playing' && !isDead()) {
+  if (state === 'playing' && !isDead() && !cards.isOpen) {   // an open how-to-play card pauses everything
     ctx.time += dt;
     const due = timers.filter(x => (x.left -= dt) <= 0);
     timers = timers.filter(x => x.left > 0);
@@ -505,6 +531,7 @@ function frame(now) {
     player.zoom += ((zoomOn ? 1 : 0) - player.zoom) * Math.min(1, dt * 8);
     camera.fov = 70 - player.zoom * 46; camera.updateProjectionMatrix();
     drawScope(ctx.time);
+    cardWatch(); cards.update();
   }
   shake.update(dt);
   fx.fish *= Math.exp(-dt * 2.5); fx.chroma *= Math.exp(-dt * 3); fx.red *= Math.exp(-dt * 3);
@@ -512,7 +539,7 @@ function frame(now) {
   handsPass.enabled = state !== 'menu' && (!area.memory || area.hands) && !ctx.scaring;   // no hands (or stale icons) behind the menus
   if (state !== 'playing') icons.update([], null);
   if (state === 'playing') {
-    const blocked = busy || ctx.scaring || inspect.isOpen || journal.isOpen || noteOpen() || area.memory || player.frozen && !player.seated;
+    const blocked = busy || ctx.scaring || cards.isOpen || inspect.isOpen || journal.isOpen || noteOpen() || area.memory || player.frozen && !player.seated;
     // walking lets go of a click-grab, or the mouse would never turn the view again
     if (!player.seated && (keys.KeyW || keys.KeyA || keys.KeyS || keys.KeyD)) interact.grab = false;
     if (blocked) interact.reset();

@@ -550,6 +550,7 @@ export function buildSecurity(ctx) {
     chase,
     // testing only (F8): read the tape, then end the chase, then skip the door
     // what to say if she has not moved on for a while (main.js shows it)
+    danger: () => chase.state !== 'idle' && chase.state !== 'escaped',   // no how-to-play card now
     hint: () => (out < 0 && chase.state === 'hunt' && !ctx.keypad.isOpen && chase.brain.blasts >= W.jamBlasts && chase.brain.state !== 'telegraph' ? ['keypad', 'hint_keypad'] : null),
     debugSkip() {
       if (out >= 0) return ctx.goto('exit');

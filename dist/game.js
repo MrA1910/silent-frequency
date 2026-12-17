@@ -5427,9 +5427,9 @@
      * @param {Vector3} up - The up vector.
      * @return {Matrix4} A reference to this matrix.
      */
-    lookAt(eye, target, up) {
+    lookAt(eye2, target, up) {
       const te = this.elements;
-      _z.subVectors(eye, target);
+      _z.subVectors(eye2, target);
       if (_z.lengthSq() === 0) {
         _z.z = 1;
       }
@@ -7591,10 +7591,10 @@
      */
     connect(inputSource) {
       if (inputSource && inputSource.hand) {
-        const hand = this._hand;
-        if (hand) {
+        const hand2 = this._hand;
+        if (hand2) {
           for (const inputjoint of inputSource.hand.values()) {
-            this._getHandJoint(hand, inputjoint);
+            this._getHandJoint(hand2, inputjoint);
           }
         }
       }
@@ -7636,13 +7636,13 @@
       let handPose = null;
       const targetRay = this._targetRay;
       const grip = this._grip;
-      const hand = this._hand;
+      const hand2 = this._hand;
       if (inputSource && frame2.session.visibilityState !== "visible-blurred") {
-        if (hand && inputSource.hand) {
+        if (hand2 && inputSource.hand) {
           handPose = true;
           for (const inputjoint of inputSource.hand.values()) {
             const jointPose = frame2.getJointPose(inputjoint, referenceSpace);
-            const joint = this._getHandJoint(hand, inputjoint);
+            const joint = this._getHandJoint(hand2, inputjoint);
             if (jointPose !== null) {
               joint.matrix.fromArray(jointPose.transform.matrix);
               joint.matrix.decompose(joint.position, joint.quaternion, joint.scale);
@@ -7651,20 +7651,20 @@
             }
             joint.visible = jointPose !== null;
           }
-          const indexTip = hand.joints["index-finger-tip"];
-          const thumbTip = hand.joints["thumb-tip"];
+          const indexTip = hand2.joints["index-finger-tip"];
+          const thumbTip = hand2.joints["thumb-tip"];
           const distance = indexTip.position.distanceTo(thumbTip.position);
           const distanceToPinch = 0.02;
           const threshold = 5e-3;
-          if (hand.inputState.pinching && distance > distanceToPinch + threshold) {
-            hand.inputState.pinching = false;
+          if (hand2.inputState.pinching && distance > distanceToPinch + threshold) {
+            hand2.inputState.pinching = false;
             this.dispatchEvent({
               type: "pinchend",
               handedness: inputSource.handedness,
               target: this
             });
-          } else if (!hand.inputState.pinching && distance <= distanceToPinch - threshold) {
-            hand.inputState.pinching = true;
+          } else if (!hand2.inputState.pinching && distance <= distanceToPinch - threshold) {
+            hand2.inputState.pinching = true;
             this.dispatchEvent({
               type: "pinchstart",
               handedness: inputSource.handedness,
@@ -7731,8 +7731,8 @@
       if (grip !== null) {
         grip.visible = gripPose !== null;
       }
-      if (hand !== null) {
-        hand.visible = handPose !== null;
+      if (hand2 !== null) {
+        hand2.visible = handPose !== null;
       }
       return this;
     }
@@ -7744,15 +7744,15 @@
      * @param {XRJointSpace} inputjoint - The hand joint data.
      * @return {Group} A group representing the hand joint for the given input joint.
      */
-    _getHandJoint(hand, inputjoint) {
-      if (hand.joints[inputjoint.jointName] === void 0) {
+    _getHandJoint(hand2, inputjoint) {
+      if (hand2.joints[inputjoint.jointName] === void 0) {
         const joint = new Group();
         joint.matrixAutoUpdate = false;
         joint.visible = false;
-        hand.joints[inputjoint.jointName] = joint;
-        hand.add(joint);
+        hand2.joints[inputjoint.jointName] = joint;
+        hand2.add(joint);
       }
-      return hand.joints[inputjoint.jointName];
+      return hand2.joints[inputjoint.jointName];
     }
   };
   var _colorKeywords = {
@@ -8899,8 +8899,8 @@
      * @param {Box3} box - The box to intersect.
      * @return {boolean} Whether this triangle intersects with the given box or not.
      */
-    intersectsBox(box) {
-      return box.intersectsTriangle(this);
+    intersectsBox(box2) {
+      return box2.intersectsTriangle(this);
     }
     /**
      * Returns the closest point on the triangle to the given point.
@@ -9077,9 +9077,9 @@
      * @param {Box3} box - The box to copy.
      * @return {Box3} A reference to this bounding box.
      */
-    copy(box) {
-      this.min.copy(box.min);
-      this.max.copy(box.max);
+    copy(box2) {
+      this.min.copy(box2.min);
+      this.max.copy(box2.max);
       return this;
     }
     /**
@@ -9222,8 +9222,8 @@
      * @param {Box3} box - The bounding box to test.
      * @return {boolean} Whether the bounding box contains the given bounding box or not.
      */
-    containsBox(box) {
-      return this.min.x <= box.min.x && box.max.x <= this.max.x && this.min.y <= box.min.y && box.max.y <= this.max.y && this.min.z <= box.min.z && box.max.z <= this.max.z;
+    containsBox(box2) {
+      return this.min.x <= box2.min.x && box2.max.x <= this.max.x && this.min.y <= box2.min.y && box2.max.y <= this.max.y && this.min.z <= box2.min.z && box2.max.z <= this.max.z;
     }
     /**
      * Returns a point as a proportion of this box's width, height and depth.
@@ -9245,8 +9245,8 @@
      * @param {Box3} box - The bounding box to test.
      * @return {boolean} Whether the given bounding box intersects with this bounding box.
      */
-    intersectsBox(box) {
-      return box.max.x >= this.min.x && box.min.x <= this.max.x && box.max.y >= this.min.y && box.min.y <= this.max.y && box.max.z >= this.min.z && box.min.z <= this.max.z;
+    intersectsBox(box2) {
+      return box2.max.x >= this.min.x && box2.min.x <= this.max.x && box2.max.y >= this.min.y && box2.min.y <= this.max.y && box2.max.z >= this.min.z && box2.min.z <= this.max.z;
     }
     /**
      * Returns `true` if the given bounding sphere intersects with this bounding box.
@@ -9391,9 +9391,9 @@
      * @param {Box3} box - The bounding box to intersect with.
      * @return {Box3} A reference to this bounding box.
      */
-    intersect(box) {
-      this.min.max(box.min);
-      this.max.min(box.max);
+    intersect(box2) {
+      this.min.max(box2.min);
+      this.max.min(box2.max);
       if (this.isEmpty()) this.makeEmpty();
       return this;
     }
@@ -9405,9 +9405,9 @@
      * @param {Box3} box - The bounding box that will be unioned with this instance.
      * @return {Box3} A reference to this bounding box.
      */
-    union(box) {
-      this.min.min(box.min);
-      this.max.max(box.max);
+    union(box2) {
+      this.min.min(box2.min);
+      this.max.max(box2.max);
       return this;
     }
     /**
@@ -9447,8 +9447,8 @@
      * @param {Box3} box - The box to test for equality.
      * @return {boolean} Whether this bounding box is equal with the given one.
      */
-    equals(box) {
-      return box.min.equals(this.min) && box.max.equals(this.max);
+    equals(box2) {
+      return box2.min.equals(this.min) && box2.max.equals(this.max);
     }
     /**
      * Returns a serialized structure of the bounding box.
@@ -9496,7 +9496,7 @@
   var _triangleNormal = /* @__PURE__ */ new Vector3();
   var _testAxis = /* @__PURE__ */ new Vector3();
   function satForAxes(axes, v0, v1, v22, extents) {
-    for (let i = 0, j = axes.length - 3; i <= j; i += 3) {
+    for (let i = 0, j2 = axes.length - 3; i <= j2; i += 3) {
       _testAxis.fromArray(axes, i);
       const r = extents.x * Math.abs(_testAxis.x) + extents.y * Math.abs(_testAxis.y) + extents.z * Math.abs(_testAxis.z);
       const p0 = v0.dot(_testAxis);
@@ -10213,8 +10213,8 @@
      * @param {Box3} box - The box to test.
      * @return {boolean} Whether this sphere intersects with the given box or not.
      */
-    intersectsBox(box) {
-      return box.intersectsSphere(this);
+    intersectsBox(box2) {
+      return box2.intersectsSphere(this);
     }
     /**
      * Returns `true` if this sphere intersects with the given plane.
@@ -10766,10 +10766,10 @@
           for (let i = 0, il = morphAttributesPosition.length; i < il; i++) {
             const morphAttribute = morphAttributesPosition[i];
             const morphTargetsRelative = this.morphTargetsRelative;
-            for (let j = 0, jl = morphAttribute.count; j < jl; j++) {
-              _vector$9.fromBufferAttribute(morphAttribute, j);
+            for (let j2 = 0, jl = morphAttribute.count; j2 < jl; j2++) {
+              _vector$9.fromBufferAttribute(morphAttribute, j2);
               if (morphTargetsRelative) {
-                _offset.fromBufferAttribute(position, j);
+                _offset.fromBufferAttribute(position, j2);
                 _vector$9.add(_offset);
               }
               maxRadiusSq = Math.max(maxRadiusSq, center.distanceToSquared(_vector$9));
@@ -10845,11 +10845,11 @@
         const group = groups[i];
         const start = group.start;
         const count = group.count;
-        for (let j = start, jl = start + count; j < jl; j += 3) {
+        for (let j2 = start, jl = start + count; j2 < jl; j2 += 3) {
           handleTriangle(
-            index.getX(j + 0),
-            index.getX(j + 1),
-            index.getX(j + 2)
+            index.getX(j2 + 0),
+            index.getX(j2 + 1),
+            index.getX(j2 + 2)
           );
         }
       }
@@ -10962,7 +10962,7 @@
           } else {
             index = indices2[i] * itemSize;
           }
-          for (let j = 0; j < itemSize; j++) {
+          for (let j2 = 0; j2 < itemSize; j2++) {
             array2[index2++] = array[index++];
           }
         }
@@ -11584,8 +11584,8 @@
         const array = [];
         for (let i = 0; i < this.count; i++) {
           const index = i * this.data.stride + this.offset;
-          for (let j = 0; j < this.itemSize; j++) {
-            array.push(this.data.array[index + j]);
+          for (let j2 = 0; j2 < this.itemSize; j2++) {
+            array.push(this.data.array[index + j2]);
           }
         }
         return new BufferAttribute(new this.array.constructor(array), this.itemSize, this.normalized);
@@ -11613,8 +11613,8 @@
         const array = [];
         for (let i = 0; i < this.count; i++) {
           const index = i * this.data.stride + this.offset;
-          for (let j = 0; j < this.itemSize; j++) {
-            array.push(this.data.array[index + j]);
+          for (let j2 = 0; j2 < this.itemSize; j2++) {
+            array.push(this.data.array[index + j2]);
           }
         }
         return {
@@ -11798,20 +11798,20 @@
      * @param {boolean} [clampToLine=true] - Whether to clamp the intersection to the line segment.
      * @return {?Vector3} The intersection point. Returns `null` if no intersection is detected.
      */
-    intersectLine(line, target, clampToLine = true) {
-      const direction = line.delta(_vector1);
+    intersectLine(line2, target, clampToLine = true) {
+      const direction = line2.delta(_vector1);
       const denominator = this.normal.dot(direction);
       if (denominator === 0) {
-        if (this.distanceToPoint(line.start) === 0) {
-          return target.copy(line.start);
+        if (this.distanceToPoint(line2.start) === 0) {
+          return target.copy(line2.start);
         }
         return null;
       }
-      const t2 = -(line.start.dot(this.normal) + this.constant) / denominator;
+      const t2 = -(line2.start.dot(this.normal) + this.constant) / denominator;
       if (clampToLine === true && (t2 < 0 || t2 > 1)) {
         return null;
       }
-      return target.copy(line.start).addScaledVector(direction, t2);
+      return target.copy(line2.start).addScaledVector(direction, t2);
     }
     /**
      * Returns `true` if the given line segment intersects with (passes through) the plane.
@@ -11819,9 +11819,9 @@
      * @param {Line3} line - The line to test.
      * @return {boolean} Whether the given line segment intersects with the plane or not.
      */
-    intersectsLine(line) {
-      const startSign = this.distanceToPoint(line.start);
-      const endSign = this.distanceToPoint(line.end);
+    intersectsLine(line2) {
+      const startSign = this.distanceToPoint(line2.start);
+      const endSign = this.distanceToPoint(line2.end);
       return startSign < 0 && endSign > 0 || endSign < 0 && startSign > 0;
     }
     /**
@@ -11830,8 +11830,8 @@
      * @param {Box3} box - The bounding box to test.
      * @return {boolean} Whether the given bounding box intersects with the plane or not.
      */
-    intersectsBox(box) {
-      return box.intersectsPlane(this);
+    intersectsBox(box2) {
+      return box2.intersectsPlane(this);
     }
     /**
      * Returns `true` if the given bounding sphere intersects with the plane.
@@ -12775,33 +12775,33 @@
      * @param {Vector3} target - The target vector that is used to store the method's result.
      * @return {?Vector3} The intersection point.
      */
-    intersectBox(box, target) {
+    intersectBox(box2, target) {
       let tmin, tmax, tymin, tymax, tzmin, tzmax;
       const invdirx = 1 / this.direction.x, invdiry = 1 / this.direction.y, invdirz = 1 / this.direction.z;
       const origin = this.origin;
       if (invdirx >= 0) {
-        tmin = (box.min.x - origin.x) * invdirx;
-        tmax = (box.max.x - origin.x) * invdirx;
+        tmin = (box2.min.x - origin.x) * invdirx;
+        tmax = (box2.max.x - origin.x) * invdirx;
       } else {
-        tmin = (box.max.x - origin.x) * invdirx;
-        tmax = (box.min.x - origin.x) * invdirx;
+        tmin = (box2.max.x - origin.x) * invdirx;
+        tmax = (box2.min.x - origin.x) * invdirx;
       }
       if (invdiry >= 0) {
-        tymin = (box.min.y - origin.y) * invdiry;
-        tymax = (box.max.y - origin.y) * invdiry;
+        tymin = (box2.min.y - origin.y) * invdiry;
+        tymax = (box2.max.y - origin.y) * invdiry;
       } else {
-        tymin = (box.max.y - origin.y) * invdiry;
-        tymax = (box.min.y - origin.y) * invdiry;
+        tymin = (box2.max.y - origin.y) * invdiry;
+        tymax = (box2.min.y - origin.y) * invdiry;
       }
       if (tmin > tymax || tymin > tmax) return null;
       if (tymin > tmin || isNaN(tmin)) tmin = tymin;
       if (tymax < tmax || isNaN(tmax)) tmax = tymax;
       if (invdirz >= 0) {
-        tzmin = (box.min.z - origin.z) * invdirz;
-        tzmax = (box.max.z - origin.z) * invdirz;
+        tzmin = (box2.min.z - origin.z) * invdirz;
+        tzmax = (box2.max.z - origin.z) * invdirz;
       } else {
-        tzmin = (box.max.z - origin.z) * invdirz;
-        tzmax = (box.min.z - origin.z) * invdirz;
+        tzmin = (box2.max.z - origin.z) * invdirz;
+        tzmax = (box2.min.z - origin.z) * invdirz;
       }
       if (tmin > tzmax || tzmin > tmax) return null;
       if (tzmin > tmin || tmin !== tmin) tmin = tzmin;
@@ -12815,8 +12815,8 @@
      * @param {Box3} box - The box to intersect.
      * @return {boolean} Whether this ray intersects with the given box or not.
      */
-    intersectsBox(box) {
-      return this.intersectBox(box, _vector$7) !== null;
+    intersectsBox(box2) {
+      return this.intersectBox(box2, _vector$7) !== null;
     }
     /**
      * Intersects this ray with the given triangle, returning the intersection
@@ -12836,7 +12836,7 @@
       const dy = direction.y;
       const dz = direction.z;
       const aox = a.x - origin.x, aoy = a.y - origin.y, aoz = a.z - origin.z;
-      const box = b.x - origin.x, boy = b.y - origin.y, boz = b.z - origin.z;
+      const box2 = b.x - origin.x, boy = b.y - origin.y, boz = b.z - origin.z;
       const cox = c.x - origin.x, coy = c.y - origin.y, coz = c.z - origin.z;
       const adx = Math.abs(dx), ady = Math.abs(dy), adz = Math.abs(dz);
       let dkx, dky, dkz;
@@ -12844,7 +12844,7 @@
       if (adx >= ady && adx >= adz) {
         dkz = dx;
         akz = aox;
-        bkz = box;
+        bkz = box2;
         ckz = cox;
         if (dx >= 0) {
           dkx = dy;
@@ -12876,7 +12876,7 @@
           akx = aoz;
           aky = aox;
           bkx = boz;
-          bky = box;
+          bky = box2;
           ckx = coz;
           cky = cox;
         } else {
@@ -12884,7 +12884,7 @@
           dky = dz;
           akx = aox;
           aky = aoz;
-          bkx = box;
+          bkx = box2;
           bky = boz;
           ckx = cox;
           cky = coz;
@@ -12899,7 +12899,7 @@
           dky = dy;
           akx = aox;
           aky = aoy;
-          bkx = box;
+          bkx = box2;
           bky = boy;
           ckx = cox;
           cky = coy;
@@ -12909,7 +12909,7 @@
           akx = aoy;
           aky = aox;
           bkx = boy;
-          bky = box;
+          bky = box2;
           ckx = coy;
           cky = cox;
         }
@@ -13170,13 +13170,13 @@
             const groupMaterial = material[group.materialIndex];
             const start = Math.max(group.start, drawRange.start);
             const end = Math.min(index.count, Math.min(group.start + group.count, drawRange.start + drawRange.count));
-            for (let j = start, jl = end; j < jl; j += 3) {
-              const a = index.getX(j);
-              const b = index.getX(j + 1);
-              const c = index.getX(j + 2);
+            for (let j2 = start, jl = end; j2 < jl; j2 += 3) {
+              const a = index.getX(j2);
+              const b = index.getX(j2 + 1);
+              const c = index.getX(j2 + 2);
               intersection = checkGeometryIntersection(this, groupMaterial, raycaster, rayLocalSpace, uv, uv1, normal, a, b, c);
               if (intersection) {
-                intersection.faceIndex = Math.floor(j / 3);
+                intersection.faceIndex = Math.floor(j2 / 3);
                 intersection.face.materialIndex = group.materialIndex;
                 intersects.push(intersection);
               }
@@ -13203,13 +13203,13 @@
             const groupMaterial = material[group.materialIndex];
             const start = Math.max(group.start, drawRange.start);
             const end = Math.min(position.count, Math.min(group.start + group.count, drawRange.start + drawRange.count));
-            for (let j = start, jl = end; j < jl; j += 3) {
-              const a = j;
-              const b = j + 1;
-              const c = j + 2;
+            for (let j2 = start, jl = end; j2 < jl; j2 += 3) {
+              const a = j2;
+              const b = j2 + 1;
+              const c = j2 + 2;
               intersection = checkGeometryIntersection(this, groupMaterial, raycaster, rayLocalSpace, uv, uv1, normal, a, b, c);
               if (intersection) {
-                intersection.faceIndex = Math.floor(j / 3);
+                intersection.faceIndex = Math.floor(j2 / 3);
                 intersection.face.materialIndex = group.materialIndex;
                 intersects.push(intersection);
               }
@@ -14088,13 +14088,13 @@
      * @param {Box3} box - The bounding box to test.
      * @return {boolean} Whether the bounding box is intersecting this frustum or not.
      */
-    intersectsBox(box) {
+    intersectsBox(box2) {
       const planes = this.planes;
       for (let i = 0; i < 6; i++) {
         const plane = planes[i];
-        _vector$6.x = plane.normal.x > 0 ? box.max.x : box.min.x;
-        _vector$6.y = plane.normal.y > 0 ? box.max.y : box.min.y;
-        _vector$6.z = plane.normal.z > 0 ? box.max.z : box.min.z;
+        _vector$6.x = plane.normal.x > 0 ? box2.max.x : box2.min.x;
+        _vector$6.y = plane.normal.y > 0 ? box2.max.y : box2.min.y;
+        _vector$6.z = plane.normal.z > 0 ? box2.max.z : box2.min.z;
         if (plane.distanceToPoint(_vector$6) < 0) {
           return false;
         }
@@ -14216,10 +14216,10 @@
      * @param {Box3} box - The bounding box to test.
      * @return {boolean} Whether the box is visible in any camera.
      */
-    intersectsBox(box) {
+    intersectsBox(box2) {
       const frustums = this._frustums;
       for (let i = 0; i < this._count; i++) {
-        if (frustums[i].intersectsBox(box)) return true;
+        if (frustums[i].intersectsBox(box2)) return true;
       }
       return false;
     }
@@ -15343,18 +15343,18 @@
           const aj = a.clone().lerp(c, i / cols);
           const bj = b.clone().lerp(c, i / cols);
           const rows = cols - i;
-          for (let j = 0; j <= rows; j++) {
-            if (j === 0 && i === cols) {
-              v5[i][j] = aj;
+          for (let j2 = 0; j2 <= rows; j2++) {
+            if (j2 === 0 && i === cols) {
+              v5[i][j2] = aj;
             } else {
-              v5[i][j] = aj.clone().lerp(bj, j / rows);
+              v5[i][j2] = aj.clone().lerp(bj, j2 / rows);
             }
           }
         }
         for (let i = 0; i < cols; i++) {
-          for (let j = 0; j < 2 * (cols - i) - 1; j++) {
-            const k = Math.floor(j / 2);
-            if (j % 2 === 0) {
+          for (let j2 = 0; j2 < 2 * (cols - i) - 1; j2++) {
+            const k = Math.floor(j2 / 2);
+            if (j2 % 2 === 0) {
               pushVertex(v5[i][k + 1]);
               pushVertex(v5[i + 1][k]);
               pushVertex(v5[i][k]);
@@ -15422,18 +15422,18 @@
         const uvA = new Vector2();
         const uvB = new Vector2();
         const uvC = new Vector2();
-        for (let i = 0, j = 0; i < vertexBuffer.length; i += 9, j += 6) {
+        for (let i = 0, j2 = 0; i < vertexBuffer.length; i += 9, j2 += 6) {
           a.set(vertexBuffer[i + 0], vertexBuffer[i + 1], vertexBuffer[i + 2]);
           b.set(vertexBuffer[i + 3], vertexBuffer[i + 4], vertexBuffer[i + 5]);
           c.set(vertexBuffer[i + 6], vertexBuffer[i + 7], vertexBuffer[i + 8]);
-          uvA.set(uvBuffer[j + 0], uvBuffer[j + 1]);
-          uvB.set(uvBuffer[j + 2], uvBuffer[j + 3]);
-          uvC.set(uvBuffer[j + 4], uvBuffer[j + 5]);
+          uvA.set(uvBuffer[j2 + 0], uvBuffer[j2 + 1]);
+          uvB.set(uvBuffer[j2 + 2], uvBuffer[j2 + 3]);
+          uvC.set(uvBuffer[j2 + 4], uvBuffer[j2 + 5]);
           centroid.copy(a).add(b).add(c).divideScalar(3);
           const azi = azimuth(centroid);
-          correctUV(uvA, j + 0, a, azi);
-          correctUV(uvB, j + 2, b, azi);
-          correctUV(uvC, j + 4, c, azi);
+          correctUV(uvA, j2 + 0, a, azi);
+          correctUV(uvB, j2 + 2, b, azi);
+          correctUV(uvC, j2 + 4, c, azi);
         }
       }
       function correctUV(uv, stride, vector, azimuth2) {
@@ -16656,11 +16656,11 @@
       const prevNormal = new Vector3();
       let dx = 0;
       let dy = 0;
-      for (let j = 0; j <= points.length - 1; j++) {
-        switch (j) {
+      for (let j2 = 0; j2 <= points.length - 1; j2++) {
+        switch (j2) {
           case 0:
-            dx = points[j + 1].x - points[j].x;
-            dy = points[j + 1].y - points[j].y;
+            dx = points[j2 + 1].x - points[j2].x;
+            dy = points[j2 + 1].y - points[j2].y;
             normal.x = dy * 1;
             normal.y = -dx;
             normal.z = dy * 0;
@@ -16673,8 +16673,8 @@
             initNormals.push(prevNormal.x, prevNormal.y, prevNormal.z);
             break;
           default:
-            dx = points[j + 1].x - points[j].x;
-            dy = points[j + 1].y - points[j].y;
+            dx = points[j2 + 1].x - points[j2].x;
+            dy = points[j2 + 1].y - points[j2].y;
             normal.x = dy * 1;
             normal.y = -dx;
             normal.z = dy * 0;
@@ -16691,23 +16691,23 @@
         const phi = phiStart + i * inverseSegments * phiLength;
         const sin = Math.sin(phi);
         const cos = Math.cos(phi);
-        for (let j = 0; j <= points.length - 1; j++) {
-          vertex2.x = points[j].x * sin;
-          vertex2.y = points[j].y;
-          vertex2.z = points[j].x * cos;
+        for (let j2 = 0; j2 <= points.length - 1; j2++) {
+          vertex2.x = points[j2].x * sin;
+          vertex2.y = points[j2].y;
+          vertex2.z = points[j2].x * cos;
           vertices.push(vertex2.x, vertex2.y, vertex2.z);
           uv.x = i / segments;
-          uv.y = j / (points.length - 1);
+          uv.y = j2 / (points.length - 1);
           uvs.push(uv.x, uv.y);
-          const x = initNormals[3 * j + 0] * sin;
-          const y = initNormals[3 * j + 1];
-          const z = initNormals[3 * j + 0] * cos;
+          const x = initNormals[3 * j2 + 0] * sin;
+          const y = initNormals[3 * j2 + 1];
+          const z = initNormals[3 * j2 + 0] * cos;
           normals.push(x, y, z);
         }
       }
       for (let i = 0; i < segments; i++) {
-        for (let j = 0; j < points.length - 1; j++) {
-          const base = j + i * points.length;
+        for (let j2 = 0; j2 < points.length - 1; j2++) {
+          const base = j2 + i * points.length;
           const a = base;
           const b = base + points.length;
           const c = base + points.length + 1;
@@ -16840,7 +16840,7 @@
       const radiusStep = (outerRadius - innerRadius) / phiSegments;
       const vertex2 = new Vector3();
       const uv = new Vector2();
-      for (let j = 0; j <= phiSegments; j++) {
+      for (let j2 = 0; j2 <= phiSegments; j2++) {
         for (let i = 0; i <= thetaSegments; i++) {
           const segment = thetaStart + i / thetaSegments * thetaLength;
           vertex2.x = radius * Math.cos(segment);
@@ -16853,8 +16853,8 @@
         }
         radius += radiusStep;
       }
-      for (let j = 0; j < phiSegments; j++) {
-        const thetaSegmentLevel = j * (thetaSegments + 1);
+      for (let j2 = 0; j2 < phiSegments; j2++) {
+        const thetaSegmentLevel = j2 * (thetaSegments + 1);
         for (let i = 0; i < thetaSegments; i++) {
           const segment = i + thetaSegmentLevel;
           const a = segment;
@@ -17011,8 +17011,8 @@
       const center = new Vector3();
       const vertex2 = new Vector3();
       const normal = new Vector3();
-      for (let j = 0; j <= radialSegments; j++) {
-        const v5 = thetaStart + j / radialSegments * thetaLength;
+      for (let j2 = 0; j2 <= radialSegments; j2++) {
+        const v5 = thetaStart + j2 / radialSegments * thetaLength;
         for (let i = 0; i <= tubularSegments; i++) {
           const u = i / tubularSegments * arc;
           vertex2.x = (radius + tube * Math.cos(v5)) * Math.cos(u);
@@ -17024,15 +17024,15 @@
           normal.subVectors(vertex2, center).normalize();
           normals.push(normal.x, normal.y, normal.z);
           uvs.push(i / tubularSegments);
-          uvs.push(j / radialSegments);
+          uvs.push(j2 / radialSegments);
         }
       }
-      for (let j = 1; j <= radialSegments; j++) {
+      for (let j2 = 1; j2 <= radialSegments; j2++) {
         for (let i = 1; i <= tubularSegments; i++) {
-          const a = (tubularSegments + 1) * j + i - 1;
-          const b = (tubularSegments + 1) * (j - 1) + i - 1;
-          const c = (tubularSegments + 1) * (j - 1) + i;
-          const d = (tubularSegments + 1) * j + i;
+          const a = (tubularSegments + 1) * j2 + i - 1;
+          const b = (tubularSegments + 1) * (j2 - 1) + i - 1;
+          const c = (tubularSegments + 1) * (j2 - 1) + i;
+          const d = (tubularSegments + 1) * j2 + i;
           indices.push(a, b, d);
           indices.push(b, c, d);
         }
@@ -17107,8 +17107,8 @@
         P3 = path.getPointAt(i / tubularSegments, P3);
         const N = frames.normals[i];
         const B = frames.binormals[i];
-        for (let j = 0; j <= radialSegments; j++) {
-          const v5 = j / radialSegments * Math.PI * 2;
+        for (let j2 = 0; j2 <= radialSegments; j2++) {
+          const v5 = j2 / radialSegments * Math.PI * 2;
           const sin = Math.sin(v5);
           const cos = -Math.cos(v5);
           normal.x = cos * N.x + sin * B.x;
@@ -17123,12 +17123,12 @@
         }
       }
       function generateIndices() {
-        for (let j = 1; j <= tubularSegments; j++) {
+        for (let j2 = 1; j2 <= tubularSegments; j2++) {
           for (let i = 1; i <= radialSegments; i++) {
-            const a = (radialSegments + 1) * (j - 1) + (i - 1);
-            const b = (radialSegments + 1) * j + (i - 1);
-            const c = (radialSegments + 1) * j + i;
-            const d = (radialSegments + 1) * (j - 1) + i;
+            const a = (radialSegments + 1) * (j2 - 1) + (i - 1);
+            const b = (radialSegments + 1) * j2 + (i - 1);
+            const c = (radialSegments + 1) * j2 + i;
+            const d = (radialSegments + 1) * (j2 - 1) + i;
             indices.push(a, b, d);
             indices.push(b, c, d);
           }
@@ -17136,9 +17136,9 @@
       }
       function generateUVs() {
         for (let i = 0; i <= tubularSegments; i++) {
-          for (let j = 0; j <= radialSegments; j++) {
+          for (let j2 = 0; j2 <= radialSegments; j2++) {
             uv.x = i / tubularSegments;
-            uv.y = j / radialSegments;
+            uv.y = j2 / radialSegments;
             uvs.push(uv.x, uv.y);
           }
         }
@@ -17976,8 +17976,8 @@
     return settings2 !== void 0 && settings2.inTangents !== void 0 && settings2.outTangents !== void 0;
   }
   function getKeyframeOrder(times) {
-    function compareTime(i, j) {
-      return times[i] - times[j];
+    function compareTime(i, j2) {
+      return times[i] - times[j2];
     }
     const n = times.length;
     const result = new Array(n);
@@ -17990,8 +17990,8 @@
     const result = new values.constructor(nValues);
     for (let i = 0, dstOffset = 0; dstOffset !== nValues; ++i) {
       const srcOffset = order[i] * stride;
-      for (let j = 0; j !== stride; ++j) {
-        result[dstOffset++] = values[srcOffset + j];
+      for (let j2 = 0; j2 !== stride; ++j2) {
+        result[dstOffset++] = values[srcOffset + j2];
       }
     }
     return result;
@@ -18628,9 +18628,9 @@
         if (time !== timeNext && (i !== 1 || time !== times[0])) {
           if (!smoothInterpolation) {
             const offset = i * stride, offsetP = offset - stride, offsetN = offset + stride;
-            for (let j = 0; j !== stride; ++j) {
-              const value = values[offset + j];
-              if (value !== values[offsetP + j] || value !== values[offsetN + j]) {
+            for (let j2 = 0; j2 !== stride; ++j2) {
+              const value = values[offset + j2];
+              if (value !== values[offsetP + j2] || value !== values[offsetN + j2]) {
                 keep = true;
                 break;
               }
@@ -18643,8 +18643,8 @@
           if (i !== writeIndex) {
             times[writeIndex] = times[i];
             const readOffset = i * stride, writeOffset = writeIndex * stride;
-            for (let j = 0; j !== stride; ++j) {
-              values[writeOffset + j] = values[readOffset + j];
+            for (let j2 = 0; j2 !== stride; ++j2) {
+              values[writeOffset + j2] = values[readOffset + j2];
             }
           }
           ++writeIndex;
@@ -18652,8 +18652,8 @@
       }
       if (lastIndex > 0) {
         times[writeIndex] = times[lastIndex];
-        for (let readOffset = lastIndex * stride, writeOffset = writeIndex * stride, j = 0; j !== stride; ++j) {
-          values[writeOffset + j] = values[readOffset + j];
+        for (let readOffset = lastIndex * stride, writeOffset = writeIndex * stride, j2 = 0; j2 !== stride; ++j2) {
+          values[writeOffset + j2] = values[readOffset + j2];
         }
         ++writeIndex;
       }
@@ -21178,14 +21178,14 @@
     _lerp(buffer, dstOffset, srcOffset, t2, stride) {
       const s = 1 - t2;
       for (let i = 0; i !== stride; ++i) {
-        const j = dstOffset + i;
-        buffer[j] = buffer[j] * s + buffer[srcOffset + i] * t2;
+        const j2 = dstOffset + i;
+        buffer[j2] = buffer[j2] * s + buffer[srcOffset + i] * t2;
       }
     }
     _lerpAdditive(buffer, dstOffset, srcOffset, t2, stride) {
       for (let i = 0; i !== stride; ++i) {
-        const j = dstOffset + i;
-        buffer[j] = buffer[j] + buffer[srcOffset + i] * t2;
+        const j2 = dstOffset + i;
+        buffer[j2] = buffer[j2] + buffer[srcOffset + i] * t2;
       }
     }
   };
@@ -21956,16 +21956,16 @@
         const propertyMixers = this._propertyBindings;
         switch (this.blendMode) {
           case AdditiveAnimationBlendMode:
-            for (let j = 0, m = interpolants.length; j !== m; ++j) {
-              interpolants[j].evaluate(clipTime);
-              propertyMixers[j].accumulateAdditive(weight);
+            for (let j2 = 0, m = interpolants.length; j2 !== m; ++j2) {
+              interpolants[j2].evaluate(clipTime);
+              propertyMixers[j2].accumulateAdditive(weight);
             }
             break;
           case NormalAnimationBlendMode:
           default:
-            for (let j = 0, m = interpolants.length; j !== m; ++j) {
-              interpolants[j].evaluate(clipTime);
-              propertyMixers[j].accumulate(accuIndex, weight);
+            for (let j2 = 0, m = interpolants.length; j2 !== m; ++j2) {
+              interpolants[j2].evaluate(clipTime);
+              propertyMixers[j2].accumulate(accuIndex, weight);
             }
         }
       }
@@ -25261,29 +25261,29 @@
       if (geometryIndex !== null) {
         const array = geometryIndex.array;
         version = geometryIndex.version;
-        for (let i = 0, j = 0; i < count; i += 3) {
+        for (let i = 0, j2 = 0; i < count; i += 3) {
           const a = array[i + 0];
           const b = array[i + 1];
           const c = array[i + 2];
-          indices[j++] = a;
-          indices[j++] = b;
-          indices[j++] = b;
-          indices[j++] = c;
-          indices[j++] = c;
-          indices[j++] = a;
+          indices[j2++] = a;
+          indices[j2++] = b;
+          indices[j2++] = b;
+          indices[j2++] = c;
+          indices[j2++] = c;
+          indices[j2++] = a;
         }
       } else {
         version = geometryPosition.version;
-        for (let i = 0, j = 0; i < count; i += 3) {
+        for (let i = 0, j2 = 0; i < count; i += 3) {
           const a = i + 0;
           const b = i + 1;
           const c = i + 2;
-          indices[j++] = a;
-          indices[j++] = b;
-          indices[j++] = b;
-          indices[j++] = c;
-          indices[j++] = c;
-          indices[j++] = a;
+          indices[j2++] = a;
+          indices[j2++] = b;
+          indices[j2++] = b;
+          indices[j2++] = c;
+          indices[j2++] = c;
+          indices[j2++] = a;
         }
       }
       attribute.version = version;
@@ -25444,24 +25444,24 @@
           const morphNormal = morphNormals[i];
           const morphColor = morphColors[i];
           const offset = width * height * 4 * i;
-          for (let j = 0; j < morphTarget.count; j++) {
-            const stride = j * vertexDataStride;
+          for (let j2 = 0; j2 < morphTarget.count; j2++) {
+            const stride = j2 * vertexDataStride;
             if (hasMorphPosition === true) {
-              morph.fromBufferAttribute(morphTarget, j);
+              morph.fromBufferAttribute(morphTarget, j2);
               buffer[offset + stride + 0] = morph.x;
               buffer[offset + stride + 1] = morph.y;
               buffer[offset + stride + 2] = morph.z;
               buffer[offset + stride + 3] = 0;
             }
             if (hasMorphNormals === true) {
-              morph.fromBufferAttribute(morphNormal, j);
+              morph.fromBufferAttribute(morphNormal, j2);
               buffer[offset + stride + 4] = morph.x;
               buffer[offset + stride + 5] = morph.y;
               buffer[offset + stride + 6] = morph.z;
               buffer[offset + stride + 7] = 0;
             }
             if (hasMorphColors === true) {
-              morph.fromBufferAttribute(morphColor, j);
+              morph.fromBufferAttribute(morphColor, j2);
               buffer[offset + stride + 8] = morph.x;
               buffer[offset + stride + 9] = morph.y;
               buffer[offset + stride + 10] = morph.z;
@@ -26447,8 +26447,8 @@
     const from = Math.max(errorLine - 6, 0);
     const to2 = Math.min(errorLine + 6, lines.length);
     for (let i = from; i < to2; i++) {
-      const line = i + 1;
-      lines2.push(`${line === errorLine ? ">" : " "} ${line}: ${lines[i]}`);
+      const line2 = i + 1;
+      lines2.push(`${line2 === errorLine ? ">" : " "} ${line2}: ${lines[i]}`);
     }
     return lines2.join("\n");
   }
@@ -27943,8 +27943,8 @@
           g += color.g * intensity;
           b += color.b * intensity;
         } else if (light.isLightProbe) {
-          for (let j = 0; j < 9; j++) {
-            state2.probe[j].addScaledVector(light.sh.coefficients[j], intensity);
+          for (let j2 = 0; j2 < 9; j2++) {
+            state2.probe[j2].addScaledVector(light.sh.coefficients[j2], intensity);
           }
           numLightProbes++;
         } else if (light.isSunLight) {
@@ -27961,9 +27961,9 @@
             state2.sunShadow[numSunShadows] = shadowUniforms;
             state2.sunShadowMap[numSunShadows] = shadowMap;
             const cascadeCount = shadow.getViewportCount();
-            for (let j = 0; j < cascadeCount; j++) {
-              state2.sunShadowMatrix[numSunShadowCascades + j] = shadow.getMatrix(j);
-              state2.sunShadowCascade[numSunShadowCascades + j] = shadow._cascadeData[j];
+            for (let j2 = 0; j2 < cascadeCount; j2++) {
+              state2.sunShadowMatrix[numSunShadowCascades + j2] = shadow.getMatrix(j2);
+              state2.sunShadowCascade[numSunShadowCascades + j2] = shadow._cascadeData[j2];
             }
             numSunShadowCascades += cascadeCount;
             numSunShadows++;
@@ -30173,16 +30173,16 @@
           }
           for (let i = 0; i < 6; i++) {
             mipmaps = cubeImage[i].mipmaps;
-            for (let j = 0; j < mipmaps.length; j++) {
-              const mipmap = mipmaps[j];
+            for (let j2 = 0; j2 < mipmaps.length; j2++) {
+              const mipmap = mipmaps[j2];
               if (texture2.format !== RGBAFormat) {
                 if (glFormat !== null) {
                   if (useTexStorage) {
                     if (dataReady) {
-                      state2.compressedTexSubImage2D(_gl.TEXTURE_CUBE_MAP_POSITIVE_X + i, j, 0, 0, mipmap.width, mipmap.height, glFormat, mipmap.data);
+                      state2.compressedTexSubImage2D(_gl.TEXTURE_CUBE_MAP_POSITIVE_X + i, j2, 0, 0, mipmap.width, mipmap.height, glFormat, mipmap.data);
                     }
                   } else {
-                    state2.compressedTexImage2D(_gl.TEXTURE_CUBE_MAP_POSITIVE_X + i, j, glInternalFormat, mipmap.width, mipmap.height, 0, mipmap.data);
+                    state2.compressedTexImage2D(_gl.TEXTURE_CUBE_MAP_POSITIVE_X + i, j2, glInternalFormat, mipmap.width, mipmap.height, 0, mipmap.data);
                   }
                 } else {
                   warn("WebGLRenderer: Attempt to load unsupported compressed texture format in .setTextureCube()");
@@ -30190,10 +30190,10 @@
               } else {
                 if (useTexStorage) {
                   if (dataReady) {
-                    state2.texSubImage2D(_gl.TEXTURE_CUBE_MAP_POSITIVE_X + i, j, 0, 0, mipmap.width, mipmap.height, glFormat, glType, mipmap.data);
+                    state2.texSubImage2D(_gl.TEXTURE_CUBE_MAP_POSITIVE_X + i, j2, 0, 0, mipmap.width, mipmap.height, glFormat, glType, mipmap.data);
                   }
                 } else {
-                  state2.texImage2D(_gl.TEXTURE_CUBE_MAP_POSITIVE_X + i, j, glInternalFormat, mipmap.width, mipmap.height, 0, glFormat, glType, mipmap.data);
+                  state2.texImage2D(_gl.TEXTURE_CUBE_MAP_POSITIVE_X + i, j2, glInternalFormat, mipmap.width, mipmap.height, 0, glFormat, glType, mipmap.data);
                 }
               }
             }
@@ -30214,15 +30214,15 @@
               } else {
                 state2.texImage2D(_gl.TEXTURE_CUBE_MAP_POSITIVE_X + i, 0, glInternalFormat, cubeImage[i].width, cubeImage[i].height, 0, glFormat, glType, cubeImage[i].data);
               }
-              for (let j = 0; j < mipmaps.length; j++) {
-                const mipmap = mipmaps[j];
+              for (let j2 = 0; j2 < mipmaps.length; j2++) {
+                const mipmap = mipmaps[j2];
                 const mipmapImage = mipmap.image[i].image;
                 if (useTexStorage) {
                   if (dataReady) {
-                    state2.texSubImage2D(_gl.TEXTURE_CUBE_MAP_POSITIVE_X + i, j + 1, 0, 0, mipmapImage.width, mipmapImage.height, glFormat, glType, mipmapImage.data);
+                    state2.texSubImage2D(_gl.TEXTURE_CUBE_MAP_POSITIVE_X + i, j2 + 1, 0, 0, mipmapImage.width, mipmapImage.height, glFormat, glType, mipmapImage.data);
                   }
                 } else {
-                  state2.texImage2D(_gl.TEXTURE_CUBE_MAP_POSITIVE_X + i, j + 1, glInternalFormat, mipmapImage.width, mipmapImage.height, 0, glFormat, glType, mipmapImage.data);
+                  state2.texImage2D(_gl.TEXTURE_CUBE_MAP_POSITIVE_X + i, j2 + 1, glInternalFormat, mipmapImage.width, mipmapImage.height, 0, glFormat, glType, mipmapImage.data);
                 }
               }
             } else {
@@ -30233,14 +30233,14 @@
               } else {
                 state2.texImage2D(_gl.TEXTURE_CUBE_MAP_POSITIVE_X + i, 0, glInternalFormat, glFormat, glType, cubeImage[i]);
               }
-              for (let j = 0; j < mipmaps.length; j++) {
-                const mipmap = mipmaps[j];
+              for (let j2 = 0; j2 < mipmaps.length; j2++) {
+                const mipmap = mipmaps[j2];
                 if (useTexStorage) {
                   if (dataReady) {
-                    state2.texSubImage2D(_gl.TEXTURE_CUBE_MAP_POSITIVE_X + i, j + 1, 0, 0, glFormat, glType, mipmap.image[i]);
+                    state2.texSubImage2D(_gl.TEXTURE_CUBE_MAP_POSITIVE_X + i, j2 + 1, 0, 0, glFormat, glType, mipmap.image[i]);
                   }
                 } else {
-                  state2.texImage2D(_gl.TEXTURE_CUBE_MAP_POSITIVE_X + i, j + 1, glInternalFormat, glFormat, glType, mipmap.image[i]);
+                  state2.texImage2D(_gl.TEXTURE_CUBE_MAP_POSITIVE_X + i, j2 + 1, glInternalFormat, glFormat, glType, mipmap.image[i]);
                 }
               }
             }
@@ -31737,8 +31737,8 @@ void main() {
       for (let i = 0, il = uniforms.length; i < il; i++) {
         const uniformItem = uniforms[i];
         if (Array.isArray(uniformItem)) {
-          for (let j = 0, jl = uniformItem.length; j < jl; j++) {
-            updateUniform(uniformItem[j], i, j, cache);
+          for (let j2 = 0, jl = uniformItem.length; j2 < jl; j2++) {
+            updateUniform(uniformItem[j2], i, j2, cache);
           }
         } else {
           updateUniform(uniformItem, i, 0, cache);
@@ -31834,8 +31834,8 @@ void main() {
       const chunkSize = 16;
       for (let i = 0, l = uniforms.length; i < l; i++) {
         const uniformArray = Array.isArray(uniforms[i]) ? uniforms[i] : [uniforms[i]];
-        for (let j = 0, jl = uniformArray.length; j < jl; j++) {
-          const uniform = uniformArray[j];
+        for (let j2 = 0, jl = uniformArray.length; j2 < jl; j2++) {
+          const uniform = uniformArray[j2];
           const values = Array.isArray(uniform.value) ? uniform.value : [uniform.value];
           const isArray = Array.isArray(uniforms[i]) || Array.isArray(uniform.value);
           let start = offset;
@@ -35567,27 +35567,27 @@ void main() {
     const noiseSquareSize = noiseSize * noiseSize;
     const magicSquare = Array(noiseSquareSize).fill(0);
     let i = Math.floor(noiseSize / 2);
-    let j = noiseSize - 1;
+    let j2 = noiseSize - 1;
     for (let num = 1; num <= noiseSquareSize; ) {
-      if (i === -1 && j === noiseSize) {
-        j = noiseSize - 2;
+      if (i === -1 && j2 === noiseSize) {
+        j2 = noiseSize - 2;
         i = 0;
       } else {
-        if (j === noiseSize) {
-          j = 0;
+        if (j2 === noiseSize) {
+          j2 = 0;
         }
         if (i < 0) {
           i = noiseSize - 1;
         }
       }
-      if (magicSquare[i * noiseSize + j] !== 0) {
-        j -= 2;
+      if (magicSquare[i * noiseSize + j2] !== 0) {
+        j2 -= 2;
         i++;
         continue;
       } else {
-        magicSquare[i * noiseSize + j] = num++;
+        magicSquare[i * noiseSize + j2] = num++;
       }
-      j++;
+      j2++;
       i--;
     }
     return magicSquare;
@@ -35933,11 +35933,11 @@ void main() {
       const F2 = 0.5 * (Math.sqrt(3) - 1);
       const s = (xin + yin) * F2;
       const i = Math.floor(xin + s);
-      const j = Math.floor(yin + s);
+      const j2 = Math.floor(yin + s);
       const G2 = (3 - Math.sqrt(3)) / 6;
-      const t2 = (i + j) * G2;
+      const t2 = (i + j2) * G2;
       const X0 = i - t2;
-      const Y0 = j - t2;
+      const Y0 = j2 - t2;
       const x02 = xin - X0;
       const y0 = yin - Y0;
       let i1;
@@ -35954,7 +35954,7 @@ void main() {
       const x2 = x02 - 1 + 2 * G2;
       const y2 = y0 - 1 + 2 * G2;
       const ii = i & 255;
-      const jj = j & 255;
+      const jj = j2 & 255;
       const gi0 = this.perm[ii + this.perm[jj]] % 12;
       const gi1 = this.perm[ii + i1 + this.perm[jj + j1]] % 12;
       const gi2 = this.perm[ii + 1 + this.perm[jj + 1]] % 12;
@@ -35994,12 +35994,12 @@ void main() {
       const F3 = 1 / 3;
       const s = (xin + yin + zin) * F3;
       const i = Math.floor(xin + s);
-      const j = Math.floor(yin + s);
+      const j2 = Math.floor(yin + s);
       const k = Math.floor(zin + s);
       const G3 = 1 / 6;
-      const t2 = (i + j + k) * G3;
+      const t2 = (i + j2 + k) * G3;
       const X0 = i - t2;
-      const Y0 = j - t2;
+      const Y0 = j2 - t2;
       const Z0 = k - t2;
       const x02 = xin - X0;
       const y0 = yin - Y0;
@@ -36008,7 +36008,7 @@ void main() {
       let j1;
       let k1;
       let i2;
-      let j2;
+      let j22;
       let k2;
       if (x02 >= y0) {
         if (y0 >= z02) {
@@ -36016,21 +36016,21 @@ void main() {
           j1 = 0;
           k1 = 0;
           i2 = 1;
-          j2 = 1;
+          j22 = 1;
           k2 = 0;
         } else if (x02 >= z02) {
           i1 = 1;
           j1 = 0;
           k1 = 0;
           i2 = 1;
-          j2 = 0;
+          j22 = 0;
           k2 = 1;
         } else {
           i1 = 0;
           j1 = 0;
           k1 = 1;
           i2 = 1;
-          j2 = 0;
+          j22 = 0;
           k2 = 1;
         }
       } else {
@@ -36039,21 +36039,21 @@ void main() {
           j1 = 0;
           k1 = 1;
           i2 = 0;
-          j2 = 1;
+          j22 = 1;
           k2 = 1;
         } else if (x02 < z02) {
           i1 = 0;
           j1 = 1;
           k1 = 0;
           i2 = 0;
-          j2 = 1;
+          j22 = 1;
           k2 = 1;
         } else {
           i1 = 0;
           j1 = 1;
           k1 = 0;
           i2 = 1;
-          j2 = 1;
+          j22 = 1;
           k2 = 0;
         }
       }
@@ -36061,17 +36061,17 @@ void main() {
       const y1 = y0 - j1 + G3;
       const z12 = z02 - k1 + G3;
       const x2 = x02 - i2 + 2 * G3;
-      const y2 = y0 - j2 + 2 * G3;
+      const y2 = y0 - j22 + 2 * G3;
       const z2 = z02 - k2 + 2 * G3;
       const x3 = x02 - 1 + 3 * G3;
       const y3 = y0 - 1 + 3 * G3;
       const z3 = z02 - 1 + 3 * G3;
       const ii = i & 255;
-      const jj = j & 255;
+      const jj = j2 & 255;
       const kk = k & 255;
       const gi0 = this.perm[ii + this.perm[jj + this.perm[kk]]] % 12;
       const gi1 = this.perm[ii + i1 + this.perm[jj + j1 + this.perm[kk + k1]]] % 12;
-      const gi2 = this.perm[ii + i2 + this.perm[jj + j2 + this.perm[kk + k2]]] % 12;
+      const gi2 = this.perm[ii + i2 + this.perm[jj + j22 + this.perm[kk + k2]]] % 12;
       const gi3 = this.perm[ii + 1 + this.perm[jj + 1 + this.perm[kk + 1]]] % 12;
       let t0 = 0.6 - x02 * x02 - y0 * y0 - z02 * z02;
       if (t0 < 0) n0 = 0;
@@ -36121,12 +36121,12 @@ void main() {
       let n4;
       const s = (x + y + z + w) * F4;
       const i = Math.floor(x + s);
-      const j = Math.floor(y + s);
+      const j2 = Math.floor(y + s);
       const k = Math.floor(z + s);
       const l = Math.floor(w + s);
-      const t2 = (i + j + k + l) * G4;
+      const t2 = (i + j2 + k + l) * G4;
       const X0 = i - t2;
-      const Y0 = j - t2;
+      const Y0 = j2 - t2;
       const Z0 = k - t2;
       const W0 = l - t2;
       const x02 = x - X0;
@@ -36145,7 +36145,7 @@ void main() {
       const k1 = simplex[c][2] >= 3 ? 1 : 0;
       const l1 = simplex[c][3] >= 3 ? 1 : 0;
       const i2 = simplex[c][0] >= 2 ? 1 : 0;
-      const j2 = simplex[c][1] >= 2 ? 1 : 0;
+      const j22 = simplex[c][1] >= 2 ? 1 : 0;
       const k2 = simplex[c][2] >= 2 ? 1 : 0;
       const l2 = simplex[c][3] >= 2 ? 1 : 0;
       const i3 = simplex[c][0] >= 1 ? 1 : 0;
@@ -36157,7 +36157,7 @@ void main() {
       const z12 = z02 - k1 + G4;
       const w1 = w0 - l1 + G4;
       const x2 = x02 - i2 + 2 * G4;
-      const y2 = y0 - j2 + 2 * G4;
+      const y2 = y0 - j22 + 2 * G4;
       const z2 = z02 - k2 + 2 * G4;
       const w2 = w0 - l2 + 2 * G4;
       const x3 = x02 - i3 + 3 * G4;
@@ -36169,12 +36169,12 @@ void main() {
       const z4 = z02 - 1 + 4 * G4;
       const w4 = w0 - 1 + 4 * G4;
       const ii = i & 255;
-      const jj = j & 255;
+      const jj = j2 & 255;
       const kk = k & 255;
       const ll = l & 255;
       const gi0 = perm[ii + perm[jj + perm[kk + perm[ll]]]] % 32;
       const gi1 = perm[ii + i1 + perm[jj + j1 + perm[kk + k1 + perm[ll + l1]]]] % 32;
-      const gi2 = perm[ii + i2 + perm[jj + j2 + perm[kk + k2 + perm[ll + l2]]]] % 32;
+      const gi2 = perm[ii + i2 + perm[jj + j22 + perm[kk + k2 + perm[ll + l2]]]] % 32;
       const gi3 = perm[ii + i3 + perm[jj + j3 + perm[kk + k3 + perm[ll + l3]]]] % 32;
       const gi4 = perm[ii + 1 + perm[jj + 1 + perm[kk + 1 + perm[ll + 1]]]] % 32;
       let t0 = 0.6 - x02 * x02 - y0 * y0 - z02 * z02 - w0 * w0;
@@ -36423,12 +36423,12 @@ void main() {
      * @param {?Box3} box - The AABB enclosing the scene that should receive AO. When passing
      * `null`, to clip box is used.
      */
-    setSceneClipBox(box) {
-      if (box) {
+    setSceneClipBox(box2) {
+      if (box2) {
         this.gtaoMaterial.needsUpdate = this.gtaoMaterial.defines.SCENE_CLIP_BOX !== 1;
         this.gtaoMaterial.defines.SCENE_CLIP_BOX = 1;
-        this.gtaoMaterial.uniforms.sceneBoxMin.value.copy(box.min);
-        this.gtaoMaterial.uniforms.sceneBoxMax.value.copy(box.max);
+        this.gtaoMaterial.uniforms.sceneBoxMin.value.copy(box2.min);
+        this.gtaoMaterial.uniforms.sceneBoxMax.value.copy(box2.max);
       } else {
         this.gtaoMaterial.needsUpdate = this.gtaoMaterial.defines.SCENE_CLIP_BOX === 0;
         this.gtaoMaterial.defines.SCENE_CLIP_BOX = 0;
@@ -36627,13 +36627,13 @@ void main() {
       const arraySize = size * size * 4;
       const data = new Uint8Array(arraySize);
       for (let i = 0; i < size; i++) {
-        for (let j = 0; j < size; j++) {
+        for (let j2 = 0; j2 < size; j2++) {
           const x = i;
-          const y = j;
-          data[(i * size + j) * 4] = (simplex.noise(x, y) * 0.5 + 0.5) * 255;
-          data[(i * size + j) * 4 + 1] = (simplex.noise(x + size, y) * 0.5 + 0.5) * 255;
-          data[(i * size + j) * 4 + 2] = (simplex.noise(x, y + size) * 0.5 + 0.5) * 255;
-          data[(i * size + j) * 4 + 3] = (simplex.noise(x + size, y + size) * 0.5 + 0.5) * 255;
+          const y = j2;
+          data[(i * size + j2) * 4] = (simplex.noise(x, y) * 0.5 + 0.5) * 255;
+          data[(i * size + j2) * 4 + 1] = (simplex.noise(x + size, y) * 0.5 + 0.5) * 255;
+          data[(i * size + j2) * 4 + 2] = (simplex.noise(x, y + size) * 0.5 + 0.5) * 255;
+          data[(i * size + j2) * 4 + 3] = (simplex.noise(x + size, y + size) * 0.5 + 0.5) * 255;
         }
       }
       const noiseTexture = new DataTexture(data, size, size, RGBAFormat, UnsignedByteType);
@@ -36701,23 +36701,23 @@ void main() {
       this.attributes.uv = geometry2.attributes.uv;
       const position = new Vector3();
       const normal = new Vector3();
-      const box = new Vector3(width, height, depth).divideScalar(2).subScalar(radius);
+      const box2 = new Vector3(width, height, depth).divideScalar(2).subScalar(radius);
       const positions = this.attributes.position.array;
       const normals = this.attributes.normal.array;
       const uvs = this.attributes.uv.array;
       const faceTris = positions.length / 6;
       const faceDirVector = new Vector3();
       const halfSegmentSize = 0.5 / totalSegments;
-      for (let i = 0, j = 0; i < positions.length; i += 3, j += 2) {
+      for (let i = 0, j2 = 0; i < positions.length; i += 3, j2 += 2) {
         position.fromArray(positions, i);
         normal.copy(position);
         normal.x -= Math.sign(normal.x) * halfSegmentSize;
         normal.y -= Math.sign(normal.y) * halfSegmentSize;
         normal.z -= Math.sign(normal.z) * halfSegmentSize;
         normal.normalize();
-        positions[i + 0] = box.x * Math.sign(position.x) + normal.x * radius;
-        positions[i + 1] = box.y * Math.sign(position.y) + normal.y * radius;
-        positions[i + 2] = box.z * Math.sign(position.z) + normal.z * radius;
+        positions[i + 0] = box2.x * Math.sign(position.x) + normal.x * radius;
+        positions[i + 1] = box2.y * Math.sign(position.y) + normal.y * radius;
+        positions[i + 2] = box2.z * Math.sign(position.z) + normal.z * radius;
         normals[i + 0] = normal.x;
         normals[i + 1] = normal.y;
         normals[i + 2] = normal.z;
@@ -36725,33 +36725,33 @@ void main() {
         switch (side) {
           case 0:
             faceDirVector.set(1, 0, 0);
-            uvs[j + 0] = getUv(faceDirVector, normal, "z", "y", radius, depth);
-            uvs[j + 1] = 1 - getUv(faceDirVector, normal, "y", "z", radius, height);
+            uvs[j2 + 0] = getUv(faceDirVector, normal, "z", "y", radius, depth);
+            uvs[j2 + 1] = 1 - getUv(faceDirVector, normal, "y", "z", radius, height);
             break;
           case 1:
             faceDirVector.set(-1, 0, 0);
-            uvs[j + 0] = 1 - getUv(faceDirVector, normal, "z", "y", radius, depth);
-            uvs[j + 1] = 1 - getUv(faceDirVector, normal, "y", "z", radius, height);
+            uvs[j2 + 0] = 1 - getUv(faceDirVector, normal, "z", "y", radius, depth);
+            uvs[j2 + 1] = 1 - getUv(faceDirVector, normal, "y", "z", radius, height);
             break;
           case 2:
             faceDirVector.set(0, 1, 0);
-            uvs[j + 0] = 1 - getUv(faceDirVector, normal, "x", "z", radius, width);
-            uvs[j + 1] = getUv(faceDirVector, normal, "z", "x", radius, depth);
+            uvs[j2 + 0] = 1 - getUv(faceDirVector, normal, "x", "z", radius, width);
+            uvs[j2 + 1] = getUv(faceDirVector, normal, "z", "x", radius, depth);
             break;
           case 3:
             faceDirVector.set(0, -1, 0);
-            uvs[j + 0] = 1 - getUv(faceDirVector, normal, "x", "z", radius, width);
-            uvs[j + 1] = 1 - getUv(faceDirVector, normal, "z", "x", radius, depth);
+            uvs[j2 + 0] = 1 - getUv(faceDirVector, normal, "x", "z", radius, width);
+            uvs[j2 + 1] = 1 - getUv(faceDirVector, normal, "z", "x", radius, depth);
             break;
           case 4:
             faceDirVector.set(0, 0, 1);
-            uvs[j + 0] = 1 - getUv(faceDirVector, normal, "x", "y", radius, width);
-            uvs[j + 1] = 1 - getUv(faceDirVector, normal, "y", "x", radius, height);
+            uvs[j2 + 0] = 1 - getUv(faceDirVector, normal, "x", "y", radius, width);
+            uvs[j2 + 1] = 1 - getUv(faceDirVector, normal, "y", "x", radius, height);
             break;
           case 5:
             faceDirVector.set(0, 0, -1);
-            uvs[j + 0] = getUv(faceDirVector, normal, "x", "y", radius, width);
-            uvs[j + 1] = 1 - getUv(faceDirVector, normal, "y", "x", radius, height);
+            uvs[j2 + 0] = getUv(faceDirVector, normal, "x", "y", radius, width);
+            uvs[j2 + 1] = 1 - getUv(faceDirVector, normal, "y", "x", radius, height);
             break;
         }
       }
@@ -36846,8 +36846,8 @@ void main() {
       const mergedIndex = [];
       for (let i = 0; i < geometries.length; ++i) {
         const index = geometries[i].index;
-        for (let j = 0; j < index.count; ++j) {
-          mergedIndex.push(index.getX(j) + indexOffset);
+        for (let j2 = 0; j2 < index.count; ++j2) {
+          mergedIndex.push(index.getX(j2) + indexOffset);
         }
         indexOffset += geometries[i].attributes.position.count;
       }
@@ -36868,8 +36868,8 @@ void main() {
       mergedGeometry.morphAttributes[name] = [];
       for (let i = 0; i < numMorphTargets; ++i) {
         const morphAttributesToMerge = [];
-        for (let j = 0; j < morphAttributes[name].length; ++j) {
-          morphAttributesToMerge.push(morphAttributes[name][j][i]);
+        for (let j2 = 0; j2 < morphAttributes[name].length; ++j2) {
+          morphAttributesToMerge.push(morphAttributes[name][j2][i]);
         }
         const mergedMorphAttribute = mergeAttributes(morphAttributesToMerge);
         if (!mergedMorphAttribute) {
@@ -36918,10 +36918,10 @@ void main() {
       const attribute = attributes[i];
       if (attribute.isInterleavedBufferAttribute) {
         const tupleOffset = offset / itemSize;
-        for (let j = 0, l = attribute.count; j < l; j++) {
+        for (let j2 = 0, l = attribute.count; j2 < l; j2++) {
           for (let c = 0; c < itemSize; c++) {
-            const value = attribute.getComponent(j, c);
-            result.setComponent(j + tupleOffset, c, value);
+            const value = attribute.getComponent(j2, c);
+            result.setComponent(j2 + tupleOffset, c, value);
           }
         }
       } else {
@@ -37187,8 +37187,8 @@ void main() {
     return (x, y) => {
       x /= cell;
       y /= cell;
-      const i = Math.floor(x), j = Math.floor(y), u = smooth(0, 1, x - i), v5 = smooth(0, 1, y - j);
-      const a = h(i, j), b = h(i + 1, j), c = h(i, j + 1), d = h(i + 1, j + 1);
+      const i = Math.floor(x), j2 = Math.floor(y), u = smooth(0, 1, x - i), v5 = smooth(0, 1, y - j2);
+      const a = h(i, j2), b = h(i + 1, j2), c = h(i, j2 + 1), d = h(i + 1, j2 + 1);
       return a + (b - a) * u + (c - a) * v5 + (a - b - c + d) * u * v5;
     };
   }
@@ -37394,6 +37394,8 @@ void main() {
     // accessibility: hold E instead of dragging the mouse
     dragMode: "toggle",
     // 'toggle': click to grab, click to let go (touchpads). 'hold': keep the button down
+    howto: true,
+    // the "How to play" cards; off = only the small tips
     graphics: "low"
     // 'high' adds bloom, ambient occlusion and more particles
   };
@@ -37497,11 +37499,11 @@ void main() {
         n.subVectors(c, b).cross(e.subVectors(a, b));
         const ax = Math.abs(n.x), ay = Math.abs(n.y), az = Math.abs(n.z);
         [a, b, c].forEach((v5, k) => {
-          const j = i + k;
-          uv[j * 2] = (ax >= ay && ax >= az ? v5.z : v5.x) / 2.5;
-          uv[j * 2 + 1] = (ay > ax && ay >= az ? v5.z : v5.y) / 2.5;
+          const j2 = i + k;
+          uv[j2 * 2] = (ax >= ay && ax >= az ? v5.z : v5.x) / 2.5;
+          uv[j2 * 2 + 1] = (ay > ax && ay >= az ? v5.z : v5.y) / 2.5;
           const s = tint * (ao ? 0.3 + 0.7 * MathUtils.smoothstep(v5.y, 0, ao) : 1);
-          col[j * 3] = col[j * 3 + 1] = col[j * 3 + 2] = s;
+          col[j2 * 3] = col[j2 * 3 + 1] = col[j2 * 3 + 2] = s;
         });
       }
       g.setAttribute("uv", new BufferAttribute(uv, 2));
@@ -37545,15 +37547,15 @@ void main() {
     } };
   }
   function wrap(g, text, x, y, width, lineHeight) {
-    let line = "";
+    let line2 = "";
     for (const { segment } of new Intl.Segmenter(settings.lang, { granularity: "word" }).segment(text)) {
-      if (line && g.measureText(line + segment).width > width) {
-        g.fillText(line.trim(), x, y);
+      if (line2 && g.measureText(line2 + segment).width > width) {
+        g.fillText(line2.trim(), x, y);
         y += lineHeight;
-        line = segment.trimStart();
-      } else line += segment;
+        line2 = segment.trimStart();
+      } else line2 += segment;
     }
-    g.fillText(line.trim(), x, y);
+    g.fillText(line2.trim(), x, y);
     return y + lineHeight;
   }
   function skyDome(horizon, zenith) {
@@ -38072,7 +38074,56 @@ void main() {
     found_julianpage: "He wanted to turn her voice into something I could feel.",
     julianpage_title: "Julian's notebook",
     julianpage_body: "If I can make her voice a vibration, Maya can feel it in her bones.\nThat's not crazy. That's engineering.",
-    julianpage_thought: "You idiot. You wonderful idiot."
+    julianpage_thought: "You idiot. You wonderful idiot.",
+    card_head: "HOW TO PLAY",
+    card_continue: "E / Enter / click: continue",
+    journal_howto: "How to play",
+    journal_help_howto: "A / D: change tab \xB7 W / S: choose \xB7 E: read again \xB7 Q: close",
+    opt_howto: "How-to-play cards",
+    card_move_title: "Move and look",
+    card_move_1: "W A S D walk. Move the mouse or touchpad to look around.",
+    card_move_2: "Hold C to crouch. Crouching is slow and quiet.",
+    card_move_3: "Hold Shift to run. Running is loud.",
+    card_use_title: "Use things",
+    card_use_1: "Look at something and press E. A hand means use or grab. An eye means look closer.",
+    card_use_2: "Small icons float over things you can use. Walk close to see them.",
+    card_inspect_title: "Pick up and inspect",
+    card_inspect_1: "A picked-up item turns in your hands. Press R to turn it over, A and D to rotate it.",
+    card_inspect_2: "Press E to keep it, or Q to put it back.",
+    card_inspect_3: "Hold Z or right-click to zoom in on small details.",
+    card_noise_title: "Your noise",
+    card_noise_1: "Everything Maya does makes noise. Running and splashing in water are loud.",
+    card_noise_2: "The wrist meter shows it. Taller waves mean more noise.",
+    card_noise_3: "Creatures follow noise. Stay quiet near them.",
+    card_flashlight_title: "Flashlight",
+    card_flashlight_1: "Press F to turn the flashlight on or off.",
+    card_flashlight_2: "In the dark it is your main light.",
+    card_flashlight_3: "Some things make it flicker and fail. Stay calm and wait.",
+    card_drag_title: "Drag",
+    card_drag_1: "Some things must be dragged: lids, doors, drawers. Click, move the mouse, click again.",
+    card_drag_2: "Rather hold the button? Choose Hold mode in Options. On a slow touchpad, press H and hold E instead.",
+    card_drag_3: "Small, slow movements are enough.",
+    card_throw_title: "Throw",
+    card_throw_1: "Pick up a small object, then hold G or right-click and let go to throw it.",
+    card_throw_2: "It makes noise where it lands. Creatures go to look.",
+    card_hide_title: "Hide and stay still",
+    card_hide_1: "When a creature comes, get behind cover and crouch (C).",
+    card_hide_2: "Do not move. Watch the wrist meter: a flat line is safe.",
+    card_hide_3: "If you move or run, it turns toward you.",
+    card_vibes_title: "Edge ripples",
+    card_vibes_1: "Waves at the screen edge show where a noise comes from. The game has no sound at all.",
+    card_vibes_2: "Cyan is calm. Amber is footsteps. Silver is water and falling things.",
+    card_vibes_3: "Crimson means danger is coming. If the wrist meter turns red, hide or run now.",
+    card_checkpoint_title: "Checkpoints",
+    card_checkpoint_1: "When you see CHECKPOINT, the game is saved.",
+    card_checkpoint_2: "If you are caught, you restart from there. Continue on the title screen starts there too.",
+    card_journal_title: "Journal",
+    card_journal_1: "Press Q to open the journal.",
+    card_journal_2: "It lists what you carry, what you found, and what to do next.",
+    card_journal_3: "The How to play tab keeps every card so you can read it again.",
+    card_keypad_title: "Keypad",
+    card_keypad_1: "Aim at a key with the mouse and click, or type the numbers on your keyboard.",
+    card_keypad_2: "Use the numbers from your notes. Press Q to look them up in the journal."
   };
 
   // lang/th.json
@@ -38765,7 +38816,105 @@ void main() {
     julianpage_body: "\u0E16\u0E49\u0E32\u0E09\u0E31\u0E19\u0E40\u0E1B\u0E25\u0E35\u0E48\u0E22\u0E19\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E41\u0E21\u0E48\u0E43\u0E2B\u0E49\u0E40\u0E1B\u0E47\u0E19\u0E41\u0E23\u0E07\u0E2A\u0E31\u0E48\u0E19\u0E44\u0E14\u0E49 \u0E21\u0E32\u0E22\u0E32\u0E08\u0E30\u0E23\u0E39\u0E49\u0E2A\u0E36\u0E01\u0E16\u0E36\u0E07\u0E21\u0E31\u0E19\u0E44\u0E14\u0E49\u0E43\u0E19\u0E01\u0E23\u0E30\u0E14\u0E39\u0E01\n\u0E21\u0E31\u0E19\u0E44\u0E21\u0E48\u0E44\u0E14\u0E49\u0E1A\u0E49\u0E32 \u0E21\u0E31\u0E19\u0E04\u0E37\u0E2D\u0E27\u0E34\u0E28\u0E27\u0E01\u0E23\u0E23\u0E21",
     _review_julianpage_body: true,
     julianpage_thought: "\u0E1E\u0E35\u0E48\u0E19\u0E35\u0E48\u0E1A\u0E49\u0E32\u0E08\u0E23\u0E34\u0E07 \u0E46 \u0E1A\u0E49\u0E32\u0E41\u0E1A\u0E1A\u0E17\u0E35\u0E48\u0E09\u0E31\u0E19\u0E23\u0E31\u0E01\u0E17\u0E35\u0E48\u0E2A\u0E38\u0E14",
-    _review_julianpage_thought: true
+    _review_julianpage_thought: true,
+    card_head: "\u0E27\u0E34\u0E18\u0E35\u0E40\u0E25\u0E48\u0E19",
+    _review_card_head: true,
+    card_continue: "E / Enter / \u0E04\u0E25\u0E34\u0E01: \u0E44\u0E1B\u0E15\u0E48\u0E2D",
+    _review_card_continue: true,
+    journal_howto: "\u0E27\u0E34\u0E18\u0E35\u0E40\u0E25\u0E48\u0E19",
+    _review_journal_howto: true,
+    journal_help_howto: "A / D: \u0E40\u0E1B\u0E25\u0E35\u0E48\u0E22\u0E19\u0E41\u0E17\u0E47\u0E1A \xB7 W / S: \u0E40\u0E25\u0E37\u0E2D\u0E01 \xB7 E: \u0E2D\u0E48\u0E32\u0E19\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07 \xB7 Q: \u0E1B\u0E34\u0E14",
+    _review_journal_help_howto: true,
+    opt_howto: "\u0E01\u0E32\u0E23\u0E4C\u0E14\u0E2A\u0E2D\u0E19\u0E27\u0E34\u0E18\u0E35\u0E40\u0E25\u0E48\u0E19",
+    _review_opt_howto: true,
+    card_move_title: "\u0E40\u0E14\u0E34\u0E19\u0E41\u0E25\u0E30\u0E21\u0E2D\u0E07\u0E23\u0E2D\u0E1A\u0E15\u0E31\u0E27",
+    _review_card_move_title: true,
+    card_move_1: "\u0E01\u0E14 W A S D \u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E40\u0E14\u0E34\u0E19 \u0E02\u0E22\u0E31\u0E1A\u0E40\u0E21\u0E32\u0E2A\u0E4C\u0E2B\u0E23\u0E37\u0E2D\u0E17\u0E31\u0E0A\u0E41\u0E1E\u0E14\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E21\u0E2D\u0E07\u0E44\u0E1B\u0E23\u0E2D\u0E1A \u0E46",
+    _review_card_move_1: true,
+    card_move_2: "\u0E01\u0E14 C \u0E04\u0E49\u0E32\u0E07\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E22\u0E48\u0E2D\u0E15\u0E31\u0E27 \u0E0A\u0E49\u0E32\u0E25\u0E07\u0E41\u0E15\u0E48\u0E40\u0E07\u0E35\u0E22\u0E1A\u0E21\u0E32\u0E01",
+    _review_card_move_2: true,
+    card_move_3: "\u0E01\u0E14 Shift \u0E04\u0E49\u0E32\u0E07\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E27\u0E34\u0E48\u0E07 \u0E27\u0E34\u0E48\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E14\u0E31\u0E07\u0E21\u0E32\u0E01",
+    _review_card_move_3: true,
+    card_use_title: "\u0E43\u0E0A\u0E49\u0E02\u0E2D\u0E07",
+    _review_card_use_title: true,
+    card_use_1: "\u0E21\u0E2D\u0E07\u0E44\u0E1B\u0E17\u0E35\u0E48\u0E2A\u0E34\u0E48\u0E07\u0E02\u0E2D\u0E07\u0E41\u0E25\u0E49\u0E27\u0E01\u0E14 E \u0E44\u0E2D\u0E04\u0E2D\u0E19\u0E21\u0E37\u0E2D\u0E04\u0E37\u0E2D\u0E43\u0E0A\u0E49\u0E2B\u0E23\u0E37\u0E2D\u0E2B\u0E22\u0E34\u0E1A \u0E44\u0E2D\u0E04\u0E2D\u0E19\u0E15\u0E32\u0E04\u0E37\u0E2D\u0E14\u0E39\u0E43\u0E01\u0E25\u0E49 \u0E46",
+    _review_card_use_1: true,
+    card_use_2: "\u0E44\u0E2D\u0E04\u0E2D\u0E19\u0E40\u0E25\u0E47\u0E01 \u0E46 \u0E25\u0E2D\u0E22\u0E2D\u0E22\u0E39\u0E48\u0E40\u0E2B\u0E19\u0E37\u0E2D\u0E2A\u0E34\u0E48\u0E07\u0E17\u0E35\u0E48\u0E43\u0E0A\u0E49\u0E44\u0E14\u0E49 \u0E40\u0E14\u0E34\u0E19\u0E40\u0E02\u0E49\u0E32\u0E44\u0E1B\u0E43\u0E01\u0E25\u0E49 \u0E46 \u0E08\u0E36\u0E07\u0E08\u0E30\u0E40\u0E2B\u0E47\u0E19",
+    _review_card_use_2: true,
+    card_inspect_title: "\u0E2B\u0E22\u0E34\u0E1A\u0E41\u0E25\u0E30\u0E15\u0E23\u0E27\u0E08\u0E14\u0E39",
+    _review_card_inspect_title: true,
+    card_inspect_1: "\u0E02\u0E2D\u0E07\u0E17\u0E35\u0E48\u0E2B\u0E22\u0E34\u0E1A\u0E21\u0E32\u0E08\u0E30\u0E2B\u0E21\u0E38\u0E19\u0E2D\u0E22\u0E39\u0E48\u0E43\u0E19\u0E21\u0E37\u0E2D \u0E01\u0E14 R \u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E1E\u0E25\u0E34\u0E01\u0E14\u0E49\u0E32\u0E19 \u0E01\u0E14 A \u0E41\u0E25\u0E30 D \u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E2B\u0E21\u0E38\u0E19",
+    _review_card_inspect_1: true,
+    card_inspect_2: "\u0E01\u0E14 E \u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E40\u0E01\u0E47\u0E1A\u0E44\u0E27\u0E49 \u0E2B\u0E23\u0E37\u0E2D\u0E01\u0E14 Q \u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E27\u0E32\u0E07\u0E04\u0E37\u0E19",
+    _review_card_inspect_2: true,
+    card_inspect_3: "\u0E01\u0E14 Z \u0E04\u0E49\u0E32\u0E07\u0E2B\u0E23\u0E37\u0E2D\u0E04\u0E25\u0E34\u0E01\u0E02\u0E27\u0E32\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E0B\u0E39\u0E21\u0E14\u0E39\u0E23\u0E32\u0E22\u0E25\u0E30\u0E40\u0E2D\u0E35\u0E22\u0E14\u0E40\u0E25\u0E47\u0E01 \u0E46",
+    _review_card_inspect_3: true,
+    card_noise_title: "\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E17\u0E35\u0E48\u0E40\u0E18\u0E2D\u0E17\u0E33",
+    _review_card_noise_title: true,
+    card_noise_1: "\u0E17\u0E38\u0E01\u0E2D\u0E22\u0E48\u0E32\u0E07\u0E17\u0E35\u0E48\u0E21\u0E32\u0E22\u0E32\u0E17\u0E33\u0E21\u0E35\u0E40\u0E2A\u0E35\u0E22\u0E07 \u0E01\u0E32\u0E23\u0E27\u0E34\u0E48\u0E07\u0E41\u0E25\u0E30\u0E01\u0E32\u0E23\u0E40\u0E14\u0E34\u0E19\u0E25\u0E38\u0E22\u0E19\u0E49\u0E33\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E14\u0E31\u0E07\u0E21\u0E32\u0E01",
+    _review_card_noise_1: true,
+    card_noise_2: "\u0E21\u0E34\u0E40\u0E15\u0E2D\u0E23\u0E4C\u0E17\u0E35\u0E48\u0E02\u0E49\u0E2D\u0E21\u0E37\u0E2D\u0E41\u0E2A\u0E14\u0E07\u0E23\u0E30\u0E14\u0E31\u0E1A\u0E40\u0E2A\u0E35\u0E22\u0E07 \u0E04\u0E25\u0E37\u0E48\u0E19\u0E2A\u0E39\u0E07\u0E41\u0E1B\u0E25\u0E27\u0E48\u0E32\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E14\u0E31\u0E07",
+    _review_card_noise_2: true,
+    card_noise_3: "\u0E2A\u0E34\u0E48\u0E07\u0E21\u0E35\u0E0A\u0E35\u0E27\u0E34\u0E15\u0E15\u0E32\u0E21\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E44\u0E1B \u0E2D\u0E22\u0E39\u0E48\u0E43\u0E01\u0E25\u0E49\u0E21\u0E31\u0E19\u0E43\u0E2B\u0E49\u0E40\u0E07\u0E35\u0E22\u0E1A\u0E17\u0E35\u0E48\u0E2A\u0E38\u0E14",
+    _review_card_noise_3: true,
+    card_flashlight_title: "\u0E44\u0E1F\u0E09\u0E32\u0E22",
+    _review_card_flashlight_title: true,
+    card_flashlight_1: "\u0E01\u0E14 F \u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E40\u0E1B\u0E34\u0E14\u0E2B\u0E23\u0E37\u0E2D\u0E1B\u0E34\u0E14\u0E44\u0E1F\u0E09\u0E32\u0E22",
+    _review_card_flashlight_1: true,
+    card_flashlight_2: "\u0E43\u0E19\u0E17\u0E35\u0E48\u0E21\u0E37\u0E14 \u0E19\u0E35\u0E48\u0E04\u0E37\u0E2D\u0E41\u0E2A\u0E07\u0E2B\u0E25\u0E31\u0E01\u0E02\u0E2D\u0E07\u0E40\u0E18\u0E2D",
+    _review_card_flashlight_2: true,
+    card_flashlight_3: "\u0E1A\u0E32\u0E07\u0E2D\u0E22\u0E48\u0E32\u0E07\u0E17\u0E33\u0E43\u0E2B\u0E49\u0E44\u0E1F\u0E01\u0E30\u0E1E\u0E23\u0E34\u0E1A\u0E41\u0E25\u0E30\u0E14\u0E31\u0E1A \u0E43\u0E08\u0E40\u0E22\u0E47\u0E19 \u0E46 \u0E41\u0E25\u0E49\u0E27\u0E23\u0E2D",
+    _review_card_flashlight_3: true,
+    card_drag_title: "\u0E01\u0E32\u0E23\u0E25\u0E32\u0E01",
+    _review_card_drag_title: true,
+    card_drag_1: "\u0E1A\u0E32\u0E07\u0E2D\u0E22\u0E48\u0E32\u0E07\u0E15\u0E49\u0E2D\u0E07\u0E25\u0E32\u0E01 \u0E40\u0E0A\u0E48\u0E19 \u0E1D\u0E32 \u0E1B\u0E23\u0E30\u0E15\u0E39 \u0E25\u0E34\u0E49\u0E19\u0E0A\u0E31\u0E01 \u0E04\u0E25\u0E34\u0E01 \u0E02\u0E22\u0E31\u0E1A\u0E40\u0E21\u0E32\u0E2A\u0E4C \u0E41\u0E25\u0E49\u0E27\u0E04\u0E25\u0E34\u0E01\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07",
+    _review_card_drag_1: true,
+    card_drag_2: "\u0E16\u0E49\u0E32\u0E0A\u0E2D\u0E1A\u0E01\u0E14\u0E1B\u0E38\u0E48\u0E21\u0E04\u0E49\u0E32\u0E07 \u0E40\u0E25\u0E37\u0E2D\u0E01\u0E42\u0E2B\u0E21\u0E14\u0E01\u0E14\u0E04\u0E49\u0E32\u0E07\u0E43\u0E19\u0E15\u0E31\u0E27\u0E40\u0E25\u0E37\u0E2D\u0E01 \u0E16\u0E49\u0E32\u0E43\u0E0A\u0E49\u0E17\u0E31\u0E0A\u0E41\u0E1E\u0E14\u0E0A\u0E49\u0E32 \u0E46 \u0E01\u0E14 H \u0E41\u0E25\u0E49\u0E27\u0E01\u0E14 E \u0E04\u0E49\u0E32\u0E07\u0E41\u0E17\u0E19",
+    _review_card_drag_2: true,
+    card_drag_3: "\u0E02\u0E22\u0E31\u0E1A\u0E40\u0E1A\u0E32 \u0E46 \u0E0A\u0E49\u0E32 \u0E46 \u0E01\u0E47\u0E1E\u0E2D",
+    _review_card_drag_3: true,
+    card_throw_title: "\u0E01\u0E32\u0E23\u0E02\u0E27\u0E49\u0E32\u0E07",
+    _review_card_throw_title: true,
+    card_throw_1: "\u0E2B\u0E22\u0E34\u0E1A\u0E02\u0E2D\u0E07\u0E0A\u0E34\u0E49\u0E19\u0E40\u0E25\u0E47\u0E01 \u0E41\u0E25\u0E49\u0E27\u0E01\u0E14 G \u0E04\u0E49\u0E32\u0E07\u0E2B\u0E23\u0E37\u0E2D\u0E04\u0E25\u0E34\u0E01\u0E02\u0E27\u0E32\u0E04\u0E49\u0E32\u0E07 \u0E1B\u0E25\u0E48\u0E2D\u0E22\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E02\u0E27\u0E49\u0E32\u0E07",
+    _review_card_throw_1: true,
+    card_throw_2: "\u0E21\u0E31\u0E19\u0E08\u0E30\u0E21\u0E35\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E15\u0E23\u0E07\u0E17\u0E35\u0E48\u0E15\u0E01 \u0E2A\u0E34\u0E48\u0E07\u0E21\u0E35\u0E0A\u0E35\u0E27\u0E34\u0E15\u0E08\u0E30\u0E44\u0E1B\u0E14\u0E39",
+    _review_card_throw_2: true,
+    card_hide_title: "\u0E0B\u0E48\u0E2D\u0E19\u0E41\u0E25\u0E30\u0E2D\u0E22\u0E39\u0E48\u0E19\u0E34\u0E48\u0E07",
+    _review_card_hide_title: true,
+    card_hide_1: "\u0E40\u0E21\u0E37\u0E48\u0E2D\u0E21\u0E35\u0E2A\u0E34\u0E48\u0E07\u0E21\u0E35\u0E0A\u0E35\u0E27\u0E34\u0E15\u0E40\u0E02\u0E49\u0E32\u0E21\u0E32 \u0E43\u0E2B\u0E49\u0E44\u0E1B\u0E2B\u0E25\u0E31\u0E07\u0E17\u0E35\u0E48\u0E01\u0E33\u0E1A\u0E31\u0E07\u0E41\u0E25\u0E49\u0E27\u0E22\u0E48\u0E2D\u0E15\u0E31\u0E27 (C)",
+    _review_card_hide_1: true,
+    card_hide_2: "\u0E2D\u0E22\u0E48\u0E32\u0E02\u0E22\u0E31\u0E1A \u0E14\u0E39\u0E21\u0E34\u0E40\u0E15\u0E2D\u0E23\u0E4C\u0E17\u0E35\u0E48\u0E02\u0E49\u0E2D\u0E21\u0E37\u0E2D \u0E16\u0E49\u0E32\u0E40\u0E1B\u0E47\u0E19\u0E40\u0E2A\u0E49\u0E19\u0E40\u0E23\u0E35\u0E22\u0E1A\u0E04\u0E37\u0E2D\u0E1B\u0E25\u0E2D\u0E14\u0E20\u0E31\u0E22",
+    _review_card_hide_2: true,
+    card_hide_3: "\u0E16\u0E49\u0E32\u0E02\u0E22\u0E31\u0E1A\u0E2B\u0E23\u0E37\u0E2D\u0E27\u0E34\u0E48\u0E07 \u0E21\u0E31\u0E19\u0E08\u0E30\u0E2B\u0E31\u0E19\u0E21\u0E32\u0E2B\u0E32\u0E40\u0E18\u0E2D",
+    _review_card_hide_3: true,
+    card_vibes_title: "\u0E04\u0E25\u0E37\u0E48\u0E19\u0E17\u0E35\u0E48\u0E02\u0E2D\u0E1A\u0E08\u0E2D",
+    _review_card_vibes_title: true,
+    card_vibes_1: "\u0E04\u0E25\u0E37\u0E48\u0E19\u0E17\u0E35\u0E48\u0E02\u0E2D\u0E1A\u0E08\u0E2D\u0E1A\u0E2D\u0E01\u0E27\u0E48\u0E32\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E21\u0E32\u0E08\u0E32\u0E01\u0E17\u0E32\u0E07\u0E44\u0E2B\u0E19 \u0E40\u0E01\u0E21\u0E19\u0E35\u0E49\u0E44\u0E21\u0E48\u0E21\u0E35\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E40\u0E25\u0E22",
+    _review_card_vibes_1: true,
+    card_vibes_2: "\u0E2A\u0E35\u0E1F\u0E49\u0E32\u0E04\u0E37\u0E2D\u0E2A\u0E07\u0E1A \u0E2A\u0E35\u0E40\u0E2B\u0E25\u0E37\u0E2D\u0E07\u0E2D\u0E33\u0E1E\u0E31\u0E19\u0E04\u0E37\u0E2D\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E40\u0E17\u0E49\u0E32 \u0E2A\u0E35\u0E40\u0E07\u0E34\u0E19\u0E04\u0E37\u0E2D\u0E19\u0E49\u0E33\u0E41\u0E25\u0E30\u0E02\u0E2D\u0E07\u0E17\u0E35\u0E48\u0E15\u0E01",
+    _review_card_vibes_2: true,
+    card_vibes_3: "\u0E2A\u0E35\u0E41\u0E14\u0E07\u0E40\u0E02\u0E49\u0E21\u0E04\u0E37\u0E2D\u0E2D\u0E31\u0E19\u0E15\u0E23\u0E32\u0E22\u0E01\u0E33\u0E25\u0E31\u0E07\u0E21\u0E32 \u0E16\u0E49\u0E32\u0E21\u0E34\u0E40\u0E15\u0E2D\u0E23\u0E4C\u0E17\u0E35\u0E48\u0E02\u0E49\u0E2D\u0E21\u0E37\u0E2D\u0E40\u0E1B\u0E47\u0E19\u0E2A\u0E35\u0E41\u0E14\u0E07 \u0E43\u0E2B\u0E49\u0E0B\u0E48\u0E2D\u0E19\u0E2B\u0E23\u0E37\u0E2D\u0E2B\u0E19\u0E35\u0E17\u0E31\u0E19\u0E17\u0E35",
+    _review_card_vibes_3: true,
+    card_checkpoint_title: "\u0E08\u0E38\u0E14\u0E40\u0E0B\u0E1F",
+    _review_card_checkpoint_title: true,
+    card_checkpoint_1: "\u0E40\u0E21\u0E37\u0E48\u0E2D\u0E40\u0E2B\u0E47\u0E19\u0E04\u0E33\u0E27\u0E48\u0E32 \u0E08\u0E38\u0E14\u0E40\u0E0B\u0E1F \u0E41\u0E1B\u0E25\u0E27\u0E48\u0E32\u0E40\u0E01\u0E21\u0E1A\u0E31\u0E19\u0E17\u0E36\u0E01\u0E41\u0E25\u0E49\u0E27",
+    _review_card_checkpoint_1: true,
+    card_checkpoint_2: "\u0E16\u0E49\u0E32\u0E16\u0E39\u0E01\u0E08\u0E31\u0E1A \u0E08\u0E30\u0E40\u0E23\u0E34\u0E48\u0E21\u0E43\u0E2B\u0E21\u0E48\u0E08\u0E32\u0E01\u0E15\u0E23\u0E07\u0E19\u0E31\u0E49\u0E19 \u0E1B\u0E38\u0E48\u0E21\u0E40\u0E25\u0E48\u0E19\u0E15\u0E48\u0E2D\u0E17\u0E35\u0E48\u0E2B\u0E19\u0E49\u0E32\u0E41\u0E23\u0E01\u0E01\u0E47\u0E40\u0E23\u0E34\u0E48\u0E21\u0E08\u0E32\u0E01\u0E15\u0E23\u0E07\u0E19\u0E31\u0E49\u0E19\u0E40\u0E0A\u0E48\u0E19\u0E01\u0E31\u0E19",
+    _review_card_checkpoint_2: true,
+    card_journal_title: "\u0E2A\u0E21\u0E38\u0E14\u0E1A\u0E31\u0E19\u0E17\u0E36\u0E01",
+    _review_card_journal_title: true,
+    card_journal_1: "\u0E01\u0E14 Q \u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E40\u0E1B\u0E34\u0E14\u0E2A\u0E21\u0E38\u0E14\u0E1A\u0E31\u0E19\u0E17\u0E36\u0E01",
+    _review_card_journal_1: true,
+    card_journal_2: "\u0E21\u0E35\u0E23\u0E32\u0E22\u0E01\u0E32\u0E23\u0E02\u0E2D\u0E07\u0E17\u0E35\u0E48\u0E1E\u0E01\u0E2D\u0E22\u0E39\u0E48 \u0E2A\u0E34\u0E48\u0E07\u0E17\u0E35\u0E48\u0E1E\u0E1A \u0E41\u0E25\u0E30\u0E2A\u0E34\u0E48\u0E07\u0E17\u0E35\u0E48\u0E15\u0E49\u0E2D\u0E07\u0E17\u0E33\u0E15\u0E48\u0E2D\u0E44\u0E1B",
+    _review_card_journal_2: true,
+    card_journal_3: "\u0E41\u0E17\u0E47\u0E1A\u0E27\u0E34\u0E18\u0E35\u0E40\u0E25\u0E48\u0E19\u0E40\u0E01\u0E47\u0E1A\u0E01\u0E32\u0E23\u0E4C\u0E14\u0E17\u0E38\u0E01\u0E43\u0E1A\u0E44\u0E27\u0E49\u0E43\u0E2B\u0E49\u0E2D\u0E48\u0E32\u0E19\u0E0B\u0E49\u0E33\u0E44\u0E14\u0E49",
+    _review_card_journal_3: true,
+    card_keypad_title: "\u0E41\u0E1B\u0E49\u0E19\u0E01\u0E14\u0E23\u0E2B\u0E31\u0E2A",
+    _review_card_keypad_title: true,
+    card_keypad_1: "\u0E40\u0E25\u0E47\u0E07\u0E40\u0E21\u0E32\u0E2A\u0E4C\u0E44\u0E1B\u0E17\u0E35\u0E48\u0E1B\u0E38\u0E48\u0E21\u0E41\u0E25\u0E49\u0E27\u0E04\u0E25\u0E34\u0E01 \u0E2B\u0E23\u0E37\u0E2D\u0E1E\u0E34\u0E21\u0E1E\u0E4C\u0E15\u0E31\u0E27\u0E40\u0E25\u0E02\u0E1A\u0E19\u0E41\u0E1B\u0E49\u0E19\u0E1E\u0E34\u0E21\u0E1E\u0E4C",
+    _review_card_keypad_1: true,
+    card_keypad_2: "\u0E43\u0E0A\u0E49\u0E15\u0E31\u0E27\u0E40\u0E25\u0E02\u0E08\u0E32\u0E01\u0E1A\u0E31\u0E19\u0E17\u0E36\u0E01\u0E02\u0E2D\u0E07\u0E40\u0E18\u0E2D \u0E01\u0E14 Q \u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E40\u0E1B\u0E34\u0E14\u0E14\u0E39\u0E43\u0E19\u0E2A\u0E21\u0E38\u0E14\u0E1A\u0E31\u0E19\u0E17\u0E36\u0E01",
+    _review_card_keypad_2: true
   };
 
   // lang/lo.json
@@ -39458,7 +39607,105 @@ void main() {
     julianpage_body: "\u0E96\u0EC9\u0EB2\u0E82\u0EC9\u0EAD\u0E8D\u0E9B\u0EC8\u0EBD\u0E99\u0EAA\u0EBD\u0E87\u0EC1\u0EA1\u0EC8\u0EC3\u0EAB\u0EC9\u0EC0\u0E9B\u0EB1\u0E99\u0EC1\u0EAE\u0E87\u0EAA\u0EB1\u0EC8\u0E99\u0EC4\u0E94\u0EC9 \u0EA1\u0EB2\u0E8D\u0EB2\u0E88\u0EB0\u0EAE\u0EB9\u0EC9\u0EAA\u0EB6\u0E81\u0EC0\u0E96\u0EB4\u0E87\u0EA1\u0EB1\u0E99\u0EC4\u0E94\u0EC9\u0EC3\u0E99\u0E81\u0EB0\u0E94\u0EB9\u0E81.\n\u0EA1\u0EB1\u0E99\u0E9A\u0ECD\u0EC8\u0EC4\u0E94\u0EC9\u0E9A\u0EC9\u0EB2. \u0EA1\u0EB1\u0E99\u0E84\u0EB7\u0EA7\u0EB4\u0EAA\u0EB0\u0EA7\u0EB0\u0E81\u0EB3.",
     _review_julianpage_body: true,
     julianpage_thought: "\u0EAD\u0EC9\u0EB2\u0E8D\u0E99\u0EB5\u0EC9\u0E9A\u0EC9\u0EB2\u0EC1\u0E97\u0EC9\u0EC6. \u0E9A\u0EC9\u0EB2\u0EC1\u0E9A\u0E9A\u0E97\u0EB5\u0EC8\u0E82\u0EC9\u0EAD\u0E8D\u0EAE\u0EB1\u0E81\u0E97\u0EB5\u0EC8\u0EAA\u0EB8\u0E94.",
-    _review_julianpage_thought: true
+    _review_julianpage_thought: true,
+    card_head: "\u0EA7\u0EB4\u0E97\u0EB5\u0EAB\u0EBC\u0EB4\u0EC9\u0E99",
+    _review_card_head: true,
+    card_continue: "E / Enter / \u0E84\u0EA5\u0EB4\u0E81: \u0EAA\u0EB7\u0E9A\u0E95\u0ECD\u0EC8",
+    _review_card_continue: true,
+    journal_howto: "\u0EA7\u0EB4\u0E97\u0EB5\u0EAB\u0EBC\u0EB4\u0EC9\u0E99",
+    _review_journal_howto: true,
+    journal_help_howto: "A / D: \u0E9B\u0EC8\u0EBD\u0E99\u0EC1\u0E96\u0E9A \xB7 W / S: \u0EC0\u0EA5\u0EB7\u0EAD\u0E81 \xB7 E: \u0EAD\u0EC8\u0EB2\u0E99\u0EAD\u0EB5\u0E81\u0E84\u0EB1\u0EC9\u0E87 \xB7 Q: \u0E9B\u0EB4\u0E94",
+    _review_journal_help_howto: true,
+    opt_howto: "\u0E81\u0EB2\u0E99\u0ECC\u0E94\u0EAA\u0EAD\u0E99\u0EA7\u0EB4\u0E97\u0EB5\u0EAB\u0EBC\u0EB4\u0EC9\u0E99",
+    _review_opt_howto: true,
+    card_move_title: "\u0EC0\u0E94\u0EB5\u0E99 \u0EC1\u0EA5\u0EB0 \u0EC0\u0E9A\u0EB4\u0EC8\u0E87\u0EAD\u0EC9\u0EAD\u0EA1\u0E95\u0EBB\u0EA7",
+    _review_card_move_title: true,
+    card_move_1: "\u0E81\u0EBB\u0E94 W A S D \u0EC0\u0E9E\u0EB7\u0EC8\u0EAD\u0EC0\u0E94\u0EB5\u0E99 \u0E82\u0EB0\u0EAB\u0E8D\u0EB1\u0E9A\u0EC0\u0EA1\u0EBB\u0EC9\u0EB2 \u0EAB\u0EBC\u0EB7 \u0E97\u0EB1\u0E94\u0EC1\u0E9E\u0E94 \u0EC0\u0E9E\u0EB7\u0EC8\u0EAD\u0EC0\u0E9A\u0EB4\u0EC8\u0E87\u0EAD\u0EC9\u0EAD\u0EA1\u0E95\u0EBB\u0EA7",
+    _review_card_move_1: true,
+    card_move_2: "\u0E81\u0EBB\u0E94 C \u0E84\u0EC9\u0EB2\u0E87\u0EC0\u0E9E\u0EB7\u0EC8\u0EAD\u0E81\u0EBB\u0EC9\u0EA1\u0E95\u0EBB\u0EA7 \u0E8A\u0EC9\u0EB2\u0EA5\u0EBB\u0E87 \u0EC1\u0E95\u0EC8\u0E87\u0EBD\u0E9A\u0EAB\u0EBC\u0EB2\u0E8D",
+    _review_card_move_2: true,
+    card_move_3: "\u0E81\u0EBB\u0E94 Shift \u0E84\u0EC9\u0EB2\u0E87\u0EC0\u0E9E\u0EB7\u0EC8\u0EAD\u0EC1\u0EA5\u0EC8\u0E99 \u0EC1\u0EA5\u0EC8\u0E99\u0EAA\u0EBD\u0E87\u0E94\u0EB1\u0E87\u0EAB\u0EBC\u0EB2\u0E8D",
+    _review_card_move_3: true,
+    card_use_title: "\u0EC3\u0E8A\u0EC9\u0E82\u0EAD\u0E87",
+    _review_card_use_title: true,
+    card_use_1: "\u0EC0\u0E9A\u0EB4\u0EC8\u0E87\u0EC3\u0EAA\u0EC8\u0EAA\u0EB4\u0EC8\u0E87\u0E82\u0EAD\u0E87\u0EC1\u0EA5\u0EC9\u0EA7\u0E81\u0EBB\u0E94 E \u0EC4\u0EAD\u0E84\u0EAD\u0E99\u0EA1\u0EB7\u0EC1\u0EA1\u0EC8\u0E99\u0EC3\u0E8A\u0EC9 \u0EAB\u0EBC\u0EB7 \u0E88\u0EB1\u0E9A \u0EC4\u0EAD\u0E84\u0EAD\u0E99\u0E95\u0EB2\u0EC1\u0EA1\u0EC8\u0E99\u0EC0\u0E9A\u0EB4\u0EC8\u0E87\u0EC3\u0E81\u0EC9 \u0EC6",
+    _review_card_use_1: true,
+    card_use_2: "\u0EC4\u0EAD\u0E84\u0EAD\u0E99\u0E99\u0EC9\u0EAD\u0E8D \u0EC6 \u0EA5\u0EAD\u0E8D\u0EA2\u0EB9\u0EC8\u0EC0\u0EDC\u0EB7\u0EAD\u0EAA\u0EB4\u0EC8\u0E87\u0E97\u0EB5\u0EC8\u0EC3\u0E8A\u0EC9\u0EC4\u0E94\u0EC9 \u0E8D\u0EC8\u0EB2\u0E87\u0EC0\u0E82\u0EBB\u0EC9\u0EB2\u0EC4\u0E9B\u0EC3\u0E81\u0EC9\u0E88\u0EB6\u0EC8\u0E87\u0EC0\u0EAB\u0EB1\u0E99",
+    _review_card_use_2: true,
+    card_inspect_title: "\u0E88\u0EB1\u0E9A \u0EC1\u0EA5\u0EB0 \u0E81\u0EA7\u0E94\u0EC0\u0E9A\u0EB4\u0EC8\u0E87",
+    _review_card_inspect_title: true,
+    card_inspect_1: "\u0E82\u0EAD\u0E87\u0E97\u0EB5\u0EC8\u0E88\u0EB1\u0E9A\u0EA1\u0EB2\u0E88\u0EB0\u0EDD\u0EB9\u0E99\u0EA2\u0EB9\u0EC8\u0EC3\u0E99\u0EA1\u0EB7 \u0E81\u0EBB\u0E94 R \u0EC0\u0E9E\u0EB7\u0EC8\u0EAD\u0E9B\u0EB4\u0EC9\u0E99\u0E94\u0EC9\u0EB2\u0E99 \u0E81\u0EBB\u0E94 A \u0EC1\u0EA5\u0EB0 D \u0EC0\u0E9E\u0EB7\u0EC8\u0EAD\u0EDD\u0EB9\u0E99",
+    _review_card_inspect_1: true,
+    card_inspect_2: "\u0E81\u0EBB\u0E94 E \u0EC0\u0E9E\u0EB7\u0EC8\u0EAD\u0EC0\u0E81\u0EB1\u0E9A\u0EC4\u0EA7\u0EC9 \u0EAB\u0EBC\u0EB7 \u0E81\u0EBB\u0E94 Q \u0EC0\u0E9E\u0EB7\u0EC8\u0EAD\u0EA7\u0EB2\u0E87\u0E84\u0EB7\u0E99",
+    _review_card_inspect_2: true,
+    card_inspect_3: "\u0E81\u0EBB\u0E94 Z \u0E84\u0EC9\u0EB2\u0E87 \u0EAB\u0EBC\u0EB7 \u0E84\u0EA5\u0EB4\u0E81\u0E82\u0EA7\u0EB2 \u0EC0\u0E9E\u0EB7\u0EC8\u0EAD\u0E8A\u0EB9\u0EA1\u0EC0\u0E9A\u0EB4\u0EC8\u0E87\u0EA5\u0EB2\u0E8D\u0EA5\u0EB0\u0EAD\u0EBD\u0E94\u0E99\u0EC9\u0EAD\u0E8D \u0EC6",
+    _review_card_inspect_3: true,
+    card_noise_title: "\u0EAA\u0EBD\u0E87\u0E97\u0EB5\u0EC8\u0EC0\u0E88\u0EBB\u0EC9\u0EB2\u0EC0\u0EAE\u0EB1\u0E94",
+    _review_card_noise_title: true,
+    card_noise_1: "\u0E97\u0EB8\u0E81\u0EA2\u0EC8\u0EB2\u0E87\u0E97\u0EB5\u0EC8\u0EA1\u0EB2\u0E8D\u0EB2\u0EC0\u0EAE\u0EB1\u0E94\u0EA1\u0EB5\u0EAA\u0EBD\u0E87 \u0E81\u0EB2\u0E99\u0EC1\u0EA5\u0EC8\u0E99 \u0EC1\u0EA5\u0EB0 \u0E81\u0EB2\u0E99\u0EA5\u0EB8\u0E8D\u0E99\u0EC9\u0EB3\u0EAA\u0EBD\u0E87\u0E94\u0EB1\u0E87\u0EAB\u0EBC\u0EB2\u0E8D",
+    _review_card_noise_1: true,
+    card_noise_2: "\u0EA1\u0EB4\u0EC0\u0E95\u0EB5\u0E97\u0EB5\u0EC8\u0E82\u0ECD\u0EC9\u0EA1\u0EB7\u0EAA\u0EB0\u0EC1\u0E94\u0E87\u0EA5\u0EB0\u0E94\u0EB1\u0E9A\u0EAA\u0EBD\u0E87 \u0E84\u0EB7\u0EC9\u0E99\u0EAA\u0EB9\u0E87\u0EC1\u0E9B\u0EA7\u0EC8\u0EB2\u0EAA\u0EBD\u0E87\u0E94\u0EB1\u0E87",
+    _review_card_noise_2: true,
+    card_noise_3: "\u0EAA\u0EB1\u0E94\u0EAE\u0EC9\u0EB2\u0E8D\u0E95\u0EB2\u0EA1\u0EAA\u0EBD\u0E87\u0EC4\u0E9B \u0EA2\u0EB9\u0EC8\u0EC3\u0E81\u0EC9\u0EA1\u0EB1\u0E99\u0EC3\u0EAB\u0EC9\u0E87\u0EBD\u0E9A\u0E97\u0EB5\u0EC8\u0EAA\u0EB8\u0E94",
+    _review_card_noise_3: true,
+    card_flashlight_title: "\u0EC4\u0E9F\u0EAA\u0EB2\u0E8D",
+    _review_card_flashlight_title: true,
+    card_flashlight_1: "\u0E81\u0EBB\u0E94 F \u0EC0\u0E9E\u0EB7\u0EC8\u0EAD\u0EC0\u0E9B\u0EB5\u0E94 \u0EAB\u0EBC\u0EB7 \u0E9B\u0EB4\u0E94\u0EC4\u0E9F\u0EAA\u0EB2\u0E8D",
+    _review_card_flashlight_1: true,
+    card_flashlight_2: "\u0EC3\u0E99\u0E9A\u0EC8\u0EAD\u0E99\u0EA1\u0EB7\u0E94 \u0E99\u0EB5\u0EC9\u0EC1\u0EA1\u0EC8\u0E99\u0EC1\u0EAA\u0E87\u0EAB\u0EBC\u0EB1\u0E81\u0E82\u0EAD\u0E87\u0EC0\u0E88\u0EBB\u0EC9\u0EB2",
+    _review_card_flashlight_2: true,
+    card_flashlight_3: "\u0E9A\u0EB2\u0E87\u0EA2\u0EC8\u0EB2\u0E87\u0EC0\u0EAE\u0EB1\u0E94\u0EC3\u0EAB\u0EC9\u0EC4\u0E9F\u0E81\u0EB0\u0E9E\u0EB4\u0E9A \u0EC1\u0EA5\u0EB0 \u0E94\u0EB1\u0E9A \u0EC3\u0E88\u0EC0\u0EA2\u0EB1\u0E99 \u0EC6 \u0EC1\u0EA5\u0EC9\u0EA7\u0EA5\u0ECD\u0E96\u0EC9\u0EB2",
+    _review_card_flashlight_3: true,
+    card_drag_title: "\u0E81\u0EB2\u0E99\u0EA5\u0EB2\u0E81",
+    _review_card_drag_title: true,
+    card_drag_1: "\u0E9A\u0EB2\u0E87\u0EA2\u0EC8\u0EB2\u0E87\u0E95\u0EC9\u0EAD\u0E87\u0EA5\u0EB2\u0E81 \u0EC0\u0E8A\u0EB1\u0EC8\u0E99 \u0E9D\u0EB2 \u0E9B\u0EB0\u0E95\u0EB9 \u0EA5\u0EB4\u0EC9\u0E99\u0E8A\u0EB1\u0E81 \u0E84\u0EA5\u0EB4\u0E81 \u0E82\u0EB0\u0EAB\u0E8D\u0EB1\u0E9A\u0EC0\u0EA1\u0EBB\u0EC9\u0EB2 \u0EC1\u0EA5\u0EC9\u0EA7\u0E84\u0EA5\u0EB4\u0E81\u0EAD\u0EB5\u0E81\u0E84\u0EB1\u0EC9\u0E87",
+    _review_card_drag_1: true,
+    card_drag_2: "\u0E96\u0EC9\u0EB2\u0EA1\u0EB1\u0E81\u0E81\u0EBB\u0E94\u0E9B\u0EB8\u0EC8\u0EA1\u0E84\u0EC9\u0EB2\u0E87 \u0EC0\u0EA5\u0EB7\u0EAD\u0E81\u0EC2\u0EDD\u0E94\u0E81\u0EBB\u0E94\u0E84\u0EC9\u0EB2\u0E87\u0EC3\u0E99\u0E95\u0EBB\u0EA7\u0EC0\u0EA5\u0EB7\u0EAD\u0E81 \u0E96\u0EC9\u0EB2\u0EC3\u0E8A\u0EC9\u0E97\u0EB1\u0E94\u0EC1\u0E9E\u0E94\u0E8A\u0EC9\u0EB2 \u0EC6 \u0E81\u0EBB\u0E94 H \u0EC1\u0EA5\u0EC9\u0EA7\u0E81\u0EBB\u0E94 E \u0E84\u0EC9\u0EB2\u0E87\u0EC1\u0E97\u0E99",
+    _review_card_drag_2: true,
+    card_drag_3: "\u0E82\u0EB0\u0EAB\u0E8D\u0EB1\u0E9A\u0EC0\u0E9A\u0EBB\u0EB2 \u0EC6 \u0E8A\u0EC9\u0EB2 \u0EC6 \u0E81\u0ECD\u0E9E\u0ECD",
+    _review_card_drag_3: true,
+    card_throw_title: "\u0E81\u0EB2\u0E99\u0E96\u0EB4\u0EC9\u0EA1",
+    _review_card_throw_title: true,
+    card_throw_1: "\u0E88\u0EB1\u0E9A\u0E82\u0EAD\u0E87\u0E8A\u0EB4\u0EC9\u0E99\u0E99\u0EC9\u0EAD\u0E8D \u0EC1\u0EA5\u0EC9\u0EA7\u0E81\u0EBB\u0E94 G \u0E84\u0EC9\u0EB2\u0E87 \u0EAB\u0EBC\u0EB7 \u0E84\u0EA5\u0EB4\u0E81\u0E82\u0EA7\u0EB2\u0E84\u0EC9\u0EB2\u0E87 \u0E9B\u0EC8\u0EAD\u0E8D\u0EC0\u0E9E\u0EB7\u0EC8\u0EAD\u0E96\u0EB4\u0EC9\u0EA1",
+    _review_card_throw_1: true,
+    card_throw_2: "\u0EA1\u0EB1\u0E99\u0E88\u0EB0\u0EA1\u0EB5\u0EAA\u0EBD\u0E87\u0E9A\u0EC8\u0EAD\u0E99\u0E95\u0EBB\u0E81 \u0EAA\u0EB1\u0E94\u0EAE\u0EC9\u0EB2\u0E8D\u0E88\u0EB0\u0EC4\u0E9B\u0EC0\u0E9A\u0EB4\u0EC8\u0E87",
+    _review_card_throw_2: true,
+    card_hide_title: "\u0EAB\u0EBC\u0EBB\u0E9A \u0EC1\u0EA5\u0EB0 \u0EA2\u0EB9\u0EC8\u0E99\u0EB4\u0EC9\u0E87",
+    _review_card_hide_title: true,
+    card_hide_1: "\u0EC0\u0EA1\u0EB7\u0EC8\u0EAD\u0EA1\u0EB5\u0EAA\u0EB1\u0E94\u0EAE\u0EC9\u0EB2\u0E8D\u0EC0\u0E82\u0EBB\u0EC9\u0EB2\u0EA1\u0EB2 \u0EC3\u0EAB\u0EC9\u0EC4\u0E9B\u0EAB\u0EBC\u0EB1\u0E87\u0E97\u0EB5\u0EC8\u0E81\u0EB3\u0E9A\u0EB1\u0E87\u0EC1\u0EA5\u0EC9\u0EA7\u0E81\u0EBB\u0EC9\u0EA1\u0E95\u0EBB\u0EA7 (C)",
+    _review_card_hide_1: true,
+    card_hide_2: "\u0EA2\u0EC8\u0EB2\u0E82\u0EB0\u0EAB\u0E8D\u0EB1\u0E9A \u0EC0\u0E9A\u0EB4\u0EC8\u0E87\u0EA1\u0EB4\u0EC0\u0E95\u0EB5\u0E97\u0EB5\u0EC8\u0E82\u0ECD\u0EC9\u0EA1\u0EB7 \u0E96\u0EC9\u0EB2\u0EC0\u0E9B\u0EB1\u0E99\u0EC0\u0EAA\u0EB1\u0EC9\u0E99\u0EAE\u0EB2\u0E9A\u0EC1\u0EA1\u0EC8\u0E99\u0E9B\u0EAD\u0E94\u0EC4\u0E9E",
+    _review_card_hide_2: true,
+    card_hide_3: "\u0E96\u0EC9\u0EB2\u0E82\u0EB0\u0EAB\u0E8D\u0EB1\u0E9A \u0EAB\u0EBC\u0EB7 \u0EC1\u0EA5\u0EC8\u0E99 \u0EA1\u0EB1\u0E99\u0E88\u0EB0\u0EAB\u0EB1\u0E99\u0EA1\u0EB2\u0EAB\u0EB2\u0EC0\u0E88\u0EBB\u0EC9\u0EB2",
+    _review_card_hide_3: true,
+    card_vibes_title: "\u0E84\u0EB7\u0EC9\u0E99\u0E97\u0EB5\u0EC8\u0E82\u0EAD\u0E9A\u0E88\u0ECD",
+    _review_card_vibes_title: true,
+    card_vibes_1: "\u0E84\u0EB7\u0EC9\u0E99\u0E97\u0EB5\u0EC8\u0E82\u0EAD\u0E9A\u0E88\u0ECD\u0E9A\u0EAD\u0E81\u0EA7\u0EC8\u0EB2\u0EAA\u0EBD\u0E87\u0EA1\u0EB2\u0E88\u0EB2\u0E81\u0E97\u0EB2\u0E87\u0EC3\u0E94 \u0EC0\u0E81\u0EA1\u0E99\u0EB5\u0EC9\u0E9A\u0ECD\u0EC8\u0EA1\u0EB5\u0EAA\u0EBD\u0E87\u0EC0\u0EA5\u0EB5\u0E8D",
+    _review_card_vibes_1: true,
+    card_vibes_2: "\u0EAA\u0EB5\u0E9F\u0EC9\u0EB2\u0EC1\u0EA1\u0EC8\u0E99\u0EAA\u0EB0\u0EAB\u0E87\u0EBB\u0E9A \u0EAA\u0EB5\u0EC0\u0EAB\u0EBC\u0EB7\u0EAD\u0E87\u0EAD\u0EB3\u0E9E\u0EB1\u0E99\u0EC1\u0EA1\u0EC8\u0E99\u0EAA\u0EBD\u0E87\u0E9D\u0EB5\u0E95\u0EB5\u0E99 \u0EAA\u0EB5\u0EC0\u0E87\u0EB4\u0E99\u0EC1\u0EA1\u0EC8\u0E99\u0E99\u0EC9\u0EB3 \u0EC1\u0EA5\u0EB0 \u0E82\u0EAD\u0E87\u0E97\u0EB5\u0EC8\u0E95\u0EBB\u0E81",
+    _review_card_vibes_2: true,
+    card_vibes_3: "\u0EAA\u0EB5\u0EC1\u0E94\u0E87\u0EC0\u0E82\u0EB1\u0EC9\u0EA1\u0EC1\u0EA1\u0EC8\u0E99\u0EAD\u0EB1\u0E99\u0E95\u0EB0\u0EA5\u0EB2\u0E8D\u0E81\u0EB3\u0EA5\u0EB1\u0E87\u0EA1\u0EB2 \u0E96\u0EC9\u0EB2\u0EA1\u0EB4\u0EC0\u0E95\u0EB5\u0E97\u0EB5\u0EC8\u0E82\u0ECD\u0EC9\u0EA1\u0EB7\u0EC0\u0E9B\u0EB1\u0E99\u0EAA\u0EB5\u0EC1\u0E94\u0E87 \u0EC3\u0EAB\u0EC9\u0EAB\u0EBC\u0EBB\u0E9A \u0EAB\u0EBC\u0EB7 \u0EDC\u0EB5\u0E97\u0EB1\u0E99\u0E97\u0EB5",
+    _review_card_vibes_3: true,
+    card_checkpoint_title: "\u0E88\u0EB8\u0E94\u0E9A\u0EB1\u0E99\u0E97\u0EB6\u0E81",
+    _review_card_checkpoint_title: true,
+    card_checkpoint_1: "\u0EC0\u0EA1\u0EB7\u0EC8\u0EAD\u0EC0\u0EAB\u0EB1\u0E99\u0E84\u0EB3\u0EA7\u0EC8\u0EB2 \u0E88\u0EB8\u0E94\u0E9A\u0EB1\u0E99\u0E97\u0EB6\u0E81 \u0EC1\u0E9B\u0EA7\u0EC8\u0EB2\u0EC0\u0E81\u0EA1\u0E9A\u0EB1\u0E99\u0E97\u0EB6\u0E81\u0EC1\u0EA5\u0EC9\u0EA7",
+    _review_card_checkpoint_1: true,
+    card_checkpoint_2: "\u0E96\u0EC9\u0EB2\u0E96\u0EB7\u0E81\u0E88\u0EB1\u0E9A \u0E88\u0EB0\u0EC0\u0EA5\u0EB5\u0EC8\u0EA1\u0EC3\u0EDD\u0EC8\u0E88\u0EB2\u0E81\u0E9A\u0EC8\u0EAD\u0E99\u0E99\u0EB1\u0EC9\u0E99 \u0E9B\u0EB8\u0EC8\u0EA1\u0EAA\u0EB7\u0E9A\u0E95\u0ECD\u0EC8\u0E97\u0EB5\u0EC8\u0EDC\u0EC9\u0EB2\u0E97\u0EB3\u0EAD\u0EB4\u0E94\u0E81\u0ECD\u0EC0\u0EA5\u0EB5\u0EC8\u0EA1\u0E88\u0EB2\u0E81\u0E9A\u0EC8\u0EAD\u0E99\u0E99\u0EB1\u0EC9\u0E99\u0E84\u0EB7\u0E81\u0EB1\u0E99",
+    _review_card_checkpoint_2: true,
+    card_journal_title: "\u0E9B\u0EB6\u0EC9\u0EA1\u0E9A\u0EB1\u0E99\u0E97\u0EB6\u0E81",
+    _review_card_journal_title: true,
+    card_journal_1: "\u0E81\u0EBB\u0E94 Q \u0EC0\u0E9E\u0EB7\u0EC8\u0EAD\u0EC0\u0E9B\u0EB5\u0E94\u0E9B\u0EB6\u0EC9\u0EA1\u0E9A\u0EB1\u0E99\u0E97\u0EB6\u0E81",
+    _review_card_journal_1: true,
+    card_journal_2: "\u0EA1\u0EB5\u0EA5\u0EB2\u0E8D\u0E81\u0EB2\u0E99\u0E82\u0EAD\u0E87\u0E97\u0EB5\u0EC8\u0E96\u0EB7\u0EA2\u0EB9\u0EC8 \u0EAA\u0EB4\u0EC8\u0E87\u0E97\u0EB5\u0EC8\u0E9E\u0EBB\u0E9A \u0EC1\u0EA5\u0EB0 \u0EAA\u0EB4\u0EC8\u0E87\u0E97\u0EB5\u0EC8\u0E95\u0EC9\u0EAD\u0E87\u0EC0\u0EAE\u0EB1\u0E94\u0E95\u0ECD\u0EC8\u0EC4\u0E9B",
+    _review_card_journal_2: true,
+    card_journal_3: "\u0EC1\u0E96\u0E9A\u0EA7\u0EB4\u0E97\u0EB5\u0EAB\u0EBC\u0EB4\u0EC9\u0E99\u0EC0\u0E81\u0EB1\u0E9A\u0E81\u0EB2\u0E99\u0ECC\u0E94\u0E97\u0EB8\u0E81\u0EC3\u0E9A\u0EC4\u0EA7\u0EC9\u0EC3\u0EAB\u0EC9\u0EAD\u0EC8\u0EB2\u0E99\u0E8A\u0EC9\u0EB3\u0EC4\u0E94\u0EC9",
+    _review_card_journal_3: true,
+    card_keypad_title: "\u0EC1\u0E9B\u0EC9\u0E99\u0E81\u0EBB\u0E94\u0EA5\u0EB0\u0EAB\u0EB1\u0E94",
+    _review_card_keypad_title: true,
+    card_keypad_1: "\u0EC0\u0EA5\u0EB1\u0E87\u0EC0\u0EA1\u0EBB\u0EC9\u0EB2\u0EC3\u0EAA\u0EC8\u0E9B\u0EB8\u0EC8\u0EA1\u0EC1\u0EA5\u0EC9\u0EA7\u0E84\u0EA5\u0EB4\u0E81 \u0EAB\u0EBC\u0EB7 \u0E9E\u0EB4\u0EA1\u0E95\u0EBB\u0EA7\u0EC0\u0EA5\u0E81\u0EC0\u0E97\u0EB4\u0E87\u0EC1\u0E9B\u0EC9\u0E99\u0E9E\u0EB4\u0EA1",
+    _review_card_keypad_1: true,
+    card_keypad_2: "\u0EC3\u0E8A\u0EC9\u0E95\u0EBB\u0EA7\u0EC0\u0EA5\u0E81\u0E88\u0EB2\u0E81\u0E9A\u0EB1\u0E99\u0E97\u0EB6\u0E81\u0E82\u0EAD\u0E87\u0EC0\u0E88\u0EBB\u0EC9\u0EB2 \u0E81\u0EBB\u0E94 Q \u0EC0\u0E9E\u0EB7\u0EC8\u0EAD\u0EC0\u0E9A\u0EB4\u0EC8\u0E87\u0EC3\u0E99\u0E9B\u0EB6\u0EC9\u0EA1\u0E9A\u0EB1\u0E99\u0E97\u0EB6\u0E81",
+    _review_card_keypad_2: true
   };
 
   // src/i18n.js
@@ -42005,9 +42252,9 @@ void main() {
       }
       const interpolation = sampler.interpolation !== void 0 ? INTERPOLATION[sampler.interpolation] : InterpolateLinear;
       const outputArray = this._getArrayFromAccessor(outputAccessor);
-      for (let j = 0, jl = targetNames.length; j < jl; j++) {
+      for (let j2 = 0, jl = targetNames.length; j2 < jl; j2++) {
         const track = new TypedKeyframeTrack(
-          targetNames[j] + "." + PATH_PROPERTIES[target.path],
+          targetNames[j2] + "." + PATH_PROPERTIES[target.path],
           inputAccessor.array,
           outputArray,
           interpolation
@@ -42024,8 +42271,8 @@ void main() {
       if (accessor.normalized) {
         const scale = getNormalizedComponentScale(outputArray.constructor);
         const scaled = new Float32Array(outputArray.length);
-        for (let j = 0, jl = outputArray.length; j < jl; j++) {
-          scaled[j] = outputArray[j] * scale;
+        for (let j2 = 0, jl = outputArray.length; j2 < jl; j2++) {
+          scaled[j2] = outputArray[j2] * scale;
         }
         outputArray = scaled;
       }
@@ -42041,20 +42288,20 @@ void main() {
   };
   function computeBounds(geometry, primitiveDef, parser) {
     const attributes = primitiveDef.attributes;
-    const box = new Box3();
+    const box2 = new Box3();
     if (attributes.POSITION !== void 0) {
       const accessor = parser.json.accessors[attributes.POSITION];
       const min = accessor.min;
       const max = accessor.max;
       if (min !== void 0 && max !== void 0) {
-        box.set(
+        box2.set(
           new Vector3(min[0], min[1], min[2]),
           new Vector3(max[0], max[1], max[2])
         );
         if (accessor.normalized) {
           const boxScale = getNormalizedComponentScale(WEBGL_COMPONENT_TYPES[accessor.componentType]);
-          box.min.multiplyScalar(boxScale);
-          box.max.multiplyScalar(boxScale);
+          box2.min.multiplyScalar(boxScale);
+          box2.max.multiplyScalar(boxScale);
         }
       } else {
         console.warn("THREE.GLTFLoader: Missing min/max properties for accessor POSITION.");
@@ -42087,12 +42334,12 @@ void main() {
           }
         }
       }
-      box.expandByVector(maxDisplacement);
+      box2.expandByVector(maxDisplacement);
     }
-    geometry.boundingBox = box;
+    geometry.boundingBox = box2;
     const sphere = new Sphere();
-    box.getCenter(sphere.center);
-    sphere.radius = box.min.distanceTo(box.max) / 2;
+    box2.getCenter(sphere.center);
+    sphere.radius = box2.min.distanceTo(box2.max) / 2;
     geometry.boundingSphere = sphere;
   }
   function addPrimitiveAttributes(geometry, primitiveDef, parser) {
@@ -42304,10 +42551,10 @@ void main() {
     const model = clone(gltf.scene), object = new Group();
     object.add(model);
     if (HEIGHT[name]) {
-      const box = new Box3().setFromObject(model), size = box.getSize(new Vector3()), mid = box.getCenter(new Vector3());
+      const box2 = new Box3().setFromObject(model), size = box2.getSize(new Vector3()), mid = box2.getCenter(new Vector3());
       const k = HEIGHT[name] / size.y;
       model.scale.multiplyScalar(k);
-      model.position.set(-mid.x * k, -box.min.y * k, -mid.z * k);
+      model.position.set(-mid.x * k, -box2.min.y * k, -mid.z * k);
     }
     const mixer = new AnimationMixer(model);
     let current = null;
@@ -42350,15 +42597,15 @@ void main() {
     for (let i = 0; i < px2.data.length; i++) px2.data[i] = i % 4 === 3 ? 26 : Math.random() * 256;
     g.putImageData(px2, 0, 0);
   }
-  function drawCall(g, time, line) {
+  function drawCall(g, time, line2) {
     const W5 = g.canvas.width, H8 = g.canvas.height, calm = settings.reduceFlashing;
     helpers(W5, H8);
-    const stall = time % 5.3 > 4.75 || line > 2 && time % 3.1 > 2.75;
+    const stall = time % 5.3 > 4.75 || line2 > 2 && time % 3.1 > 2.75;
     if (stall && g.shown) return;
     const n = Math.floor(time * 12);
-    if (g.shown && (n === g.shown || hash(n) < 0.12 + line * 0.03)) return;
+    if (g.shown && (n === g.shown || hash(n) < 0.12 + line2 * 0.03)) return;
     g.shown = n;
-    let frame2 = FRAME_OF_LINE[Math.min(line, 5)];
+    let frame2 = FRAME_OF_LINE[Math.min(line2, 5)];
     if (frame2 === 3 && settings.reduceGore) frame2 = 2;
     const photo = img("julian_call_" + frame2), t2 = n / 12;
     const z = 1.07 + 0.025 * Math.sin(t2 * 0.43);
@@ -42371,7 +42618,7 @@ void main() {
     lg.drawImage(g.canvas, 0, 0, lo.width, lo.height);
     g.imageSmoothingEnabled = false;
     const burst = hash(n + 7) < 0.18 ? 3 : 1;
-    for (let i = 0; i < (7 + line * 3) * burst; i++) {
+    for (let i = 0; i < (7 + line2 * 3) * burst; i++) {
       const r = (k) => hash(n * 3.1 + i * 17.7 + k);
       const w = 2 + Math.floor(r(1) * 8), h = 1 + Math.floor(r(2) * 6);
       const x = Math.floor(r(3) * (lo.width - w)), y = Math.floor(r(4) * (lo.height - h));
@@ -42722,11 +42969,11 @@ void main() {
         g.strokeStyle = hexA(color, k * (1 - f) * 0.95);
         g.beginPath();
         const steps = 48;
-        for (let j = 0; j <= steps; j++) {
-          const th = j / steps * Math.PI * 2;
+        for (let j2 = 0; j2 <= steps; j2++) {
+          const th = j2 / steps * Math.PI * 2;
           const rr = rad + (jag ? Math.sin(th * 14 + this.time * 18 + i) * jag * 6 * k : Math.sin(th * 6 + this.time * 4) * 1.5);
           const x = px2 + Math.cos(th) * rr, y = py2 + Math.sin(th) * rr;
-          j ? g.lineTo(x, y) : g.moveTo(x, y);
+          j2 ? g.lineTo(x, y) : g.moveTo(x, y);
         }
         g.stroke();
       }
@@ -43781,8 +44028,8 @@ void main() {
   function rigArm(model, side) {
     const n = side < 0 ? "L" : "R", obj = model.object;
     const root = obj.getObjectByName("arm" + n), other = obj.getObjectByName("arm" + (side < 0 ? "R" : "L"));
-    const hand = root?.getObjectByName("hand" + n);
-    if (!root || !other || !hand || !model.clips) return null;
+    const hand2 = root?.getObjectByName("hand" + n);
+    if (!root || !other || !hand2 || !model.clips) return null;
     other.visible = false;
     obj.traverse((o) => {
       if (o.isSkinnedMesh) {
@@ -43805,7 +44052,7 @@ void main() {
       mount.add(device);
       bct = device.userData;
     }
-    return { obj, hand, rest: hand.quaternion.clone(), bones, bct };
+    return { obj, hand: hand2, rest: hand2.quaternion.clone(), bones, bct };
   }
   function paint2(w, h, draw) {
     const c = document.createElement("canvas");
@@ -43919,13 +44166,13 @@ void main() {
     const joints = [];
     let node = parent;
     for (const len of lens) {
-      const j = new Group();
-      j.add(capsule(r, len, joints.length === lens.length - 1 ? tip : mat));
-      node.add(j);
-      joints.push(j);
+      const j2 = new Group();
+      j2.add(capsule(r, len, joints.length === lens.length - 1 ? tip : mat));
+      node.add(j2);
+      joints.push(j2);
       node = new Group();
       node.position.z = -len;
-      j.add(node);
+      j2.add(node);
       r *= 0.93;
     }
     return joints;
@@ -43943,15 +44190,15 @@ void main() {
     const cuff = new Mesh(new TorusGeometry(0.039, 7e-3, 8, 24), mats2.jacket);
     cuff.position.z = 0.074;
     fore.add(cuff);
-    const hand = mats2.glove || mats2.skin;
-    const wrist = flat(0.026, 0.028, 0.09, hand);
+    const hand2 = mats2.glove || mats2.skin;
+    const wrist = flat(0.026, 0.028, 0.09, hand2);
     wrist.position.z = 0.04;
     fore.add(wrist);
-    const palm = flat(0.036, 0.027, 0.08, hand);
+    const palm = flat(0.036, 0.027, 0.08, hand2);
     palm.position.z = -0.038;
     g.add(palm);
     for (const [z, r, w] of [[-0.076, 0.012, 2.9], [2e-3, 0.014, 1.9]]) {
-      const end = new Mesh(new SphereGeometry(r, 16, 10), hand);
+      const end = new Mesh(new SphereGeometry(r, 16, 10), hand2);
       end.position.z = z;
       end.scale.x = w;
       g.add(end);
@@ -43961,13 +44208,13 @@ void main() {
       root.position.set(x * side, 1e-3, -0.076);
       g.add(root);
       const long = [0.9, 1, 0.95, 0.75][i];
-      return finger(root, [0.031 * long, 0.022 * long, 0.017 * long], 95e-4, hand, mats2.skin);
+      return finger(root, [0.031 * long, 0.022 * long, 0.017 * long], 95e-4, hand2, mats2.skin);
     });
     const thumbRoot = new Group();
     thumbRoot.position.set(-side * 0.032, -4e-3, -0.022);
     thumbRoot.rotation.y = side * 0.75;
     g.add(thumbRoot);
-    const thumb = finger(thumbRoot, [0.034, 0.026], 0.012, hand, mats2.skin);
+    const thumb = finger(thumbRoot, [0.034, 0.026], 0.012, hand2, mats2.skin);
     if (strap) {
       const band = new Mesh(new CylinderGeometry(0.038, 0.04, 0.035, 24, 1, true), mats2.brass);
       band.rotation.x = Math.PI / 2;
@@ -44083,12 +44330,12 @@ void main() {
         h.rotation.set(n[3], n[4], n[5]);
         if (!this.rigs) {
           const [fingers, thumb] = [h.userData.fingers, h.userData.thumb];
-          fingers.forEach((joints, i) => joints.forEach((j) => {
-            j.rotation.x = -(i ? n[6] : n[7]) * 1.15;
+          fingers.forEach((joints, i) => joints.forEach((j2) => {
+            j2.rotation.x = -(i ? n[6] : n[7]) * 1.15;
           }));
-          thumb.forEach((j) => {
-            j.rotation.x = -n[6] * 0.6;
-            j.rotation.y = h.userData.side * n[6] * 0.25;
+          thumb.forEach((j2) => {
+            j2.rotation.x = -n[6] * 0.6;
+            j2.rotation.y = h.userData.side * n[6] * 0.25;
           });
         }
       }
@@ -44153,8 +44400,8 @@ void main() {
     }
     // model: a fresh Object3D. details: [{normal: Vector3 (item space), captionKey, onSeen?}]. onKeep / onBack callbacks.
     open(model, { titleKey, details = [], keepable = true, onKeep, onBack } = {}) {
-      const box = new Box3().setFromObject(model), size = box.getSize(new Vector3());
-      model.position.sub(box.getCenter(new Vector3()));
+      const box2 = new Box3().setFromObject(model), size = box2.getSize(new Vector3());
+      model.position.sub(box2.getCenter(new Vector3()));
       const holder = new Group();
       holder.add(model);
       this.pivot.add(holder);
@@ -44388,13 +44635,388 @@ void main() {
     }
   };
 
+  // src/ui/cards.js
+  var CARDS = [
+    { id: "move", lines: 3, draw: drawMove },
+    { id: "use", lines: 2, draw: drawUse },
+    { id: "inspect", lines: 3, draw: drawInspect },
+    { id: "noise", lines: 3, draw: drawNoise },
+    { id: "flashlight", lines: 3, draw: drawFlashlight },
+    { id: "drag", lines: 3, draw: drawDrag },
+    { id: "throw", lines: 2, draw: drawThrow },
+    { id: "hide", lines: 3, draw: drawHide },
+    { id: "vibes", lines: 3, draw: drawVibes },
+    { id: "checkpoint", lines: 2, draw: drawCheckpoint },
+    { id: "journal", lines: 3, draw: drawJournal },
+    { id: "keypad", lines: 2, draw: drawKeypad }
+  ];
+  var INK = "#17130f";
+  var RED = "#7a0a0e";
+  var FONT2 = "700 20px 'Ink Free','Segoe Print','Bradley Hand',NotoSans,sans-serif";
+  var j = () => (Math.random() - 0.5) * 1.4;
+  function line(g, pts, w = 2.6, col = INK, dash = null) {
+    g.strokeStyle = col;
+    g.lineWidth = w;
+    g.lineCap = g.lineJoin = "round";
+    g.setLineDash(dash || []);
+    g.beginPath();
+    pts.forEach(([x, y], i) => i ? g.lineTo(x + j(), y + j()) : g.moveTo(x + j(), y + j()));
+    g.stroke();
+    g.setLineDash([]);
+  }
+  function box(g, x, y, w, h, r = 7, fill = null, col = INK, lw = 2.6) {
+    g.strokeStyle = col;
+    g.lineWidth = lw;
+    g.beginPath();
+    g.roundRect(x, y, w, h, r);
+    if (fill) {
+      g.fillStyle = fill;
+      g.fill();
+    }
+    g.stroke();
+  }
+  function cap(g, x, y, label, s = 40, hot = false) {
+    box(g, x, y, s, s, 7, hot ? "rgba(122,10,14,.2)" : "rgba(255,255,255,.3)");
+    box(g, x + 4, y + 3, s - 8, s - 10, 5, null, INK, 1.3);
+    g.fillStyle = hot ? RED : INK;
+    g.font = FONT2;
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    g.fillText(label, x + s / 2, y + s / 2 - 1);
+  }
+  function arrow(g, x12, y1, x2, y2, col = RED, dash = null) {
+    const a = Math.atan2(y2 - y1, x2 - x12);
+    line(g, [[x12, y1], [x2, y2]], 2.6, col, dash);
+    line(g, [[x2 - 10 * Math.cos(a - 0.5), y2 - 10 * Math.sin(a - 0.5)], [x2, y2], [x2 - 10 * Math.cos(a + 0.5), y2 - 10 * Math.sin(a + 0.5)]], 2.6, col);
+  }
+  function mouse(g, x, y, btn) {
+    g.strokeStyle = INK;
+    g.lineWidth = 2.6;
+    g.beginPath();
+    g.roundRect(x, y, 36, 54, [18, 18, 14, 14]);
+    g.stroke();
+    line(g, [[x, y + 24], [x + 36, y + 24]], 1.8);
+    line(g, [[x + 18, y], [x + 18, y + 24]], 1.8);
+    if (btn) {
+      g.fillStyle = "rgba(122,10,14,.55)";
+      g.beginPath();
+      g.roundRect(btn === "L" ? x + 1 : x + 18, y + 1, 17, 23, btn === "L" ? [17, 0, 0, 0] : [0, 17, 0, 0]);
+      g.fill();
+    }
+  }
+  function eye(g, x, y) {
+    g.strokeStyle = INK;
+    g.lineWidth = 2.6;
+    g.beginPath();
+    g.ellipse(x, y, 30, 17, 0, 0, Math.PI * 2);
+    g.stroke();
+    g.beginPath();
+    g.arc(x, y, 9, 0, Math.PI * 2);
+    g.stroke();
+    g.fillStyle = INK;
+    g.beginPath();
+    g.arc(x, y, 4, 0, Math.PI * 2);
+    g.fill();
+  }
+  function hand(g, x, y) {
+    box(g, x - 16, y - 6, 32, 30, 10);
+    for (let i = 0; i < 4; i++) line(g, [[x - 12 + i * 8, y - 6], [x - 13 + i * 8.5, y - 30 + (i === 1 || i === 2 ? -6 : 0)]], 5);
+    line(g, [[x - 16, y + 8], [x - 30, y - 6]], 5);
+  }
+  function wave(g, x, y, w, amp, col = INK) {
+    g.strokeStyle = col;
+    g.lineWidth = 2.6;
+    g.beginPath();
+    for (let i = 0; i <= w; i += 2) {
+      const yy = y + Math.sin(i * 0.35) * amp * Math.sin(i * 0.05 + 1) + j();
+      i ? g.lineTo(x + i, yy) : g.moveTo(x + i, yy);
+    }
+    g.stroke();
+  }
+  function arcs(g, x, y, col, n = 3, from = 0, to2 = Math.PI * 2) {
+    for (let i = 1; i <= n; i++) {
+      g.beginPath();
+      g.arc(x, y, 9 + i * 11, from, to2);
+      g.strokeStyle = "rgba(23,19,15,.55)";
+      g.lineWidth = 6.5;
+      g.stroke();
+      g.strokeStyle = col;
+      g.lineWidth = 3.5;
+      g.stroke();
+    }
+  }
+  function drawMove(g) {
+    cap(g, 88, 14, "W");
+    cap(g, 42, 58, "A");
+    cap(g, 88, 58, "S");
+    cap(g, 134, 58, "D");
+    cap(g, 36, 108, "C", 40, true);
+    line(g, [[84, 128], [120, 128]], 2, INK, [4, 5]);
+    mouse(g, 290, 52);
+    arrow(g, 275, 80, 245, 80);
+    arrow(g, 345, 80, 375, 80);
+    arrow(g, 308, 40, 308, 14);
+  }
+  function drawUse(g) {
+    hand(g, 76, 82);
+    cap(g, 180, 58, "E", 44, true);
+    eye(g, 320, 84);
+    arrow(g, 130, 82, 170, 80, INK);
+    arrow(g, 232, 80, 272, 82, INK);
+  }
+  function drawInspect(g) {
+    g.save();
+    g.translate(100, 82);
+    g.rotate(-0.22);
+    box(g, -40, -52, 80, 104, 4, "rgba(255,255,255,.35)");
+    line(g, [[-26, -30], [26, -30]], 2, INK);
+    line(g, [[-26, -16], [26, -16]], 2, INK);
+    line(g, [[-26, -2], [8, -2]], 2, INK);
+    g.restore();
+    g.strokeStyle = RED;
+    g.lineWidth = 2.6;
+    g.beginPath();
+    g.arc(100, 82, 68, 3.7, 5.5);
+    g.stroke();
+    arrow(g, 150, 38, 164, 52);
+    cap(g, 200, 14, "R");
+    cap(g, 246, 14, "A");
+    cap(g, 292, 14, "D");
+    cap(g, 200, 86, "Z", 40, true);
+    g.strokeStyle = INK;
+    g.lineWidth = 3;
+    g.beginPath();
+    g.arc(320, 98, 18, 0, Math.PI * 2);
+    g.stroke();
+    line(g, [[333, 111], [352, 132]], 5);
+  }
+  function drawNoise(g) {
+    wave(g, 20, 34, 170, 3);
+    wave(g, 20, 80, 170, 12);
+    wave(g, 20, 128, 170, 26, RED);
+    g.fillStyle = INK;
+    g.beginPath();
+    g.arc(300, 82, 7, 0, Math.PI * 2);
+    g.fill();
+    arcs(g, 300, 82, "#dfe7ef", 2);
+    arcs(g, 300, 82, "#ff2a3a", 1, -0.6, 0.6);
+  }
+  function drawFlashlight(g) {
+    cap(g, 24, 60, "F", 44, true);
+    g.save();
+    g.translate(120, 80);
+    g.rotate(-0.05);
+    box(g, 0, -14, 70, 28, 6, "rgba(255,255,255,.3)");
+    box(g, 70, -20, 18, 40, 4);
+    g.restore();
+    const k = g.createLinearGradient(210, 0, 390, 0);
+    k.addColorStop(0, "rgba(255,200,90,.7)");
+    k.addColorStop(1, "rgba(255,200,90,0)");
+    g.fillStyle = k;
+    g.beginPath();
+    g.moveTo(208, 70);
+    g.lineTo(390, 14);
+    g.lineTo(390, 146);
+    g.lineTo(208, 90);
+    g.closePath();
+    g.fill();
+    line(g, [[208, 70], [390, 14]], 2.2);
+    line(g, [[208, 90], [390, 146]], 2.2);
+    line(g, [[300, 70], [318, 62]], 3, RED);
+    line(g, [[310, 86], [332, 88]], 3, RED);
+    line(g, [[296, 98], [312, 110]], 3, RED);
+  }
+  function drawDrag(g) {
+    for (let i = 0; i < 3; i++) {
+      const x02 = 8 + i * 132;
+      if (i) line(g, [[x02 - 4, 14], [x02 - 4, 146]], 1.6, INK, [3, 6]);
+      if (i < 2) {
+        mouse(g, x02 + 40, 14, "L");
+        g.fillStyle = INK;
+        g.beginPath();
+        g.arc(x02 + 22, 118, 6, 0, Math.PI * 2);
+        g.fill();
+        g.beginPath();
+        g.arc(x02 + 100, 118, 6, 0, Math.PI * 2);
+        g.fill();
+        if (i === 0) arrow(g, x02 + 30, 118, x02 + 90, 118, RED, [3, 7]);
+        else {
+          line(g, [[x02 + 22, 118], [x02 + 92, 118]], 5, RED);
+          arrow(g, x02 + 80, 118, x02 + 94, 118);
+        }
+      } else {
+        cap(g, x02 + 18, 22, "H", 40, true);
+        cap(g, x02 + 68, 22, "E", 40);
+        g.strokeStyle = RED;
+        g.lineWidth = 4;
+        g.beginPath();
+        g.arc(x02 + 88, 112, 20, -Math.PI / 2, Math.PI * 1.2);
+        g.stroke();
+      }
+    }
+  }
+  function drawThrow(g) {
+    cap(g, 24, 28, "G", 44, true);
+    mouse(g, 92, 20, "R");
+    g.strokeStyle = INK;
+    g.lineWidth = 2.6;
+    g.setLineDash([2, 8]);
+    g.beginPath();
+    g.moveTo(170, 120);
+    g.quadraticCurveTo(260, -30, 350, 118);
+    g.stroke();
+    g.setLineDash([]);
+    g.fillStyle = INK;
+    g.beginPath();
+    g.arc(170, 120, 9, 0, Math.PI * 2);
+    g.fill();
+    g.beginPath();
+    g.arc(350, 122, 7, 0, Math.PI * 2);
+    g.fill();
+    arcs(g, 350, 122, "#dfe7ef", 2, Math.PI, 0);
+  }
+  function drawHide(g) {
+    cap(g, 22, 18, "C", 40, true);
+    box(g, 176, 26, 84, 116, 4, "rgba(255,255,255,.25)");
+    line(g, [[176, 84], [260, 84]], 2);
+    line(g, [[218, 26], [218, 142]], 2);
+    g.strokeStyle = INK;
+    g.lineWidth = 3;
+    g.beginPath();
+    g.arc(150, 104, 11, 0, Math.PI * 2);
+    g.stroke();
+    line(g, [[150, 115], [150, 138], [168, 138]], 3);
+    line(g, [[340, 30], [340, 128]], 3.4);
+    line(g, [[340, 128], [326, 144]], 3.4);
+    g.strokeStyle = INK;
+    g.beginPath();
+    g.arc(340, 22, 8, 0, Math.PI * 2);
+    g.stroke();
+    arcs(g, 340, 148, "#ffb02e", 2, Math.PI, 0);
+    line(g, [[18, 128], [130, 128]], 2.6, RED);
+  }
+  function drawVibes(g) {
+    [["#38e8ff", 62], ["#ffb02e", 152], ["#dfe7ef", 242], ["#ff2a3a", 332]].forEach(([c, x], i) => {
+      g.fillStyle = INK;
+      g.beginPath();
+      g.arc(x, 80, 6, 0, Math.PI * 2);
+      g.fill();
+      arcs(g, x, 80, c, i === 3 ? 4 : 3, -0.8 + i * 0.1, 0.8 - i * 0.1);
+      arcs(g, x, 80, c, i === 3 ? 4 : 3, Math.PI - 0.8, Math.PI + 0.8);
+    });
+  }
+  function drawCheckpoint(g) {
+    line(g, [[110, 140], [110, 22]], 4);
+    g.fillStyle = "rgba(122,10,14,.55)";
+    g.beginPath();
+    g.moveTo(112, 24);
+    g.lineTo(190, 42);
+    g.lineTo(112, 66);
+    g.closePath();
+    g.fill();
+    g.strokeStyle = INK;
+    g.lineWidth = 2.6;
+    g.stroke();
+    line(g, [[212, 84], [232, 106], [270, 54]], 6, RED);
+    g.strokeStyle = INK;
+    g.lineWidth = 2.6;
+    g.beginPath();
+    g.arc(320, 84, 40, -2.4, 1.5);
+    g.stroke();
+    arrow(g, 326, 124, 306, 124, INK);
+  }
+  function drawJournal(g) {
+    cap(g, 30, 60, "Q", 44, true);
+    g.save();
+    g.translate(230, 92);
+    g.rotate(-0.04);
+    box(g, -92, -50, 90, 100, 4, "rgba(255,255,255,.35)");
+    box(g, 2, -50, 90, 100, 4, "rgba(255,255,255,.35)");
+    for (let i = 0; i < 5; i++) {
+      line(g, [[-80, -30 + i * 16], [-14, -30 + i * 16]], 1.8);
+      line(g, [[14, -30 + i * 16], [80, -30 + i * 16]], 1.8);
+    }
+    [-70, -30, 10].forEach((x, i) => box(g, x, -66, 34, 16, 3, i === 2 ? "rgba(122,10,14,.3)" : null, INK, 2));
+    g.restore();
+  }
+  function drawKeypad(g) {
+    const keys2 = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "", "0", ""];
+    keys2.forEach((k, i) => {
+      if (k) cap(g, 120 + i % 3 * 38, 8 + Math.floor(i / 3) * 37, k, 34, k === "5");
+    });
+    mouse(g, 290, 52, "L");
+    arrow(g, 280, 74, 244, 52);
+  }
+  function makeCards(el3, o) {
+    const title2 = el3.querySelector("h2"), cv = el3.querySelector("canvas"), box_ = el3.querySelector(".lines");
+    const q2 = [], order = (id) => CARDS.findIndex((c) => c.id === id);
+    let cur = null;
+    function show2(id, again) {
+      const c = CARDS[order(id)];
+      if (!c) return;
+      if (!again) o.seen.add(id);
+      cur = id;
+      title2.dataset.t = `card_${id}_title`;
+      title2.textContent = o.t(title2.dataset.t);
+      box_.replaceChildren(...Array.from({ length: c.lines }, (_, i) => {
+        const d = document.createElement("div");
+        d.dataset.t = `card_${id}_${i + 1}`;
+        d.textContent = o.t(d.dataset.t);
+        return d;
+      }));
+      const g = cv.getContext("2d");
+      g.clearRect(0, 0, cv.width, cv.height);
+      c.draw(g);
+      el3.classList.remove("hidden");
+    }
+    return {
+      get isOpen() {
+        return !el3.classList.contains("hidden");
+      },
+      get current() {
+        return cur;
+      },
+      queue(id) {
+        if (o.enabled() && !o.seen.has(id) && !q2.includes(id) && id !== cur) q2.push(id);
+      },
+      update() {
+        if (q2.length && !this.isOpen && o.safe()) {
+          q2.sort((a, b) => order(a) - order(b));
+          show2(q2.shift());
+        }
+      },
+      show: show2,
+      // the journal reads one again
+      close() {
+        el3.classList.add("hidden");
+        cur = null;
+      },
+      reset() {
+        q2.length = 0;
+        o.seen.clear();
+        this.close();
+      }
+    };
+  }
+
   // src/ui/journal.js
+  var TABS = ["kept", "found", "howto"];
   var PORTRAIT = { badge: "julian_badge", photo: "mom_portrait" };
   var Journal = class {
     constructor(el3, ctx2) {
       this.el = el3;
       this.ctx = ctx2;
       this.tab = "kept";
+      this.sel = 0;
+      this.el.querySelectorAll(".tabs span").forEach((s) => {
+        s.onclick = () => {
+          this.tab = s.dataset.tab;
+          this.render();
+        };
+      });
+    }
+    get seenCards() {
+      return CARDS.filter((c) => this.ctx.cardsSeen.has(c.id));
     }
     get isOpen() {
       return !this.el.classList.contains("hidden");
@@ -44404,13 +45026,24 @@ void main() {
       if (open) this.render();
     }
     key(code) {
-      if (code === "KeyQ" || code === "KeyE") return this.toggle(false);
+      if (code === "KeyQ") return this.toggle(false);
+      if (this.tab === "howto") {
+        const n = this.seenCards.length;
+        if (code === "KeyE" || code === "Enter") {
+          if (n) this.ctx.cards.show(this.seenCards[this.sel].id, true);
+          return;
+        }
+        if (n && (code === "KeyW" || code === "ArrowUp" || code === "KeyS" || code === "ArrowDown")) {
+          this.sel = (this.sel + (code === "KeyW" || code === "ArrowUp" ? n - 1 : 1)) % n;
+          return this.render();
+        }
+      } else if (code === "KeyE") return this.toggle(false);
       const body2 = this.el.querySelector(".body");
       if (code === "KeyW" || code === "ArrowUp") body2.scrollTop -= 60;
       if (code === "KeyS" || code === "ArrowDown") body2.scrollTop += 60;
-      const tab = { KeyA: "kept", ArrowLeft: "kept", KeyD: "found", ArrowRight: "found" }[code];
-      if (tab) {
-        this.tab = tab;
+      const dir3 = { KeyA: -1, ArrowLeft: -1, KeyD: 1, ArrowRight: 1 }[code];
+      if (dir3) {
+        this.tab = TABS[(TABS.indexOf(this.tab) + dir3 + TABS.length) % TABS.length];
         this.render();
       }
     }
@@ -44418,8 +45051,9 @@ void main() {
       this.el.querySelectorAll(".tabs span").forEach((s) => s.classList.toggle("on", s.dataset.tab === this.tab));
       const body2 = this.el.querySelector(".body");
       body2.textContent = "";
-      const list = [...this.tab === "kept" ? this.ctx.inventory : this.ctx.found];
-      list.sort((a, b) => (b === "code") - (a === "code"));
+      const help = this.el.querySelector(".c");
+      help.dataset.t = this.tab === "howto" ? "journal_help_howto" : "journal_help";
+      help.textContent = t(help.dataset.t);
       const row = (tag, text) => {
         const d = document.createElement(tag);
         d.textContent = text;
@@ -44429,6 +45063,24 @@ void main() {
         row("b", t("obj_label"));
         row("div", t(this.ctx.objectiveKey));
       }
+      if (this.tab === "howto") {
+        const seen = this.seenCards;
+        this.sel = Math.min(this.sel, Math.max(0, seen.length - 1));
+        if (!seen.length) row("div", t("journal_empty"));
+        seen.forEach((c, i) => {
+          const d = document.createElement("div");
+          d.className = "pick" + (i === this.sel ? " sel" : "");
+          d.textContent = t(`card_${c.id}_title`);
+          d.onclick = () => {
+            this.sel = i;
+            this.ctx.cards.show(c.id, true);
+          };
+          body2.append(d);
+        });
+        return;
+      }
+      const list = [...this.tab === "kept" ? this.ctx.inventory : this.ctx.found];
+      list.sort((a, b) => (b === "code") - (a === "code"));
       if (!list.length) row("div", t("journal_empty"));
       for (const id of list) {
         row("b", "\u2022 " + t("item_" + id));
@@ -44484,9 +45136,9 @@ void main() {
       if (ily && side === -1) continue;
       const curls = ily ? ILY : [0, 1, 2, 3, 4].map((i) => hash2(beat * 5 + i + side * 13) > 0.55 ? 0.9 : 0.05);
       if (curls[2] < 0.5 && curls[1] > 0.5 && curls[3] > 0.5) curls[1] = 0.05;
-      const j = () => Math.sin(time * 37 + side * 3) * shake2 + Math.sin(time * 23 + side) * shake2 * 0.6;
-      const x = ily ? cx : cx - side * spread + Math.sin(time * 3.1 + side) * 7 * s + j();
-      const y = ily ? cy : cy + Math.cos(time * 4.3 + side * 2) * 6 * s + j();
+      const j2 = () => Math.sin(time * 37 + side * 3) * shake2 + Math.sin(time * 23 + side) * shake2 * 0.6;
+      const x = ily ? cx : cx - side * spread + Math.sin(time * 3.1 + side) * 7 * s + j2();
+      const y = ily ? cy : cy + Math.cos(time * 4.3 + side * 2) * 6 * s + j2();
       drawHand(g, x, y, s, ily ? 0 : side * 0.25 + Math.sin(time * 2.2 + side) * 0.35, curls, side, skin);
     }
   }
@@ -44535,8 +45187,8 @@ void main() {
     p.filter = "blur(5px)";
     p.lineWidth = 22 * k;
     p.strokeStyle = p.fillStyle = "#000";
-    for (const hand of HANDS2) {
-      trace(p, hand, map);
+    for (const hand2 of HANDS2) {
+      trace(p, hand2, map);
       p.fill();
       p.stroke();
     }
@@ -44662,15 +45314,15 @@ void main() {
     layer(bodyMap, bodyWidth, TOP, 1).position.y = TOP / 2;
     const echo = layer(bodyMap, bodyWidth, TOP, 2);
     const limbs = HANDS2.map((points, i) => {
-      const rest = chestHand(points), hand = new Group();
-      sway.add(hand);
-      const near = layer(rest.map, rest.w, rest.h, 3 + i, hand);
+      const rest = chestHand(points), hand2 = new Group();
+      sway.add(hand2);
+      const near = layer(rest.map, rest.w, rest.h, 3 + i, hand2);
       const open = new Texture(img(i ? "mom_hand_r" : "mom_hand_l"));
       open.colorSpace = SRGBColorSpace;
       open.needsUpdate = true;
       const [ow, oh] = i ? [214 * METRE, 194 * METRE] : [235 * METRE, 242 * METRE];
-      const far = layer(open, ow, oh, 5 + i, hand);
-      return { side: i ? 1 : -1, hand, near, far, home: new Vector3(rest.home[0], rest.home[1], 0.02 + i * 5e-3), angle: 0, mix: 0 };
+      const far = layer(open, ow, oh, 5 + i, hand2);
+      return { side: i ? 1 : -1, hand: hand2, near, far, home: new Vector3(rest.home[0], rest.home[1], 0.02 + i * 5e-3), angle: 0, mix: 0 };
     });
     const tint = new Color(), BACKLIT = new Color(3810068), LIT = new Color(12888978);
     function poseHands(dt, t2, mode) {
@@ -44704,8 +45356,8 @@ void main() {
         a.far.material.opacity = a.mix;
       }
     }
-    const box = (x02, z02, x12, z12) => new Box3(new Vector3(x02, 0, z02), new Vector3(x12, 2, z12));
-    const colliders = [box(-3, -3, 3, -0.45), box(-3, 1.75, 3, 3), box(-3, -3, -0.75, 3), box(1.1, -3, 3, 3)];
+    const box2 = (x02, z02, x12, z12) => new Box3(new Vector3(x02, 0, z02), new Vector3(x12, 2, z12));
+    const colliders = [box2(-3, -3, 3, -0.45), box2(-3, 1.75, 3, 3), box2(-3, -3, -0.75, 3), box2(1.1, -3, 3, 3)];
     const skip = document.getElementById("skip"), skipBar = skip.querySelector(".bar");
     let clock = 0, held = 0, next = 0;
     return {
@@ -45224,7 +45876,7 @@ void main(){
       const ex = (hx * c + hz * n) * s, ez = (hx * n + hz * c) * s;
       colliders.push(new Box3(new Vector3(x - ex, 0, z - ez), new Vector3(x + ex, 2, z + ez)));
     }
-    const files = [...new Set([...jobs.values()].map((j) => j.p.file))];
+    const files = [...new Set([...jobs.values()].map((j2) => j2.p.file))];
     Promise.all(files.map((f) => loadParts(f))).then((maps2) => {
       if (maps2.some((m) => !m)) return;
       const mesh = new Map(maps2.flatMap((m) => [...m]));
@@ -45254,14 +45906,14 @@ void main(){
   var xc = (x0 + x1) / 2;
   function buildShed(ctx2, { group, colliders, doorPoint, noise: noise2, outside, armed, lightning }) {
     const { player: player2, shake: shake2 } = ctx2;
-    const box = (ax, az, bx, bz) => new Box3(new Vector3(ax, 0, az), new Vector3(bx, 2, bz));
+    const box2 = (ax, az, bx, bz) => new Box3(new Vector3(ax, 0, az), new Vector3(bx, 2, bz));
     colliders.push(
-      box(x0 - 0.2, z0, x0, z1),
-      box(x0 - 0.2, z0 - 0.2, x1, z0),
-      box(x0 - 0.2, z1, x1, z1 + 0.2),
-      box(x1 - 0.2, z0, x1, DZ0),
-      box(x1 - 0.2, DZ1, x1, z1),
-      box(x0, z0, x0 + 0.62, z1)
+      box2(x0 - 0.2, z0, x0, z1),
+      box2(x0 - 0.2, z0 - 0.2, x1, z0),
+      box2(x0 - 0.2, z1, x1, z1 + 0.2),
+      box2(x1 - 0.2, z0, x1, DZ0),
+      box2(x1 - 0.2, DZ1, x1, z1),
+      box2(x0, z0, x0 + 0.62, z1)
     );
     const doorBox = new Box3();
     colliders.push(doorBox);
@@ -46381,10 +47033,10 @@ void main(){
       g.add(corner);
       const ink = new MeshBasicMaterial({ color: 2038292 });
       for (const dy of [-0.012, 0.01]) {
-        const line = new Mesh(new PlaneGeometry(0.03, 5e-3), ink);
-        line.position.set(0.042, -0.34 + dy, -0.017);
-        line.rotation.z = -0.35;
-        g.add(line);
+        const line2 = new Mesh(new PlaneGeometry(0.03, 5e-3), ink);
+        line2.position.set(0.042, -0.34 + dy, -0.017);
+        line2.rotation.z = -0.35;
+        g.add(line2);
       }
       return g;
     }
@@ -46445,9 +47097,9 @@ void main(){
     car.add(hint);
     const cursor = { u: 0.5, v: 0.5, t: 0 };
     const spots = [];
-    for (let j = 0; j < 4; j++) for (let i = 0; i < 9; i++) {
-      if ((i === 0 || i === 8) && (j === 0 || j === 3)) continue;
-      spots.push([(0.14 + i * 0.09) * 256, (0.17 + j * 0.22) * 112]);
+    for (let j2 = 0; j2 < 4; j2++) for (let i = 0; i < 9; i++) {
+      if ((i === 0 || i === 8) && (j2 === 0 || j2 === 3)) continue;
+      spots.push([(0.14 + i * 0.09) * 256, (0.17 + j2 * 0.22) * 112]);
     }
     const cleared = /* @__PURE__ */ new Set(), TARGET = Math.ceil(spots.length * 0.58);
     let fogDirty = false, lastWipe = -9, wiping = 0, idle = 0;
@@ -46695,15 +47347,15 @@ void main(){
       g.fillRect(30, 82, 260, 3);
       g.font = "700 22px " + FONT;
       const words = t("order_body").split(" ");
-      let line = "", y = 130;
+      let line2 = "", y = 130;
       for (const w of words) {
-        if (line && g.measureText(line + " " + w).width > 270) {
-          g.fillText(line, 160, y, 280);
+        if (line2 && g.measureText(line2 + " " + w).width > 270) {
+          g.fillText(line2, 160, y, 280);
           y += 36;
-          line = w;
-        } else line = line ? line + " " + w : w;
+          line2 = w;
+        } else line2 = line2 ? line2 + " " + w : w;
       }
-      g.fillText(line, 160, y, 280);
+      g.fillText(line2, 160, y, 280);
       g.font = "400 20px " + FONT;
       g.fillText(t("order_who"), 160, y + 60, 280);
       g.fillText("2026", 160, y + 96);
@@ -47132,14 +47784,14 @@ void main(){
   function createHaunt(ctx2, figure, brain) {
     const { player: player2, shake: shake2 } = ctx2;
     let forcedOff = false, blink = 0, dying = false, dieT = 0, scare = null;
-    const eye = new Vector3();
+    const eye2 = new Vector3();
     function updateScare(dt) {
       scare.t += dt;
       const { x, z } = scare, o = figure.object.position;
       if (scare.from === null) {
         figure.object.updateMatrixWorld(true);
-        figure.eyes(eye, 0);
-        scare.from = Math.max(0.3, (eye.x - player2.pos.x) * x + (eye.z - player2.pos.z) * z);
+        figure.eyes(eye2, 0);
+        scare.from = Math.max(0.3, (eye2.x - player2.pos.x) * x + (eye2.z - player2.pos.z) * z);
       }
       const k = Math.min(1, scare.t / 0.5), d = scare.from + (0.17 - scare.from) * k ** 1.4;
       scare.body.heading = Math.atan2(-x, -z);
@@ -47148,12 +47800,12 @@ void main(){
       figure.fade.value = 1;
       figure.shadow.visible = false;
       figure.object.updateMatrixWorld(true);
-      figure.eyes(eye, k).sub(o);
-      scare.body.x = o.x = player2.pos.x + x * d - eye.x;
-      scare.body.z = o.z = player2.pos.z + z * d - eye.z;
+      figure.eyes(eye2, k).sub(o);
+      scare.body.x = o.x = player2.pos.x + x * d - eye2.x;
+      scare.body.z = o.z = player2.pos.z + z * d - eye2.z;
       const turn = Math.atan2(-x, -z) - player2.yaw, ease = Math.min(1, dt * 16);
       player2.yaw += Math.atan2(Math.sin(turn), Math.cos(turn)) * ease;
-      player2.eye += (eye.y + o.y - player2.eye) * k;
+      player2.eye += (eye2.y + o.y - player2.eye) * k;
       player2.height = player2.eye;
       player2.pitch += (0 - player2.pitch) * ease;
       if (!settings.reduceFlashing) shake2.add(dt * 1.5 * k);
@@ -47220,7 +47872,7 @@ void main(){
         blink = dieT = 0;
         dying = forcedOff = false;
         player2.flashMul = 1;
-        figure.eyes(eye, 0);
+        figure.eyes(eye2, 0);
       }
     };
   }
@@ -47231,11 +47883,11 @@ void main(){
   var WATER = 0.05;
   var BULB_Z = -22;
   var BULB = 9;
-  var RED = 1.1;
+  var RED2 = 1.1;
   function buildSublevel1(ctx2) {
     const { player: player2, ripples: ripples2, shake: shake2 } = ctx2;
     const group = new Group(), colliders = [];
-    const box = (x02, z02, x12, z12, y0 = 0, y1 = 4) => colliders.push(new Box3(new Vector3(x02, y0, z02), new Vector3(x12, y1, z12)));
+    const box2 = (x02, z02, x12, z12, y0 = 0, y1 = 4) => colliders.push(new Box3(new Vector3(x02, y0, z02), new Vector3(x12, y1, z12)));
     let seed3 = 11;
     const R4 = (a, b2) => a + (b2 - a) * ((seed3 = seed3 * 16807 % 2147483647) / 2147483647);
     const concrete = surface("concrete", { color: 10133668 });
@@ -47249,7 +47901,7 @@ void main(){
     const b = new Batch();
     const slab = (x02, x12, z02, z12, mat = concrete) => {
       b.add(rbox(x12 - x02, H2, z12 - z02, 0.03), mat, (x02 + x12) / 2, H2 / 2, (z02 + z12) / 2);
-      box(x02, z02, x12, z12);
+      box2(x02, z02, x12, z12);
     };
     slab(-3.3, -2.5, -28.8, 0.4);
     slab(-3.3, -2.5, END2, -31.2);
@@ -47262,16 +47914,16 @@ void main(){
     for (const s of [-1, 1]) {
       for (const z of [-28.6, -31.4]) {
         b.add(rbox(4.2, H2, 0.4, 0.03), concrete, s * 5.4, H2 / 2, z, { tint: 0.55 });
-        box(Math.min(s * 3.3, s * 7.5), z - 0.2, Math.max(s * 3.3, s * 7.5), z + 0.2);
+        box2(Math.min(s * 3.3, s * 7.5), z - 0.2, Math.max(s * 3.3, s * 7.5), z + 0.2);
       }
       b.add(rbox(0.3, 0.35, 2.5, 0.05), trim, s * 2.55, 2.93, -30, { ao: 0 });
-      box(s < 0 ? -5.6 : 5.2, -31.2, s < 0 ? -5.2 : 5.6, -28.8);
+      box2(s < 0 ? -5.6 : 5.2, -31.2, s < 0 ? -5.2 : 5.6, -28.8);
     }
     b.add(rbox(16, 0.3, 48, 0.02), floor, 0, -0.16, -22, { ao: 0 });
     b.add(rbox(16, 0.3, 48, 0.02), trim, 0, H2 + 0.15, -22, { ao: 0, tint: 0.55 });
-    box(-8, END2 - 1, 8, 2, H2, 4);
-    box(-2.5, END2 - 0.6, 2.5, END2 + 0.1);
-    box(-2.5, 0.1, 2.5, 0.8);
+    box2(-8, END2 - 1, 8, 2, H2, 4);
+    box2(-2.5, END2 - 0.6, 2.5, END2 + 0.1);
+    box2(-2.5, 0.1, 2.5, 0.8);
     b.add(rbox(5.6, H2, 0.5, 0.03), concrete, 0, H2 / 2, END2 - 0.3);
     b.add(rbox(5.6, H2, 0.4, 0.03), concrete, 0, H2 / 2, 0.6, { tint: 0.7 });
     for (let i = 0; i < 4; i++) b.add(rbox(1.8, 0.16, 0.24, 0.02), trim, 0, 0.08 + i * 0.16, -0.45 + i * 0.22, { ao: 0 });
@@ -47308,7 +47960,7 @@ void main(){
       b.add(rbox(0.03, 0.025, 0.16, 6e-3), metal, 2.58 - out, 0.5, z);
     }
     b.add(rbox(0.5, 0.3, 0.6, 0.06), dark, 2.95, 0.8, -14.2, { rz: 0.35, tint: 0.6 });
-    box(2.55, -15.56, 3.3, -13.74, 0, 0.85);
+    box2(2.55, -15.56, 3.3, -13.74, 0, 0.85);
     const sheet = new MeshBasicMaterial({ color: 9079416 });
     for (let i = 0; i < 14; i++) {
       const m = new Mesh(new PlaneGeometry(0.2, 0.28), sheet);
@@ -47390,7 +48042,7 @@ void main(){
       g.arc(128, 128, 118, 0, 7);
       g.fill();
       g.stroke();
-      const line = (turn, from, to2, w) => {
+      const line2 = (turn, from, to2, w) => {
         const a = turn * Math.PI * 2, s = Math.sin(a), c = -Math.cos(a);
         g.lineWidth = w;
         g.lineCap = "round";
@@ -47399,9 +48051,9 @@ void main(){
         g.lineTo(128 + s * to2, 128 + c * to2);
         g.stroke();
       };
-      for (let i = 0; i < 12; i++) line(i / 12, 94, 108, 5);
-      line((11 + 41 / 60) / 12, 0, 60, 10);
-      line(41 / 60, 0, 92, 6);
+      for (let i = 0; i < 12; i++) line2(i / 12, 94, 108, 5);
+      line2((11 + 41 / 60) / 12, 0, 60, 10);
+      line2(41 / 60, 0, 92, 6);
       g.strokeStyle = "rgba(30,30,30,.6)";
       g.lineWidth = 2;
       g.beginPath();
@@ -47434,7 +48086,7 @@ void main(){
     const hemi = new HemisphereLight(7177384, 1840914, 1.7);
     const bulb = new PointLight(16767392, BULB, 13, 1.6);
     bulb.position.set(0, H2 - 0.5, BULB_Z);
-    const red = new PointLight(16722464, RED, 11, 1.6);
+    const red = new PointLight(16722464, RED2, 11, 1.6);
     red.position.set(0, 2.6, END2 + 0.6);
     const spill = new PointLight(9416928, 3, 7, 2);
     spill.position.set(0, 2.6, -0.6);
@@ -47815,7 +48467,7 @@ void main(){
         bulb.intensity = BULB * k;
         halo.material.opacity = 0.4 * k;
         cone.material.uniforms.uK.value = 0.09 * k;
-        red.intensity = RED * (0.9 + 0.1 * Math.sin(ctx2.time * 1.3));
+        red.intensity = RED2 * (0.9 + 0.1 * Math.sin(ctx2.time * 1.3));
       }
     };
     return area2;
@@ -47843,7 +48495,7 @@ void main(){
     const { player: player2, ripples: ripples2, shake: shake2 } = ctx2;
     const group = new Group(), colliders = [];
     const Box = (x02, z02, x12, z12, y0 = 0, y1 = 6) => new Box3(new Vector3(x02, y0, z02), new Vector3(x12, y1, z12));
-    const box = (...a) => colliders.push(Box(...a));
+    const box2 = (...a) => colliders.push(Box(...a));
     let seed3 = 23;
     const R4 = (a, b2) => a + (b2 - a) * ((seed3 = seed3 * 16807 % 2147483647) / 2147483647);
     const concrete = surface("concrete", { color: 9870753 });
@@ -47867,11 +48519,11 @@ void main(){
     for (const s of [-1, 1]) part(W - 0.85, H3 - DEEP, 0.6, s * (W + 0.85) / 2, (H3 + DEEP) / 2, END3 - 0.3);
     part(1.7, H3 - 2.3, 0.6, 0, (H3 + 2.3) / 2, END3 - 0.3);
     part(1.7, -DEEP, 0.6, 0, DEEP / 2, END3 - 0.3);
-    box(-W - 1, 0, W + 1, 1);
-    box(-W - 1, END3 - 1, W + 1, END3);
-    box(-W - 1, END3, -W, 0);
-    box(W, END3, W + 1, 0);
-    box(-W, END3, W, 0, H3, 6);
+    box2(-W - 1, 0, W + 1, 1);
+    box2(-W - 1, END3 - 1, W + 1, END3);
+    box2(-W - 1, END3, -W, 0);
+    box2(W, END3, W + 1, 0);
+    box2(-W, END3, W, 0, H3, 6);
     part(1.5, 2, 0.1, 0, 1, -0.04, rust);
     for (let i = 0; i < 7; i++) part(1.7, 0.2, 0.32, 0, -0.1 - i * 0.19, END3 - 0.6 - i * 0.3, trim, { ao: 0, tint: 0.8 - i * 0.1 });
     for (const s of [-1, 1]) part(0.2, 4.4, 2.6, s * 0.95, 0.4, END3 - 1.8, dark, { ao: 0, tint: 0.4 });
@@ -47890,12 +48542,12 @@ void main(){
       part(W - 1.2, 0.05, 0.05, s * (W + 1.2) / 2, 0.95, EDGE + 0.12, yellow, { ao: 0 });
       for (const y of [-0.6, -1.35]) part(0.04, 0.07, EDGE - END3, s * (W - 0.02), y, (EDGE + END3) / 2, yellow, { ao: 0 });
     }
-    box(-W, EDGE - 0.2, -1.2, EDGE + 0.2, 0, 0.6);
-    box(1.2, EDGE - 0.2, W, EDGE + 0.2, 0, 0.6);
-    box(-1.45, END3 + 2.4, -1.2, EDGE, 0, 0.6);
-    box(1.2, END3 + 2.4, 1.45, EDGE, 0, 0.6);
-    box(-W, END3, -1.45, END3 + 2.6, 0, 0.6);
-    box(1.45, END3, W, END3 + 2.6, 0, 0.6);
+    box2(-W, EDGE - 0.2, -1.2, EDGE + 0.2, 0, 0.6);
+    box2(1.2, EDGE - 0.2, W, EDGE + 0.2, 0, 0.6);
+    box2(-1.45, END3 + 2.4, -1.2, EDGE, 0, 0.6);
+    box2(1.2, END3 + 2.4, 1.45, EDGE, 0, 0.6);
+    box2(-W, END3, -1.45, END3 + 2.6, 0, 0.6);
+    box2(1.45, END3, W, END3 + 2.6, 0, 0.6);
     const gate = Box(-1.2, EDGE - 0.2, 1.2, EDGE + 0.2, 0, 0.6);
     colliders.push(gate);
     for (const [s, z] of PUMPS) {
@@ -47905,7 +48557,7 @@ void main(){
       b.add(cyl(0.62, 0.62, 2.2, 16), green, x, 2.2, z, { rx: Math.PI / 2, ao: 0 });
       for (const dz of [-1.12, 1.12]) b.add(cyl(0.72, 0.72, 0.14, 16), rust, x, 2.2, z + dz, { rx: Math.PI / 2, ao: 0 });
       for (let i = 0; i < 5; i++) part(0.04, 0.08, 2.2, s * 4.28, 0.5 + i * 0.22, z, dark, { ao: 0 });
-      box(Math.min(s * 4.3, s * 6.9), z - 1.5, Math.max(s * 4.3, s * 6.9), z + 1.5, 0, 1.75);
+      box2(Math.min(s * 4.3, s * 6.9), z - 1.5, Math.max(s * 4.3, s * 6.9), z + 1.5, 0, 1.75);
       part(1.5, 0.05, 3.6, s * 3.55, 0.025, z, metal, { ao: 0, tint: 0.7 });
       for (let i = 0; i < 9; i++) part(1.4, 0.02, 0.05, s * 3.55, 0.058, z - 1.6 + i * 0.4, dark, { ao: 0 });
       b.add(cyl(0.09, 0.11, 1.25, 10), rust, s * 4.14, 0.625, z);
@@ -47917,10 +48569,10 @@ void main(){
       b.add(cyl(0.035, 0.035, 0.95, 6), yellow, 6.98, 2.42, z);
     }
     part(0.05, 0.05, 5.2, 6.98, 2.88, -21.1, yellow, { ao: 0 });
-    box(6.4, -22.55, 7.1, -20.65, 0, 1);
+    box2(6.4, -22.55, 7.1, -20.65, 0, 1);
     part(1.1, 0.06, 0.6, 2.6, 0.9, -0.75, rust, { ao: 0 });
     for (const x of [2.12, 3.08]) part(0.06, 0.9, 0.5, x, 0.45, -0.75, dark);
-    box(2.05, -1.05, 3.15, -0.45, 0, 0.95);
+    box2(2.05, -1.05, 3.15, -0.45, 0, 0.95);
     for (let i = 0; i < 60; i++) {
       const s = i % 2 ? 1 : -1;
       b.add(jitter(new IcosahedronGeometry(R4(0.05, 0.15), 0), 0.04), trim, s * R4(8.5, 9.05), 0.03, R4(EDGE + 1, -1), { ry: R4(0, 3), ao: 0 });
@@ -48066,7 +48718,7 @@ void main(){
       g.fillRect(48, 124, 288, 3);
       g.font = "400 27px " + FONT;
       let y = 176;
-      for (const line of t("pumpmemo_body").split("\n")) y = wrap(g, line, 192, y, 318, 42) + 16;
+      for (const line2 of t("pumpmemo_body").split("\n")) y = wrap(g, line2, 192, y, 318, 42) + 16;
       g.fillStyle = "rgba(90,60,20,.18)";
       g.beginPath();
       g.arc(290, 430, 58, 0, 7);
@@ -48440,7 +49092,7 @@ void main(){
   function buildDorm(ctx2) {
     const { player: player2, ripples: ripples2, shake: shake2 } = ctx2;
     const group = new Group(), colliders = [];
-    const box = (x02, z02, x12, z12, y0 = 0, y1 = H4) => colliders.push(new Box3(new Vector3(x02, y0, z02), new Vector3(x12, y1, z12)));
+    const box2 = (x02, z02, x12, z12, y0 = 0, y1 = H4) => colliders.push(new Box3(new Vector3(x02, y0, z02), new Vector3(x12, y1, z12)));
     let seed3 = 11;
     const R4 = (a, b2) => a + (b2 - a) * ((seed3 = seed3 * 16807 % 2147483647) / 2147483647);
     const concrete = surface("concrete", { color: 9410202 });
@@ -48459,11 +49111,11 @@ void main(){
     for (const s of [-1, 1]) part(0.6, H4, -END4 + 1, s * (W2 + 0.3), H4 / 2, END4 / 2);
     part(W2 * 2 + 1, H4, 0.6, 0, H4 / 2, 0.3, concrete, { tint: 0.7 });
     part(W2 * 2 + 1, H4, 0.6, 0, H4 / 2, END4 - 0.3);
-    box(-W2 - 1, 0, W2 + 1, 1);
-    box(-W2 - 1, END4 - 1, W2 + 1, END4);
-    box(-W2 - 1, END4, -W2, 0);
-    box(W2, END4, W2 + 1, 0);
-    box(-W2, END4, W2, 0, H4, H4 + 1);
+    box2(-W2 - 1, 0, W2 + 1, 1);
+    box2(-W2 - 1, END4 - 1, W2 + 1, END4);
+    box2(-W2 - 1, END4, -W2, 0);
+    box2(W2, END4, W2 + 1, 0);
+    box2(-W2, END4, W2, 0, H4, H4 + 1);
     for (const [z, face] of [[0, -1], [END4, 1]]) {
       part(1.2, 2.1, 0.1, 0, 1.05, z + face * 0.04, rust);
       for (const s of [-1, 1]) part(0.12, 2.25, 0.16, s * 0.68, 1.125, z + face * 0.06, dark);
@@ -48486,7 +49138,7 @@ void main(){
       if (i % 3 !== 1) part(R4(0.9, 1.3), 0.09, 0.88, x - s * R4(0.25, 0.4), 0.59, z, blanket, { ao: 0, ry: R4(-0.12, 0.12), tint: R4(0.7, 1) });
       const dz = R4(-0.15, 0.15), ry = R4(-0.25, 0.25);
       props.push(["military_crate_a", x - s * 0.5, z + dz, ry, { s: 0.8, nc: 1 }]);
-      box(x - 1.02, z - 0.45, x + 1.02, z + 0.45, 0, 1);
+      box2(x - 1.02, z - 0.45, x + 1.02, z + 0.45, 0, 1);
     });
     for (let i = 0; i < 16; i++) part(R4(0.08, 0.24), R4(0.01, 0.05), R4(0.1, 0.3), R4(-3, 3), 0.015, R4(END4 + 1, -1), i % 3 ? sheet : rust, { ao: 0, ry: R4(0, 3) });
     for (let i = 0; i < LOCKERS.length; i++) {
@@ -48501,10 +49153,10 @@ void main(){
       for (const y of [0.03, 1.88]) part(0.5, 0.04, 0.53, 5.25, y, z, olive, { ao: 0 });
       if (i !== GHOST) part(0.46, 0.025, 0.49, 5.25, 1.2, z, olive, { ao: 0 });
     }
-    box(4.95, LOCKERS.at(-1) - 0.3, W2, LOCKERS[0] + 0.3);
+    box2(4.95, LOCKERS.at(-1) - 0.3, W2, LOCKERS[0] + 0.3);
     part(0.6, 0.05, 1.3, -5.15, 0.78, -17.7, rust, { ao: 0 });
     for (const dz of [-0.58, 0.58]) part(0.5, 0.78, 0.06, -5.15, 0.39, -17.7 + dz, dark);
-    box(-W2, -18.4, -4.8, -17, 0, 0.85);
+    box2(-W2, -18.4, -4.8, -17, 0, 0.85);
     b.build(group);
     placeIndoor(group, colliders, [
       ...props,
@@ -48953,16 +49605,16 @@ void main(){
     return { shown: g.slice(0, n).join(""), hidden: g.slice(n).map((x) => /\s/.test(x) ? " " : "_\u200B").join("") };
   }
   function showLip(label, text, lang, progress) {
-    const box = document.getElementById("subs");
-    const line = box.querySelector(".line"), { shown, hidden } = revealParts(text, lang, progress);
-    delete line.dataset.t;
-    box.classList.remove("hidden");
+    const box2 = document.getElementById("subs");
+    const line2 = box2.querySelector(".line"), { shown, hidden } = revealParts(text, lang, progress);
+    delete line2.dataset.t;
+    box2.classList.remove("hidden");
     document.getElementById("hands").classList.add("hidden");
-    box.querySelector(".speaker").textContent = label;
+    box2.querySelector(".speaker").textContent = label;
     const rest = document.createElement("span");
     rest.className = "hidden-txt";
     rest.textContent = hidden;
-    line.replaceChildren(shown, rest);
+    line2.replaceChildren(shown, rest);
   }
 
   // node_modules/three/examples/jsm/objects/Reflector.js
@@ -49458,12 +50110,12 @@ void main(){
       const at = (x, y, z) => arm2.worldToLocal(head.localToWorld(new Vector3(x, y, z))).toArray();
       const wrist = at(s * 0.14, 0.04, 0);
       limb(arm2, [[0, 0, 0, 0.042], [s * 0.2, -0.16, 0.14, 0.024], [...wrist, 0.018]]);
-      const hand = make2({ color: 2756108, roughness: 0.4 });
+      const hand2 = make2({ color: 2756108, roughness: 0.4 });
       for (let f = 0; f < 4; f++) {
         const z = 0.06 - f * 0.038;
-        limb(arm2, [[...wrist, 0.014], [...at(s * 0.128, 0.13 + f % 2 * 0.012, z), 0.01], [...at(s * 0.075, 0.19 - f * 8e-3, z * 0.9 + 0.025), 4e-3]], hand);
+        limb(arm2, [[...wrist, 0.014], [...at(s * 0.128, 0.13 + f % 2 * 0.012, z), 0.01], [...at(s * 0.075, 0.19 - f * 8e-3, z * 0.9 + 0.025), 4e-3]], hand2);
       }
-      return { arm: arm2, hand };
+      return { arm: arm2, hand: hand2 };
     });
     const joints = [];
     body2.traverse((o) => {
@@ -49592,7 +50244,7 @@ void main(){
     const sparks = new Particles(group, 160, { color: 16760944, size: 0.05, map: soft, additive: true, gravity: -7 });
     const snow = new Particles(group, 500, { color: 13223094, size: 0.035, map: soft, opacity: 0.75, gravity: -0.45, drag: 0.6 });
     const lift = new Particles(group, 200, { color: 12570844, size: 0.045, map: soft, opacity: 0.85, gravity: 0.5 });
-    const wave = new Mesh(new SphereGeometry(1, 32, 20), new MeshBasicMaterial({
+    const wave2 = new Mesh(new SphereGeometry(1, 32, 20), new MeshBasicMaterial({
       color: 16734810,
       transparent: true,
       opacity: 0,
@@ -49600,8 +50252,8 @@ void main(){
       depthWrite: false,
       blending: AdditiveBlending
     }));
-    wave.userData.noAO = true;
-    group.add(wave);
+    wave2.userData.noAO = true;
+    group.add(wave2);
     const homes = sheets.map((m) => ({ m, pos: m.position.clone(), rot: m.rotation.clone(), v: null }));
     let sharp = false;
     const mirrors = MIRRORS.map(([x, yaw], i) => {
@@ -49648,7 +50300,7 @@ void main(){
       dark = 0;
       toldThrow = false;
       ctx2.keypad.reset();
-      wave.visible = false;
+      wave2.visible = false;
       pane.position.x = 9.02;
       pane.material.opacity = 0.09;
       lamp2.material.color.set(COLORS.crimson);
@@ -49679,8 +50331,8 @@ void main(){
     function blast() {
       const { x, z } = brain;
       waveT = 0;
-      wave.visible = true;
-      wave.position.set(x, CHEST, z);
+      wave2.visible = true;
+      wave2.position.set(x, CHEST, z);
       overload = 2;
       ctx2.status("overload");
       fx2.fish = settings.reduceFlashing ? 0.55 : 1;
@@ -49924,11 +50576,11 @@ void main(){
         if (waveT >= 0) {
           waveT += dt;
           const k = waveT / 0.6;
-          wave.scale.setScalar(0.3 + 15 * k);
-          wave.material.opacity = Math.max(0, 1 - k) * (settings.reduceFlashing ? 0.07 : 0.2);
+          wave2.scale.setScalar(0.3 + 15 * k);
+          wave2.material.opacity = Math.max(0, 1 - k) * (settings.reduceFlashing ? 0.07 : 0.2);
           if (k >= 1) {
             waveT = -1;
-            wave.visible = false;
+            wave2.visible = false;
           }
         }
         if (overload > 0 && (overload -= dt) <= 0) ctx2.status(state2 === "hunt" && brain.state === "telegraph" ? "bct_warning" : "bct_listening");
@@ -50203,9 +50855,9 @@ void main(){
       ball(M.eye, head, s * 0.034, 0.022, 0.094, 0.015, 9e-3, 0.012);
       ball(M.hair, head, s * 0.035, 0.046, 0.096, 0.024, 6e-3, 0.012);
     }
-    const cap = add(new SphereGeometry(1, 20, 12, 0, Math.PI * 2, 0, Math.PI * (long ? 0.6 : 0.43)), M.hair, head, 0, 0.022, -0.014);
-    cap.scale.set(0.097, 0.122, 0.116);
-    cap.rotation.x = long ? -0.75 : -0.42;
+    const cap2 = add(new SphereGeometry(1, 20, 12, 0, Math.PI * 2, 0, Math.PI * (long ? 0.6 : 0.43)), M.hair, head, 0, 0.022, -0.014);
+    cap2.scale.set(0.097, 0.122, 0.116);
+    cap2.rotation.x = long ? -0.75 : -0.42;
     if (long) ball(M.hair, head, 0, -0.075, -0.075, 0.105, 0.13, 0.06);
     if (glasses) {
       for (const s of [-1, 1]) add(new TorusGeometry(0.027, 45e-4, 6, 20), M.eye, head, s * 0.036, 0.02, 0.109);
@@ -50531,7 +51183,7 @@ void main(){
   function buildSecurity(ctx2) {
     const { player: player2, ripples: ripples2, shake: shake2 } = ctx2;
     const group = new Group(), colliders = [];
-    const box = (x02, z02, x12, z12, y1 = 4) => colliders.push(new Box3(new Vector3(x02, 0, z02), new Vector3(x12, y1, z12)));
+    const box2 = (x02, z02, x12, z12, y1 = 4) => colliders.push(new Box3(new Vector3(x02, 0, z02), new Vector3(x12, y1, z12)));
     let seed3 = 23;
     const R4 = (a, b2) => a + (b2 - a) * ((seed3 = seed3 * 16807 % 2147483647) / 2147483647);
     const concrete = surface("concrete", { color: 9278102 });
@@ -50563,10 +51215,10 @@ void main(){
     for (const z of [-4.5, -2.5, -0.5, 1.5]) slab(8.96, 1.8, z, 0.14, 1.6, 0.1, dark, { ao: 0 });
     for (const s of [-1, 1]) slab(s * 5.375, H6 / 2, -8.2, 8.05, H6, 0.4);
     slab(0, 3.15, -8.2, 2.7, 0.9, 0.4);
-    box(-10, -9, 10, -8);
-    box(-10, 8, 10, 9);
-    box(-10, -9, -9, 9);
-    box(9, -9, 10, 9);
+    box2(-10, -9, 10, -8);
+    box2(-10, 8, 10, 9);
+    box2(-10, -9, -9, 9);
+    box2(9, -9, 10, 9);
     for (const x of [-4.2, 4.2]) for (const z of [-3.6, 2.6]) {
       slab(x, H6 / 2, z, 0.85, H6, 0.85);
       slab(x, 0.1, z, 1, 0.2, 1, trim);
@@ -50576,7 +51228,7 @@ void main(){
     for (let z = -6; z <= 6; z += 4) slab(0, H6 - 0.12, z, 18, 0.24, 0.35, trim, { ao: 0 });
     for (const x of [-8.6, 8.6]) b.add(cyl(0.09, 0.09, 15.8), rust, x, H6 - 0.45, 0, { rx: Math.PI / 2, ao: 0 });
     for (const s of [-1, 1]) slab(s * 8.97, 0.15, 0, 0.08, 0.3, 16, dark, { ao: 0 });
-    for (const [x02, z02, x12, z12, y1] of FURNITURE) box(x02, z02, x12, z12, y1);
+    for (const [x02, z02, x12, z12, y1] of FURNITURE) box2(x02, z02, x12, z12, y1);
     slab(0, 1.05, 7.97, 1.3, 2.1, 0.12, metal, { tint: 0.75 });
     for (const x of [-0.76, 0.76]) slab(x, 1.17, 7.93, 0.2, 2.35, 0.2, trim);
     slab(0, 2.34, 7.93, 1.72, 0.22, 0.2, trim);
@@ -50594,7 +51246,7 @@ void main(){
     const keyLamp = mesh(new SphereGeometry(0.016, 8, 6), new MeshBasicMaterial({ color: COLORS.crimson }), 2.05, 1.5, -7.89);
     for (const [x, ry] of MIRRORS) {
       slab(x, MIRROR_Y, -7.87, 0.94, 0.72, 0.2, beige, { ao: 0, ry });
-      box(x - 0.47, -8, x + 0.47, -7.65);
+      box2(x - 0.47, -8, x + 0.47, -7.65);
     }
     slab(0, 0.45, -1, 3, 0.9, 0.9, olive);
     slab(0, 0.93, -1, 3.15, 0.06, 1, dark, { ao: 0 });
@@ -51003,7 +51655,7 @@ void main(){
       }
       tapeTex.needsUpdate = true;
       const flare = filming && c >= FLARE && c < FLARE + (settings.reduceFlashing ? 0.45 : 0.16);
-      const line = playing(), zoom = line && player2.zoom > 0.6 && watching() ? line === lead ? "lead" : "tech" : null;
+      const line2 = playing(), zoom = line2 && player2.zoom > 0.6 && watching() ? line2 === lead ? "lead" : "tech" : null;
       tape.render(filming, c, flare, zoom, ctx2.time);
       crtMat.map = tape.texture;
     }
@@ -51224,14 +51876,14 @@ void main(){
         paintIn = 0.05;
         paintTape();
       }
-      const line = playing();
-      if (!line) return hideLip();
+      const line2 = playing();
+      if (!line2) return hideLip();
       const zoomed = player2.zoom > 0.6;
-      if (zoomed && watching()) line.read(dt);
-      showLip(t("lip_label"), t(line.key), settings.lang, line.progress);
+      if (zoomed && watching()) line2.read(dt);
+      showLip(t("lip_label"), t(line2.key), settings.lang, line2.progress);
       lipShown = true;
-      if (!zoomed && clock - line.from > 1.2 && nagged !== line) {
-        nagged = line;
+      if (!zoomed && clock - line2.from > 1.2 && nagged !== line2) {
+        nagged = line2;
         lipTip();
         document.getElementById("tutorial").classList.add("pulse");
       } else if (zoomed) document.getElementById("tutorial").classList.remove("pulse");
@@ -51301,6 +51953,8 @@ void main(){
       chase,
       // testing only (F8): read the tape, then end the chase, then skip the door
       // what to say if she has not moved on for a while (main.js shows it)
+      danger: () => chase.state !== "idle" && chase.state !== "escaped",
+      // no how-to-play card now
       hint: () => out < 0 && chase.state === "hunt" && !ctx2.keypad.isOpen && chase.brain.blasts >= W3.jamBlasts && chase.brain.state !== "telegraph" ? ["keypad", "hint_keypad"] : null,
       debugSkip() {
         if (out >= 0) return ctx2.goto("exit");
@@ -51335,7 +51989,7 @@ void main(){
   function buildWorkroom(ctx2) {
     const { player: player2, ripples: ripples2 } = ctx2;
     const group = new Group(), colliders = [];
-    const box = (x02, z02, x12, z12, y0 = 0, y1 = H7) => colliders.push(new Box3(new Vector3(x02, y0, z02), new Vector3(x12, y1, z12)));
+    const box2 = (x02, z02, x12, z12, y0 = 0, y1 = H7) => colliders.push(new Box3(new Vector3(x02, y0, z02), new Vector3(x12, y1, z12)));
     let seed3 = 12;
     const R4 = (a, b2) => a + (b2 - a) * ((seed3 = seed3 * 16807 % 2147483647) / 2147483647);
     const concrete = surface("concrete", { color: 9410202 });
@@ -51361,11 +52015,11 @@ void main(){
     for (const s of [-1, 1]) part(0.6, H7, -END6 + 1, s * (W4 + 0.3), H7 / 2, END6 / 2);
     part(W4 * 2 + 1, H7, 0.6, 0, H7 / 2, 0.3, concrete, { tint: 0.7 });
     part(W4 * 2 + 1, H7, 0.6, 0, H7 / 2, END6 - 0.3);
-    box(-W4 - 1, 0, W4 + 1, 1);
-    box(-W4 - 1, END6 - 1, W4 + 1, END6);
-    box(-W4 - 1, END6, -W4, 0);
-    box(W4, END6, W4 + 1, 0);
-    box(-W4, END6, W4, 0, H7, H7 + 1);
+    box2(-W4 - 1, 0, W4 + 1, 1);
+    box2(-W4 - 1, END6 - 1, W4 + 1, END6);
+    box2(-W4 - 1, END6, -W4, 0);
+    box2(W4, END6, W4 + 1, 0);
+    box2(-W4, END6, W4, 0, H7, H7 + 1);
     for (const [z, face] of [[0, -1], [END6, 1]]) {
       part(1.2, 2.1, 0.1, 0, 1.05, z + face * 0.04, rust);
       for (const s of [-1, 1]) part(0.12, 2.25, 0.16, s * 0.68, 1.125, z + face * 0.06, dark);
@@ -51380,12 +52034,12 @@ void main(){
     part(0.16, 0.26, 0.07, 1.05, 1.25, END6 + 0.04, dark, { ao: 0 });
     part(0.95, 0.06, 2.3, DESK_X, TOP2 - 0.03, DESK_Z, rust, { ao: 0 });
     for (const dz of [-1.07, 1.07]) part(0.85, TOP2 - 0.06, 0.07, DESK_X, (TOP2 - 0.06) / 2, DESK_Z + dz, olive);
-    box(-W4, DESK_Z - 1.2, DESK_X + 0.5, DESK_Z + 1.2, 0, 0.9);
+    box2(-W4, DESK_Z - 1.2, DESK_X + 0.5, DESK_Z + 1.2, 0, 0.9);
     part(0.45, 0.06, 0.45, -2.3, 0.46, DESK_Z + 1.25, dark, { ao: 0, ry: 0.7 });
     part(0.45, 0.5, 0.05, -2.15, 0.75, DESK_Z + 1.43, dark, { ao: 0, ry: 0.7 });
     b.add(cyl(0.03, 0.03, 0.44), dark, -2.3, 0.22, DESK_Z + 1.25, { ao: 0 });
     part(0.5, 1.9, 1.4, 3.72, 0.95, -9.5, olive);
-    box(3.4, -10.3, W4, -8.7);
+    box2(3.4, -10.3, W4, -8.7);
     for (let i = 0; i < 18; i++) part(0.3, R4(0.28, 0.34), 0.06, 3.42, [0.45, 1.05, 1.65][i % 3], -10.05 + Math.floor(i / 3) * 0.21, i % 4 ? beige : rust, { ao: 0, tint: R4(0.6, 1) });
     for (const [x, z, y, down] of [[-3.2, -4.25, TOP2], [-3.1, -4.35, TOP2], [-3.6, -6.2, TOP2], [-3.3, -6.15, TOP2, 1], [-2.5, -4.4, 0, 1], [-2.8, -6.7, 0], [-1.9, -5.5, 0, 1]])
       b.add(cyl(0.028, 0.028, 0.135), can, x, y + (down ? 0.028 : 0.068), z, { ao: 0, rz: down ? Math.PI / 2 : 0, ry: R4(0, 3), tint: R4(0.6, 1) });
@@ -51864,10 +52518,10 @@ void main(){
     const wrist = new Group();
     group.add(wrist);
     const [px2, py2] = toWorld2(...WRIST);
-    const hand = layer(art.hand, art.x0, art.y0, art.w, art.h, 4, 4e-3, wrist);
+    const hand2 = layer(art.hand, art.x0, art.y0, art.w, art.h, 4, 4e-3, wrist);
     wrist.position.set(px2, py2, 0);
-    hand.position.x -= px2;
-    hand.position.y -= py2;
+    hand2.position.x -= px2;
+    hand2.position.y -= py2;
     const skip = document.getElementById("skip"), skipBar = skip.querySelector(".bar");
     const subs = document.getElementById("subs");
     let clock = 0, held = 0, next = 0, sign = 0, fov2 = 60;
@@ -52071,13 +52725,14 @@ void main(){
   // src/systems/checkpoint.js
   var AREA_OF = { car: "prologue", outside: "prologue", shed: "prologue", sl1: "sl1", afterFigure: "sl1", pump: "pump", pump_done: "pump", dorm: "dorm", workroom: "workroom", security: "security", security_tape: "security", chase: "security" };
   var KEY2 = "silent_frequency_save_v1";
-  function makeCheckpoints(inventory, found) {
-    let at = null, seen = [], kept = [];
+  function makeCheckpoints(inventory, found, cards2 = /* @__PURE__ */ new Set()) {
+    let at = null, seen = [], kept = [], cardIds = [];
     try {
       const s = JSON.parse(localStorage.getItem(KEY2));
       if (s && Object.hasOwn(AREA_OF, s.at)) {
         seen = [...s.found];
         kept = [...s.inventory];
+        cardIds = s.cards || [];
         at = s.at;
       }
     } catch (e) {
@@ -52087,14 +52742,16 @@ void main(){
         at = id;
         seen = [...found];
         kept = [...inventory];
+        cardIds = [...cards2];
         try {
-          localStorage.setItem(KEY2, JSON.stringify({ at, found: seen, inventory: kept }));
+          localStorage.setItem(KEY2, JSON.stringify({ at, found: seen, inventory: kept, cards: cardIds }));
         } catch (e) {
         }
       },
       // restores the journal and returns the checkpoint id
       load() {
         for (const x of kept) inventory.add(x);
+        for (const x of cardIds) cards2.add(x);
         found.clear();
         for (const x of [...seen, ...inventory]) found.add(x);
         return at;
@@ -52107,6 +52764,7 @@ void main(){
         at = null;
         seen = [];
         kept = [];
+        cardIds = [];
         try {
           localStorage.removeItem(KEY2);
         } catch (e) {
@@ -52121,20 +52779,20 @@ void main(){
     const group = new Group(), colliders = [];
     const concrete = new MeshStandardMaterial({ map: withRepeat(TEX.concrete, 4, 1), roughness: 0.95 });
     const floorMat = new MeshStandardMaterial({ map: withRepeat(TEX.floor, 5, 5), roughness: 0.7 });
-    const box = (w, h, d, x, y, z, mat, collide = true) => {
+    const box2 = (w, h, d, x, y, z, mat, collide = true) => {
       const m = new Mesh(new BoxGeometry(w, h, d), mat);
       m.position.set(x, y, z);
       m.castShadow = m.receiveShadow = true;
       group.add(m);
       if (collide) colliders.push(new Box3().setFromObject(m));
     };
-    box(20, 0.2, 20, 0, -0.1, 0, floorMat, false);
-    box(20, 0.2, 20, 0, 3.3, 0, concrete, false);
-    box(20, 3.4, 0.4, 0, 1.6, -10, concrete);
-    box(20, 3.4, 0.4, 0, 1.6, 10, concrete);
-    box(0.4, 3.4, 20, -10, 1.6, 0, concrete);
-    box(0.4, 3.4, 20, 10, 1.6, 0, concrete);
-    box(1, 1.4, 1.6, 3, 0.7, -3, new MeshStandardMaterial({ map: TEX.rust }));
+    box2(20, 0.2, 20, 0, -0.1, 0, floorMat, false);
+    box2(20, 0.2, 20, 0, 3.3, 0, concrete, false);
+    box2(20, 3.4, 0.4, 0, 1.6, -10, concrete);
+    box2(20, 3.4, 0.4, 0, 1.6, 10, concrete);
+    box2(0.4, 3.4, 20, -10, 1.6, 0, concrete);
+    box2(0.4, 3.4, 20, 10, 1.6, 0, concrete);
+    box2(1, 1.4, 1.6, 3, 0.7, -3, new MeshStandardMaterial({ map: TEX.rust }));
     const waterMat = makeWater(0);
     const water = new Mesh(new PlaneGeometry(8, 8), waterMat);
     water.rotation.x = -Math.PI / 2;
@@ -52266,6 +52924,7 @@ void main(){
   }
   var seq = { tutorial: 0, objective: 0, location: 0, caption: 0 };
   var tipDone = null;
+  var lastTip = null;
   var phone = new Phone($("phone"));
   var vibes = new VibrationBus();
   var inspect = new Inspect(hands, dimPass, $("inspect"));
@@ -52280,6 +52939,8 @@ void main(){
     interact,
     compass,
     renderer,
+    cardsSeen: /* @__PURE__ */ new Set(),
+    // how-to-play cards already shown (saved with the checkpoint)
     inventory: /* @__PURE__ */ new Set(),
     // kept items
     found: /* @__PURE__ */ new Set(),
@@ -52329,8 +52990,14 @@ void main(){
     // key may be a list: one line each, two at most. A general tip fades after 5 s; a danger warning stays for sec (0 = until replaced).
     // With done() it is a must-act tip: it stays until done() is true or 12 s, and stuck-hints wait until it has gone.
     tutorial(key, sec = 0, danger = false, done2 = null) {
+      const same = JSON.stringify(key), el3 = $("tutorial");
+      if (key && same === lastTip && !el3.classList.contains("hidden") && !el3.classList.contains("faded")) {
+        if (done2) tipDone = done2;
+        return;
+      }
+      lastTip = same;
       tipDone = key && done2;
-      const n = ++seq.tutorial, el3 = $("tutorial");
+      const n = ++seq.tutorial;
       if (!danger) sec = done2 ? 12 : Math.min(sec || 5, 5);
       el3.classList.toggle("hidden", !key);
       el3.classList.toggle("danger", danger);
@@ -52338,9 +53005,9 @@ void main(){
       if (Array.isArray(key)) {
         delete el3.dataset.t;
         el3.replaceChildren(...key.map((k) => {
-          const line = document.createElement("span");
-          setText(line, k);
-          return line;
+          const line2 = document.createElement("span");
+          setText(line2, k);
+          return line2;
         }));
       } else if (key) setText(el3, key);
       if (key && sec) after(sec, () => {
@@ -52385,6 +53052,7 @@ void main(){
     checkpoint(id) {
       checkpoints.save(id);
       ctx.toast("checkpoint");
+      cards.queue("checkpoint");
     },
     toast(key) {
       setText($("toast"), key);
@@ -52428,8 +53096,8 @@ void main(){
         areas[name] = builders[name](ctx);
         scene.add(areas[name].group);
       }
-      const { pos, yaw, pitch, eye, seated, frozen, lookLimit, flashOn, onStep } = player;
-      visiting = { area, pos: pos.clone(), state: { yaw, pitch, eye, seated, frozen, lookLimit, flashOn, onStep } };
+      const { pos, yaw, pitch, eye: eye2, seated, frozen, lookLimit, flashOn, onStep } = player;
+      visiting = { area, pos: pos.clone(), state: { yaw, pitch, eye: eye2, seated, frozen, lookLimit, flashOn, onStep } };
       inspect.close();
       quiet();
       Object.assign(player, { onStep: null, inWater: false, frozen: false, lookLimit: null, seated: false, flashOn: false });
@@ -52449,7 +53117,10 @@ void main(){
       area.onReturn?.();
     }
   };
-  interact.onDragTip = (it) => ctx.dragTip([interact.key(it)], () => it.drag.done);
+  interact.onDragTip = (it) => {
+    ctx.dragTip([interact.key(it)], () => it.drag.done);
+    cards.queue("drag");
+  };
   function quiet() {
     ripples.clear();
     interact.reset();
@@ -52474,7 +53145,26 @@ void main(){
     area.setQuality?.(settings.graphics === "high");
   }
   ctx.thrower = new Thrower(ctx, scene, camera);
-  var checkpoints = makeCheckpoints(ctx.inventory, ctx.found);
+  var checkpoints = makeCheckpoints(ctx.inventory, ctx.found, ctx.cardsSeen);
+  var cards = ctx.cards = makeCards($("card"), { t, seen: ctx.cardsSeen, enabled: () => settings.howto, safe: () => state === "playing" && !busy && !isDead() && !ctx.scaring && !area.memory && !phone.isOpen && !noteOpen() && !ctx.enemyOn && !area.brain?.active && !area.danger?.() });
+  var curName = "";
+  var TRIGGER = {
+    move: () => !player.seated && !player.frozen,
+    use: () => !!interact.current,
+    inspect: () => inspect.isOpen,
+    noise: () => curName === "sl1",
+    flashlight: () => curName === "sl1",
+    throw: () => !!ctx.thrower.carried,
+    hide: () => curName === "sl1" && player.pos.z < -5 && area.brain.state === "off",
+    // before the Shadow Figure comes
+    vibes: () => curName === "sl1" && player.pos.z < -5 && area.brain.state === "off",
+    journal: () => ctx.found.size > 0,
+    keypad: () => curName === "security"
+    // in the Security Wing, before the chase
+  };
+  function cardWatch() {
+    for (const id in TRIGGER) if (!ctx.cardsSeen.has(id) && TRIGGER[id]()) cards.queue(id);
+  }
   var toastTimer;
   function respawn() {
     if (area === areas.testroom) return enter("testroom");
@@ -52493,6 +53183,7 @@ void main(){
     }
     area?.onLeave?.();
     visiting = null;
+    curName = name;
     activate(areas[name]);
     timers = [];
     busy = false;
@@ -52527,6 +53218,7 @@ void main(){
     interact.tipped.clear();
     ctx.inventory.clear();
     ctx.found.clear();
+    cards.reset();
     enter("prologue");
     setFade(1);
     checkpoints.save("car");
@@ -52551,6 +53243,10 @@ void main(){
     keys[e.code] = true;
     if (e.code === "F9" && DEBUG) e.preventDefault();
     if (state !== "playing") return;
+    if (cards.isOpen) {
+      if (!e.repeat && (e.code === "KeyE" || e.code === "Enter")) cards.close();
+      return;
+    }
     if (e.code === "KeyH" && !e.repeat) {
       toggleHoldE();
       return;
@@ -52625,7 +53321,7 @@ void main(){
   }
   addEventListener("mousemove", (e) => {
     if (state !== "playing") return;
-    if (noteOpen()) return;
+    if (noteOpen() || cards.isOpen) return;
     if (inspect.isOpen) inspect.mouse(e.movementX, e.movementY);
     else if (keypad.isOpen) keypad.move(e.movementX, e.movementY);
     else if (interact.dragging) interact.mouse(e.movementX, e.movementY);
@@ -52635,7 +53331,8 @@ void main(){
     if (e.button === 2) keys.RMB = true;
     if (e.button === 0) keys.LMB = interact.lmb = true;
     if (e.button === 0 && state === "playing") {
-      if (phone.isOpen) phone.next();
+      if (cards.isOpen) cards.close();
+      else if (phone.isOpen) phone.next();
       else if (keypad.isOpen) keypad.click();
       else if (!inspect.isOpen && !noteOpen()) interact.click();
     }
@@ -52680,6 +53377,7 @@ void main(){
     document.body.classList.toggle("calm", settings.reduceFlashing);
     $("o-gore").textContent = t(settings.reduceGore ? "on" : "off");
     $("o-sub").textContent = settings.subSize;
+    $("o-howto").textContent = t(settings.howto ? "on" : "off");
     $("o-hold").textContent = t(settings.holdE ? "on" : "off");
     $("o-drag").textContent = t("drag_" + settings.dragMode);
     $("o-bright").value = settings.brightness;
@@ -52760,6 +53458,11 @@ void main(){
     interact.release();
     area?.onModeChange?.();
   };
+  $("o-howto").onclick = () => {
+    settings.howto = !settings.howto;
+    saveSettings();
+    refreshOptions();
+  };
   $("o-sub").onclick = () => {
     const o = ["S", "M", "L", "XL"];
     settings.subSize = o[(o.indexOf(settings.subSize) + 1) % 4];
@@ -52811,7 +53514,7 @@ void main(){
     requestAnimationFrame(frame);
     const dt = Math.min(0.05, (now - last) / 1e3);
     last = now;
-    if (state === "playing" && !isDead()) {
+    if (state === "playing" && !isDead() && !cards.isOpen) {
       ctx.time += dt;
       const due = timers.filter((x) => (x.left -= dt) <= 0);
       timers = timers.filter((x) => x.left > 0);
@@ -52840,6 +53543,8 @@ void main(){
       camera.fov = 70 - player.zoom * 46;
       camera.updateProjectionMatrix();
       drawScope(ctx.time);
+      cardWatch();
+      cards.update();
     }
     shake.update(dt);
     fx.fish *= Math.exp(-dt * 2.5);
@@ -52849,7 +53554,7 @@ void main(){
     handsPass.enabled = state !== "menu" && (!area.memory || area.hands) && !ctx.scaring;
     if (state !== "playing") icons.update([], null);
     if (state === "playing") {
-      const blocked2 = busy || ctx.scaring || inspect.isOpen || journal.isOpen || noteOpen() || area.memory || player.frozen && !player.seated;
+      const blocked2 = busy || ctx.scaring || cards.isOpen || inspect.isOpen || journal.isOpen || noteOpen() || area.memory || player.frozen && !player.seated;
       if (!player.seated && (keys.KeyW || keys.KeyA || keys.KeyS || keys.KeyD)) interact.grab = false;
       if (blocked2) interact.reset();
       else interact.update(dt, area.interactables, keys.KeyE, ctx.pressed.has("KeyE"), keys.LMB);

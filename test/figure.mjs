@@ -38,14 +38,15 @@ console.log('figure ok');
   const store = new Map();
   Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: {
     getItem: k => store.get(k) ?? null, setItem: (k, v) => store.set(k, v), removeItem: k => store.delete(k) } });
-  const first = makeCheckpoints(new Set(['crowbar']), new Set(['photo']));
+  const first = makeCheckpoints(new Set(['crowbar']), new Set(['photo']), new Set(['move']));
   first.save('car'); assert.equal(first.canContinue, false);
   first.save('sl1');
-  const kept = new Set(), found = new Set(), again = makeCheckpoints(kept, found);
+  const kept = new Set(), found = new Set(), cardsSeen = new Set(), again = makeCheckpoints(kept, found, cardsSeen);
   assert.ok(again.canContinue);
   kept.clear();   // the game empties it behind the title screen
   assert.equal(again.load(), 'sl1');
   assert.deepEqual([...kept], ['crowbar']);
+  assert.deepEqual([...cardsSeen], ['move']);   // seen how-to-play cards come back with Continue
   assert.deepEqual([...found].sort(), ['crowbar', 'photo']);
   again.clear(); assert.equal(makeCheckpoints(new Set(), new Set()).canContinue, false);
   for (const k of store.keys()) store.delete(k);

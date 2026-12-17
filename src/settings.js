@@ -10,6 +10,7 @@ export const settings = {
   subSize: 'M',
   holdE: false,           // accessibility: hold E instead of dragging the mouse
   dragMode: 'toggle',     // 'toggle': click to grab, click to let go (touchpads). 'hold': keep the button down
+  howto: true,            // the "How to play" cards; off = only the small tips
   graphics: 'low',        // 'high' adds bloom, ambient occlusion and more particles
 };
 

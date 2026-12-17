@@ -50,6 +50,7 @@ silent-frequency/
   test/systems.mjs        `node test/systems.mjs` checks drag and vibration logic
   test/figure.mjs         `node test/figure.mjs` checks the Shadow Figure's hearing and the checkpoints
   test/wailer.mjs         `node test/wailer.mjs` checks line of sight and simulates many chases (run it after changing `W`)
+  test/cards.mjs          `node test/cards.mjs` checks that every how-to-play card has en/th/lo strings
   test/subtitles.mjs      `node test/subtitles.mjs` checks the lip-read reveal and that en/th/lo have the same keys
   lang/ en.json th.json lo.json   ✅ all UI + story strings (Thai/Lao drafted, marked "_review")
   fonts/                  ✅ Noto Sans (Latin, Thai, Lao Looped) woff2, loaded with @font-face in index.html
@@ -361,6 +362,10 @@ A detail fires once when its side is turned to the player. E keeps, Q puts back.
 A detail whose `normal` points away (z < 0.3) is hidden: the turn-it-over tip and the 10 s peek are then automatic.
 Always give such a model a visible clue on its front (ink showing through, tape, a folded corner).
 Kept items: `ctx.inventory` (a Set of ids, listed in the journal as `item_<id>`).
+
+**How-to-play cards** (`ui/cards.js`, strings `card_<id>_title` / `card_<id>_1..n`): a notebook page that pauses the game the first time a mechanic appears.
+Add one to `CARDS` (ink drawing in canvas) and a trigger in `TRIGGER` in `main.js` (or `ctx.cards.queue(id)`); it is shown at the next safe moment (never near an enemy: `area.brain.active`, `area.danger()`).
+Seen cards (`ctx.cardsSeen`) are saved with the checkpoint, listed in the journal tab "How to play"; Options "How-to-play cards" turns them off.
 
 **Throw** (`systems/throw.js`): `ctx.thrower.rock(group, x, z)` returns a pickable rock's interactable.
 An area may give `splash(pos)` (water ring, returns true if wet). Throwables are reset when the area is entered.

@@ -1,0 +1,181 @@
+// "How to play" cards: a page of Julian's notebook that pauses the game the first time a mechanic shows up.
+// Strings: card_<id>_title and card_<id>_1 .. _<lines> (en, th, lo). Pictures are drawn here in ink, no image files.
+// Pure data and canvas code at the top (test/cards.mjs imports it); the DOM part is makeCards().
+export const CARDS = [
+  { id: 'move', lines: 3, draw: drawMove },
+  { id: 'use', lines: 2, draw: drawUse },
+  { id: 'inspect', lines: 3, draw: drawInspect },
+  { id: 'noise', lines: 3, draw: drawNoise },
+  { id: 'flashlight', lines: 3, draw: drawFlashlight },
+  { id: 'drag', lines: 3, draw: drawDrag },
+  { id: 'throw', lines: 2, draw: drawThrow },
+  { id: 'hide', lines: 3, draw: drawHide },
+  { id: 'vibes', lines: 3, draw: drawVibes },
+  { id: 'checkpoint', lines: 2, draw: drawCheckpoint },
+  { id: 'journal', lines: 3, draw: drawJournal },
+  { id: 'keypad', lines: 2, draw: drawKeypad },
+];
+export const cardKeys = c => [`card_${c.id}_title`, ...Array.from({ length: c.lines }, (_, i) => `card_${c.id}_${i + 1}`)];
+
+/* ---------- ink helpers ---------- */
+const INK = '#17130f', RED = '#7a0a0e';
+const FONT = "700 20px 'Ink Free','Segoe Print','Bradley Hand',NotoSans,sans-serif";
+const j = () => (Math.random() - 0.5) * 1.4;   // a shaky hand
+function line(g, pts, w = 2.6, col = INK, dash = null) {
+  g.strokeStyle = col; g.lineWidth = w; g.lineCap = g.lineJoin = 'round'; g.setLineDash(dash || []);
+  g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x + j(), y + j()) : g.moveTo(x + j(), y + j()))); g.stroke(); g.setLineDash([]);
+}
+function box(g, x, y, w, h, r = 7, fill = null, col = INK, lw = 2.6) {
+  g.strokeStyle = col; g.lineWidth = lw; g.beginPath(); g.roundRect(x, y, w, h, r);
+  if (fill) { g.fillStyle = fill; g.fill(); }
+  g.stroke();
+}
+function cap(g, x, y, label, s = 40, hot = false) {
+  box(g, x, y, s, s, 7, hot ? 'rgba(122,10,14,.2)' : 'rgba(255,255,255,.3)');
+  box(g, x + 4, y + 3, s - 8, s - 10, 5, null, INK, 1.3);
+  g.fillStyle = hot ? RED : INK; g.font = FONT; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(label, x + s / 2, y + s / 2 - 1);
+}
+function arrow(g, x1, y1, x2, y2, col = RED, dash = null) {
+  const a = Math.atan2(y2 - y1, x2 - x1);
+  line(g, [[x1, y1], [x2, y2]], 2.6, col, dash);
+  line(g, [[x2 - 10 * Math.cos(a - 0.5), y2 - 10 * Math.sin(a - 0.5)], [x2, y2], [x2 - 10 * Math.cos(a + 0.5), y2 - 10 * Math.sin(a + 0.5)]], 2.6, col);
+}
+function mouse(g, x, y, btn) {   // 36 x 54
+  g.strokeStyle = INK; g.lineWidth = 2.6; g.beginPath(); g.roundRect(x, y, 36, 54, [18, 18, 14, 14]); g.stroke();
+  line(g, [[x, y + 24], [x + 36, y + 24]], 1.8); line(g, [[x + 18, y], [x + 18, y + 24]], 1.8);
+  if (btn) { g.fillStyle = 'rgba(122,10,14,.55)'; g.beginPath(); g.roundRect(btn === 'L' ? x + 1 : x + 18, y + 1, 17, 23, btn === 'L' ? [17, 0, 0, 0] : [0, 17, 0, 0]); g.fill(); }
+}
+function eye(g, x, y) {
+  g.strokeStyle = INK; g.lineWidth = 2.6; g.beginPath(); g.ellipse(x, y, 30, 17, 0, 0, Math.PI * 2); g.stroke();
+  g.beginPath(); g.arc(x, y, 9, 0, Math.PI * 2); g.stroke(); g.fillStyle = INK; g.beginPath(); g.arc(x, y, 4, 0, Math.PI * 2); g.fill();
+}
+function hand(g, x, y) {   // palm centre
+  box(g, x - 16, y - 6, 32, 30, 10);
+  for (let i = 0; i < 4; i++) line(g, [[x - 12 + i * 8, y - 6], [x - 13 + i * 8.5, y - 30 + (i === 1 || i === 2 ? -6 : 0)]], 5);
+  line(g, [[x - 16, y + 8], [x - 30, y - 6]], 5);
+}
+function wave(g, x, y, w, amp, col = INK) {
+  g.strokeStyle = col; g.lineWidth = 2.6; g.beginPath();
+  for (let i = 0; i <= w; i += 2) { const yy = y + Math.sin(i * 0.35) * amp * Math.sin(i * 0.05 + 1) + j(); i ? g.lineTo(x + i, yy) : g.moveTo(x + i, yy); }
+  g.stroke();
+}
+function arcs(g, x, y, col, n = 3, from = 0, to = Math.PI * 2) {   // ripple rings: a dark under-stroke so pale colours show on paper
+  for (let i = 1; i <= n; i++) {
+    g.beginPath(); g.arc(x, y, 9 + i * 11, from, to);
+    g.strokeStyle = 'rgba(23,19,15,.55)'; g.lineWidth = 6.5; g.stroke();
+    g.strokeStyle = col; g.lineWidth = 3.5; g.stroke();
+  }
+}
+
+/* ---------- the twelve drawings (canvas 400 x 160) ---------- */
+function drawMove(g) {
+  cap(g, 88, 14, 'W'); cap(g, 42, 58, 'A'); cap(g, 88, 58, 'S'); cap(g, 134, 58, 'D');
+  cap(g, 36, 108, 'C', 40, true); line(g, [[84, 128], [120, 128]], 2, INK, [4, 5]);
+  mouse(g, 290, 52); arrow(g, 275, 80, 245, 80); arrow(g, 345, 80, 375, 80); arrow(g, 308, 40, 308, 14);
+}
+function drawUse(g) {
+  hand(g, 76, 82); cap(g, 180, 58, 'E', 44, true); eye(g, 320, 84);
+  arrow(g, 130, 82, 170, 80, INK); arrow(g, 232, 80, 272, 82, INK);
+}
+function drawInspect(g) {
+  g.save(); g.translate(100, 82); g.rotate(-0.22); box(g, -40, -52, 80, 104, 4, 'rgba(255,255,255,.35)');
+  line(g, [[-26, -30], [26, -30]], 2, INK); line(g, [[-26, -16], [26, -16]], 2, INK); line(g, [[-26, -2], [8, -2]], 2, INK); g.restore();
+  g.strokeStyle = RED; g.lineWidth = 2.6; g.beginPath(); g.arc(100, 82, 68, 3.7, 5.5); g.stroke(); arrow(g, 150, 38, 164, 52);
+  cap(g, 200, 14, 'R'); cap(g, 246, 14, 'A'); cap(g, 292, 14, 'D');
+  cap(g, 200, 86, 'Z', 40, true); g.strokeStyle = INK; g.lineWidth = 3; g.beginPath(); g.arc(320, 98, 18, 0, Math.PI * 2); g.stroke(); line(g, [[333, 111], [352, 132]], 5);
+}
+function drawNoise(g) {
+  wave(g, 20, 34, 170, 3); wave(g, 20, 80, 170, 12); wave(g, 20, 128, 170, 26, RED);
+  g.fillStyle = INK; g.beginPath(); g.arc(300, 82, 7, 0, Math.PI * 2); g.fill();
+  arcs(g, 300, 82, '#dfe7ef', 2); arcs(g, 300, 82, '#ff2a3a', 1, -0.6, 0.6);
+}
+function drawFlashlight(g) {
+  cap(g, 24, 60, 'F', 44, true);
+  g.save(); g.translate(120, 80); g.rotate(-0.05); box(g, 0, -14, 70, 28, 6, 'rgba(255,255,255,.3)'); box(g, 70, -20, 18, 40, 4); g.restore();
+  const k = g.createLinearGradient(210, 0, 390, 0); k.addColorStop(0, 'rgba(255,200,90,.7)'); k.addColorStop(1, 'rgba(255,200,90,0)');
+  g.fillStyle = k; g.beginPath(); g.moveTo(208, 70); g.lineTo(390, 14); g.lineTo(390, 146); g.lineTo(208, 90); g.closePath(); g.fill();
+  line(g, [[208, 70], [390, 14]], 2.2); line(g, [[208, 90], [390, 146]], 2.2);
+  line(g, [[300, 70], [318, 62]], 3, RED); line(g, [[310, 86], [332, 88]], 3, RED); line(g, [[296, 98], [312, 110]], 3, RED);   // flicker
+}
+function drawDrag(g) {
+  for (let i = 0; i < 3; i++) {
+    const x0 = 8 + i * 132;
+    if (i) line(g, [[x0 - 4, 14], [x0 - 4, 146]], 1.6, INK, [3, 6]);
+    if (i < 2) {
+      mouse(g, x0 + 40, 14, 'L');
+      g.fillStyle = INK; g.beginPath(); g.arc(x0 + 22, 118, 6, 0, Math.PI * 2); g.fill(); g.beginPath(); g.arc(x0 + 100, 118, 6, 0, Math.PI * 2); g.fill();
+      if (i === 0) arrow(g, x0 + 30, 118, x0 + 90, 118, RED, [3, 7]);
+      else { line(g, [[x0 + 22, 118], [x0 + 92, 118]], 5, RED); arrow(g, x0 + 80, 118, x0 + 94, 118); }
+    } else {
+      cap(g, x0 + 18, 22, 'H', 40, true); cap(g, x0 + 68, 22, 'E', 40);
+      g.strokeStyle = RED; g.lineWidth = 4; g.beginPath(); g.arc(x0 + 88, 112, 20, -Math.PI / 2, Math.PI * 1.2); g.stroke();
+    }
+  }
+}
+function drawThrow(g) {
+  cap(g, 24, 28, 'G', 44, true); mouse(g, 92, 20, 'R');
+  g.strokeStyle = INK; g.lineWidth = 2.6; g.setLineDash([2, 8]); g.beginPath(); g.moveTo(170, 120); g.quadraticCurveTo(260, -30, 350, 118); g.stroke(); g.setLineDash([]);
+  g.fillStyle = INK; g.beginPath(); g.arc(170, 120, 9, 0, Math.PI * 2); g.fill(); g.beginPath(); g.arc(350, 122, 7, 0, Math.PI * 2); g.fill();
+  arcs(g, 350, 122, '#dfe7ef', 2, Math.PI, 0);
+}
+function drawHide(g) {
+  cap(g, 22, 18, 'C', 40, true);
+  box(g, 176, 26, 84, 116, 4, 'rgba(255,255,255,.25)'); line(g, [[176, 84], [260, 84]], 2); line(g, [[218, 26], [218, 142]], 2);
+  g.strokeStyle = INK; g.lineWidth = 3; g.beginPath(); g.arc(150, 104, 11, 0, Math.PI * 2); g.stroke(); line(g, [[150, 115], [150, 138], [168, 138]], 3);   // Maya, crouched
+  line(g, [[340, 30], [340, 128]], 3.4); line(g, [[340, 128], [326, 144]], 3.4); g.strokeStyle = INK; g.beginPath(); g.arc(340, 22, 8, 0, Math.PI * 2); g.stroke();   // the tall thin one
+  arcs(g, 340, 148, '#ffb02e', 2, Math.PI, 0);
+  line(g, [[18, 128], [130, 128]], 2.6, RED);
+}
+function drawVibes(g) {
+  [['#38e8ff', 62], ['#ffb02e', 152], ['#dfe7ef', 242], ['#ff2a3a', 332]].forEach(([c, x], i) => {
+    g.fillStyle = INK; g.beginPath(); g.arc(x, 80, 6, 0, Math.PI * 2); g.fill();
+    arcs(g, x, 80, c, i === 3 ? 4 : 3, -0.8 + i * 0.1, 0.8 - i * 0.1); arcs(g, x, 80, c, i === 3 ? 4 : 3, Math.PI - 0.8, Math.PI + 0.8);
+  });
+}
+function drawCheckpoint(g) {
+  line(g, [[110, 140], [110, 22]], 4); g.fillStyle = 'rgba(122,10,14,.55)'; g.beginPath(); g.moveTo(112, 24); g.lineTo(190, 42); g.lineTo(112, 66); g.closePath(); g.fill(); g.strokeStyle = INK; g.lineWidth = 2.6; g.stroke();
+  line(g, [[212, 84], [232, 106], [270, 54]], 6, RED);
+  g.strokeStyle = INK; g.lineWidth = 2.6; g.beginPath(); g.arc(320, 84, 40, -2.4, 1.5); g.stroke(); arrow(g, 326, 124, 306, 124, INK);
+}
+function drawJournal(g) {
+  cap(g, 30, 60, 'Q', 44, true);
+  g.save(); g.translate(230, 92); g.rotate(-0.04);
+  box(g, -92, -50, 90, 100, 4, 'rgba(255,255,255,.35)'); box(g, 2, -50, 90, 100, 4, 'rgba(255,255,255,.35)');
+  for (let i = 0; i < 5; i++) { line(g, [[-80, -30 + i * 16], [-14, -30 + i * 16]], 1.8); line(g, [[14, -30 + i * 16], [80, -30 + i * 16]], 1.8); }
+  [-70, -30, 10].forEach((x, i) => box(g, x, -66, 34, 16, 3, i === 2 ? 'rgba(122,10,14,.3)' : null, INK, 2));
+  g.restore();
+}
+function drawKeypad(g) {
+  const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', ''];
+  keys.forEach((k, i) => { if (k) cap(g, 120 + (i % 3) * 38, 8 + Math.floor(i / 3) * 37, k, 34, k === '5'); });
+  mouse(g, 290, 52, 'L'); arrow(g, 280, 74, 244, 52);
+}
+
+/* ---------- the card on screen ---------- */
+// o = {t, seen: Set, enabled(), safe()}. A card is queued, then shown at the next safe moment (the game is paused while it is open).
+export function makeCards(el, o) {
+  const title = el.querySelector('h2'), cv = el.querySelector('canvas'), box_ = el.querySelector('.lines');
+  const q = [], order = id => CARDS.findIndex(c => c.id === id);
+  let cur = null;
+  function show(id, again) {
+    const c = CARDS[order(id)];
+    if (!c) return;
+    if (!again) o.seen.add(id);
+    cur = id;
+    title.dataset.t = `card_${id}_title`; title.textContent = o.t(title.dataset.t);
+    box_.replaceChildren(...Array.from({ length: c.lines }, (_, i) => {
+      const d = document.createElement('div'); d.dataset.t = `card_${id}_${i + 1}`; d.textContent = o.t(d.dataset.t); return d;
+    }));
+    const g = cv.getContext('2d'); g.clearRect(0, 0, cv.width, cv.height); c.draw(g);
+    el.classList.remove('hidden');
+  }
+  return {
+    get isOpen() { return !el.classList.contains('hidden'); },
+    get current() { return cur; },
+    queue(id) { if (o.enabled() && !o.seen.has(id) && !q.includes(id) && id !== cur) q.push(id); },
+    update() { if (q.length && !this.isOpen && o.safe()) { q.sort((a, b) => order(a) - order(b)); show(q.shift()); } },
+    show,                       // the journal reads one again
+    close() { el.classList.add('hidden'); cur = null; },
+    reset() { q.length = 0; o.seen.clear(); this.close(); },
+  };
+}

@@ -217,6 +217,19 @@ body.memory #bct, body.memory #objective, body.memory #crosshair { display:none;
 #journal .body div { font-weight:400; margin:0 0 8px 14px; }
 #journal .body b { display:block; }
 #journal .c { color:#3b342a; margin-top:12px; font-size:14px; }
+#journal .tabs span { cursor:pointer; }
+#journal .body div.pick { cursor:pointer; font-weight:700; margin-left:0; padding:4px 10px; border-left:4px solid transparent; }
+#journal .body div.pick.sel { border-color:var(--blood); background:rgba(122,10,14,.1); }
+#card { position:fixed; inset:0; z-index:18; display:flex; align-items:center; justify-content:center; background:rgba(0,0,0,.62); }
+#card .panel { width:min(480px,92vw); max-height:94vh; overflow:auto; text-align:center; padding:26px 34px 20px; }
+#card .head { font-size:13px; letter-spacing:.3em; color:var(--blood); }
+#card h2 { margin:4px 0 6px; font-size:28px; }
+#card canvas { width:100%; max-width:400px; aspect-ratio:400/160; display:block; margin:0 auto 10px; }
+#card .lines { text-align:left; font-size:19px; line-height:1.4; }
+#card .lines div { margin:0 0 8px; padding-left:16px; text-indent:-16px; }
+#card .lines div::before { content:'• '; color:var(--blood); }
+#card .c { margin-top:10px; font-size:14px; color:#3b342a; }
+body[data-lang="th"] #card .lines, body[data-lang="lo"] #card .lines { line-height:1.6; }
 #journal.panel { max-height:94vh; position:fixed; left:50%; top:50%; transform:translate(-50%,-50%); z-index:16; width:min(520px,88vw); }
 </style>
 </head>
@@ -248,7 +261,8 @@ body.memory #bct, body.memory #objective, body.memory #crosshair { display:none;
 <div id="fade"></div>
 <div id="location"></div>
 <div id="note" class="hidden"><div class="t" data-t="note_title"></div><div class="body"></div><div class="c" data-t="note_close"></div></div>
-<div id="journal" class="hidden panel"><h2 data-t="journal_title"></h2><div class="tabs"><span data-tab="kept" data-t="journal_kept"></span><span data-tab="found" data-t="journal_found"></span></div><div class="body"></div><div class="c" data-t="journal_help"></div></div>
+<div id="journal" class="hidden panel"><h2 data-t="journal_title"></h2><div class="tabs"><span data-tab="kept" data-t="journal_kept"></span><span data-tab="found" data-t="journal_found"></span><span data-tab="howto" data-t="journal_howto"></span></div><div class="body"></div><div class="c" data-t="journal_help"></div></div>
+<div id="card" class="hidden"><div class="panel"><div class="head" data-t="card_head"></div><h2></h2><canvas width="400" height="160"></canvas><div class="lines"></div><div class="c" data-t="card_continue"></div></div></div>
 <div id="keypad" class="hidden"><div class="plate" data-t="keypad_plate"></div><div class="lamps"><span class="jewel"></span><span class="state"></span></div><div class="display">____</div><div class="msg"></div><div class="keys"></div><div class="help" data-t="keypad_help"></div></div>
 <div id="death" class="hidden"><div class="txt"><h1 data-t="death_title"></h1><p data-t="death_sub"></p></div></div>
 
@@ -309,6 +323,7 @@ body.memory #bct, body.memory #objective, body.memory #crosshair { display:none;
     <div class="opt-row"><label data-t="opt_sens"></label><input id="o-sens" type="range" min="0.3" max="2.5" step="0.05"></div>
     <div class="opt-row"><label data-t="opt_drag"></label><button id="o-drag"></button></div>
     <div class="opt-row"><label data-t="opt_hold"></label><button id="o-hold"></button></div>
+    <div class="opt-row"><label data-t="opt_howto"></label><button id="o-howto"></button></div>
     <div class="opt-row"><label data-t="opt_sub"></label><button id="o-sub"></button></div>
     <div style="margin-top:16px"><button id="btn-opt-back" data-t="btn_back"></button></div>
   </div>
