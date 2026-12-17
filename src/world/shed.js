@@ -194,6 +194,7 @@ export function buildShed(ctx, { group, colliders, doorPoint, noise, outside, ar
       use() { ctx.found.add('groundslog'); ctx.hands.play('reach', 0.5); openNote('groundslog_text', null, 'item_groundslog'); } },
   ];
 
+  ctx.addViewer('cutters', makeCutters, 'cutters_detail');
   const toWindow = new THREE.Vector3(), fwd = new THREE.Vector3();
   function updateScare(dt) {
     if (walk === null) {

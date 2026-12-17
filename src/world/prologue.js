@@ -633,6 +633,8 @@ export function buildPrologue(ctx) {
     ctx.inspect.open(model, { titleKey: 'item_' + id, keepable: false, details: detail, ...extra });
   };
   const front = new THREE.Vector3(0, 0, 1), rear = new THREE.Vector3(0, 0, -1);
+  ctx.addViewer('badge', () => sheet(badgeArt, 0.12, 0.18), 'badge_thought');
+  ctx.viewers.crowbar = done => ctx.inspect.open(makeCrowbar(), { titleKey: 'item_crowbar', keepable: false, onBack: done, details: [{ normal: new THREE.Vector3(0, 0, -1), captionKey: 'crowbar_detail' }] });
   const photoItem = { pos: world(photo), radius: 1.6, icon: 'eye', promptKey: 'p_photo',
     enabled: () => seated && called && !remembered && !remembering,
     use() {

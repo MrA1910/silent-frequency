@@ -170,7 +170,6 @@ export function buildDorm(ctx) {
   // The team photo: the real print (team_photo_1978.jpg) aged hard, Dr. Vance's face scribbled out in pen (same ink as the roster),
   // a caption in ink on the border. From the second look on a very faint figure stands in the doorway between the woman and Okafor.
   const PW = 640, PH = 576, PX = 28, PY = 28, PRW = 584, PRH = 438;   // canvas, and the print area (4:3 like the file)
-  let looks = 0;
   const INK = () => (settings.reduceGore ? '#0c0a08' : '#7a0a0e');          // the roster's red
   const BIRO = () => (settings.reduceGore ? '#0c0a08' : '#4a1410');          // dark red-brown ballpoint
   const photoArt = card(PW, PH, g => {
@@ -180,7 +179,7 @@ export function buildDorm(ctx) {
     g.save(); g.beginPath(); g.rect(PX, PY, PRW, PRH); g.clip();
     g.filter = 'sepia(0.6) saturate(0.55) contrast(0.68) brightness(1.12) blur(0.5px)';   // a 1970s print: yellow, washed out, soft
     g.drawImage(img('team_photo_1978'), PX, PY, PRW, PRH); g.filter = 'none';
-    if (looks > 0) {   // the doorway: dark, small, faint, drawn before the grain so it sits in it
+    if (ctx.flags.has('photo2')) {   // the doorway: dark, small, faint, drawn before the grain so it sits in it
       const sp = img('shadow_stand'), h = 0.19 * PRH, w = h * sp.width / sp.height;
       g.save(); g.beginPath(); g.rect(PX + 0.465 * PRW, PY + 0.35 * PRH, 0.07 * PRW, 0.17 * PRH); g.clip();   // the gap above the two shoulders
       g.globalAlpha = 0.65; g.filter = 'blur(1.1px)';
@@ -258,15 +257,10 @@ export function buildDorm(ctx) {
   photo.position.set(5.2, 1.38, LOCKERS[OPENABLE[1]]); photo.rotation.set(-0.2, -Math.PI / 2, 0, 'YXZ'); group.add(photo);
   const roster = sheetOf(rosterArt, 0.48, 0.68);
   roster.position.set(-W + 0.02, 1.55, -17.7); roster.rotation.y = Math.PI / 2; group.add(roster);
-  // from the journal (Kept tab): look at the photo again. Counts as a later look.
-  ctx.viewers.teamphoto = Object.assign(done => {
-    photoArt.paint();
-    ctx.inspect.open(sheetOf(photoArt, 0.32, 0.288), {
-      titleKey: 'item_teamphoto', keepable: false, replay: true,
-      details: [{ normal: new THREE.Vector3(0, 0, 1), captionKey: looks ? 'teamphoto_thought2' : 'teamphoto_thought' }],
-      onBack() { looks++; photoArt.paint(); done?.(); },
-    });
-  }, { custom: true });
+  // from the journal (Kept tab): the same inspect view. Looking again counts as a later look.
+  ctx.addViewer('teamphoto', () => sheetOf(photoArt, 0.32, 0.288), () => (ctx.flags.has('photo2') ? 'teamphoto_thought2' : 'teamphoto_thought'),
+    () => photoArt.paint(), () => { ctx.flags.add('photo2'); photoArt.paint(); });
+  ctx.addViewer('roster', () => sheetOf(rosterArt, 0.24, 0.34), 'roster_thought', () => rosterArt.paint());
 
   /* ---------- the radio ---------- */
   const radio = new THREE.Group();
@@ -317,7 +311,7 @@ export function buildDorm(ctx) {
     { pos: pages[1].position, radius: 2.1, icon: 'eye', promptKey: 'p_diary', enabled: () => sliders[0].done, use: read(2) },
     { pos: pages[2].position, radius: 2.1, icon: 'eye', promptKey: 'p_diary', enabled: () => sliders[2].done, use: read(3) },
     { pos: photo.position, radius: 2.1, icon: 'eye', promptKey: 'p_teamphoto', enabled: () => sliders[1].done && !has('teamphoto'),
-      use: look('teamphoto', photo, photoArt, 0.32, 0.288, () => (looks ? 'teamphoto_thought2' : 'teamphoto_thought'), () => { looks++; photoArt.paint(); }) },
+      use: look('teamphoto', photo, photoArt, 0.32, 0.288, () => (ctx.flags.has('photo2') ? 'teamphoto_thought2' : 'teamphoto_thought'), () => { ctx.flags.add('photo2'); photoArt.paint(); }) },
     { pos: roster.position, radius: 2.4, icon: 'eye', promptKey: 'p_roster', enabled: () => !has('roster'),
       use: look('roster', roster, rosterArt, 0.24, 0.34, 'roster_thought') },
     { pos: radio.position, radius: 2.3, icon: 'eye', promptKey: 'p_radio',
@@ -384,7 +378,7 @@ export function buildDorm(ctx) {
 
   let paintedFor = '';
   function repaint() {
-    const key = settings.lang + settings.reduceGore + (looks > 0);
+    const key = settings.lang + settings.reduceGore + ctx.flags.has('photo2');
     if (paintedFor !== key) { paintedFor = key; photoArt.paint(); rosterArt.paint(); }
   }
   const exitPos = new THREE.Vector3(0, 0, END);
@@ -407,7 +401,6 @@ export function buildDorm(ctx) {
     setQuality(high) { dustGeo.setDrawRange(0, high ? dustN : 70); repaint(); },
     onEnter(at) {
       for (const s of sliders) s.reset();
-      if (!at) looks = 0;   // a new run: the first look is a normal one
       grate = grates[0]; wait = 4; beat = 0; clock = scratch = tick = needleTo = 0; told = false;
       ghost = -1; ghostDoor.rotation.y = 0;
       photo.visible = !has('teamphoto'); roster.visible = !has('roster');

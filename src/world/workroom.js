@@ -189,6 +189,7 @@ export function buildWorkroom(ctx) {
 
   const has = id => ctx.inventory.has(id);
   const seen = () => ctx.found.has('voicemail');
+  ctx.addViewer('keycard', cardModel, 'keycard_thought', () => cardArt.paint());
   function objective() { ctx.objective(!seen() ? 'obj_work' : has('keycard') ? 'obj_work_door' : 'obj_work_card'); }
 
   function play() {

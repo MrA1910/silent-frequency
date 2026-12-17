@@ -243,6 +243,9 @@ export function buildPumproom(ctx) {
     });
   };
 
+  ctx.addViewer('pumpmemo', () => paper(memoArt, 0.24, 0.32), 'pumpmemo_thought', () => memoArt.paint());
+  ctx.addViewer('hardhat', makeHat, 'hardhat_thought');
+
   /* ---------- state ---------- */
   const brain = makeHallBrain(), figure = createShadowFigure();
   figure.object.visible = false; group.add(figure.object);   // no wall shadow here: that one is made for the corridor

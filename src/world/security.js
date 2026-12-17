@@ -266,6 +266,8 @@ export function buildSecurity(ctx) {
   const found = [['glasses', glasses, glassesModel, 'glasses_thought', []], ['logbook', logbook, () => paper(logArt, 0.26, 0.35), 'log_thought', [logArt]],
     ['wrapper', wrapper, () => paper(wrapArt, 0.16, 0.08), 'wrapper_thought', [wrapArt]], ['printout', printout, () => paper(printArt, 0.36, 0.27), 'print_thought', [printArt]]];
 
+  for (const [id, , make, thought, arts] of found) ctx.addViewer(id, make, thought, () => arts.forEach(a => a.paint()));
+
   /* ---------- observation window: the brass horn in the dark ---------- */
   mesh(new THREE.BoxGeometry(5, H, 8), new THREE.MeshBasicMaterial({ color: 0x010102, side: THREE.BackSide, fog: false }), 11.9, H / 2, -1.5);
   const brass = new THREE.MeshStandardMaterial({ color: 0x3a2c14, metalness: 0.7, roughness: 0.6, emissive: 0x0a0702, side: THREE.DoubleSide });

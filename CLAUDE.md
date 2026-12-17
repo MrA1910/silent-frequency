@@ -51,6 +51,7 @@ silent-frequency/
   test/figure.mjs         `node test/figure.mjs` checks the Shadow Figure's hearing and the checkpoints
   test/wailer.mjs         `node test/wailer.mjs` checks line of sight and simulates many chases (run it after changing `W`)
   test/cards.mjs          `node test/cards.mjs` checks that every how-to-play card has en/th/lo strings
+  test/items.mjs          `node test/items.mjs` checks every kept item has a journal viewer (ITEM_AREA) and the save keeps flags
   test/subtitles.mjs      `node test/subtitles.mjs` checks the lip-read reveal and that en/th/lo have the same keys
   lang/ en.json th.json lo.json   ✅ all UI + story strings (Thai/Lao drafted, marked "_review")
   fonts/                  ✅ Noto Sans (Latin, Thai, Lao Looped) woff2, loaded with @font-face in index.html
@@ -366,6 +367,8 @@ Kept items: `ctx.inventory` (a Set of ids, listed in the journal as `item_<id>`)
 **How-to-play cards** (`ui/cards.js`, strings `card_<id>_title` / `card_<id>_1..n`): a notebook page that pauses the game the first time a mechanic appears.
 Add one to `CARDS` (ink drawing in canvas) and a trigger in `TRIGGER` in `main.js` (or `ctx.cards.queue(id)`); it is shown at the next safe moment (never near an enemy: `area.brain.active`, `area.danger()`).
 Seen cards (`ctx.cardsSeen`) are saved with the checkpoint, listed in the journal tab "How to play"; Options "How-to-play cards" turns them off.
+
+**Journal viewers:** a kept item is looked at again from the journal (Kept tab, E / click). Each area registers `ctx.addViewer(id, make, thought, before, after)` when it is built; add the item to `ITEM_AREA` (`systems/checkpoint.js`) so the journal can build that area, hidden, after a reload + Continue. Small saved facts (e.g. `photo2`, the team photo was looked at) live in `ctx.flags`, saved with the checkpoint.
 
 **Throw** (`systems/throw.js`): `ctx.thrower.rock(group, x, z)` returns a pickable rock's interactable.
 An area may give `splash(pos)` (water ring, returns true if wet). Throwables are reset when the area is entered.

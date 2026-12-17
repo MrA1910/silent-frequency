@@ -247,6 +247,8 @@ export function buildSublevel1(ctx) {
       onKeep() { ctx.inventory.add(id); }, onBack() { mesh.visible = true; },
     });
   };
+  ctx.addViewer('okafor', () => paper(badgeArt, 0.19, 0.127), 'okafor_thought', () => badgeArt.paint());
+  ctx.addViewer('memo', () => paper(memoArt, 0.24, 0.32), 'memo_thought', () => memoArt.paint());
   const has = id => ctx.inventory.has(id);
   const interactables = [
     { pos: badge.position, radius: 2.4, icon: 'eye', promptKey: 'p_okafor', enabled: () => !has('okafor'), use: look('okafor', badge, badgeArt, 0.19, 0.127, 'okafor_thought') },

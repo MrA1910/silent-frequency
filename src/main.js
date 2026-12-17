@@ -35,7 +35,7 @@ import { buildWorkroom } from './world/workroom.js';
 import { buildHospital } from './world/hospital.js';
 import { buildExit } from './world/exit.js';
 import { makeKeypad } from './ui/keypad.js';
-import { makeCheckpoints, AREA_OF } from './systems/checkpoint.js';
+import { makeCheckpoints, AREA_OF, ITEM_AREA } from './systems/checkpoint.js';
 import { noteOpen, closeNote } from './ui/notes.js';
 import { makeCards } from './ui/cards.js';
 import { buildTestroom } from './world/testroom.js';
@@ -261,16 +261,23 @@ const ctx = {
   },
 };
 
-// Every item opened for the first time can be looked at again from the journal (Kept tab). An area may register its own viewer (custom).
+// Kept items can be looked at again from the journal (Kept tab). Each area registers a viewer for its items when it is built;
+// an item whose area is not built yet (after a reload + Continue) builds it, hidden, on demand (ITEM_AREA says which one).
+// thought: a caption key, or a function returning one. before() repaints the art, after() runs when the viewer closes.
 ctx.viewers = {};
-const openInspect = inspect.open.bind(inspect);
-inspect.open = (model, o = {}) => {
-  const id = o.titleKey?.startsWith('item_') ? o.titleKey.slice(5) : null;
-  if (id && !o.replay && !ctx.viewers[id]?.custom) {
-    const proto = model.clone(true);   // before open() moves it
-    ctx.viewers[id] = done => openInspect(proto.clone(true), { titleKey: o.titleKey, details: o.details, keepable: false, replay: true, onBack: done });
-  }
-  openInspect(model, o);
+ctx.flags = new Set();   // small saved facts (checkpoint): 'photo2' = the team photo has been looked at once
+ctx.addViewer = (id, make, thought, before, after) => {
+  ctx.viewers[id] = done => {
+    before?.();
+    inspect.open(make(), { titleKey: 'item_' + id, keepable: false, onBack() { after?.(); done?.(); },
+      details: [{ normal: new THREE.Vector3(0, 0, 1), captionKey: typeof thought === 'function' ? thought() : thought }] });
+  };
+};
+ctx.canView = id => !!ctx.viewers[id] || id in ITEM_AREA;
+ctx.viewer = id => {
+  const name = ITEM_AREA[id];
+  if (!ctx.viewers[id] && name && !areas[name]) { areas[name] = builders[name](ctx); scene.add(areas[name].group); areas[name].group.visible = false; }
+  return ctx.viewers[id];
 };
 interact.onDragTip = it => { ctx.dragTip([interact.key(it)], () => it.drag.done); cards.queue('drag'); };
 
@@ -293,7 +300,7 @@ function activate(a) {
 }
 
 ctx.thrower = new Thrower(ctx, scene, camera);
-const checkpoints = makeCheckpoints(ctx.inventory, ctx.found, ctx.cardsSeen);
+const checkpoints = makeCheckpoints(ctx.inventory, ctx.found, ctx.cardsSeen, ctx.flags);
 // How-to-play cards: queued by cardWatch() or by name, shown at the next safe moment (never near an enemy), and the game waits while one is open.
 const cards = ctx.cards = makeCards($('card'), { t, seen: ctx.cardsSeen, enabled: () => settings.howto, safe: () =>
   state === 'playing' && !busy && !isDead() && !ctx.scaring && !area.memory && !phone.isOpen && !noteOpen() && !ctx.enemyOn && !area.brain?.active && !area.danger?.() });
@@ -345,7 +352,7 @@ function setFade(opacity) {   // instant, no CSS transition
 
 function newGame() {
   ctx.touchTipShown = false; interact.tipped.clear();   // a new player gets the tips again
-  ctx.inventory.clear(); ctx.found.clear(); cards.reset();
+  ctx.inventory.clear(); ctx.found.clear(); ctx.flags.clear(); cards.reset();
   enter('prologue'); setFade(1);
   checkpoints.save('car');
   busy = true;

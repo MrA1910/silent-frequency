@@ -10,9 +10,9 @@ const PORTRAIT = { badge: 'julian_badge', photo: 'mom_portrait' };
 export class Journal {
   constructor(el, ctx) { this.el = el; this.ctx = ctx; this.tab = 'kept'; this.sel = 0; this.selK = 0; this.el.querySelectorAll('.tabs span').forEach(s => { s.onclick = () => { this.tab = s.dataset.tab; this.render(); }; }); }
   keptList() { const l = [...this.ctx.inventory]; l.sort((a, b) => (b === 'code') - (a === 'code')); return l; }   // the door code first: it is what gets looked up in a hurry
-  get viewable() { return this.keptList().filter(id => this.ctx.viewers[id]); }
+  get viewable() { return this.keptList().filter(id => this.ctx.canView(id)); }
   view(id) {   // the same inspect view; closing it brings the journal back
-    const open = this.ctx.viewers[id];
+    const open = this.ctx.viewer(id);
     if (!open) return;
     this.toggle(false);
     open(() => { this.tab = 'kept'; this.toggle(true); });
@@ -58,7 +58,7 @@ export class Journal {
     if (!list.length) row('div', t('journal_empty'));
     for (const id of list) {
       row('b', '• ' + t('item_' + id));
-      if (this.tab === 'kept' && this.ctx.viewers[id]) {   // can be looked at again
+      if (this.tab === 'kept' && this.ctx.canView(id)) {   // can be looked at again
         const b = body.lastChild; b.className = 'pick' + (view[this.selK] === id ? ' sel' : ''); b.onclick = () => { this.selK = view.indexOf(id); this.view(id); };
       }
       if (PORTRAIT[id]) {

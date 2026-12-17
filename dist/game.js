@@ -45047,10 +45047,10 @@ void main() {
     }
     // the door code first: it is what gets looked up in a hurry
     get viewable() {
-      return this.keptList().filter((id) => this.ctx.viewers[id]);
+      return this.keptList().filter((id) => this.ctx.canView(id));
     }
     view(id) {
-      const open = this.ctx.viewers[id];
+      const open = this.ctx.viewer(id);
       if (!open) return;
       this.toggle(false);
       open(() => {
@@ -45135,7 +45135,7 @@ void main() {
       if (!list.length) row("div", t("journal_empty"));
       for (const id of list) {
         row("b", "\u2022 " + t("item_" + id));
-        if (this.tab === "kept" && this.ctx.viewers[id]) {
+        if (this.tab === "kept" && this.ctx.canView(id)) {
           const b = body2.lastChild;
           b.className = "pick" + (view[this.selK] === id ? " sel" : "");
           b.onclick = () => {
@@ -46282,6 +46282,7 @@ void main(){
         }
       }
     ];
+    ctx2.addViewer("cutters", makeCutters, "cutters_detail");
     const toWindow = new Vector3(), fwd3 = new Vector3();
     function updateScare(dt) {
       if (walk === null) {
@@ -47487,6 +47488,8 @@ void main(){
       ctx2.inspect.open(model, { titleKey: "item_" + id, keepable: false, details: detail, ...extra });
     };
     const front = new Vector3(0, 0, 1), rear = new Vector3(0, 0, -1);
+    ctx2.addViewer("badge", () => sheet(badgeArt, 0.12, 0.18), "badge_thought");
+    ctx2.viewers.crowbar = (done2) => ctx2.inspect.open(makeCrowbar(), { titleKey: "item_crowbar", keepable: false, onBack: done2, details: [{ normal: new Vector3(0, 0, -1), captionKey: "crowbar_detail" }] });
     const photoItem = {
       pos: world(photo),
       radius: 1.6,
@@ -48266,6 +48269,8 @@ void main(){
         }
       });
     };
+    ctx2.addViewer("okafor", () => paper(badgeArt, 0.19, 0.127), "okafor_thought", () => badgeArt.paint());
+    ctx2.addViewer("memo", () => paper(memoArt, 0.24, 0.32), "memo_thought", () => memoArt.paint());
     const has = (id) => ctx2.inventory.has(id);
     const interactables = [
       { pos: badge.position, radius: 2.4, icon: "eye", promptKey: "p_okafor", enabled: () => !has("okafor"), use: look("okafor", badge, badgeArt, 0.19, 0.127, "okafor_thought") },
@@ -48816,6 +48821,8 @@ void main(){
         }
       });
     };
+    ctx2.addViewer("pumpmemo", () => paper(memoArt, 0.24, 0.32), "pumpmemo_thought", () => memoArt.paint());
+    ctx2.addViewer("hardhat", makeHat, "hardhat_thought");
     const brain = makeHallBrain(), figure = createShadowFigure();
     figure.object.visible = false;
     group.add(figure.object);
@@ -49318,7 +49325,6 @@ void main(){
       page(5.22, 1.35, LOCKERS[OPENABLE[2]], -0.25, -Math.PI / 2, 0)
     ];
     const PW = 640, PH = 576, PX = 28, PY = 28, PRW = 584, PRH = 438;
-    let looks = 0;
     const INK2 = () => settings.reduceGore ? "#0c0a08" : "#7a0a0e";
     const BIRO = () => settings.reduceGore ? "#0c0a08" : "#4a1410";
     const photoArt = card(PW, PH, (g) => {
@@ -49337,7 +49343,7 @@ void main(){
       g.filter = "sepia(0.6) saturate(0.55) contrast(0.68) brightness(1.12) blur(0.5px)";
       g.drawImage(img("team_photo_1978"), PX, PY, PRW, PRH);
       g.filter = "none";
-      if (looks > 0) {
+      if (ctx2.flags.has("photo2")) {
         const sp = img("shadow_stand"), h = 0.19 * PRH, w = h * sp.width / sp.height;
         g.save();
         g.beginPath();
@@ -49470,20 +49476,17 @@ void main(){
     roster.position.set(-W2 + 0.02, 1.55, -17.7);
     roster.rotation.y = Math.PI / 2;
     group.add(roster);
-    ctx2.viewers.teamphoto = Object.assign((done2) => {
-      photoArt.paint();
-      ctx2.inspect.open(sheetOf(photoArt, 0.32, 0.288), {
-        titleKey: "item_teamphoto",
-        keepable: false,
-        replay: true,
-        details: [{ normal: new Vector3(0, 0, 1), captionKey: looks ? "teamphoto_thought2" : "teamphoto_thought" }],
-        onBack() {
-          looks++;
-          photoArt.paint();
-          done2?.();
-        }
-      });
-    }, { custom: true });
+    ctx2.addViewer(
+      "teamphoto",
+      () => sheetOf(photoArt, 0.32, 0.288),
+      () => ctx2.flags.has("photo2") ? "teamphoto_thought2" : "teamphoto_thought",
+      () => photoArt.paint(),
+      () => {
+        ctx2.flags.add("photo2");
+        photoArt.paint();
+      }
+    );
+    ctx2.addViewer("roster", () => sheetOf(rosterArt, 0.24, 0.34), "roster_thought", () => rosterArt.paint());
     const radio = new Group();
     const rb = new Batch();
     rb.add(rbox(0.34, 0.2, 0.11, 0.02), rust, 0, 0.1, 0, { ao: 0 });
@@ -49557,8 +49560,8 @@ void main(){
         icon: "eye",
         promptKey: "p_teamphoto",
         enabled: () => sliders[1].done && !has("teamphoto"),
-        use: look("teamphoto", photo, photoArt, 0.32, 0.288, () => looks ? "teamphoto_thought2" : "teamphoto_thought", () => {
-          looks++;
+        use: look("teamphoto", photo, photoArt, 0.32, 0.288, () => ctx2.flags.has("photo2") ? "teamphoto_thought2" : "teamphoto_thought", () => {
+          ctx2.flags.add("photo2");
           photoArt.paint();
         })
       },
@@ -49655,7 +49658,7 @@ void main(){
     }
     let paintedFor = "";
     function repaint() {
-      const key = settings.lang + settings.reduceGore + (looks > 0);
+      const key = settings.lang + settings.reduceGore + ctx2.flags.has("photo2");
       if (paintedFor !== key) {
         paintedFor = key;
         photoArt.paint();
@@ -49691,7 +49694,6 @@ void main(){
       },
       onEnter(at) {
         for (const s of sliders) s.reset();
-        if (!at) looks = 0;
         grate = grates[0];
         wait = 4;
         beat = 0;
@@ -51680,6 +51682,7 @@ void main(){
       ["wrapper", wrapper, () => paper(wrapArt, 0.16, 0.08), "wrapper_thought", [wrapArt]],
       ["printout", printout, () => paper(printArt, 0.36, 0.27), "print_thought", [printArt]]
     ];
+    for (const [id, , make2, thought, arts] of found) ctx2.addViewer(id, make2, thought, () => arts.forEach((a) => a.paint()));
     mesh(new BoxGeometry(5, H6, 8), new MeshBasicMaterial({ color: 65794, side: BackSide, fog: false }), 11.9, H6 / 2, -1.5);
     const brass = new MeshStandardMaterial({ color: 3812372, metalness: 0.7, roughness: 0.6, emissive: 657154, side: DoubleSide });
     const horn = mesh(new LatheGeometry([[0.12, 0], [0.16, 0.7], [0.28, 1.3], [0.55, 1.8], [1, 2.15], [1.45, 2.3]].map(([x, y]) => new Vector2(x, y)), 40), brass, 12.6, 1.75, -1.5);
@@ -52345,6 +52348,7 @@ void main(){
     group.add(keycard);
     const has = (id) => ctx2.inventory.has(id);
     const seen = () => ctx2.found.has("voicemail");
+    ctx2.addViewer("keycard", cardModel, "keycard_thought", () => cardArt.paint());
     function objective() {
       ctx2.objective(!seen() ? "obj_work" : has("keycard") ? "obj_work_door" : "obj_work_card");
     }
@@ -52861,15 +52865,32 @@ void main(){
 
   // src/systems/checkpoint.js
   var AREA_OF = { car: "prologue", outside: "prologue", shed: "prologue", sl1: "sl1", afterFigure: "sl1", pump: "pump", pump_done: "pump", dorm: "dorm", workroom: "workroom", security: "security", security_tape: "security", chase: "security" };
+  var ITEM_AREA = {
+    badge: "prologue",
+    crowbar: "prologue",
+    cutters: "prologue",
+    okafor: "sl1",
+    memo: "sl1",
+    pumpmemo: "pump",
+    hardhat: "pump",
+    teamphoto: "dorm",
+    roster: "dorm",
+    keycard: "workroom",
+    glasses: "security",
+    logbook: "security",
+    wrapper: "security",
+    printout: "security"
+  };
   var KEY2 = "silent_frequency_save_v1";
-  function makeCheckpoints(inventory, found, cards2 = /* @__PURE__ */ new Set()) {
-    let at = null, seen = [], kept = [], cardIds = [];
+  function makeCheckpoints(inventory, found, cards2 = /* @__PURE__ */ new Set(), flags = /* @__PURE__ */ new Set()) {
+    let at = null, seen = [], kept = [], cardIds = [], flagIds = [];
     try {
       const s = JSON.parse(localStorage.getItem(KEY2));
       if (s && Object.hasOwn(AREA_OF, s.at)) {
         seen = [...s.found];
         kept = [...s.inventory];
         cardIds = s.cards || [];
+        flagIds = s.flags || [];
         at = s.at;
       }
     } catch (e) {
@@ -52880,8 +52901,9 @@ void main(){
         seen = [...found];
         kept = [...inventory];
         cardIds = [...cards2];
+        flagIds = [...flags];
         try {
-          localStorage.setItem(KEY2, JSON.stringify({ at, found: seen, inventory: kept, cards: cardIds }));
+          localStorage.setItem(KEY2, JSON.stringify({ at, found: seen, inventory: kept, cards: cardIds, flags: flagIds }));
         } catch (e) {
         }
       },
@@ -52889,6 +52911,7 @@ void main(){
       load() {
         for (const x of kept) inventory.add(x);
         for (const x of cardIds) cards2.add(x);
+        for (const x of flagIds) flags.add(x);
         found.clear();
         for (const x of [...seen, ...inventory]) found.add(x);
         return at;
@@ -52902,6 +52925,7 @@ void main(){
         seen = [];
         kept = [];
         cardIds = [];
+        flagIds = [];
         try {
           localStorage.removeItem(KEY2);
         } catch (e) {
@@ -53260,14 +53284,30 @@ void main(){
     }
   };
   ctx.viewers = {};
-  var openInspect = inspect.open.bind(inspect);
-  inspect.open = (model, o = {}) => {
-    const id = o.titleKey?.startsWith("item_") ? o.titleKey.slice(5) : null;
-    if (id && !o.replay && !ctx.viewers[id]?.custom) {
-      const proto = model.clone(true);
-      ctx.viewers[id] = (done2) => openInspect(proto.clone(true), { titleKey: o.titleKey, details: o.details, keepable: false, replay: true, onBack: done2 });
+  ctx.flags = /* @__PURE__ */ new Set();
+  ctx.addViewer = (id, make2, thought, before, after2) => {
+    ctx.viewers[id] = (done2) => {
+      before?.();
+      inspect.open(make2(), {
+        titleKey: "item_" + id,
+        keepable: false,
+        onBack() {
+          after2?.();
+          done2?.();
+        },
+        details: [{ normal: new Vector3(0, 0, 1), captionKey: typeof thought === "function" ? thought() : thought }]
+      });
+    };
+  };
+  ctx.canView = (id) => !!ctx.viewers[id] || id in ITEM_AREA;
+  ctx.viewer = (id) => {
+    const name = ITEM_AREA[id];
+    if (!ctx.viewers[id] && name && !areas[name]) {
+      areas[name] = builders[name](ctx);
+      scene.add(areas[name].group);
+      areas[name].group.visible = false;
     }
-    openInspect(model, o);
+    return ctx.viewers[id];
   };
   interact.onDragTip = (it) => {
     ctx.dragTip([interact.key(it)], () => it.drag.done);
@@ -53298,7 +53338,7 @@ void main(){
     area.setQuality?.(settings.graphics === "high");
   }
   ctx.thrower = new Thrower(ctx, scene, camera);
-  var checkpoints = makeCheckpoints(ctx.inventory, ctx.found, ctx.cardsSeen);
+  var checkpoints = makeCheckpoints(ctx.inventory, ctx.found, ctx.cardsSeen, ctx.flags);
   var cards = ctx.cards = makeCards($("card"), { t, seen: ctx.cardsSeen, enabled: () => settings.howto, safe: () => state === "playing" && !busy && !isDead() && !ctx.scaring && !area.memory && !phone.isOpen && !noteOpen() && !ctx.enemyOn && !area.brain?.active && !area.danger?.() });
   var curName = "";
   var TRIGGER = {
@@ -53371,6 +53411,7 @@ void main(){
     interact.tipped.clear();
     ctx.inventory.clear();
     ctx.found.clear();
+    ctx.flags.clear();
     cards.reset();
     enter("prologue");
     setFade(1);
