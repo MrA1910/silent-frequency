@@ -14,6 +14,7 @@ export const CARDS = [
   { id: 'checkpoint', lines: 2, draw: drawCheckpoint },
   { id: 'journal', lines: 3, draw: drawJournal },
   { id: 'keypad', lines: 2, draw: drawKeypad },
+  { id: 'cameras', lines: 3, draw: drawCameras },
 ];
 export const cardKeys = c => [`card_${c.id}_title`, ...Array.from({ length: c.lines }, (_, i) => `card_${c.id}_${i + 1}`)];
 
@@ -67,7 +68,7 @@ function arcs(g, x, y, col, n = 3, from = 0, to = Math.PI * 2) {   // ripple rin
   }
 }
 
-/* ---------- the twelve drawings (canvas 400 x 160) ---------- */
+/* ---------- the thirteen drawings (canvas 400 x 160) ---------- */
 function drawMove(g) {
   cap(g, 88, 14, 'W'); cap(g, 42, 58, 'A'); cap(g, 88, 58, 'S'); cap(g, 134, 58, 'D');
   cap(g, 36, 108, 'C', 40, true); line(g, [[84, 128], [120, 128]], 2, INK, [4, 5]);
@@ -157,6 +158,23 @@ function drawKeypad(g) {
   const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', ''];
   keys.forEach((k, i) => { if (k) cap(g, 120 + (i % 3) * 38, 8 + Math.floor(i / 3) * 37, k, 34, k === '5'); });
   mouse(g, 290, 52, 'L'); arrow(g, 280, 74, 244, 52);
+}
+
+function drawCameras(g) {
+  line(g, [[16, 10], [16, 150]], 4);   // the wall
+  for (let y = 26; y < 150; y += 22) line(g, [[16, y], [6, y + 10]], 1.6);
+  line(g, [[16, 56], [48, 56]], 3.4);
+  g.save(); g.translate(84, 64); g.rotate(0.2);
+  box(g, -34, -18, 68, 36, 6, 'rgba(255,255,255,.35)'); box(g, 34, -12, 14, 24, 3);
+  g.restore();
+  g.fillStyle = '#ff2a3a'; g.beginPath(); g.arc(70, 54, 4.5, 0, Math.PI * 2); g.fill(); g.strokeStyle = INK; g.lineWidth = 1.6; g.stroke();   // its red LED
+  line(g, [[134, 70], [200, 42]], 1.8, INK, [4, 6]); line(g, [[134, 82], [200, 120]], 1.8, INK, [4, 6]);
+  box(g, 212, 14, 176, 118, 8, 'rgba(255,255,255,.3)'); box(g, 222, 24, 156, 90, 4, 'rgba(23,19,15,.16)', INK, 2);   // the monitor
+  line(g, [[300, 132], [304, 148]], 3); line(g, [[272, 148], [332, 148]], 3);
+  g.strokeStyle = INK; g.lineWidth = 3; g.beginPath(); g.arc(274, 60, 6, 0, Math.PI * 2); g.stroke();   // the hunched creature, hands at its ears
+  line(g, [[274, 66], [284, 84], [296, 104]], 3); line(g, [[284, 84], [276, 104], [270, 112]], 3); line(g, [[278, 70], [268, 58]], 2.6);
+  box(g, 322, 30, 48, 16, 3, 'rgba(122,10,14,.6)', RED, 2); line(g, [[330, 38], [362, 38]], 2.4);   // the MOTION tag
+  arrow(g, 352, 62, 312, 90);
 }
 
 /* ---------- the card on screen ---------- */

@@ -12,6 +12,7 @@ import { buildChase, MIRRORS, MIRROR_Y } from './chase.js';
 import { FURNITURE, W } from '../entities/wailerBrain.js';
 import { makeBlastDoor } from './exit.js';
 import { makeTape } from './tape.js';
+import { makeCctv } from './cctv.js';
 import { bloodDecal, fingerWriting } from '../textures.js';
 
 const H = 3.6, TAPE = 27, FLARE = 23, STROBE = 3;
@@ -377,11 +378,14 @@ export function buildSecurity(ctx) {
   }
 
   /* ---------- the Wailer ---------- */
-  const chase = buildChase(ctx, { group, screens, sheets, pane, lamp: keyLamp, deadMat, onEscape() {
+  let cctv;   // made below, once the Wailer exists
+  const chase = buildChase(ctx, { group, screens, sheets, pane, lamp: keyLamp, deadMat, onBlast: (x, z, n) => cctv.blast(x, z, n), onEscape() {
     out = 0; outFrom.copy(player.pos); outYaw = Math.atan2(Math.sin(player.yaw), Math.cos(player.yaw)); outPitch = player.pitch;
     player.frozen = true; shake.add(0.35);
     ripples.emit({ pos: BLAST.clone(), color: COLORS.silver, strength: 1.1, life: 1.4, jag: 0.3 });
   } });
+
+  cctv = makeCctv(ctx, { group, box, brain: chase.brain, wailer: chase.wailer, hunting: () => chase.state === 'hunt', hide: [dust, ...chase.particles] });
 
   /* ---------- the way out: the door lifts, her hands go first ---------- */
   let out = -1, outYaw = 0, outPitch = 0;
@@ -415,7 +419,7 @@ export function buildSecurity(ctx) {
     },
   }));
   function powerOn() {
-    power = true; powerT = 0; state = 'idle'; stuck = 0;
+    power = true; powerT = 0; state = 'idle'; stuck = 0; cctv.setPower(true);
     ctx.objective('obj_tape'); ctx.tutorial(null); shake.add(0.3); paintTape();
   }
   const drag = (slider, key, enabled) => ({ pos: BOX, radius: 2.6, cone: 45, icon: 'drag', promptKey: key, holdKey: key + '_hold', drag: slider, enabled });
@@ -522,8 +526,8 @@ export function buildSecurity(ctx) {
   return {
     group, colliders, interactables, envIntensity: 0.08,
     fog: new THREE.FogExp2(ACT1.fog, 0.04),
-    setQuality(high) { dustGeo.setDrawRange(0, high ? n : 80); chase.setQuality(high); repaint(); },
-    onLeave() { hideLip(); chase.dispose(); tape.dispose(); },
+    setQuality(high) { dustGeo.setDrawRange(0, high ? n : 80); chase.setQuality(high); cctv.setQuality(high); repaint(); },
+    onLeave() { hideLip(); chase.dispose(); cctv.dispose(); tape.dispose(); },
     // at: undefined = first time through the door, otherwise the checkpoint being loaded
     onEnter(at) {
       const done = at === 'security_tape' || at === 'chase';
@@ -542,14 +546,16 @@ export function buildSecurity(ctx) {
       ctx.objective(done ? 'obj_blast' : 'obj_power');
       ctx.compass.set(BLAST);
       paintedFor = ''; repaint();
-      chase.reset(); chase.subscribe();
+      chase.reset(); chase.subscribe(); cctv.reset(); cctv.setPower(done);
       out = -1; blastDoor.group.scale.y = 1;
       if (!done) ctx.location('loc_sec', 4);
       if (at === 'chase') chase.resume();
       else if (done) chase.soon();
       else if (!at) { chase.newRun(); ctx.checkpoint('security'); }
     },
-    chase,
+    chase, cctv,
+    // the how-to-play card for the cameras: power is back and the Wailer has not come yet
+    cardReady: () => power && powerT > STROBE + 0.5 && chase.state === 'idle',
     // testing only (F8): read the tape, then end the chase, then skip the door
     // what to say if she has not moved on for a while (main.js shows it)
     danger: () => chase.state !== 'idle' && chase.state !== 'escaped',   // no how-to-play card now
@@ -566,6 +572,7 @@ export function buildSecurity(ctx) {
       updateTape(dt);
       updateHint(dt);
       chase.update(dt);
+      cctv.update(dt);
       const cur = ctx.interact.current;
       ctx.hands.set(cur?.drag ? 'pull' : cur ? 'reach' : ctx.keypad.isOpen ? 'keypad' : 'idle');
       updateOut(dt);

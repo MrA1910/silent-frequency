@@ -268,7 +268,7 @@ Chapter 1 expansion (details in §19):
 10. ✅ Flooded pump room: 3 valves, draining water, Shadow Figure #2, footstep masking. Checkpoints `pump`, `pump_done`.
 11. ✅ 1978 staff dormitory: lockers, diary, photo, roster, radio, Listeners hint, fake scare. Checkpoint `dorm`.
 12. ✅ Julian's work room + hospital flashback: laptop voicemail, keycard into the Security Wing. Checkpoint `workroom`.
-13. ⬜ CCTV tracking in the Wailer chase: live camera feeds that break with the blasts.
+13. ✅ CCTV tracking in the Wailer chase: live camera feeds that break with the blasts (`world/cctv.js`, `cctvLogic.js`, card `cameras`).
 14. ⬜ Vent crawl escape: duct after the keypad, out into the Sub-Level 4 stairwell, end card. Checkpoint `vent`.
 
 **After every step:** run `npm run build`, open `index.html` from disk with Wi-Fi off, and check that there are no console errors and no audio calls (`grep -ri "audio" src/` should find nothing).
@@ -513,7 +513,8 @@ Sub-Level 4 stairwell → end card.
   That's not crazy. That's engineering."
 
 ### [13] CCTV tracking (Security Wing, during the Wailer chase)
-- After power, the side monitor bank shows 4 live low-res camera feeds (render targets, CCTV look):
+- **Done (step 13).** `world/cctv.js`: a 2×2 bank on the west wall (x = -8.6, z about -1.5, readable from the console and the pillars; right-click zoom reads it). 4 wall cameras (north wall, NE, SW, SE corners; red LED, droop when dead) render the room into 160×120 targets, one per frame round-robin (High every 25 ms, Low every 50 ms; only while the bank is in view; flashlight shadow map not redrawn; particles hidden). Shader: green B&W, barrel lens, scanlines, grain, `CAM n`, running 03:14 clock. The Wailer gets a pale rim (`ghost(true, 0.3)`) and a `MOTION` tag while a camera has him in frame (steady with Reduce flashing). Each blast kills one feed, nearest camera first (`cctvLogic.pickKill`): static burst, then a cracked frozen frame or `NO SIGNAL`, alternating; the last feed only dies at blast `jamBlasts + 2`. Card `cameras` is shown after power, before the Wailer. `node test/cctv.mjs` checks coverage and the kill order.
+- Original plan: after power, the side monitor bank shows 4 live low-res camera feeds (render targets, CCTV look):
   the room from 4 angles + the south door.
 - During the chase the player can glance at them to see where the Wailer is. Each blast that breaks monitors
   removes feeds, so tracking gets harder as the chase goes on. Keep the existing reflections too.

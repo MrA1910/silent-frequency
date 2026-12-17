@@ -456,5 +456,12 @@
   "card_keypad_1": "Aim at a key with the mouse and click, or type the numbers on your keyboard.",
   "card_keypad_2": "Use the numbers from your notes. Press Q to look them up in the journal.",
   "teamphoto_thought2": "...who is standing in the doorway?",
-  "journal_help_kept": "A / D: change tab · W / S: choose · E: look again · Q: close"
+  "journal_help_kept": "A / D: change tab · W / S: choose · E: look again · Q: close",
+  "card_cameras_title": "Cameras",
+  "card_cameras_1": "The monitors show the room from 4 cameras.",
+  "card_cameras_2": "MOTION shows where it is. Hold right-click to look closer.",
+  "card_cameras_3": "Blasts break the screens. Use them while you can.",
+  "cctv_cam": "CAM",
+  "cctv_motion": "MOTION",
+  "cctv_nosig": "NO SIGNAL"
 }

@@ -789,5 +789,19 @@
   "teamphoto_thought2": "...ใครยืนอยู่ตรงประตูนั่น",
   "_review_teamphoto_thought2": true,
   "journal_help_kept": "A / D: เปลี่ยนแท็บ · W / S: เลือก · E: ดูอีกครั้ง · Q: ปิด",
-  "_review_journal_help_kept": true
+  "_review_journal_help_kept": true,
+  "card_cameras_title": "กล้องวงจรปิด",
+  "_review_card_cameras_title": true,
+  "card_cameras_1": "จอมอนิเตอร์แสดงภาพห้องจากกล้อง 4 ตัว",
+  "_review_card_cameras_1": true,
+  "card_cameras_2": "คำว่า \"เคลื่อนไหว\" บอกว่ามันอยู่ตรงไหน กดเมาส์ขวาค้างไว้เพื่อดูใกล้ขึ้น",
+  "_review_card_cameras_2": true,
+  "card_cameras_3": "แรงระเบิดทำให้จอแตก ใช้ให้เป็นประโยชน์ตอนที่ยังใช้ได้",
+  "_review_card_cameras_3": true,
+  "cctv_cam": "กล้อง",
+  "_review_cctv_cam": true,
+  "cctv_motion": "เคลื่อนไหว",
+  "_review_cctv_motion": true,
+  "cctv_nosig": "ไม่มีสัญญาณ",
+  "_review_cctv_nosig": true
 }

@@ -14,7 +14,7 @@ const v = new THREE.Vector3();
 export const MIRRORS = [[-2.8, -0.14], [2.8, 0.14]];   // [x, yaw] on the north wall, by the blast door
 export const MIRROR_Y = 1.3, MIRROR_Z = -7.69;
 
-export function buildChase(ctx, { group, screens, sheets, pane, lamp, deadMat, onEscape }) {
+export function buildChase(ctx, { group, screens, sheets, pane, lamp, deadMat, onBlast, onEscape }) {
   const { player, ripples, shake, fx } = ctx;
   const brain = makeWailer(), wailer = createWailer();
   group.add(wailer.object);
@@ -89,6 +89,8 @@ export function buildChase(ctx, { group, screens, sheets, pane, lamp, deadMat, o
       s.mesh.material = cracked;
       sparks.burst(v, 18, 1.6, 0.7, 0.8);
     }
+    const dead = onBlast?.(x, z, brain.blasts);   // the camera feed it takes
+    if (dead) sparks.burst(dead, 26, 1.6, 0.8, 0.9);
     for (const h of homes) {
       const dx = h.m.position.x - x, dz = h.m.position.z - z, d = Math.hypot(dx, dz) || 1;
       if (d > 9) continue;
@@ -198,7 +200,8 @@ export function buildChase(ctx, { group, screens, sheets, pane, lamp, deadMat, o
 
   reset();
   return {
-    brain,
+    brain, wailer,
+    particles: [sparks.points, snow.points, lift.points],   // the camera feeds leave these out: at 160x120 they are blobs
     get state() { return state; },
     get darkness() { return dark; },   // security.js dims its lights by this
     reset,

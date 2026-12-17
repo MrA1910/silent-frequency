@@ -789,5 +789,19 @@
   "teamphoto_thought2": "...ໃຜຢືນຢູ່ປະຕູນັ້ນ?",
   "_review_teamphoto_thought2": true,
   "journal_help_kept": "A / D: ປ່ຽນແຖບ · W / S: ເລືອກ · E: ເບິ່ງອີກຄັ້ງ · Q: ປິດ",
-  "_review_journal_help_kept": true
+  "_review_journal_help_kept": true,
+  "card_cameras_title": "ກ້ອງວົງຈອນປິດ",
+  "_review_card_cameras_title": true,
+  "card_cameras_1": "ຈໍມອນິເຕີສະແດງຫ້ອງຈາກກ້ອງ 4 ຕົວ",
+  "_review_card_cameras_1": true,
+  "card_cameras_2": "ຄຳວ່າ \"ເຄື່ອນໄຫວ\" ບອກວ່າມັນຢູ່ບ່ອນໃດ ກົດເມົ້າຂວາຄ້າງໄວ້ເພື່ອເບິ່ງໃກ້ຂຶ້ນ",
+  "_review_card_cameras_2": true,
+  "card_cameras_3": "ແຮງລະເບີດເຮັດໃຫ້ຈໍແຕກ ໃຊ້ມັນໃຫ້ເປັນປະໂຫຍດຕອນທີ່ຍັງໃຊ້ໄດ້",
+  "_review_card_cameras_3": true,
+  "cctv_cam": "ກ້ອງ",
+  "_review_cctv_cam": true,
+  "cctv_motion": "ເຄື່ອນໄຫວ",
+  "_review_cctv_motion": true,
+  "cctv_nosig": "ບໍ່ມີສັນຍານ",
+  "_review_cctv_nosig": true
 }

@@ -187,7 +187,7 @@ export function createWailer() {
     // where to look when it is in her face
     head(out) { return headBone ? headBone.getWorldPosition(out) : out.set(object.position.x, 1.6, object.position.z); },
     // in a broken screen it shows as a pale shape, or nobody could make it out at that size
-    ghost(on) { for (const m of mats) m.emissive?.setScalar(on ? 0.11 : 0); },
+    ghost(on, k = 0.11) { for (const m of mats) m.emissive?.setScalar(on ? k : 0); },
     animate(dt, time, brain) {
       if (gore !== settings.reduceGore) {
         gore = settings.reduceGore;
