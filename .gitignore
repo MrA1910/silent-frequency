@@ -9,3 +9,5 @@ art/concepts/models_raw/
 .env.*
 docs/screens/
 docs/look-before-after.png
+
+graphify-out/

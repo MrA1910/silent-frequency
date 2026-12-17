@@ -6,6 +6,8 @@ Rating: **16+**. Players are high-school students who read English, Thai, or Lao
 The full story script and character bible live in `docs/story.txt` and `docs/characters.txt`.
 Read them before writing any scene. Where they disagree with this file, this file wins.
 
+A code knowledge graph made by graphify is in `graphify-out/` (`GRAPH_REPORT.md`, `graph.json`, `graph.html`; not committed). It is a helper only: this file and `docs/MODELS.md` stay the main source.
+
 ---
 
 ## 1. Hard rules (never break these)
