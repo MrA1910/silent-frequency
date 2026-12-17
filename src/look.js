@@ -174,7 +174,7 @@ export function lightCone(length, radius, color, strength, start = 0, fromInside
       void main(){
         float nv = abs(dot(vN, vV)) / max(length(vN) * length(vV), 1e-5);
         float edge = mix(pow(nv, 2.5), smoothstep(0.0, 0.3, nv), uInside);   // soft silhouette either way
-        float fade = pow(max(1.0 - vT, 0.0), 1.6) * smoothstep(uStart, uStart + 0.25, vT) * smoothstep(0.3, 1.8, length(vV));
+        float fade = pow(max(1.0 - vT, 0.0), 1.6) * smoothstep(uStart, uStart + 0.25, vT) * mix(smoothstep(0.3, 1.8, length(vV)), smoothstep(1.5, 7.0, length(vV)), uInside);   // the torch's own haze stays off near walls: it cut a hard disc on dark props
         gl_FragColor = vec4(uCol * (uK * edge * fade), 1.0);
         #include <colorspace_fragment>
       }`,
@@ -192,24 +192,24 @@ function radial(stops) {
   return c;
 }
 
-// Flashlight beam pattern: hot centre, one smooth falloff to a soft edge. A monotone curve drawn per pixel at 512 px with
-// +-1 level of noise, so 8 bits never show as rings (the old gradient had deliberate bumps and only 256 px).
+// Flashlight beam pattern: hot centre, one smooth falloff to a soft edge.
+// Stored as LINEAR half-float data (the old 8-bit sRGB canvas drew a hard-edged disc on dark Lambert props: the shelf, drums, crates),
+// holding the values the sRGB curve used to decode to (f^2.2), so the beam keeps its brightness and size.
 export function flashCookie() {
-  const N = 512, c = document.createElement('canvas'); c.width = c.height = N;
-  const g = c.getContext('2d'), img = g.createImageData(N, N);
+  const N = 512, data = new Uint16Array(N * N * 4);
   const pts = [[0, 1], [0.18, 0.9], [0.3, 0.7], [0.42, 0.6], [0.55, 0.5], [0.72, 0.4], [0.86, 0.22], [1, 0]];
   const f = r => {
     let i = 1; while (i < pts.length - 1 && r > pts[i][0]) i++;
     const [a, va] = pts[i - 1], [b, vb] = pts[i], k = Math.min(1, Math.max(0, (r - a) / (b - a)));
     return va + (vb - va) * k * k * (3 - 2 * k);   // smoothstep per segment: monotone, no kinks
   };
+  const one = THREE.DataUtils.toHalfFloat(1);
   for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
-    const r = Math.hypot(x + 0.5 - N / 2, y + 0.5 - N / 2) / (N / 2);
-    const v = r >= 1 ? 0 : Math.round(f(r) * 255 + Math.random() - 0.5);
-    img.data.set([v, v, v, 255], (y * N + x) * 4);
+    const r = Math.hypot(x + 0.5 - N / 2, y + 0.5 - N / 2) / (N / 2), v = THREE.DataUtils.toHalfFloat(r >= 1 ? 0 : Math.pow(f(r), 2.2)), i = (y * N + x) * 4;
+    data[i] = data[i + 1] = data[i + 2] = v; data[i + 3] = one;
   }
-  g.putImageData(img, 0, 0);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = true;
+  const t = new THREE.DataTexture(data, N, N, THREE.RGBAFormat, THREE.HalfFloatType);
+  t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true;
   return t;
 }
 

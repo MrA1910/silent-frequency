@@ -9508,6 +9508,118 @@
     }
     return true;
   }
+  var _tables = /* @__PURE__ */ _generateTables();
+  function _generateTables() {
+    const buffer = new ArrayBuffer(4);
+    const floatView = new Float32Array(buffer);
+    const uint32View = new Uint32Array(buffer);
+    const baseTable = new Uint32Array(512);
+    const shiftTable = new Uint32Array(512);
+    for (let i = 0; i < 256; ++i) {
+      const e = i - 127;
+      if (e < -27) {
+        baseTable[i] = 0;
+        baseTable[i | 256] = 32768;
+        shiftTable[i] = 24;
+        shiftTable[i | 256] = 24;
+      } else if (e < -14) {
+        baseTable[i] = 1024 >> -e - 14;
+        baseTable[i | 256] = 1024 >> -e - 14 | 32768;
+        shiftTable[i] = -e - 1;
+        shiftTable[i | 256] = -e - 1;
+      } else if (e <= 15) {
+        baseTable[i] = e + 15 << 10;
+        baseTable[i | 256] = e + 15 << 10 | 32768;
+        shiftTable[i] = 13;
+        shiftTable[i | 256] = 13;
+      } else if (e < 128) {
+        baseTable[i] = 31744;
+        baseTable[i | 256] = 64512;
+        shiftTable[i] = 24;
+        shiftTable[i | 256] = 24;
+      } else {
+        baseTable[i] = 31744;
+        baseTable[i | 256] = 64512;
+        shiftTable[i] = 13;
+        shiftTable[i | 256] = 13;
+      }
+    }
+    const mantissaTable = new Uint32Array(2048);
+    const exponentTable = new Uint32Array(64);
+    const offsetTable = new Uint32Array(64);
+    for (let i = 1; i < 1024; ++i) {
+      let m = i << 13;
+      let e = 0;
+      while ((m & 8388608) === 0) {
+        m <<= 1;
+        e -= 8388608;
+      }
+      m &= -8388609;
+      e += 947912704;
+      mantissaTable[i] = m | e;
+    }
+    for (let i = 1024; i < 2048; ++i) {
+      mantissaTable[i] = 939524096 + (i - 1024 << 13);
+    }
+    for (let i = 1; i < 31; ++i) {
+      exponentTable[i] = i << 23;
+    }
+    exponentTable[31] = 1199570944;
+    exponentTable[32] = 2147483648;
+    for (let i = 33; i < 63; ++i) {
+      exponentTable[i] = 2147483648 + (i - 32 << 23);
+    }
+    exponentTable[63] = 3347054592;
+    for (let i = 1; i < 64; ++i) {
+      if (i !== 32) {
+        offsetTable[i] = 1024;
+      }
+    }
+    return {
+      floatView,
+      uint32View,
+      baseTable,
+      shiftTable,
+      mantissaTable,
+      exponentTable,
+      offsetTable
+    };
+  }
+  function toHalfFloat(val) {
+    if (Math.abs(val) > 65504) warn("DataUtils.toHalfFloat(): Value out of range.");
+    val = clamp(val, -65504, 65504);
+    _tables.floatView[0] = val;
+    const f = _tables.uint32View[0];
+    const e = f >> 23 & 511;
+    return _tables.baseTable[e] + ((f & 8388607) >> _tables.shiftTable[e]);
+  }
+  function fromHalfFloat(val) {
+    const m = val >> 10;
+    _tables.uint32View[0] = _tables.mantissaTable[_tables.offsetTable[m] + (val & 1023)] + _tables.exponentTable[m];
+    return _tables.floatView[0];
+  }
+  var DataUtils = class {
+    /**
+     * Returns a half precision floating point value (FP16) from the given single
+     * precision floating point value (FP32).
+     *
+     * @param {number} val - A single precision floating point value.
+     * @return {number} The FP16 value.
+     */
+    static toHalfFloat(val) {
+      return toHalfFloat(val);
+    }
+    /**
+     * Returns a single precision floating point value (FP32) from the given half
+     * precision floating point value (FP16).
+     *
+     * @param {number} val - A half precision floating point value.
+     * @return {number} The FP32 value.
+     */
+    static fromHalfFloat(val) {
+      return fromHalfFloat(val);
+    }
+  };
   var _vector$a = /* @__PURE__ */ new Vector3();
   var _vector2$1 = /* @__PURE__ */ new Vector2();
   var _id$2 = 0;
@@ -37486,7 +37598,7 @@ void main() {
       void main(){
         float nv = abs(dot(vN, vV)) / max(length(vN) * length(vV), 1e-5);
         float edge = mix(pow(nv, 2.5), smoothstep(0.0, 0.3, nv), uInside);   // soft silhouette either way
-        float fade = pow(max(1.0 - vT, 0.0), 1.6) * smoothstep(uStart, uStart + 0.25, vT) * smoothstep(0.3, 1.8, length(vV));
+        float fade = pow(max(1.0 - vT, 0.0), 1.6) * smoothstep(uStart, uStart + 0.25, vT) * mix(smoothstep(0.3, 1.8, length(vV)), smoothstep(1.5, 7.0, length(vV)), uInside);   // the torch's own haze stays off near walls: it cut a hard disc on dark props
         gl_FragColor = vec4(uCol * (uK * edge * fade), 1.0);
         #include <colorspace_fragment>
       }`
@@ -37505,9 +37617,7 @@ void main() {
     return c;
   }
   function flashCookie() {
-    const N = 512, c = document.createElement("canvas");
-    c.width = c.height = N;
-    const g = c.getContext("2d"), img2 = g.createImageData(N, N);
+    const N = 512, data = new Uint16Array(N * N * 4);
     const pts = [[0, 1], [0.18, 0.9], [0.3, 0.7], [0.42, 0.6], [0.55, 0.5], [0.72, 0.4], [0.86, 0.22], [1, 0]];
     const f = (r) => {
       let i = 1;
@@ -37515,15 +37625,15 @@ void main() {
       const [a, va] = pts[i - 1], [b, vb] = pts[i], k = Math.min(1, Math.max(0, (r - a) / (b - a)));
       return va + (vb - va) * k * k * (3 - 2 * k);
     };
+    const one = DataUtils.toHalfFloat(1);
     for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
-      const r = Math.hypot(x + 0.5 - N / 2, y + 0.5 - N / 2) / (N / 2);
-      const v5 = r >= 1 ? 0 : Math.round(f(r) * 255 + Math.random() - 0.5);
-      img2.data.set([v5, v5, v5, 255], (y * N + x) * 4);
+      const r = Math.hypot(x + 0.5 - N / 2, y + 0.5 - N / 2) / (N / 2), v5 = DataUtils.toHalfFloat(r >= 1 ? 0 : Math.pow(f(r), 2.2)), i = (y * N + x) * 4;
+      data[i] = data[i + 1] = data[i + 2] = v5;
+      data[i + 3] = one;
     }
-    g.putImageData(img2, 0, 0);
-    const t2 = new CanvasTexture(c);
-    t2.colorSpace = SRGBColorSpace;
-    t2.generateMipmaps = true;
+    const t2 = new DataTexture(data, N, N, RGBAFormat, HalfFloatType);
+    t2.minFilter = t2.magFilter = LinearFilter;
+    t2.needsUpdate = true;
     return t2;
   }
   var dot;
