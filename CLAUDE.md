@@ -419,7 +419,7 @@ Crop boxes (video-call frames `julian_call_1-4`, Shadow Figure sprites `shadow_*
 area's `onEnter(id)` restore that state. `ctx.death` reloads the last one. Kept items survive; found-only things reset.
 
 **Jump scare:** 3D, filmed by the game camera (no pictures). The area animates its creature for ~0.7 s between `ctx.scare(true, light)` and `ctx.death()` (cut to black, "Signal Lost"); follow Reduce gore and Reduce flashing. See `chase.js` `updateLunge`.
-**Credits** (title and end card, key `credits`): keep them while AI-made art, Tripo models are used; rigs and animations are credited as made in Blender (by Claude), not Mixamo.
+**Credits** (title and end card, key `credits`): keep them while AI-made art, Tripo models are used; the Wailer rig and animations are credited as made in Blender (by Claude), not Mixamo. Maya's arms (`maya_arms.glb`) are BAMEN's CC BY 4.0 model; its full credit line must stay in `credits`, README.md and TEACHER.md.
 
 ---
 

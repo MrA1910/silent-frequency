@@ -93,3 +93,8 @@ The game shows a tip after about 12 seconds on the same step.
 | It does not start at all | Update Chrome or Edge, or try the other one. |
 
 The Thai and Lao text was drafted by an AI. **Please have a native speaker check it before students play.**
+
+## Credits
+
+- Maya's first-person arms: 'FREE GameReady [FPS Female Arms]' (https://skfb.ly/pM9UI) by BAMEN, licensed under CC BY 4.0 (http://creativecommons.org/licenses/by/4.0/). Modified: cut to forearms, added sleeves, fingerless gloves and a wrist device.
+- Other 3D models: Tripo AI (CC BY 4.0). Wailer rig and animations: made in Blender (by Claude). Concept art: made with AI.

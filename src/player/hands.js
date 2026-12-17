@@ -6,7 +6,7 @@ import { COLORS } from '../fx.js';
 import { loadModel } from '../assets.js';
 import { settings } from '../settings.js';
 
-// per hand: [x, y, z, pitch, yaw, roll, finger curl, index curl]
+// per hand: [x, y, z, pitch, yaw, roll, finger curl, index curl, point (0 = Fist, 1 = Point as the closed pose)]
 const P = {
   idle:  { l: [-0.27, -0.27, -0.50, 0.12, -0.3, 0.45, 0.55, 0.45], r: [0.29, -0.31, -0.50, 0.12, 0.3, -0.45, 0.55, 0.45] },
   reach: { r: [0.10, -0.13, -0.60, 0.10, 0.10, -0.2, 0.15, 0.1] },
@@ -20,66 +20,39 @@ const P = {
   wall:  { l: [-0.34, -0.17, -0.55, 1.35, 0.45, 0.15, 0.02, 0] },   // palm on a wall beside her, out of the view
 };
 
-// with the model arms the BCT sits high on the left forearm, so that arm lies across the view a little to show it
+// With maya_arms.glb (two skinned arms, wrist at the origin, hand toward -Z, elbow at z = +0.311) the poses differ a little:
+// the left forearm lies across the view so that the BCT on it faces her eyes.
 const MODEL_POSES = {
-  idle: { l: [-0.11, -0.165, -0.55, 0.12, -0.85, 0.25, 0.55, 0.45] },
-  check: { l: [-0.09, -0.12, -0.53, 0.12, -0.85, 0.25, 0.55, 0.45] },
+  idle: { l: [-0.2, -0.2, -0.5, 0.4, -0.4, -1.1, 0.4, 0.35], r: [0.22, -0.22, -0.5, 0.4, 0.3, 0.25, 0.4, 0.35] },
+  check: { l: [-0.1, -0.13, -0.45, 0.3, -0.55, -1.25, 0.4, 0.35] },   // wrist up to read the display
+  keypad: { r: [0.21, -0.15, -0.46, 0.45, 0.45, -0.4, 1, 1, 1] },   // last value 1: the Point clip (index out, the rest folded)
 };
-// below this finger curl the model's closed fist is swapped for the open knit-glove hand
-const OPEN_CURL = 0.35;
+const FINGER_BONES = [...['index', 'middle', 'ring', 'pinky'].flatMap(f => [1, 2, 3, 4].map(i => f + i)), 'thumb1', 'thumb2', 'thumb3'];
+const _q = new THREE.Quaternion(), _v = new THREE.Vector3();
 
-// One side of maya_arms.glb, turned from "hanging, facing +Z" into the arm group's frame: hand toward -Z, elbow back.
-// Its triangles are split in two, forearm and fist, so the fist can be hidden on its own.
+// One side of maya_arms.glb. Fingers are not played: the clips Open_*, Fist_*, Point_* are single poses whose finger quaternions
+// are read here, and every frame each finger bone is set to a blend of them (see Hands.update). The file holds both arms; the other is hidden.
 function rigArm(model, side) {
   const n = side < 0 ? 'L' : 'R', obj = model.object;
-  obj.updateMatrixWorld(true);
-  let mesh;
-  obj.traverse(o => { if (o.isSkinnedMesh) mesh = o; });
-  const fore = obj.getObjectByName('forearm' + n), hand = obj.getObjectByName('hand' + n);
-  if (!mesh || !fore || !hand) return null;
-  const src = mesh.geometry, pos = src.attributes.position, joints = src.attributes.skinIndex, weights = src.attributes.skinWeight;
-  // waxed canvas, not plastic: rough, and almost no highlight even at grazing angles (specularIntensity)
-  Object.assign(mesh.material, { roughness: 0.9, specularIntensity: 0.08 });
-  mesh.material.color.setScalar(0.55);
-  mesh.material.specularColor?.setScalar(0.3);
-  mesh.material.normalScale.setScalar(0.5);
-  const bone = mesh.skeleton.bones.indexOf(hand);
-  const onHand = i => [0, 1, 2, 3].reduce((s, k) => s + (joints.getComponent(i, k) === bone ? weights.getComponent(i, k) : 0), 0);
-  const parts = [[], []];
-  for (let i = 0; i < src.index.count; i += 3) {
-    const tri = [0, 1, 2].map(k => src.index.getX(i + k));
-    if ((pos.getX(tri[0]) > 0) !== side < 0) continue;   // the model faces +Z, so her left is +X
-    parts[tri.reduce((s, v) => s + onHand(v), 0) > 1.5 ? 1 : 0].push(...tri);
+  const root = obj.getObjectByName('arm' + n), other = obj.getObjectByName('arm' + (side < 0 ? 'R' : 'L'));
+  const hand = root?.getObjectByName('hand' + n);
+  if (!root || !other || !hand || !model.clips) return null;
+  other.visible = false;
+  obj.traverse(o => { if (o.isSkinnedMesh) { o.frustumCulled = false; o.material.side = THREE.DoubleSide; } });
+  const pose = (kind, bone) => {
+    const t = model.clips.find(c => c.name === `${kind}_${n}`)?.tracks.find(t => t.name === `${bone}${n}.quaternion`);
+    return t && new THREE.Quaternion().fromArray(t.values);
+  };
+  const bones = FINGER_BONES.map(name => ({ node: root.getObjectByName(name + n), open: pose('Open', name), fist: pose('Fist', name), point: pose('Point', name), index: name.startsWith('index') }))
+    .filter(b => b.node && b.open && b.fist && b.point);
+  if (bones.length < FINGER_BONES.length) return null;
+  let bct = null;
+  const mount = root.getObjectByName('bctL');
+  if (side < 0 && mount) {   // bctL: +Y out of the sleeve, +Z toward the hand. makeBct: z out, y toward the elbow.
+    const device = makeBct(); device.rotation.x = -Math.PI / 2; device.position.y = 0.0025;
+    mount.add(device); bct = device.userData;
   }
-  const part = index => { const g = new THREE.BufferGeometry(); Object.assign(g.attributes, src.attributes); g.setIndex(index); return g; };
-  const fist = new THREE.SkinnedMesh(part(parts[1]), mesh.material);
-  mesh.parent.add(fist); fist.bind(mesh.skeleton, mesh.bindMatrix);
-  mesh.geometry = part(parts[0]);
-  mesh.frustumCulled = fist.frustumCulled = false;
-
-  const elbow = fore.getWorldPosition(new THREE.Vector3()), wrist = hand.getWorldPosition(new THREE.Vector3());
-  const along = wrist.clone().sub(elbow).normalize();
-  let screen = null, front = new THREE.Vector3(0, 0, 1), up2 = new THREE.Vector3(0, 1, 0);
-  if (side < 0) {   // a glowing face laid on the model's BCT
-    const out = new THREE.Vector3(0.42, 0, 0.91).normalize(), up = along.clone().negate().projectOnPlane(out).normalize();
-    screen = makeBct();
-    const right = up.clone().cross(out);
-    screen.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(right, up, out));
-    screen.position.set(0.311, 0.997, 0.144).addScaledVector(right, -0.008).addScaledVector(up, -0.016).addScaledVector(out, 0.002);
-    obj.add(screen); obj.updateMatrixWorld(true); fore.attach(screen);
-    // roll the left arm so that, at rest, the BCT looks back at her eyes
-    const [x, y, z, pitch, yaw, roll] = MODEL_POSES.idle.l;
-    const rest = new THREE.Quaternion().setFromEuler(new THREE.Euler(pitch, yaw, roll, 'YXZ'));
-    front = out;
-    up2 = new THREE.Vector3(0, 0, 0.2).applyQuaternion(rest).add(new THREE.Vector3(x, y, z)).negate().normalize().applyQuaternion(rest.invert());
-  }
-  // rest (hand direction, front of the arm) -> first person (forward, up); on the left the BCT leads, not the front
-  const basis = (a, b) => { const u = b.clone().projectOnPlane(a).normalize(); return new THREE.Matrix4().makeBasis(a, u, a.clone().cross(u)); };
-  const ahead = new THREE.Vector3(0, 0, -1).applyEuler(new THREE.Euler(0.12, side * 0.18, 0, 'YXZ'));
-  const turn = basis(ahead, up2).multiply(basis(along, front).transpose());
-  obj.quaternion.setFromRotationMatrix(turn);
-  obj.position.set(0, 0, 0.045).sub(wrist.applyQuaternion(obj.quaternion));
-  return { obj, fist, hand, rest: hand.quaternion.clone(), bct: screen?.userData };
+  return { obj, hand, rest: hand.quaternion.clone(), bones, bct };
 }
 
 function paint(w, h, draw) {
@@ -145,21 +118,6 @@ function makeBct() {
   add(post(0.0055, 0.008, 10).rotateX(Math.PI / 2), brass, 0, 0.049, 0.01);   // strain relief
   g.userData = { screen: screen.material, glow };
   return g;
-}
-
-// Wool knit: rows of V stitches, charcoal. Used by the open hands, to match the gloves on maya_arms.
-function knitMaterial() {
-  const map = paint(128, 128, g => {
-    g.fillStyle = '#17140d'; g.fillRect(0, 0, 128, 128);
-    g.lineCap = 'round'; g.lineWidth = 4.2;
-    for (let x = 0; x < 128; x += 16) for (let y = -16; y < 144; y += 11) {
-      const v = 30 + Math.random() * 11;
-      g.strokeStyle = `rgb(${v + 4},${v},${v - 9})`;
-      g.beginPath(); g.moveTo(x + 2.5, y); g.lineTo(x + 7, y + 10); g.moveTo(x + 13.5, y); g.lineTo(x + 9, y + 10); g.stroke();
-    }
-  });
-  map.wrapS = map.wrapT = THREE.RepeatWrapping; map.repeat.set(6, 4);
-  return new THREE.MeshPhysicalMaterial({ map, bumpMap: map, bumpScale: 0.35, roughness: 0.95, specularIntensity: 0.08 });
 }
 
 function capsule(r, len, mat) {
@@ -238,7 +196,7 @@ export class Hands {
     this.device = device.userData; this.texIn = 0;
     this.l = arm(-1, mats, true, device); this.r = arm(1, mats);
     this.root = new THREE.Group(); this.root.add(this.l, this.r); this.scene.add(this.root);
-    this.now = { l: [...P.idle.l], r: [...P.idle.r] };
+    this.now = { l: [...P.idle.l, 0], r: [...P.idle.r, 0] };   // ... , blend of Fist toward Point
     this.tool = null; this.offset = [0, 0];
     this.reset();
     this.bct = 'bct_listening';
@@ -252,17 +210,13 @@ export class Hands {
     this.l.visible = this.r.visible = false;   // no code-built arms while the model is still loading
   }
   useModel(rigs) {
-    const knit = knitMaterial(), wool = { glove: knit, skin: knit };   // a whole glove: no bare code-built fingertips
     for (const side of ['l', 'r']) {
-      const h = this[side], open = arm(h.userData.side, { ...wool, jacket: wool.glove }, false);
-      open.children[0].children[0].visible = open.children[0].children[1].visible = false;   // no code sleeve or cuff, only the wrist
-      for (const part of h.children) part.visible = false;
-      h.add(open, rigs[side].obj);
-      h.userData.fingers = open.userData.fingers; h.userData.thumb = open.userData.thumb;
-      rigs[side].open = open;
+      const h = this[side];
+      for (const part of h.children) part.visible = false;   // the code-built arm stays only as the fallback
+      h.add(rigs[side].obj);
     }
     this.rigs = rigs;
-    this.device = rigs.l.bct;
+    this.device = rigs.l.bct || this.device;
     this.poses = { ...P };
     for (const [name, pose] of Object.entries(MODEL_POSES)) this.poses[name] = { ...P[name], ...pose };
   }
@@ -288,7 +242,7 @@ export class Hands {
       const h = this[side], s = h.userData.side;
       const P2 = this.poses, target = (this.tool && side === 'r' && name === 'idle' ? P2.hold : P2[name])[side] || P2.idle[side];
       const n = this.now[side];
-      for (let i = 0; i < n.length; i++) n[i] += (target[i] - n[i]) * k;
+      for (let i = 0; i < 9; i++) n[i] = (n[i] || 0) + ((target[i] || 0) - (n[i] || 0)) * k;
       let x = n[0], y = n[1], z = n[2];
       y += Math.sin(time * 1.6 + s) * 0.004 + Math.abs(Math.sin(time * 5.5 + s)) * moving * 0.012;
       x += Math.sin(time * 0.9 + s * 2) * 0.003;
@@ -296,14 +250,19 @@ export class Hands {
       y -= this.jolt * 0.07; z += this.jolt * 0.03;
       h.position.set(x, y, z);
       h.rotation.set(n[3], n[4], n[5]);
-      const [fingers, thumb] = [h.userData.fingers, h.userData.thumb];
-      fingers.forEach((joints, i) => joints.forEach(j => { j.rotation.x = -(i ? n[6] : n[7]) * 1.15; }));
-      thumb.forEach(j => { j.rotation.x = -n[6] * 0.6; j.rotation.y = h.userData.side * n[6] * 0.25; });
+      if (!this.rigs) {
+        const [fingers, thumb] = [h.userData.fingers, h.userData.thumb];
+        fingers.forEach((joints, i) => joints.forEach(j => { j.rotation.x = -(i ? n[6] : n[7]) * 1.15; }));
+        thumb.forEach(j => { j.rotation.x = -n[6] * 0.6; j.rotation.y = h.userData.side * n[6] * 0.25; });
+      }
     }
     if (this.rigs) {
       for (const side of ['l', 'r']) {
-        const rig = this.rigs[side], open = this.now[side][6] < OPEN_CURL;
-        rig.open.visible = open; rig.fist.visible = !open;
+        const rig = this.rigs[side], n = this.now[side];
+        for (const bone of rig.bones) {   // open -> (fist -> point) by the curl of this finger
+          _q.slerpQuaternions(bone.fist, bone.point, n[8]);
+          bone.node.quaternion.slerpQuaternions(bone.open, _q, bone.index ? n[7] : n[6]);
+        }
         rig.hand.quaternion.copy(rig.rest);
         rig.hand.rotateX(this.jolt * 0.35);   // the wrist gives when something jerks
       }
@@ -316,7 +275,11 @@ export class Hands {
     screen.color.setScalar(off ? 0.2 : k2);
     glow.color.set(this.red ? COLORS.crimson : COLORS.cyan);
     glow.opacity = off ? 0.04 : 0.3 * k2;
-    if (this.tool) this.tool.position.copy(this.r.position).add(this.tool.userData.offset);
+    if (this.tool) {   // the tool follows her right hand
+      if (this.rigs) { this.root.updateMatrixWorld(true); this.tool.position.copy(this.root.worldToLocal(this.rigs.r.hand.getWorldPosition(_v))); }
+      else this.tool.position.copy(this.r.position);
+      this.tool.position.add(this.tool.userData.offset);
+    }
     this.root.position.y = -zoom * 0.35;   // out of the way while zooming
     const light = lit ? 1 : 0.55;
     this.hemi.intensity = 1.3 * light; this.key.intensity = 1.4 * light;

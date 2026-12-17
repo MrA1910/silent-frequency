@@ -30,9 +30,10 @@ The game works with no models at all. When a file is present it replaces the bui
 | `conductor.glb` | 3.50 m | Idle, Attack, Scream, Die | Act III |
 | `shadow_figure.glb` | 2.40 m | Idle, Walk (with the limp), Listen | step 5 |
 
-`maya_arms.glb` is different: both forearms and fists, arms hanging, facing +Z, bones `forearm.L`, `hand.L`,
-`forearm.R`, `hand.R`. The game turns and poses them; open hands are code-built. The BCT screen's place on the left
-forearm is set in `rigArm()` (`player/hands.js`), so change it there if the model changes.
+`maya_arms.glb` is different (BAMEN's CC BY 4.0 model, see README): two skinned arms, roots `armL` and `armR`, each already in the arm group's frame
+(wrist at the origin, hand toward -Z, elbow at z = +0.311), bones `forearm`, `hand`, `index1-4`, `middle1-4`, `ring1-4`, `pinky1-4`, `thumb1-3` with an L or R suffix,
+and `bctL` on the left sleeve for the wrist device. The clips `Open_*`, `Fist_*`, `Point_*` are single poses: `rigArm()` (`player/hands.js`) reads their finger
+rotations and blends them by curl each frame, so nothing is played. The game loads the file twice and hides the other arm in each copy.
 
 For the crawling Listener the height setting is used on the model's vertical size. If it is exported on all
 fours, change `listener` in `HEIGHT` in `src/assets.js` to its real height (about 0.8).

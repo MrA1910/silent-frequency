@@ -106,8 +106,6 @@ export function buildHospital(ctx) {
 
   const skip = document.getElementById('skip'), skipBar = skip.querySelector('.bar');
   const subs = document.getElementById('subs');
-  // at this angle the arm mesh is seen from inside in places: without back faces the bed shows through it
-  const sides = side => hands.rigs?.r.obj.traverse(o => { if (o.material) { o.material.side = side; o.material.needsUpdate = true; } });
   let clock = 0, held = 0, next = 0, sign = 0, fov = 60;
   return {
     group, colliders: [], interactables: [], memory: true, hands: true,
@@ -125,12 +123,11 @@ export function buildHospital(ctx) {
       fov = hands.camera.fov; hands.camera.fov = 70; hands.camera.updateProjectionMatrix();
       subs.style.bottom = '2.5%';
       hands.scene.environmentIntensity = 1.8;   // no torch in a memory: without this her sleeve is a black hole
-      sides(THREE.DoubleSide);
       skip.classList.remove('hidden'); skipBar.style.width = '0';
     },
     onLeave() {
       skip.classList.add('hidden'); subs.style.bottom = '';
-      hands.reset(); hands.root.rotation.set(0, 0, 0); hands.scene.environmentIntensity = 0.5; sides(THREE.FrontSide);
+      hands.reset(); hands.root.rotation.set(0, 0, 0); hands.scene.environmentIntensity = 0.5;
       hands.camera.fov = fov; hands.camera.updateProjectionMatrix();
     },
     debugSkip() { ctx.leave(); },   // F8

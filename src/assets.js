@@ -43,7 +43,7 @@ export async function loadModel(name) {
   const mixer = new AnimationMixer(model);
   let current = null;
   return {
-    object,
+    object, clips: gltf.animations,
     update: dt => mixer.update(dt),
     // Clip names ignore case; a missing clip falls back to Idle, then to the first clip.
     play(clip, fade = 0.25) {

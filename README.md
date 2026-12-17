@@ -61,7 +61,7 @@ See [docs/TEACHER.md](docs/TEACHER.md).
 
 ## How it was made
 
-Built with [Three.js](https://threejs.org/) and [Claude Code](https://claude.com/claude-code), in plain HTML and JavaScript. 3D models were made with [Tripo AI](https://www.tripo3d.ai/), the Wailer and Maya arm rigs and animations were made in Blender (by Claude), and the concept art was made with AI.
+Built with [Three.js](https://threejs.org/) and [Claude Code](https://claude.com/claude-code), in plain HTML and JavaScript. 3D models were made with [Tripo AI](https://www.tripo3d.ai/), the Wailer rig and animations were made in Blender (by Claude), Maya's arms are a modified CC BY 4.0 model (see Credits), and the concept art was made with AI.
 
 To change the game you need Node.js:
 
@@ -81,4 +81,5 @@ Made by **Ahnan Siphaxay**.
 | [Three.js](https://github.com/mrdoob/three.js) | MIT |
 | [Noto Sans fonts](https://fonts.google.com/noto) | [SIL Open Font License](fonts/LICENSE-noto-sans.txt) |
 | 3D models, made with [Tripo AI](https://www.tripo3d.ai/) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), credit Tripo AI |
-| Wailer and Maya arm rigs and animations | Made in Blender (by Claude) |
+| Wailer rig and animations | Made in Blender (by Claude) |
+| Maya's first-person arms | [FREE GameReady [FPS Female Arms]](https://skfb.ly/pM9UI) by BAMEN, licensed under [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/). Modified: cut to forearms, added sleeves, fingerless gloves and a wrist device. |
