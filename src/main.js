@@ -368,6 +368,7 @@ ctx.keys = keys;
 ctx.enemyOn = false;
 ctx.enemyAt = p => { const dx = p.x - camera.position.x, dz = p.z - camera.position.z, d = Math.hypot(dx, dz), f = camera.getWorldDirection(new THREE.Vector3()); if (d < 40 && (dx * f.x + dz * f.z) / (d || 1) > 0.5) ctx.enemyOn = true; };
 let state = 'menu'; // menu | playing | paused
+let zMore = 0;
 let zLatch = false, zDown = 0;   // Z zoom for touchpads: a tap switches it, holding zooms while held
 addEventListener('keydown', e => {
   keys[e.code] = true;
@@ -550,7 +551,8 @@ function frame(now) {
     compass.update(player);
     const zoomOn = !inspect.isOpen && !journal.isOpen && !keypad.isOpen && !noteOpen() && ((keys.RMB && !ctx.thrower.carried) || keys.KeyZ || zLatch);   // right mouse zooms only with empty hands; Z always
     player.zoom += ((zoomOn ? 1 : 0) - player.zoom) * Math.min(1, dt * 8);
-    camera.fov = 70 - player.zoom * 46; camera.updateProjectionMatrix();
+    zMore += (((area.zoomMore?.() ? 1 : 0)) - zMore) * Math.min(1, dt * 5);   // the camera bank: a little closer still
+    camera.fov = 70 - player.zoom * (46 + 11 * zMore); camera.updateProjectionMatrix();
     drawScope(ctx.time);
     cardWatch(); cards.update();
   }

@@ -51432,7 +51432,8 @@ void main(){
   var BURST = 0.7;
   var FRAG3 = `
 uniform sampler2D tCam, tLabel, tCrack;
-uniform float uTime, uCalm, uPower, uDead, uKind, uGain;
+uniform float uTime, uCalm, uPower, uDead, uKind, uGain, uBoxOn;
+uniform vec4 uBox;
 varying vec2 vUv;
 float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 void main(){
@@ -51443,9 +51444,18 @@ void main(){
   if (f.x > 0.0 && f.x < 1.0 && f.y > 0.0 && f.y < 1.0)
     y = pow(clamp(dot(texture2D(tCam, f).rgb, vec3(0.3, 0.59, 0.11)) * uGain, 0.0, 1.0), 0.4545);
   y = smoothstep(0.02, 0.95, y);
+  float k = uDead >= 0.0 ? clamp(uDead / ${BURST.toFixed(2)}, 0.0, 1.0) : 0.0;
+  // the red motion-detection box lives in the picture, so it bends with the lens and dies with the feed
+  float bm = 0.0;
+  if (uBoxOn > 0.5) {
+    vec2 t = vec2(0.010, 0.0135);
+    bool o = f.x > uBox.x - t.x && f.x < uBox.z + t.x && f.y > uBox.y - t.y && f.y < uBox.w + t.y;
+    bool n = f.x > uBox.x + t.x && f.x < uBox.z - t.x && f.y > uBox.y + t.y && f.y < uBox.w - t.y;
+    bm = o && !n ? 1.0 : 0.0;
+    if (uDead >= 0.0) bm *= uKind > 0.5 ? mix(1.0, 0.5, k) : 1.0 - k;
+  }
   float img = y, grain = hash(vUv * vec2(160.0, 120.0) + tick);
   if (uDead >= 0.0) {
-    float k = clamp(uDead / ${BURST.toFixed(2)}, 0.0, 1.0);
     float rest = uKind > 0.5 ? y * 0.45 + clamp(texture2D(tCrack, vUv).r * 3.5, 0.0, 1.0) * 0.9 : 0.0;   // a cracked frozen frame, or nothing
     img = mix(y, rest, k);
     img = mix(img, grain * 0.9, (1.0 - k) * (1.0 - 0.65 * uCalm));
@@ -51453,6 +51463,7 @@ void main(){
   img += (grain - 0.5) * mix(0.16, 0.06, uCalm) * (uDead >= ${BURST.toFixed(2)} && uKind < 0.5 ? 0.25 : 1.0);
   img *= (0.82 + 0.18 * sin(vUv.y * 120.0 * 6.2832)) * (1.0 - 1.1 * dot(c, c));
   vec3 col = clamp(img, 0.0, 1.0) * vec3(0.78, 1.0, 0.84);
+  col = mix(col, vec3(1.0, 0.1, 0.12), bm);
   vec4 o = texture2D(tLabel, vUv);
   col = mix(col, o.rgb, o.a) * uPower;
   gl_FragColor = vec4(pow(col, vec3(2.2)), 1.0);
@@ -51484,7 +51495,9 @@ void main(){
         uPower: { value: 0 },
         uDead: { value: -1 },
         uKind: { value: 0 },
-        uGain: { value: 5 }
+        uGain: { value: 5 },
+        uBoxOn: { value: 0 },
+        uBox: { value: new Vector4() }
       };
       const mesh = new Mesh(screenGeo, new ShaderMaterial({ uniforms, vertexShader: VERT2, fragmentShader: FRAG3 }));
       mesh.position.set(x + 0.012, y, z);
@@ -51498,7 +51511,7 @@ void main(){
       const fwd3 = cam2.getWorldDirection(new Vector3());
       cam2.position.addScaledVector(fwd3, 0.4);
       cam2.updateMatrixWorld();
-      return { i, mesh, uniforms, cv, g: cv.getContext("2d"), label, rt, cam: cam2, dead: -1, kind: 0, seen: -9, motion: false, key: "", time: 0, led: null, tilt: null };
+      return { i, mesh, uniforms, cv, g: cv.getContext("2d"), label, rt, cam: cam2, dead: -1, kind: 0, seen: -9, dist: 0, vis: false, motion: false, key: "", time: 0, led: null, tilt: null };
     });
     b.build(group);
     feeds.forEach((f) => {
@@ -51531,6 +51544,7 @@ void main(){
     });
     const bankBox = new Box3(new Vector3(-9, 1.2, BANK.z - 1.4), new Vector3(-8.5, 3.1, BANK.z + 1.4));
     const frustum = new Frustum(), m4 = new Matrix4(), wp = { x: 0, y: CHEST, z: 0 };
+    const tmpTo = new Vector3(), tmpDir = new Vector3();
     let power = false, high = false, killed = 0, acc = 0, next = 0, eyeIn = 0, fresh = false;
     const clockText = (f) => {
       const s = 11640 + Math.floor(f.time);
@@ -51558,15 +51572,32 @@ void main(){
       if (tag && !gone) {
         g.font = `700 14px ${FONT}`;
         const w = Math.min(130, g.measureText(t("cctv_motion")).width + 14);
-        g.fillStyle = "rgba(214,242,220,.92)";
+        g.fillStyle = "#d4151f";
         g.fillRect(246 - w, 8, w, 22);
-        g.fillStyle = "#06100a";
+        g.fillStyle = "#ffffff";
         g.textAlign = "center";
         g.fillText(t("cctv_motion"), 246 - w / 2, 24, w - 8);
       }
       f.label.needsUpdate = true;
     }
+    const corner = new Vector3();
+    function bounds(f) {
+      const u = f.uniforms.uBox.value;
+      let x02 = 9, y0 = 9, x12 = -9, y1 = -9, ok = f.vis && f.dead < 0;
+      for (let i = 0; ok && i < 8; i++) {
+        corner.set(brain.x + (i & 1 ? 0.5 : -0.5), i & 2 ? 2 : 0, brain.z + (i & 4 ? 0.5 : -0.5)).project(f.cam);
+        if (corner.z > 1) ok = false;
+        x02 = Math.min(x02, corner.x);
+        x12 = Math.max(x12, corner.x);
+        y0 = Math.min(y0, corner.y);
+        y1 = Math.max(y1, corner.y);
+      }
+      ok = ok && x12 > -1 && x02 < 1 && y1 > -1 && y0 < 1;
+      f.uniforms.uBoxOn.value = ok ? 1 : 0;
+      if (ok) u.set(Math.max(0.01, x02 / 2 + 0.5), Math.max(0.01, y0 / 2 + 0.5), Math.min(0.99, x12 / 2 + 0.5), Math.min(0.99, y1 / 2 + 0.5));
+    }
     function renderFeed(f) {
+      bounds(f);
       const prev = renderer2.getRenderTarget(), au = renderer2.shadowMap.autoUpdate;
       renderer2.shadowMap.autoUpdate = false;
       wailer.ghost(true, 0.3);
@@ -51625,6 +51656,14 @@ void main(){
       setQuality(h) {
         high = h;
       },
+      // looking at the bank from afar: main.js zooms a little further
+      aimed() {
+        if (!power) return false;
+        const cam2 = ctx2.player.camera;
+        tmpTo.set(BANK.x, BANK.y, BANK.z).sub(cam2.position);
+        const d = tmpTo.length();
+        return d > 2.5 && cam2.getWorldDirection(tmpDir).angleTo(tmpTo) < 0.2;
+      },
       update(dt) {
         if (!power) return;
         const now = ctx2.time, calm = settings.reduceFlashing ? 1 : 0;
@@ -51640,9 +51679,15 @@ void main(){
               f.motion = false;
               continue;
             }
-            if (on && sees(CAMS[f.i], wp, FURNITURE)) f.seen = now;
-            f.motion = now - f.seen < 0.5;
+            f.vis = on && sees(CAMS[f.i], wp, FURNITURE);
+            if (f.vis) {
+              f.seen = now;
+              f.dist = Math.hypot(CAMS[f.i].pos[0] - wp.x, CAMS[f.i].pos[2] - wp.z);
+            }
           }
+          let best = null;
+          for (const f of feeds) if (f.dead < 0 && now - f.seen < 0.5 && (!best || f.dist < best.dist)) best = f;
+          for (const f of feeds) f.motion = f === best;
         }
         for (const f of feeds) {
           const u = f.uniforms;
@@ -52444,6 +52489,8 @@ void main(){
         if (done2) {
           cover.finish();
           pulls.forEach((p) => p.finish());
+          power = true;
+          for (const m of lampMats) m.color.set(3735402);
           powerT = STROBE;
           state2 = "done";
           lead.progress = tech.progress = 1;
@@ -52473,6 +52520,7 @@ void main(){
       },
       chase,
       cctv,
+      zoomMore: () => cctv.aimed(),
       // the how-to-play card for the cameras: power is back and the Wailer has not come yet
       cardReady: () => power && powerT > STROBE + 0.5 && chase.state === "idle",
       // testing only (F8): read the tape, then end the chase, then skip the door
@@ -53818,6 +53866,7 @@ void main(){
     if (d < 40 && (dx * f.x + dz * f.z) / (d || 1) > 0.5) ctx.enemyOn = true;
   };
   var state = "menu";
+  var zMore = 0;
   var zLatch = false;
   var zDown = 0;
   addEventListener("keydown", (e) => {
@@ -54126,7 +54175,8 @@ void main(){
       compass.update(player);
       const zoomOn = !inspect.isOpen && !journal.isOpen && !keypad.isOpen && !noteOpen() && (keys.RMB && !ctx.thrower.carried || keys.KeyZ || zLatch);
       player.zoom += ((zoomOn ? 1 : 0) - player.zoom) * Math.min(1, dt * 8);
-      camera.fov = 70 - player.zoom * 46;
+      zMore += ((area.zoomMore?.() ? 1 : 0) - zMore) * Math.min(1, dt * 5);
+      camera.fov = 70 - player.zoom * (46 + 11 * zMore);
       camera.updateProjectionMatrix();
       drawScope(ctx.time);
       cardWatch();

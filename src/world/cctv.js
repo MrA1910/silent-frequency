@@ -13,7 +13,8 @@ import { CAMS, BANK, FEEDS, monitorPos, sees, pickKill } from './cctvLogic.js';
 const BURST = 0.7;   // seconds of static when a feed dies
 const FRAG = `
 uniform sampler2D tCam, tLabel, tCrack;
-uniform float uTime, uCalm, uPower, uDead, uKind, uGain;
+uniform float uTime, uCalm, uPower, uDead, uKind, uGain, uBoxOn;
+uniform vec4 uBox;
 varying vec2 vUv;
 float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 void main(){
@@ -24,9 +25,18 @@ void main(){
   if (f.x > 0.0 && f.x < 1.0 && f.y > 0.0 && f.y < 1.0)
     y = pow(clamp(dot(texture2D(tCam, f).rgb, vec3(0.3, 0.59, 0.11)) * uGain, 0.0, 1.0), 0.4545);
   y = smoothstep(0.02, 0.95, y);
+  float k = uDead >= 0.0 ? clamp(uDead / ${BURST.toFixed(2)}, 0.0, 1.0) : 0.0;
+  // the red motion-detection box lives in the picture, so it bends with the lens and dies with the feed
+  float bm = 0.0;
+  if (uBoxOn > 0.5) {
+    vec2 t = vec2(0.010, 0.0135);
+    bool o = f.x > uBox.x - t.x && f.x < uBox.z + t.x && f.y > uBox.y - t.y && f.y < uBox.w + t.y;
+    bool n = f.x > uBox.x + t.x && f.x < uBox.z - t.x && f.y > uBox.y + t.y && f.y < uBox.w - t.y;
+    bm = o && !n ? 1.0 : 0.0;
+    if (uDead >= 0.0) bm *= uKind > 0.5 ? mix(1.0, 0.5, k) : 1.0 - k;
+  }
   float img = y, grain = hash(vUv * vec2(160.0, 120.0) + tick);
   if (uDead >= 0.0) {
-    float k = clamp(uDead / ${BURST.toFixed(2)}, 0.0, 1.0);
     float rest = uKind > 0.5 ? y * 0.45 + clamp(texture2D(tCrack, vUv).r * 3.5, 0.0, 1.0) * 0.9 : 0.0;   // a cracked frozen frame, or nothing
     img = mix(y, rest, k);
     img = mix(img, grain * 0.9, (1.0 - k) * (1.0 - 0.65 * uCalm));
@@ -34,6 +44,7 @@ void main(){
   img += (grain - 0.5) * mix(0.16, 0.06, uCalm) * (uDead >= ${BURST.toFixed(2)} && uKind < 0.5 ? 0.25 : 1.0);
   img *= (0.82 + 0.18 * sin(vUv.y * 120.0 * 6.2832)) * (1.0 - 1.1 * dot(c, c));
   vec3 col = clamp(img, 0.0, 1.0) * vec3(0.78, 1.0, 0.84);
+  col = mix(col, vec3(1.0, 0.1, 0.12), bm);
   vec4 o = texture2D(tLabel, vUv);
   col = mix(col, o.rgb, o.a) * uPower;
   gl_FragColor = vec4(pow(col, vec3(2.2)), 1.0);
@@ -59,7 +70,7 @@ export function makeCctv(ctx, { group, box, brain, wailer, hunting, hide = [] })
     const rt = new THREE.WebGLRenderTarget(160, 120, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
     const uniforms = {
       tCam: { value: rt.texture }, tLabel: { value: label }, tCrack: { value: TEX.cracked }, uTime: { value: 0 }, uCalm: { value: 1 },
-      uPower: { value: 0 }, uDead: { value: -1 }, uKind: { value: 0 }, uGain: { value: 5 },
+      uPower: { value: 0 }, uDead: { value: -1 }, uKind: { value: 0 }, uGain: { value: 5 }, uBoxOn: { value: 0 }, uBox: { value: new THREE.Vector4() },
     };
     const mesh = new THREE.Mesh(screenGeo, new THREE.ShaderMaterial({ uniforms, vertexShader: VERT, fragmentShader: FRAG }));
     mesh.position.set(x + 0.012, y, z); mesh.rotation.y = Math.PI / 2; mesh.userData.noAO = true; group.add(mesh);
@@ -67,7 +78,7 @@ export function makeCctv(ctx, { group, box, brain, wailer, hunting, hide = [] })
     cam.position.set(...CAMS[i].pos); cam.lookAt(...CAMS[i].aim); cam.updateMatrixWorld();
     // the camera sits just beyond its own lens
     const fwd = cam.getWorldDirection(new THREE.Vector3()); cam.position.addScaledVector(fwd, 0.4); cam.updateMatrixWorld();
-    return { i, mesh, uniforms, cv, g: cv.getContext('2d'), label, rt, cam, dead: -1, kind: 0, seen: -9, motion: false, key: '', time: 0, led: null, tilt: null };
+    return { i, mesh, uniforms, cv, g: cv.getContext('2d'), label, rt, cam, dead: -1, kind: 0, seen: -9, dist: 0, vis: false, motion: false, key: '', time: 0, led: null, tilt: null };
   });
   b.build(group);
 
@@ -92,6 +103,7 @@ export function makeCctv(ctx, { group, box, brain, wailer, hunting, hide = [] })
   /* ---------- state ---------- */
   const bankBox = new THREE.Box3(new THREE.Vector3(-9, 1.2, BANK.z - 1.4), new THREE.Vector3(-8.5, 3.1, BANK.z + 1.4));
   const frustum = new THREE.Frustum(), m4 = new THREE.Matrix4(), wp = { x: 0, y: CHEST, z: 0 };
+  const tmpTo = new THREE.Vector3(), tmpDir = new THREE.Vector3();
   let power = false, high = false, killed = 0, acc = 0, next = 0, eyeIn = 0, fresh = false;
   const clockText = f => { const s = 11640 + Math.floor(f.time); return [s / 3600 | 0, s / 60 % 60 | 0, s % 60].map(n => String(n).padStart(2, '0')).join(':'); };   // 03:14, Julian's last message
 
@@ -110,13 +122,29 @@ export function makeCctv(ctx, { group, box, brain, wailer, hunting, hide = [] })
     if (tag && !gone) {
       g.font = `700 14px ${FONT}`;
       const w = Math.min(130, g.measureText(t('cctv_motion')).width + 14);
-      g.fillStyle = 'rgba(214,242,220,.92)'; g.fillRect(246 - w, 8, w, 22);
-      g.fillStyle = '#06100a'; g.textAlign = 'center'; g.fillText(t('cctv_motion'), 246 - w / 2, 24, w - 8);
+      g.fillStyle = '#d4151f'; g.fillRect(246 - w, 8, w, 22);
+      g.fillStyle = '#ffffff'; g.textAlign = 'center'; g.fillText(t('cctv_motion'), 246 - w / 2, 24, w - 8);
     }
     f.label.needsUpdate = true;
   }
 
+  const corner = new THREE.Vector3();
+  // the Wailer's bounds on this camera's picture (0..1, y up), or off
+  function bounds(f) {
+    const u = f.uniforms.uBox.value;
+    let x0 = 9, y0 = 9, x1 = -9, y1 = -9, ok = f.vis && f.dead < 0;
+    for (let i = 0; ok && i < 8; i++) {
+      corner.set(brain.x + (i & 1 ? 0.5 : -0.5), i & 2 ? 2 : 0, brain.z + (i & 4 ? 0.5 : -0.5)).project(f.cam);
+      if (corner.z > 1) ok = false;
+      x0 = Math.min(x0, corner.x); x1 = Math.max(x1, corner.x); y0 = Math.min(y0, corner.y); y1 = Math.max(y1, corner.y);
+    }
+    ok = ok && x1 > -1 && x0 < 1 && y1 > -1 && y0 < 1;
+    f.uniforms.uBoxOn.value = ok ? 1 : 0;
+    if (ok) u.set(Math.max(0.01, x0 / 2 + 0.5), Math.max(0.01, y0 / 2 + 0.5), Math.min(0.99, x1 / 2 + 0.5), Math.min(0.99, y1 / 2 + 0.5));
+  }
+
   function renderFeed(f) {
+    bounds(f);
     const prev = renderer.getRenderTarget(), au = renderer.shadowMap.autoUpdate;
     renderer.shadowMap.autoUpdate = false;   // the flashlight's shadow map is already right; do not redraw it for a 160x120 picture
     wailer.ghost(true, 0.3); f.mesh.visible = false; for (const o of hide) o.visible = false;   // its own screen would read the target it is drawing into
@@ -148,6 +176,14 @@ export function makeCctv(ctx, { group, box, brain, wailer, hunting, hide = [] })
       return f.mesh.getWorldPosition(new THREE.Vector3());
     },
     setQuality(h) { high = h; },
+    // looking at the bank from afar: main.js zooms a little further
+    aimed() {
+      if (!power) return false;
+      const cam = ctx.player.camera;
+      tmpTo.set(BANK.x, BANK.y, BANK.z).sub(cam.position);
+      const d = tmpTo.length();
+      return d > 2.5 && cam.getWorldDirection(tmpDir).angleTo(tmpTo) < 0.2;
+    },
     update(dt) {
       if (!power) return;
       const now = ctx.time, calm = settings.reduceFlashing ? 1 : 0;
@@ -158,9 +194,13 @@ export function makeCctv(ctx, { group, box, brain, wailer, hunting, hide = [] })
         if (on) { wp.x = brain.x; wp.z = brain.z; }
         for (const f of feeds) {
           if (f.dead >= 0) { f.motion = false; continue; }
-          if (on && sees(CAMS[f.i], wp, FURNITURE)) f.seen = now;
-          f.motion = now - f.seen < 0.5;
+          f.vis = on && sees(CAMS[f.i], wp, FURNITURE);
+          if (f.vis) { f.seen = now; f.dist = Math.hypot(CAMS[f.i].pos[0] - wp.x, CAMS[f.i].pos[2] - wp.z); }
         }
+        // MOTION only on the feed with him closest to its camera: that is the one to look at
+        let best = null;
+        for (const f of feeds) if (f.dead < 0 && now - f.seen < 0.5 && (!best || f.dist < best.dist)) best = f;
+        for (const f of feeds) f.motion = f === best;
       }
       for (const f of feeds) {
         const u = f.uniforms;

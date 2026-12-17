@@ -538,6 +538,7 @@ export function buildSecurity(ctx) {
       for (const [id, world] of found) world.visible = !has(id);
       if (done) {
         cover.finish(); pulls.forEach(p => p.finish());
+        power = true; for (const m of lampMats) m.color.set(0x38ff6a);   // the checkpoint comes after the power: lights, lamps, monitors, cameras
         powerT = STROBE; state = 'done'; lead.progress = tech.progress = 1;
         ctx.tutorial(null); shake.trauma = 0; ripples.clear();
         player.set(0, 1.8, 0);
@@ -554,6 +555,7 @@ export function buildSecurity(ctx) {
       else if (!at) { chase.newRun(); ctx.checkpoint('security'); }
     },
     chase, cctv,
+    zoomMore: () => cctv.aimed(),
     // the how-to-play card for the cameras: power is back and the Wailer has not come yet
     cardReady: () => power && powerT > STROBE + 0.5 && chase.state === 'idle',
     // testing only (F8): read the tape, then end the chase, then skip the door
