@@ -37505,9 +37505,25 @@ void main() {
     return c;
   }
   function flashCookie() {
-    const c = radial([[0, "#fff"], [0.18, "#e8e8e8"], [0.3, "#909090"], [0.42, "#b0b0b0"], [0.55, "#6c6c6c"], [0.72, "#7c7c7c"], [0.86, "#383838"], [1, "#000"]]);
+    const N = 512, c = document.createElement("canvas");
+    c.width = c.height = N;
+    const g = c.getContext("2d"), img2 = g.createImageData(N, N);
+    const pts = [[0, 1], [0.18, 0.9], [0.3, 0.7], [0.42, 0.6], [0.55, 0.5], [0.72, 0.4], [0.86, 0.22], [1, 0]];
+    const f = (r) => {
+      let i = 1;
+      while (i < pts.length - 1 && r > pts[i][0]) i++;
+      const [a, va] = pts[i - 1], [b, vb] = pts[i], k = Math.min(1, Math.max(0, (r - a) / (b - a)));
+      return va + (vb - va) * k * k * (3 - 2 * k);
+    };
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      const r = Math.hypot(x + 0.5 - N / 2, y + 0.5 - N / 2) / (N / 2);
+      const v5 = r >= 1 ? 0 : Math.round(f(r) * 255 + Math.random() - 0.5);
+      img2.data.set([v5, v5, v5, 255], (y * N + x) * 4);
+    }
+    g.putImageData(img2, 0, 0);
     const t2 = new CanvasTexture(c);
     t2.colorSpace = SRGBColorSpace;
+    t2.generateMipmaps = true;
     return t2;
   }
   var dot;
@@ -45069,7 +45085,7 @@ void main(){
     military_crate_b: { file: "military_crates", meshes: ["military_crate_b"], half: [0.41, 0.49] },
     crate_long: { file: "crate_long", meshes: ["crate_long", "crate_long_lid"], half: [0.26, 0.58], ajar: { crate_long_lid: [0.03, 0.01, 0.16] } }
   };
-  var TUNE = { default: { color: [0.22, 0.22, 0.25], sat: 0.3 }, shelf: { color: [0.1, 0.11, 0.12], sat: 0.3 }, cabinet: { color: [0.17, 0.17, 0.18], sat: 0.3 }, cardboard_box: { color: [0.3, 0.28, 0.27], sat: 0.3 }, crate_long: { color: [0.2, 0.18, 0.17], sat: 0.25 } };
+  var TUNE = { default: { color: [0.22, 0.22, 0.25], sat: 0.3 }, shelf: { color: [0.05, 0.055, 0.06], sat: 0.3 }, cabinet: { color: [0.17, 0.17, 0.18], sat: 0.3 }, cardboard_box: { color: [0.3, 0.28, 0.27], sat: 0.3 }, crate_long: { color: [0.2, 0.18, 0.17], sat: 0.25 } };
   var mats = /* @__PURE__ */ new Map();
   var tune = (m, file) => {
     if (!mats.has(m)) {

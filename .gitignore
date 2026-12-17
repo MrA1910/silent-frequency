@@ -7,5 +7,5 @@ art/concepts/models_raw/
 .claude/settings.local.json
 .env
 .env.*
-docs/screens/*.png
+docs/screens/
 docs/look-before-after.png

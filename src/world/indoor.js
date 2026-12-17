@@ -20,7 +20,7 @@ const P = {
   crate_long: { file: 'crate_long', meshes: ['crate_long', 'crate_long_lid'], half: [0.26, 0.58], ajar: { crate_long_lid: [0.03, 0.01, 0.16] } },
 };
 // The scans are bright; in the dark they would glow under the flashlight (see props.js).
-const TUNE = { default: { color: [0.22, 0.22, 0.25], sat: 0.3 }, shelf: { color: [0.1, 0.11, 0.12], sat: 0.3 }, cabinet: { color: [0.17, 0.17, 0.18], sat: 0.3 }, cardboard_box: { color: [0.3, 0.28, 0.27], sat: 0.3 }, crate_long: { color: [0.2, 0.18, 0.17], sat: 0.25 } };
+const TUNE = { default: { color: [0.22, 0.22, 0.25], sat: 0.3 }, shelf: { color: [0.05, 0.055, 0.06], sat: 0.3 }, cabinet: { color: [0.17, 0.17, 0.18], sat: 0.3 }, cardboard_box: { color: [0.3, 0.28, 0.27], sat: 0.3 }, crate_long: { color: [0.2, 0.18, 0.17], sat: 0.25 } };
 const mats = new Map();   // one copy per source material, shared by every area
 const tune = (m, file) => {
   if (!mats.has(m)) {
