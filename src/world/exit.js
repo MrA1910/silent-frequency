@@ -146,7 +146,7 @@ export function buildExit(ctx) {
     onJerk(n) { shake.add(0.35); ctx.hands.kick(); leaf.rotation.z = -0.2 * n; ripples.emit({ pos: new THREE.Vector3(-1.6, 0.4, -1.6), color: COLORS.silver, strength: 0.6, life: 0.8 }); },
     onDone() { opened = true; grateT = 0; player.frozen = true; ctx.tutorial(null); ctx.hands.set('idle'); },
   });
-  const ventItem = { pos: new THREE.Vector3(-1.3, 0.4, -1.6), radius: 2.3, cone: 60, icon: 'drag', drag: pry, promptKey: 'p_vent', holdKey: 'p_vent_hold',
+  const ventItem = { pos: new THREE.Vector3(-1.3, 0.4, -1.6), radius: 2.3, cone: 60, icon: 'drag', drag: pry, ownTip: true, promptKey: 'p_vent', holdKey: 'p_vent_hold',
     enabled: () => freed && !opened };
 
   // walls and the heap are solid while she walks here

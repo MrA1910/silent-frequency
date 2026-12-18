@@ -6,51 +6,12 @@ import { COLORS, Particles, softDotTexture } from '../fx.js';
 import { settings } from '../settings.js';
 import { ACT1, surface, rbox, Batch, glow, jitter } from '../look.js';
 import { makeJerk } from '../systems/drag.js';
+import { C, H, T, D, UNDER, END_S, UP, LO, UPW, LOW, UPLEN, CHUTE, SLOPE, G, GRATES, along, at, cellsOf, clamp } from './ventPath.js';
 import { createWailer } from '../entities/wailer.js';
 
-const C = 0.55, H = 0.85, T = 0.1, D = 3.2, UNDER = 3.2, END_S = 50.05;
-const UP = [[0, 0], [0, -20], [-16, -20], [-16, -29]], LO = [[-16, -35], [-16, -43], [4, -43], [4, -57]];   // cell lines, centre of the duct
-const UPW = UP.map(([i, j]) => [i * C, j * C]), LOW = LO.map(([i, j]) => [i * C, j * C]);
-const polyLen = p => p.slice(1).reduce((a, q, k) => a + Math.hypot(q[0] - p[k][0], q[1] - p[k][1]), 0);
-const UPLEN = polyLen(UPW), CHUTE = 4 * C;   // 24.75 and 2.2 m
-const SLOPE = Math.atan2(D, CHUTE);
-// where things happen (metres along the path)
-const G = { look: 14.85, b1: 20.6, b2: 36.0, collapse: 34.4 };
-const GRATES = { up: [[-1, -7], [0, -7], [-1, -6], [0, -6], [-8, -21], [-7, -21], [-8, -20], [-7, -20], [-17, -26], [-16, -26], [-17, -25], [-16, -25]],
-  lo: [[-17, -40], [-16, -40], [-17, -39], [-16, -39], [-14, -44], [-13, -44], [-14, -43], [-13, -43], [3, -51], [4, -51], [3, -50], [4, -50]] };
 const boxes = new Map();
 const panel = (w, h, d, r = 0.012) => { const k = [w, h, d, r].join(); if (!boxes.has(k)) boxes.set(k, rbox(w, h, d, r)); return boxes.get(k); };
 const rnd = (a, b) => a + (b - a) * Math.random();
-const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-
-// closest point of a polyline: arc length and distance
-function along(poly, x, z) {
-  let best = { s: 0, d: 1e9 }, acc = 0;
-  for (let k = 0; k < poly.length - 1; k++) {
-    const [ax, az] = poly[k], [bx, bz] = poly[k + 1], dx = bx - ax, dz = bz - az, l = Math.hypot(dx, dz);
-    const t = clamp(((x - ax) * dx + (z - az) * dz) / (l * l), 0, 1), d = Math.hypot(x - (ax + dx * t), z - (az + dz * t));
-    if (d < best.d) best = { s: acc + t * l, d };
-    acc += l;
-  }
-  return best;
-}
-// the point at arc length s (before the start or past the end it carries straight on), and the direction there
-function at(poly, s) {
-  let acc = 0;
-  for (let k = 0; k < poly.length - 1; k++) {
-    const [ax, az] = poly[k], [bx, bz] = poly[k + 1], l = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / l, uz = (bz - az) / l;
-    if (s <= acc + l || k === poly.length - 2) { const u = s - acc; return { x: ax + ux * u, z: az + uz * u, dx: ux, dz: uz }; }
-    acc += l;
-  }
-}
-const cellsOf = poly => {
-  const set = new Set();
-  for (let k = 0; k < poly.length - 1; k++) {
-    const [a, b] = [poly[k], poly[k + 1]];
-    for (let i = Math.min(a[0], b[0]) - 1; i <= Math.max(a[0], b[0]); i++) for (let j = Math.min(a[1], b[1]) - 1; j <= Math.max(a[1], b[1]); j++) set.add(i + ',' + j);
-  }
-  return set;
-};
 
 // Julian's scratched "J ->" (dir +1 = arrow to the right of the plane, -1 = to the left)
 function markTexture(dir) {
@@ -187,7 +148,7 @@ export function buildVent(ctx) {
   /* ---------- the Wailer below ---------- */
   const wailer = createWailer(), holder = new THREE.Group();
   holder.add(wailer.object); group.add(holder);
-  const hv = new THREE.Vector3();
+  const hv = new THREE.Vector3(), faceDir = new THREE.Vector3(), UPV = new THREE.Vector3(0, 1, 0), tip = new THREE.Quaternion();
   const fake = { x: 0, z: 0, heading: 0, state: 'walk', moving: false, clock: 0, lureT: 0 };
   const w = { st: 'hidden', sw: 0, t: 0, rise: 0, tilt: 0, b: 0, began: false, stared: false, vis: false, ripIn: 0, reappear: 0, awayIn: 0 };
   const placeWailer = dt => {
@@ -197,13 +158,14 @@ export function buildVent(ctx) {
     holder.visible = w.vis && (lvl === 'up' || lvl === 'lo');
     holder.position.set(p.x, (up ? D : 0) - UNDER + w.rise * 1.3, p.z);
     fake.heading = Math.atan2(p.dx, p.dz);
-    holder.rotation.x = -w.tilt * 1.45;   // flat on his back, face to the bars
-    holder.scale.setScalar(1 + 0.3 * w.tilt);
+    // he lies on his back: whichever way the face points, tip it to point straight up at the bars
+    { const h = wailer.object.rotation.y; faceDir.set(Math.sin(h), 0, Math.cos(h)); holder.quaternion.identity().slerp(tip.setFromUnitVectors(faceDir, UPV), w.tilt); }
+    holder.scale.setScalar(1);
     wailer.animate(dt, ctx.time, fake);
     if (w.tilt > 0.01) {   // looking up: bring the face under the bars, just below the floor
       holder.updateMatrixWorld(true); wailer.head(hv);
       holder.position.x += (p.x - hv.x) * w.tilt; holder.position.z += (p.z - hv.z) * w.tilt;
-      holder.position.y += ((up ? D : 0) - 0.22 - hv.y) * w.tilt;
+      holder.position.y += ((up ? D : 0) - 0.55 - hv.y) * w.tilt;
     }
   };
 
@@ -228,7 +190,7 @@ export function buildVent(ctx) {
     onJerk(n) { shake.add(0.5); ctx.hands.kick(); outLeaf.rotation.x = -0.05 * n; falling.burst(new THREE.Vector3(4 * C, 0.9, -57.4 * C), 20, 0.6, 1.2, 0); },
     onDone() { leaving = true; ctx.exitMode = 'stairs'; shake.add(0.8); ctx.after(0.9, () => ctx.goto('exit')); },
   });
-  const kickItem = { pos: new THREE.Vector3(4 * C, 0.4, -57 * C), radius: 2.2, cone: 70, icon: 'drag', drag: kick, promptKey: 'p_kick', holdKey: 'p_kick_hold',
+  const kickItem = { pos: new THREE.Vector3(4 * C, 0.4, -57 * C), radius: 2.2, cone: 70, icon: 'drag', drag: kick, ownTip: true, promptKey: 'p_kick', holdKey: 'p_kick_hold',
     enabled: () => lvl === 'lo' && !leaving };
 
   /* ---------- state ---------- */

@@ -43258,6 +43258,10 @@ void main() {
         blending: additive ? AdditiveBlending : NormalBlending,
         sizeAttenuation: true
       });
+      this.mat.onBeforeCompile = (sh) => {
+        sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying float vNear;").replace("#include <fog_vertex>", "#include <fog_vertex>\nvNear = smoothstep(0.15, 0.55, -mvPosition.z);\ngl_PointSize *= mix(0.25, 1.0, vNear);");
+        sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vNear;").replace("#include <opaque_fragment>", "diffuseColor.a *= vNear;\n#include <opaque_fragment>");
+      };
       this.points = new Points(this.geo, this.mat);
       this.points.frustumCulled = false;
       parent.add(this.points);
@@ -51157,6 +51161,7 @@ void main(){
       cone: 60,
       icon: "drag",
       drag: pry,
+      ownTip: true,
       promptKey: "p_vent",
       holdKey: "p_vent_hold",
       enabled: () => freed && !opened
@@ -53465,7 +53470,8 @@ void main(){
     };
   }
 
-  // src/world/vent.js
+  // src/world/ventPath.js
+  var clamp3 = (v5, a, b) => Math.max(a, Math.min(b, v5));
   var C = 0.55;
   var H8 = 0.85;
   var T = 0.1;
@@ -53485,14 +53491,6 @@ void main(){
     up: [[-1, -7], [0, -7], [-1, -6], [0, -6], [-8, -21], [-7, -21], [-8, -20], [-7, -20], [-17, -26], [-16, -26], [-17, -25], [-16, -25]],
     lo: [[-17, -40], [-16, -40], [-17, -39], [-16, -39], [-14, -44], [-13, -44], [-14, -43], [-13, -43], [3, -51], [4, -51], [3, -50], [4, -50]]
   };
-  var boxes = /* @__PURE__ */ new Map();
-  var panel = (w, h, d, r = 0.012) => {
-    const k = [w, h, d, r].join();
-    if (!boxes.has(k)) boxes.set(k, rbox(w, h, d, r));
-    return boxes.get(k);
-  };
-  var rnd2 = (a, b) => a + (b - a) * Math.random();
-  var clamp3 = (v5, a, b) => Math.max(a, Math.min(b, v5));
   function along(poly, x, z) {
     let best = { s: 0, d: 1e9 }, acc = 0;
     for (let k = 0; k < poly.length - 1; k++) {
@@ -53522,6 +53520,15 @@ void main(){
     }
     return set2;
   };
+
+  // src/world/vent.js
+  var boxes = /* @__PURE__ */ new Map();
+  var panel = (w, h, d, r = 0.012) => {
+    const k = [w, h, d, r].join();
+    if (!boxes.has(k)) boxes.set(k, rbox(w, h, d, r));
+    return boxes.get(k);
+  };
+  var rnd2 = (a, b) => a + (b - a) * Math.random();
   function markTexture(dir3) {
     const c = document.createElement("canvas");
     c.width = 256;
@@ -53685,7 +53692,7 @@ void main(){
     const wailer = createWailer(), holder = new Group();
     holder.add(wailer.object);
     group.add(holder);
-    const hv = new Vector3();
+    const hv = new Vector3(), faceDir = new Vector3(), UPV = new Vector3(0, 1, 0), tip = new Quaternion();
     const fake = { x: 0, z: 0, heading: 0, state: "walk", moving: false, clock: 0, lureT: 0 };
     const w = { st: "hidden", sw: 0, t: 0, rise: 0, tilt: 0, b: 0, began: false, stared: false, vis: false, ripIn: 0, reappear: 0, awayIn: 0 };
     const placeWailer = (dt) => {
@@ -53695,15 +53702,19 @@ void main(){
       holder.visible = w.vis && (lvl === "up" || lvl === "lo");
       holder.position.set(p.x, (up ? D : 0) - UNDER + w.rise * 1.3, p.z);
       fake.heading = Math.atan2(p.dx, p.dz);
-      holder.rotation.x = -w.tilt * 1.45;
-      holder.scale.setScalar(1 + 0.3 * w.tilt);
+      {
+        const h = wailer.object.rotation.y;
+        faceDir.set(Math.sin(h), 0, Math.cos(h));
+        holder.quaternion.identity().slerp(tip.setFromUnitVectors(faceDir, UPV), w.tilt);
+      }
+      holder.scale.setScalar(1);
       wailer.animate(dt, ctx2.time, fake);
       if (w.tilt > 0.01) {
         holder.updateMatrixWorld(true);
         wailer.head(hv);
         holder.position.x += (p.x - hv.x) * w.tilt;
         holder.position.z += (p.z - hv.z) * w.tilt;
-        holder.position.y += ((up ? D : 0) - 0.22 - hv.y) * w.tilt;
+        holder.position.y += ((up ? D : 0) - 0.55 - hv.y) * w.tilt;
       }
     };
     const domes = [0, 1].map(() => {
@@ -53746,6 +53757,7 @@ void main(){
       cone: 70,
       icon: "drag",
       drag: kick,
+      ownTip: true,
       promptKey: "p_kick",
       holdKey: "p_kick_hold",
       enabled: () => lvl === "lo" && !leaving

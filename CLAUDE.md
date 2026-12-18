@@ -51,6 +51,7 @@ silent-frequency/
   test/figure.mjs         `node test/figure.mjs` checks the Shadow Figure's hearing and the checkpoints
   test/wailer.mjs         `node test/wailer.mjs` checks line of sight and simulates many chases (run it after changing `W`)
   test/cards.mjs          `node test/cards.mjs` checks that every how-to-play card has en/th/lo strings
+  test/vent.mjs           `node test/vent.mjs` checks the vent duct path is clear and its beats (`world/ventPath.js`) can fire
   test/items.mjs          `node test/items.mjs` checks every kept item has a journal viewer (ITEM_AREA) and the save keeps flags
   test/subtitles.mjs      `node test/subtitles.mjs` checks the lip-read reveal and that en/th/lo have the same keys
   lang/ en.json th.json lo.json   ✅ all UI + story strings (Thai/Lao drafted, marked "_review")

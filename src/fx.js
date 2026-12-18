@@ -193,6 +193,13 @@ export class Particles {
     this.geo.setAttribute('position', new THREE.BufferAttribute(this.pos, 3));
     this.mat = new THREE.PointsMaterial({ color, size, transparent: true, opacity, depthWrite: false, map,
       blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending, sizeAttenuation: true });
+    // dots fade out within ~0.5 m of the camera: no big white blobs in front of the lens
+    this.mat.onBeforeCompile = sh => {
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vNear;')
+        .replace('#include <fog_vertex>', '#include <fog_vertex>\nvNear = smoothstep(0.15, 0.55, -mvPosition.z);\ngl_PointSize *= mix(0.25, 1.0, vNear);');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vNear;')
+        .replace('#include <opaque_fragment>', 'diffuseColor.a *= vNear;\n#include <opaque_fragment>');
+    };
     this.points = new THREE.Points(this.geo, this.mat);
     this.points.frustumCulled = false;
     parent.add(this.points);
