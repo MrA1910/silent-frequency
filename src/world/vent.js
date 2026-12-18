@@ -68,7 +68,7 @@ function markTexture(dir) {
 export function buildVent(ctx) {
   const { player, ripples, shake, fx, hands } = ctx;
   const group = new THREE.Group(), colliders = [];
-  const metal = surface('metal', { color: 0x7d858c, metalness: 0.5 });
+  const metal = surface('metal', { color: 0x9ba4ab, metalness: 0.45 });
   const rivetMat = new THREE.MeshStandardMaterial({ color: 0x6b7176, metalness: 0.6, roughness: 0.45 });
   const levels = { up: new THREE.Group(), lo: new THREE.Group() };
   levels.up.position.y = D;
@@ -146,7 +146,7 @@ export function buildVent(ctx) {
   /* ---------- Julian's marks: at each turn, on the wall she is facing ---------- */
   const marks = { r: markTexture(1), l: markTexture(-1) };
   const mark = (tex, x, y, z, ry) => {
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(0.46, 0.23), new THREE.MeshStandardMaterial({ map: tex, transparent: true, opacity: 0.9, roughness: 0.8, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 }));
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(0.46, 0.23), new THREE.MeshStandardMaterial({ map: tex, transparent: true, opacity: 0.95, roughness: 0.8, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.7, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 }));
     m.position.set(x, y, z); m.rotation.y = ry; m.userData.noAO = true; group.add(m);
   };
   mark(marks.l, -0.05, D + 0.42, -21 * C + T / 2 + 0.002, 0);                // turn 1: left
@@ -175,9 +175,10 @@ export function buildVent(ctx) {
   }
 
   /* ---------- lights and air ---------- */
-  const hemi = new THREE.HemisphereLight(0x6a7e94, 0x14100c, 0.55);
+  const hemi = new THREE.HemisphereLight(0x7d92a8, 0x1a1612, 0.8);
   const red = new THREE.PointLight(0xff2a3a, 0, 7, 1.5);
-  group.add(hemi, red);
+  const near = new THREE.PointLight(0xdfe6f0, 3.5, 6, 1.3);   // keeps the next few metres readable on cheap screens
+  group.add(hemi, red, near);
   const soft = softDotTexture();
   const floatDust = new Particles(group, 140, { color: 0xc9c4b6, size: 0.022, map: soft, opacity: 0.65, drag: 0.5 });
   const falling = new Particles(group, 420, { color: 0xc9c4b6, size: 0.03, map: soft, opacity: 0.8, gravity: -0.7, drag: 0.7 });
@@ -196,12 +197,13 @@ export function buildVent(ctx) {
     holder.visible = w.vis && (lvl === 'up' || lvl === 'lo');
     holder.position.set(p.x, (up ? D : 0) - UNDER + w.rise * 1.3, p.z);
     fake.heading = Math.atan2(p.dx, p.dz);
-    holder.rotation.x = -w.tilt * 0.7;
+    holder.rotation.x = -w.tilt * 1.45;   // flat on his back, face to the bars
+    holder.scale.setScalar(1 + 0.3 * w.tilt);
     wailer.animate(dt, ctx.time, fake);
     if (w.tilt > 0.01) {   // looking up: bring the face under the bars, just below the floor
       holder.updateMatrixWorld(true); wailer.head(hv);
       holder.position.x += (p.x - hv.x) * w.tilt; holder.position.z += (p.z - hv.z) * w.tilt;
-      holder.position.y += ((up ? D : 0) - 0.3 - hv.y) * w.tilt;
+      holder.position.y += ((up ? D : 0) - 0.22 - hv.y) * w.tilt;
     }
   };
 
@@ -297,10 +299,11 @@ export function buildVent(ctx) {
         break;
       case 'stare': {   // his face rises toward the bars as she crawls over, then he goes on
         fake.moving = false;
-        const want = s > G.look - 2.4 ? 1 : 0;
-        w.rise += clamp(want - w.rise, -dt * 0.3, dt * 0.3);
-        w.tilt += clamp(want - w.tilt, -dt * 0.4, dt * 0.4);
-        if (s > G.look + 2.4 || w.t > 18) { w.st = 'leave'; w.t = 0; }
+        // he waits just under the bars; the face comes up only once she is over the grate and looking down
+        const over = Math.abs(s - G.look) < 1.2 && player.pitch < -0.45, want = over ? 1 : s < G.look + 1.1 ? 0.25 : 0;
+        w.rise += clamp(want - w.rise, -dt * 0.9, dt * 0.9);
+        w.tilt += clamp(want - w.tilt, -dt * 0.9, dt * 0.9);
+        if ((s > G.look + 1.4 && w.rise > 0.9) || s > G.look + 2.6 || w.t > 40) { w.st = 'leave'; w.t = 0; }
         break;
       }
       case 'leave':
@@ -334,7 +337,7 @@ export function buildVent(ctx) {
     // the red light, the ripples, the shiver when it is near
     const near = w.vis ? Math.max(0, 1 - gap / 8) : 0;
     if (w.vis && (w.ripIn -= dt) <= 0 && w.st !== 'telegraph') { w.ripIn = 0.5 + (1 - near) * 0.8; below(0.2 + 0.7 * near); if (gap < 3) shake.add(0.04); }
-    red.intensity += ((w.vis ? 1.0 + 1.6 * near + (w.st === 'telegraph' ? 2 : 0) : 0) - red.intensity) * Math.min(1, dt * 6);
+    red.intensity += ((w.vis ? 1.0 + 1.6 * near * (1 - 0.6 * w.tilt) + (w.st === 'telegraph' ? 2 : 0) : 0) - red.intensity) * Math.min(1, dt * 6);
     red.position.copy(holder.position); red.position.y += 1.5;
     pools.forEach(p => { p.material.opacity = w.vis ? 0.05 + 0.2 * Math.max(0, 1 - Math.hypot(p.position.x - holder.position.x, p.position.z - holder.position.z) / 3.5) : 0; });
     if (calm && w.st === 'telegraph') fx.chroma = Math.max(fx.chroma, 0.1);
@@ -395,6 +398,7 @@ export function buildVent(ctx) {
     setQuality() {},
     update(dt) {
       clockT += dt; s = progress();
+      near.position.set(player.pos.x, level() + 0.6, player.pos.z);
       // arms: reach and pull, one then the other, with each stride
       const moving = player.moveAmount > 0.2;
       hands.set(ctx.interact.current === kickItem ? 'pull' : (Math.floor(player.bob / 3.6 * 2) % 2 ? 'crawlB' : 'crawlA'));

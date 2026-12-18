@@ -38150,7 +38150,11 @@ void main() {
     hint_vent_kick: "Kick the grate out: hold left mouse, pull down.",
     p_kick_click: "Click, pull down: kick the grate",
     p_kick_hold: "Hold E: kick the grate",
-    obj_vent_exit: "Kick out the grate at the end"
+    obj_vent_exit: "Kick out the grate at the end",
+    card_crawl_title: "Crawling",
+    card_crawl_1: "In the duct you can only crawl.",
+    card_crawl_2: "Look through the floor grates.",
+    card_crawl_3: "Keep moving."
   };
 
   // lang/th.json
@@ -38996,7 +39000,15 @@ void main() {
     p_kick_hold: "\u0E01\u0E14 E \u0E04\u0E49\u0E32\u0E07: \u0E16\u0E35\u0E1A\u0E15\u0E30\u0E41\u0E01\u0E23\u0E07",
     _review_p_kick_hold: true,
     obj_vent_exit: "\u0E16\u0E35\u0E1A\u0E15\u0E30\u0E41\u0E01\u0E23\u0E07\u0E17\u0E35\u0E48\u0E1B\u0E25\u0E32\u0E22\u0E17\u0E48\u0E2D\u0E43\u0E2B\u0E49\u0E2B\u0E25\u0E38\u0E14",
-    _review_obj_vent_exit: true
+    _review_obj_vent_exit: true,
+    card_crawl_title: "\u0E01\u0E32\u0E23\u0E04\u0E25\u0E32\u0E19",
+    _review_card_crawl_title: true,
+    card_crawl_1: "\u0E43\u0E19\u0E17\u0E48\u0E2D\u0E23\u0E30\u0E1A\u0E32\u0E22\u0E2D\u0E32\u0E01\u0E32\u0E28 \u0E04\u0E38\u0E13\u0E17\u0E33\u0E44\u0E14\u0E49\u0E41\u0E04\u0E48\u0E04\u0E25\u0E32\u0E19",
+    _review_card_crawl_1: true,
+    card_crawl_2: "\u0E21\u0E2D\u0E07\u0E25\u0E07\u0E44\u0E1B\u0E1C\u0E48\u0E32\u0E19\u0E15\u0E30\u0E41\u0E01\u0E23\u0E07\u0E17\u0E35\u0E48\u0E1E\u0E37\u0E49\u0E19",
+    _review_card_crawl_2: true,
+    card_crawl_3: "\u0E40\u0E04\u0E25\u0E37\u0E48\u0E2D\u0E19\u0E17\u0E35\u0E48\u0E15\u0E48\u0E2D\u0E44\u0E1B",
+    _review_card_crawl_3: true
   };
 
   // lang/lo.json
@@ -39842,7 +39854,15 @@ void main() {
     p_kick_hold: "\u0E81\u0EBB\u0E94 E \u0E84\u0EC9\u0EB2\u0E87: \u0E96\u0EB5\u0E9A\u0E95\u0EB0\u0EC1\u0E81\u0E87",
     _review_p_kick_hold: true,
     obj_vent_exit: "\u0E96\u0EB5\u0E9A\u0E95\u0EB0\u0EC1\u0E81\u0E87\u0E97\u0EB5\u0EC8\u0E9B\u0EB2\u0E8D\u0E97\u0ECD\u0EC8\u0EC3\u0EAB\u0EC9\u0EAB\u0EBC\u0EB8\u0E94",
-    _review_obj_vent_exit: true
+    _review_obj_vent_exit: true,
+    card_crawl_title: "\u0E81\u0EB2\u0E99\u0E84\u0EB2\u0E99",
+    _review_card_crawl_title: true,
+    card_crawl_1: "\u0EC3\u0E99\u0E97\u0ECD\u0EC8\u0EA5\u0EB0\u0E9A\u0EB2\u0E8D\u0EAD\u0EB2\u0E81\u0EB2\u0E94 \u0EC0\u0E88\u0EBB\u0EC9\u0EB2\u0EC0\u0EAE\u0EB1\u0E94\u0EC4\u0E94\u0EC9\u0EC1\u0E95\u0EC8\u0E84\u0EB2\u0E99",
+    _review_card_crawl_1: true,
+    card_crawl_2: "\u0EC0\u0E9A\u0EB4\u0EC8\u0E87\u0EA5\u0EBB\u0E87\u0EC4\u0E9B\u0E9C\u0EC8\u0EB2\u0E99\u0E95\u0EB0\u0EC1\u0E81\u0E87\u0E97\u0EB5\u0EC8\u0E9E\u0EB7\u0EC9\u0E99",
+    _review_card_crawl_2: true,
+    card_crawl_3: "\u0EC0\u0E84\u0EB7\u0EC8\u0EAD\u0E99\u0E97\u0EB5\u0EC8\u0E95\u0ECD\u0EC8\u0EC4\u0E9B",
+    _review_card_crawl_3: true
   };
 
   // src/i18n.js
@@ -44793,7 +44813,8 @@ void main() {
     { id: "checkpoint", lines: 2, draw: drawCheckpoint },
     { id: "journal", lines: 3, draw: drawJournal },
     { id: "keypad", lines: 2, draw: drawKeypad },
-    { id: "cameras", lines: 3, draw: drawCameras }
+    { id: "cameras", lines: 3, draw: drawCameras },
+    { id: "crawl", lines: 3, draw: drawCrawl }
   ];
   var INK = "#17130f";
   var RED = "#7a0a0e";
@@ -45137,6 +45158,25 @@ void main() {
     box(g, 322, 30, 48, 16, 3, "rgba(122,10,14,.6)", RED, 2);
     line(g, [[330, 38], [362, 38]], 2.4);
     arrow(g, 352, 62, 312, 90);
+  }
+  function drawCrawl(g) {
+    box(g, 70, 14, 260, 124, 6, "rgba(255,255,255,.22)");
+    box(g, 118, 40, 164, 72, 4, "rgba(23,19,15,.14)", INK, 2.2);
+    for (const [a, b] of [[[70, 14], [118, 40]], [[330, 14], [282, 40]], [[70, 138], [118, 112]], [[330, 138], [282, 112]]]) line(g, [a, b], 2);
+    for (let i = 0; i < 6; i++) {
+      const y = 118 + i * 3.4, k = i * 0.1;
+      line(g, [[100 - k * 30, y + i * 2.6], [300 + k * 30, y + i * 2.6]], 3.4);
+    }
+    g.strokeStyle = INK;
+    g.lineWidth = 2.6;
+    g.beginPath();
+    g.arc(200, 150, 9, 0, Math.PI * 2);
+    g.stroke();
+    line(g, [[191, 150], [200, 160], [209, 150]], 2.4);
+    arrow(g, 200, 96, 200, 36, RED);
+    line(g, [[150, 92], [186, 92]], 2.4);
+    line(g, [[214, 92], [250, 92]], 2.4);
+    line(g, [[240, 86], [252, 92], [240, 98]], 2.4);
   }
   function makeCards(el3, o) {
     const title2 = el3.querySelector("h2"), cv = el3.querySelector("canvas"), box_ = el3.querySelector(".lines");
@@ -51074,10 +51114,10 @@ void main(){
         m.position.set(u.rest.x, u.rest.y + (1 - f * f) * (2.9 - u.rest.y), u.rest.z);
       }
     };
-    const barMat = new MeshStandardMaterial({ color: 5988968, metalness: 0.6, roughness: 0.5 });
+    const barMat = new MeshStandardMaterial({ color: 10134442, metalness: 0.5, roughness: 0.45 });
     const vent = new Group(), leaf = new Group();
     {
-      const dark = new Mesh(new PlaneGeometry(0.95, 0.55), new MeshBasicMaterial({ color: 65794 }));
+      const dark = new Mesh(new PlaneGeometry(0.95, 0.55), new MeshBasicMaterial({ color: 725272 }));
       dark.rotation.y = Math.PI / 2;
       dark.position.set(4e-3, 0.31, 0);
       vent.add(dark);
@@ -53510,7 +53550,7 @@ void main(){
   function buildVent(ctx2) {
     const { player: player2, ripples: ripples2, shake: shake2, fx: fx2, hands: hands2 } = ctx2;
     const group = new Group(), colliders = [];
-    const metal = surface("metal", { color: 8226188, metalness: 0.5 });
+    const metal = surface("metal", { color: 10200235, metalness: 0.45 });
     const rivetMat = new MeshStandardMaterial({ color: 7041398, metalness: 0.6, roughness: 0.45 });
     const levels = { up: new Group(), lo: new Group() };
     levels.up.position.y = D;
@@ -53592,7 +53632,7 @@ void main(){
     }
     const marks = { r: markTexture(1), l: markTexture(-1) };
     const mark = (tex2, x, y, z, ry) => {
-      const m = new Mesh(new PlaneGeometry(0.46, 0.23), new MeshStandardMaterial({ map: tex2, transparent: true, opacity: 0.9, roughness: 0.8, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 }));
+      const m = new Mesh(new PlaneGeometry(0.46, 0.23), new MeshStandardMaterial({ map: tex2, transparent: true, opacity: 0.95, roughness: 0.8, emissive: 16777215, emissiveMap: tex2, emissiveIntensity: 0.7, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 }));
       m.position.set(x, y, z);
       m.rotation.y = ry;
       m.userData.noAO = true;
@@ -53634,9 +53674,10 @@ void main(){
       group.add(outGrate);
       colliders.push(new Box3(new Vector3(3 * C, 0, -58 * C - 0.3), new Vector3(5 * C, 2, -58 * C + 0.1)));
     }
-    const hemi = new HemisphereLight(6979220, 1314828, 0.55);
+    const hemi = new HemisphereLight(8229544, 1709586, 0.8);
     const red = new PointLight(16722490, 0, 7, 1.5);
-    group.add(hemi, red);
+    const near = new PointLight(14673648, 3.5, 6, 1.3);
+    group.add(hemi, red, near);
     const soft = softDotTexture();
     const floatDust = new Particles(group, 140, { color: 13223094, size: 0.022, map: soft, opacity: 0.65, drag: 0.5 });
     const falling = new Particles(group, 420, { color: 13223094, size: 0.03, map: soft, opacity: 0.8, gravity: -0.7, drag: 0.7 });
@@ -53654,14 +53695,15 @@ void main(){
       holder.visible = w.vis && (lvl === "up" || lvl === "lo");
       holder.position.set(p.x, (up ? D : 0) - UNDER + w.rise * 1.3, p.z);
       fake.heading = Math.atan2(p.dx, p.dz);
-      holder.rotation.x = -w.tilt * 0.7;
+      holder.rotation.x = -w.tilt * 1.45;
+      holder.scale.setScalar(1 + 0.3 * w.tilt);
       wailer.animate(dt, ctx2.time, fake);
       if (w.tilt > 0.01) {
         holder.updateMatrixWorld(true);
         wailer.head(hv);
         holder.position.x += (p.x - hv.x) * w.tilt;
         holder.position.z += (p.z - hv.z) * w.tilt;
-        holder.position.y += ((up ? D : 0) - 0.3 - hv.y) * w.tilt;
+        holder.position.y += ((up ? D : 0) - 0.22 - hv.y) * w.tilt;
       }
     };
     const domes = [0, 1].map(() => {
@@ -53825,10 +53867,10 @@ void main(){
           break;
         case "stare": {
           fake.moving = false;
-          const want = s > G2.look - 2.4 ? 1 : 0;
-          w.rise += clamp3(want - w.rise, -dt * 0.3, dt * 0.3);
-          w.tilt += clamp3(want - w.tilt, -dt * 0.4, dt * 0.4);
-          if (s > G2.look + 2.4 || w.t > 18) {
+          const over = Math.abs(s - G2.look) < 1.2 && player2.pitch < -0.45, want = over ? 1 : s < G2.look + 1.1 ? 0.25 : 0;
+          w.rise += clamp3(want - w.rise, -dt * 0.9, dt * 0.9);
+          w.tilt += clamp3(want - w.tilt, -dt * 0.9, dt * 0.9);
+          if (s > G2.look + 1.4 && w.rise > 0.9 || s > G2.look + 2.6 || w.t > 40) {
             w.st = "leave";
             w.t = 0;
           }
@@ -53895,13 +53937,13 @@ void main(){
           }
           break;
       }
-      const near = w.vis ? Math.max(0, 1 - gap / 8) : 0;
+      const near2 = w.vis ? Math.max(0, 1 - gap / 8) : 0;
       if (w.vis && (w.ripIn -= dt) <= 0 && w.st !== "telegraph") {
-        w.ripIn = 0.5 + (1 - near) * 0.8;
-        below(0.2 + 0.7 * near);
+        w.ripIn = 0.5 + (1 - near2) * 0.8;
+        below(0.2 + 0.7 * near2);
         if (gap < 3) shake2.add(0.04);
       }
-      red.intensity += ((w.vis ? 1 + 1.6 * near + (w.st === "telegraph" ? 2 : 0) : 0) - red.intensity) * Math.min(1, dt * 6);
+      red.intensity += ((w.vis ? 1 + 1.6 * near2 * (1 - 0.6 * w.tilt) + (w.st === "telegraph" ? 2 : 0) : 0) - red.intensity) * Math.min(1, dt * 6);
       red.position.copy(holder.position);
       red.position.y += 1.5;
       pools.forEach((p) => {
@@ -54005,6 +54047,7 @@ void main(){
       update(dt) {
         clockT += dt;
         s = progress();
+        near.position.set(player2.pos.x, level() + 0.6, player2.pos.z);
         const moving = player2.moveAmount > 0.2;
         hands2.set(ctx2.interact.current === kickItem ? "pull" : Math.floor(player2.bob / 3.6 * 2) % 2 ? "crawlB" : "crawlA");
         if (lvl === "up" && dropT < 0 && player2.pos.z < -30 * C + 0.35) {
@@ -54665,6 +54708,7 @@ void main(){
     journal: () => ctx.found.size > 0,
     keypad: () => curName === "security",
     // in the Security Wing, before the chase
+    crawl: () => curName === "vent",
     cameras: () => curName === "security" && !!area.cardReady?.()
     // power is back, the Wailer has not come
   };

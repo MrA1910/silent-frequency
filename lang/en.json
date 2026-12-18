@@ -481,5 +481,9 @@
   "hint_vent_kick": "Kick the grate out: hold left mouse, pull down.",
   "p_kick_click": "Click, pull down: kick the grate",
   "p_kick_hold": "Hold E: kick the grate",
-  "obj_vent_exit": "Kick out the grate at the end"
+  "obj_vent_exit": "Kick out the grate at the end",
+  "card_crawl_title": "Crawling",
+  "card_crawl_1": "In the duct you can only crawl.",
+  "card_crawl_2": "Look through the floor grates.",
+  "card_crawl_3": "Keep moving."
 }

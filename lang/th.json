@@ -840,5 +840,13 @@
   "p_kick_hold": "กด E ค้าง: ถีบตะแกรง",
   "_review_p_kick_hold": true,
   "obj_vent_exit": "ถีบตะแกรงที่ปลายท่อให้หลุด",
-  "_review_obj_vent_exit": true
+  "_review_obj_vent_exit": true,
+  "card_crawl_title": "การคลาน",
+  "_review_card_crawl_title": true,
+  "card_crawl_1": "ในท่อระบายอากาศ คุณทำได้แค่คลาน",
+  "_review_card_crawl_1": true,
+  "card_crawl_2": "มองลงไปผ่านตะแกรงที่พื้น",
+  "_review_card_crawl_2": true,
+  "card_crawl_3": "เคลื่อนที่ต่อไป",
+  "_review_card_crawl_3": true
 }

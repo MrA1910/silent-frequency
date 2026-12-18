@@ -269,7 +269,7 @@ Chapter 1 expansion (details in §19):
 11. ✅ 1978 staff dormitory: lockers, diary, photo, roster, radio, Listeners hint, fake scare. Checkpoint `dorm`.
 12. ✅ Julian's work room + hospital flashback: laptop voicemail, keycard into the Security Wing. Checkpoint `workroom`.
 13. ✅ CCTV tracking in the Wailer chase: live camera feeds that break with the blasts (`world/cctv.js`, `cctvLogic.js`, card `cameras`).
-14. ✅ Vent crawl escape (`world/vent.js`, `exit.js` in two modes): collapsed corridor, pry the wall grate, crawl the duct, Wailer under the floor grates, two blasts, collapse behind her, kick out the end grate, stairwell, end card. Checkpoint `vent`.
+14. ✅ Vent crawl escape (`world/vent.js`, `exit.js` in two modes): collapsed corridor, pry the wall grate, crawl the duct, Wailer under the floor grates, two blasts, collapse behind her, kick out the end grate, stairwell, end card. Checkpoint `vent`. How-to-play card `crawl` (14) is shown at the duct entrance.
 
 **After every step:** run `npm run build`, open `index.html` from disk with Wi-Fi off, and check that there are no console errors and no audio calls (`grep -ri "audio" src/` should find nothing).
 

@@ -840,5 +840,13 @@
   "p_kick_hold": "ກົດ E ຄ້າງ: ຖີບຕະແກງ",
   "_review_p_kick_hold": true,
   "obj_vent_exit": "ຖີບຕະແກງທີ່ປາຍທໍ່ໃຫ້ຫຼຸດ",
-  "_review_obj_vent_exit": true
+  "_review_obj_vent_exit": true,
+  "card_crawl_title": "ການຄານ",
+  "_review_card_crawl_title": true,
+  "card_crawl_1": "ໃນທໍ່ລະບາຍອາກາດ ເຈົ້າເຮັດໄດ້ແຕ່ຄານ",
+  "_review_card_crawl_1": true,
+  "card_crawl_2": "ເບິ່ງລົງໄປຜ່ານຕະແກງທີ່ພື້ນ",
+  "_review_card_crawl_2": true,
+  "card_crawl_3": "ເຄື່ອນທີ່ຕໍ່ໄປ",
+  "_review_card_crawl_3": true
 }

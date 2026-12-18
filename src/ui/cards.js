@@ -15,6 +15,7 @@ export const CARDS = [
   { id: 'journal', lines: 3, draw: drawJournal },
   { id: 'keypad', lines: 2, draw: drawKeypad },
   { id: 'cameras', lines: 3, draw: drawCameras },
+  { id: 'crawl', lines: 3, draw: drawCrawl },
 ];
 export const cardKeys = c => [`card_${c.id}_title`, ...Array.from({ length: c.lines }, (_, i) => `card_${c.id}_${i + 1}`)];
 
@@ -175,6 +176,16 @@ function drawCameras(g) {
   line(g, [[274, 66], [284, 84], [296, 104]], 3); line(g, [[284, 84], [276, 104], [270, 112]], 3); line(g, [[278, 70], [268, 58]], 2.6);
   box(g, 322, 30, 48, 16, 3, 'rgba(122,10,14,.6)', RED, 2); line(g, [[330, 38], [362, 38]], 2.4);   // the MOTION tag
   arrow(g, 352, 62, 312, 90);
+}
+
+function drawCrawl(g) {   // a duct seen from inside: the floor grate, something under it
+  box(g, 70, 14, 260, 124, 6, 'rgba(255,255,255,.22)'); box(g, 118, 40, 164, 72, 4, 'rgba(23,19,15,.14)', INK, 2.2);
+  for (const [a, b] of [[[70, 14], [118, 40]], [[330, 14], [282, 40]], [[70, 138], [118, 112]], [[330, 138], [282, 112]]]) line(g, [a, b], 2);
+  for (let i = 0; i < 6; i++) { const y = 118 + i * 3.4, k = i * 0.1; line(g, [[100 - k * 30, y + i * 2.6], [300 + k * 30, y + i * 2.6]], 3.4); }   // the floor grate bars
+  g.strokeStyle = INK; g.lineWidth = 2.6; g.beginPath(); g.arc(200, 150, 9, 0, Math.PI * 2); g.stroke();
+  line(g, [[191, 150], [200, 160], [209, 150]], 2.4);   // its wide jaw, looking up
+  arrow(g, 200, 96, 200, 36, RED);
+  line(g, [[150, 92], [186, 92]], 2.4); line(g, [[214, 92], [250, 92]], 2.4); line(g, [[240, 86], [252, 92], [240, 98]], 2.4);   // arms reaching, palms down
 }
 
 /* ---------- the card on screen ---------- */

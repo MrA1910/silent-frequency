@@ -317,6 +317,7 @@ const TRIGGER = {
   vibes: () => curName === 'sl1' && player.pos.z < -5 && area.brain.state === 'off',
   journal: () => ctx.found.size > 0,
   keypad: () => curName === 'security',   // in the Security Wing, before the chase
+  crawl: () => curName === 'vent',
   cameras: () => curName === 'security' && !!area.cardReady?.(),   // power is back, the Wailer has not come
 };
 function cardWatch() { for (const id in TRIGGER) if (!ctx.cardsSeen.has(id) && TRIGGER[id]()) cards.queue(id); }

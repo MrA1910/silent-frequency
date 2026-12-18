@@ -129,10 +129,10 @@ export function buildExit(ctx) {
   };
 
   /* ---------- the vent grate in the west wall, at floor level ---------- */
-  const barMat = new THREE.MeshStandardMaterial({ color: 0x5b6268, metalness: 0.6, roughness: 0.5 });
+  const barMat = new THREE.MeshStandardMaterial({ color: 0x9aa3aa, metalness: 0.5, roughness: 0.45 });
   const vent = new THREE.Group(), leaf = new THREE.Group();   // leaf hinges at its bottom edge
   {
-    const dark = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 0.55), new THREE.MeshBasicMaterial({ color: 0x010102 }));
+    const dark = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 0.55), new THREE.MeshBasicMaterial({ color: 0x0b1118 }));
     dark.rotation.y = Math.PI / 2; dark.position.set(0.004, 0.31, 0); vent.add(dark);
     leaf.position.set(0.03, 0.04, 0); vent.add(leaf);
     const frame = new THREE.Mesh(rbox(0.04, 0.55, 0.97, 0.01), barMat); frame.position.y = 0.275; leaf.add(frame);
