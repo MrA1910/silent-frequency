@@ -11,6 +11,7 @@ import { makeWheel } from '../systems/drag.js';
 import { makeHallBrain, HALL, BEAT } from '../entities/figureBrain.js';
 import { createShadowFigure } from '../entities/shadowFigure.js';
 import { createHaunt } from '../entities/figureFx.js';
+import { makeHandPrint } from '../systems/dread.js';
 import { placeIndoor } from './indoor.js';
 
 const W = 9.2, EDGE = -24.2, END = -34, H = 5, DEEP = -2.2;
@@ -188,6 +189,9 @@ export function buildPumproom(ctx) {
     m.uniforms.uLightPos.value[1].set(0, H - 0.8, -19); m.uniforms.uLightCol.value[1].set(0xffc27a);
   }
   const ring = (x, z, s) => (z > EDGE ? shallowMat : basinMat).userData.addDrop(x, z, s, ctx.time);
+  // the scripted scare (once per run): a hand drawn in rings on the water beside her, which spreads out and is gone
+  const handRing = makeHandPrint('water', 0.8, 0xbcd4e6); handRing.rotation.order = 'YXZ'; group.add(handRing);
+  let handT = -1;   // -1 waiting, 0.. showing, -2 done
 
   /* ---------- lights ---------- */
   group.add(new THREE.HemisphereLight(0x6d84a8, 0x1c1712, 1.7));
@@ -357,6 +361,21 @@ export function buildPumproom(ctx) {
   }
   const v3 = new THREE.Vector3();
 
+  function updateHand(dt) {
+    if (handT === -1 && stage < 3 && !brain.active && clock > 10 && player.pos.z < -4 && !ctx.interact.dragging && ctx.once('pumphand') || handT === -3) {
+      const f = player.forward(v3), r = player.yaw, x = player.pos.x + f.x * 0.9 + Math.cos(r) * 0.85, z = player.pos.z + f.z * 0.9 - Math.sin(r) * 0.85;
+      handT = 0; handRing.position.set(x, (z > EDGE ? shallow : basin).position.y + 0.03, z); handRing.rotation.set(-Math.PI / 2, r + 0.3, 0);
+      ring(x, z, 2.2); ripples.emit({ pos: handRing.position.clone(), color: COLORS.silver, strength: 0.5, life: 1.2 });
+    }
+    if (handT < 0) return;
+    handT += dt;
+    if (handT > 0.45 && handT - dt <= 0.45) ring(handRing.position.x, handRing.position.z, 1.6);
+    handRing.visible = handT < 3.4;
+    handRing.material.opacity = 0.85 * Math.min(1, handT / 0.25) * Math.max(0, 1 - Math.max(0, handT - 1.4) / 2);
+    handRing.scale.setScalar(0.85 + handT * 0.12);
+    if (handT >= 3.4) handT = -2;
+  }
+
   function updateFigure(dt) {
     if (haunt.scaring) { haunt.caught(dt); return; }
     haunt.flash(dt);
@@ -381,6 +400,7 @@ export function buildPumproom(ctx) {
     group, colliders, interactables, envIntensity: 0.25, brain, wheels,
     fog: new THREE.FogExp2(ACT1.fog, 0.048),
     get stage() { return stage; }, get surging() { return surging; },
+    fear() { handT = -3; },   // testing: the hand in the water now
     splash(p) { if (stage >= 3) return false; ring(p.x, p.z, 2.5); return true; },
     throwFrom() { const h = hide(); return h ? leanOut.set(h.lean[0], h.lean[1], Math.max(h.z0 + 0.4, Math.min(h.z1 - 0.4, player.pos.z))) : null; },
     hint() {
@@ -399,6 +419,7 @@ export function buildPumproom(ctx) {
       for (const w of wheels) { w.reset(); if (done) w.restore(); }
       for (const it of valveItems) it.last = done ? 1 : 0;
       wheels[1].limit = done ? 1 : 0.34;
+      handT = -1; handRing.visible = false;
       stage = done ? 3 : 0; kicked = done; clock = 0; surging = false; creak = pulse = 0; beat = -1; status = null;
       told = { mask: done, kick: done, throw: done }; deepTold = -99;
       down = done ? 1 : 0;
@@ -423,6 +444,7 @@ export function buildPumproom(ctx) {
       if (ctx.thrower.carried && !told.throw && brain.active) { told.throw = true; ctx.tutorial('tut_throw', 9); }
       updatePumps(dt);
       updateValves(dt);
+      updateHand(dt);
       updateFigure(dt);
       player.inWater = stage < 3;
       ctx.compass.set(v3.set(0, 0, END), stage >= 3 ? 3 : 1);

@@ -8,6 +8,7 @@ import { ACT1, surface, rbox, Batch, glow, jitter } from '../look.js';
 import { makeJerk } from '../systems/drag.js';
 import { C, H, T, D, UNDER, END_S, UP, LO, UPW, LOW, UPLEN, CHUTE, SLOPE, G, GRATES, along, at, cellsOf, clamp } from './ventPath.js';
 import { createWailer } from '../entities/wailer.js';
+import { makeGripHand } from '../systems/dread.js';
 
 const boxes = new Map();
 const panel = (w, h, d, r = 0.012) => { const k = [w, h, d, r].join(); if (!boxes.has(k)) boxes.set(k, rbox(w, h, d, r)); return boxes.get(k); };
@@ -183,6 +184,11 @@ export function buildVent(ctx) {
   const blocker = new THREE.Box3(new THREE.Vector3(cLow.x + 0.45, 0, cLow.z - 0.9), new THREE.Vector3(cLow.x + 0.8, 2, cLow.z + 0.9));
   const stage = { fall: -1 };
 
+  // the scripted scare (once per run): after the drop, a second hand comes up through the first low grate and grips a bar as she crawls over it
+  const grip = makeGripHand(); grip.position.set(-8.745, -0.02, -21.45); group.add(grip);
+  const S_GRIP = UPLEN + CHUTE + along(LOW, -8.745, -21.45).s;
+  let gripT = -1, gripOut = 0;   // -1 waiting, 0.. showing, -2 done
+
   /* ---------- the kick-out grate at the end ---------- */
   let leaving = false;
   const kick = makeJerk({
@@ -198,7 +204,7 @@ export function buildVent(ctx) {
   const level = () => (lvl === 'up' ? D : 0);
 
   function reset() {
-    lvl = 'up'; s = 0; dropT = -1; clockT = 0; still = 0; told = {}; leaving = false; stage.fall = -1;
+    lvl = 'up'; s = 0; dropT = -1; clockT = 0; still = 0; told = {}; leaving = false; stage.fall = -1; gripT = -1; gripOut = 0; grip.visible = false;
     Object.assign(w, { st: 'hidden', sw: -7, t: 0, rise: 0, tilt: 0, b: 0, began: false, stared: false, vis: false, ripIn: 0, reappear: 0, awayIn: 0 });
     for (const d of domes) { d.visible = false; d.userData.t = -1; }
     for (const f of fallers) { f.position.copy(f.userData.rest); f.rotation.set(0, 0, 0); f.userData.v = 0; }
@@ -356,6 +362,7 @@ export function buildVent(ctx) {
     },
     onLeave() { player.crawl = false; player.radius = 0.32; ripples.clear(); },
     hint: () => leaving || dropT >= 0 ? null : lvl === 'lo' && s > END_S - 2.5 ? ['kick', 'hint_vent_kick'] : ['crawl' + Math.floor(s), 'hint_vent'],
+    fear() { lvl = 'lo'; dropT = -1; player.frozen = false; player.height = 0.5; player.pos.set(-16 * C, 0, -20.2); player.yaw = 0; player.pitch = -0.2; },   // testing: just before the second hand
     debugSkip() { if (lvl === 'up') { player.pos.set(-16 * C, 0, -30 * C + 0.1); } else if (!leaving) { player.pos.set(4 * C, 0, -56 * C); kick.finish(); } },
     setQuality() {},
     update(dt) {
@@ -368,6 +375,15 @@ export function buildVent(ctx) {
       if (lvl === 'up' && dropT < 0 && player.pos.z < -30 * C + 0.35) { lvl = 'drop'; dropT = 0; player.frozen = true; ctx.tutorial(null); }
       if (lvl === 'drop') updateDrop(dt);
       else wailerUpdate(dt);
+      if (gripT === -1 && lvl === 'lo' && s > S_GRIP - 1.7 && s < S_GRIP && ctx.once('venthand')) { gripT = 0; shake.add(0.35); below(0.9); }
+      if (gripT >= 0) {
+        gripT += dt;
+        if (!gripOut && (s > S_GRIP + 0.7 || gripT > 6)) gripOut = gripT;
+        const e = Math.min(1, gripT / 0.22) * (gripOut ? 1 - Math.min(1, (gripT - gripOut) / 0.3) : 1);
+        grip.position.set(-8.745 + (gripOut ? 0 : 0.004 * Math.sin(gripT * 70)), -0.02 - (1 - e) * 1.2, -21.45);   // it shakes the bar
+        grip.visible = e > 0.01;
+        if (gripOut && e <= 0) gripT = -2;
+      }
       placeWailer(dt);
       updateDomes(dt);
       // after the collapse: standing still too long makes the duct creak and rain dust, with a nudge

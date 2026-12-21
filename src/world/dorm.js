@@ -90,6 +90,25 @@ export function buildDorm(ctx) {
   for (const dz of [-0.58, 0.58]) part(0.5, 0.78, 0.06, -5.15, 0.39, -17.7 + dz, dark);
   box(-W, -18.4, -4.8, -17, 0, 0.85);
   b.build(group);
+  // the scripted scare (once per run): one bunk's blanket has a body under it, breathing. Once she has looked at it and looks away, it is flat.
+  const lump = new THREE.Group();
+  {
+    const [s, z] = BUNKS[2]; lump.position.set(s * 4.45, 0.57, z);
+    const bodyMat = new THREE.MeshStandardMaterial({ color: 0x777c5e, roughness: 0.95 });
+    const part = (rx, ry, rz, x, y) => { const m = new THREE.Mesh(new THREE.SphereGeometry(1, 14, 10), bodyMat); m.scale.set(rx, ry, rz); m.position.set(s * x, y, 0); lump.add(m); };
+    part(0.13, 0.12, 0.13, 0.78, 0.1); part(0.4, 0.15, 0.27, 0.3, 0.07); part(0.3, 0.13, 0.22, -0.14, 0.06); part(0.5, 0.09, 0.2, -0.62, 0.04);   // head, chest, hips, legs
+    group.add(lump);
+  }
+  let lumpState = 0, lumpSeen = 0;   // 0 waiting, 1 looked at, 2 flat
+  const lumpAt = new THREE.Vector3(), fwd3 = new THREE.Vector3();
+  function updateLump(dt) {
+    lump.scale.y = 1 + 0.07 * Math.sin(ctx.time * 1.3);
+    if (lumpState === 2) return;
+    lump.getWorldPosition(lumpAt).sub(player.camera.position);
+    const d = lumpAt.length(), dot = lumpAt.normalize().dot(player.forward(fwd3));
+    if (lumpState === 0) { lumpSeen = d < 7.5 && dot > 0.8 ? lumpSeen + dt : 0; if (lumpSeen > 0.9) lumpState = 1; }
+    else if (dot < 0.15 && d > 2 && ctx.once('lump')) { lumpState = 2; lump.visible = false; ripples.emit({ pos: lump.position.clone(), color: COLORS.silver, strength: 0.4, life: 1 }); }
+  }
   // Poly Haven props in the gaps between bunks and in the corners; the aisle, the lockers and the desk stay free
   placeIndoor(group, colliders, [...props,
     ['cardboard_box', 5.0, -3.9, 0.4], ['cardboard_box', 5.05, -3.85, 1.1, { y: 0.34, nc: 1 }], ['military_crate_a', 5.1, -6.5, Math.PI / 2], ['cardboard_box', 5.0, -1.0, 0.3],
@@ -403,6 +422,7 @@ export function buildDorm(ctx) {
       for (const s of sliders) s.reset();
       grate = grates[0]; wait = 4; beat = 0; clock = scratch = tick = needleTo = 0; told = false;
       ghost = -1; ghostDoor.rotation.y = 0;
+      lumpSeen = 0; lumpState = ctx.flags.has('fear_lump') ? 2 : 0; lump.visible = lumpState < 2;
       photo.visible = !has('teamphoto'); roster.visible = !has('roster');
       puffs.clear(); repaint();
       player.set(0, -1.2, 0);
@@ -414,6 +434,7 @@ export function buildDorm(ctx) {
     update(dt) {
       underFloor(dt);
       ghostLocker(dt);
+      updateLump(dt);
       ctx.compass.set(exitPos, 2);
       const k = settings.reduceFlashing ? 0.9 + 0.1 * Math.sin(ctx.time * 1.4) : Math.sin(ctx.time * 9) + Math.sin(ctx.time * 23) > 1.55 ? 0.45 : 1;
       lamps[0].intensity = 7; lamps[1].intensity = 7 * k;

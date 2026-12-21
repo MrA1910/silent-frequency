@@ -321,8 +321,8 @@ export function buildSublevel1(ctx) {
       fake.x = at[0]; fake.z = at[1]; fake.heading = Math.atan2(-dx, -dz);
       g.animate(dt, ctx.time, fake, player.pos.z); g.fade.value = Math.min(1, g.fade.value + dt * 1.2); g.shadow.visible = false;
       if (look > 0.85) gSeen[i] += dt; else gAway[i] += dt;
-      if (gSeen[i] > 2) haunt.blink();   // the flashlight flickers, and it is gone
-      if ((gSeen[i] > 2 && haunt.blinkLeft > 0 && haunt.blinkLeft < 0.25) || gAway[i] > 0.4 || look < 0.4) { g.object.visible = false; gs[i] = 2; }
+      if (gSeen[i] > 0.9) haunt.blink();   // the torch finds it: the light flickers, and it is gone
+      if ((gSeen[i] > 0.9 && haunt.blinkLeft > 0 && haunt.blinkLeft < 0.25) || gAway[i] > 0.4 || look < 0.4) { g.object.visible = false; gs[i] = 2; }
     });
   }
   function updateFigure(dt) {

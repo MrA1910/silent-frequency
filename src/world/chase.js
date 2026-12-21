@@ -119,15 +119,16 @@ export function buildChase(ctx, { group, screens, sheets, pane, lamp, deadMat, o
   function updateLunge(dt) {
     clock += dt;
     const calm = settings.reduceFlashing, { x, z, from } = lungeDir;
-    if (clock > 0.3 && wailer.lunging !== 'scream') {
+    if (clock === dt) shake.add(calm ? 0.2 : 0.5);   // fear pass: sharper. The first jolt at once, then a faster rush, a closer face
+    if (clock > 0.18 && wailer.lunging !== 'scream') {
       wailer.lunging = 'scream';
       shake.add(calm ? 0.5 : 1);
       fx.chroma = calm ? 0.35 : 1.6;
       if (!settings.reduceGore) fx.red = calm ? 0.45 : 1.3;
     }
-    if (!calm && clock > 0.3) shake.add(dt * 2.5);
-    const k = 1 - (1 - Math.min(1, clock / 0.38)) ** 3;
-    const d = from + (0.53 - from) * k - 0.1 * Math.max(0, clock - 0.38);   // where its face is, from hers
+    if (clock > 0.18) shake.add(dt * (calm ? 1 : 5));
+    const k = 1 - (1 - Math.min(1, clock / 0.24)) ** 3;
+    const d = from + (0.36 - from) * k - 0.1 * Math.max(0, clock - 0.24);   // where its face is, from hers
     brain.heading = wailer.object.rotation.y = Math.atan2(-x, -z);
     wailer.animate(dt, ctx.time, brain);
     wailer.object.updateMatrixWorld(true);
@@ -137,7 +138,7 @@ export function buildChase(ctx, { group, screens, sheets, pane, lamp, deadMat, o
     brain.x = o.x = player.pos.x + x * d - v.x; brain.z = o.z = player.pos.z + z * d - v.z;
     player.eye += (v.y + 0.12 - player.eye) * k; player.height = player.eye;
     player.yaw = Math.atan2(-x, -z); player.pitch = 0;
-    if (clock >= 0.72) { state = 'dead'; ctx.death(); }
+    if (clock >= 0.58) { state = 'dead'; ctx.death(); }
   }
 
   function escape() {

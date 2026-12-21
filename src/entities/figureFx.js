@@ -14,9 +14,10 @@ export function createHaunt(ctx, figure, brain) {
       figure.object.updateMatrixWorld(true);
       figure.eyes(eye, 0);
       scare.from = Math.max(0.3, (eye.x - player.pos.x) * x + (eye.z - player.pos.z) * z);
+      shake.add(settings.reduceFlashing ? 0.25 : 0.6);   // the first jolt, at once
     }
-    // half a second to reach her, then its eyes hold in front of hers until the cut
-    const k = Math.min(1, scare.t / 0.5), d = scare.from + (0.17 - scare.from) * k ** 1.4;
+    // a third of a second to reach her (fear pass: faster, closer), then its eyes hold right in front of hers until the cut
+    const k = Math.min(1, scare.t / 0.3), d = scare.from + (0.1 - scare.from) * k ** 1.4;
     scare.body.heading = Math.atan2(-x, -z); scare.body.clock += dt;
     figure.animate(dt, ctx.time, scare.body, player.pos.z);
     figure.fade.value = 1; figure.shadow.visible = false;
@@ -27,8 +28,8 @@ export function createHaunt(ctx, figure, brain) {
     player.yaw += Math.atan2(Math.sin(turn), Math.cos(turn)) * ease;
     player.eye += (eye.y + o.y - player.eye) * k; player.height = player.eye;
     player.pitch += (0 - player.pitch) * ease;
-    if (!settings.reduceFlashing) shake.add(dt * 1.5 * k);
-    if (scare.t >= 0.7) { scare.done = true; ctx.death(); }
+    shake.add(dt * (settings.reduceFlashing ? 0.8 : 4) * k);
+    if (scare.t >= 0.55) { scare.done = true; ctx.death(); }
   }
 
   return {

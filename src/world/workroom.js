@@ -14,7 +14,7 @@ const W = 4, END = -11, H = 3, DESK_X = -3.45, DESK_Z = -5.2, TOP = 0.79;
 const LINES = [[1, 'vm_1'], [5, 'vm_2'], [8.5, 'vm_3'], [13, 'vm_4'], [17, 'vm_5']], PLAY_END = 21.5;
 
 export function buildWorkroom(ctx) {
-  const { player, ripples } = ctx;
+  const { player, ripples, shake } = ctx;
   const group = new THREE.Group(), colliders = [];
   const box = (x0, z0, x1, z1, y0 = 0, y1 = H) => colliders.push(new THREE.Box3(new THREE.Vector3(x0, y0, z0), new THREE.Vector3(x1, y1, z1)));
   let seed = 12;
@@ -113,8 +113,25 @@ export function buildWorkroom(ctx) {
   mesh(rbox(0.36, 0.004, 0.15, 0.002), new THREE.MeshStandardMaterial({ color: 0x0d0f11, roughness: 0.7 }), 0, 0.019, -0.04, laptop);
   const lid = new THREE.Group(); lid.position.set(0, 0.018, -0.145); lid.rotation.x = -0.28; laptop.add(lid);
   mesh(rbox(0.42, 0.28, 0.012, 0.005), shell, 0, 0.14, 0, lid);
-  let clock = -1, paintIn = 0, next = 0, rippleIn = 0;
+  let clock = -1, paintIn = 0, next = 0, rippleIn = 0, cam = 0, camLook = 0;
+  // the scripted scare (once per run): the webcam shows her at the desk and someone standing behind her. One frame (Reduce flashing: a steady 0.9 s).
+  function webcam(g) {
+    const s = document.createElement('canvas'); s.width = 128; s.height = 80;
+    const c = s.getContext('2d'), ell = (x, y, rx, ry, col) => { c.fillStyle = col; c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, 7); c.fill(); };
+    c.fillStyle = '#0d1612'; c.fillRect(0, 0, 128, 80);
+    c.fillStyle = '#16231d'; c.fillRect(0, 0, 128, 30);
+    c.fillStyle = '#060b09'; c.fillRect(66, 36, 38, 44); ell(85, 30, 16, 12, '#060b09');                       // the one behind: dark body, tilted head
+    ell(85, 22, 9.5, 12.5, '#cfdcd5'); ell(81, 21, 2.2, 3.4, '#030504'); ell(89, 21, 2.2, 3.4, '#030504'); ell(85, 29, 1.6, 3, '#030504');
+    ell(47, 88, 40, 24, '#15221b');                                                                          // her shoulders
+    ell(47, 48, 15, 19, '#7f9288'); ell(47, 38, 17, 13, '#050a08'); ell(41, 49, 1.8, 2.2, '#050a08'); ell(53, 49, 1.8, 2.2, '#050a08');   // her face, hair, eyes
+    for (let i = 0; i < 160; i++) { c.fillStyle = `rgba(190,230,200,${Math.random() * 0.25})`; c.fillRect(Math.random() * 128, Math.random() * 80, 2, 1); }
+    c.fillStyle = '#d4151f'; c.beginPath(); c.arc(116, 8, 3, 0, 7); c.fill();
+    g.imageSmoothingEnabled = false; g.drawImage(s, 0, 0, 512, 320);
+    g.fillStyle = 'rgba(40,90,60,0.22)'; g.fillRect(0, 0, 512, 320);
+    g.fillStyle = 'rgba(0,0,0,0.25)'; for (let y = 0; y < 320; y += 4) g.fillRect(0, y, 512, 1);
+  }
   const screenArt = card(512, 320, g => {
+    if (cam > 0) return webcam(g);
     const p = clock < 0 ? 0 : Math.min(1, clock / PLAY_END);
     g.fillStyle = '#0a1118'; g.fillRect(0, 0, 512, 320);
     g.fillStyle = '#15222e'; g.fillRect(0, 0, 512, 54);
@@ -268,6 +285,7 @@ export function buildWorkroom(ctx) {
       ctx.found.add('voicemail'); ctx.checkpoint('workroom');
       objective(); ctx.say('work_after_thought', 6);
     },
+    fear(sec) { ctx.once('webcam'); cam = sec || 0.09; screenArt.paint(); },   // testing: the webcam frame now
     debugSkip() {
       clock = -1; ctx.caption(null); ctx.found.add('voicemail'); ctx.inventory.add('keycard'); ctx.found.add('keycard');
       keycard.visible = false; objective();
@@ -276,6 +294,12 @@ export function buildWorkroom(ctx) {
       repaint();
       ctx.compass.set(seen() && has('keycard') ? doorPos : deskPos, 2);
       deskLight.intensity = 6 * (settings.reduceFlashing ? 0.95 + 0.05 * Math.sin(ctx.time * 1.4) : Math.sin(ctx.time * 7) + Math.sin(ctx.time * 19) > 1.65 ? 0.6 : 1);
+      if (cam > 0) { if ((cam -= dt) <= 0) { cam = 0; screenArt.paint(); } }
+      else if (clock < 0 && !seen() && !ctx.inspect.isOpen && !ctx.journal.isOpen) {   // she has been looking at the screen from close by
+        const near = player.camera.position.distanceTo(laptop.position) < 2.4 && player.forward(fwd).dot(to.subVectors(laptop.position, player.camera.position).normalize()) > 0.85;
+        camLook = near ? camLook + dt : 0;
+        if (camLook > 1.6 && ctx.once('webcam')) { cam = settings.reduceFlashing ? 0.9 : 0.09; screenArt.paint(); shake.add(0.12); }
+      }
       if (clock < 0 || ctx.inspect.isOpen) return;
       clock += dt;
       if (next < LINES.length && clock >= LINES[next][0]) ctx.caption(LINES[next++][1]);

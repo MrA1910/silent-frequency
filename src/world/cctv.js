@@ -7,7 +7,8 @@ import { settings } from '../settings.js';
 import { t } from '../i18n.js';
 import { surface, rbox, Batch, FONT } from '../look.js';
 import { TEX } from '../textures.js';
-import { CHEST, FURNITURE } from '../entities/wailerBrain.js';
+import { CHEST, FURNITURE, DOOR_FRONT } from '../entities/wailerBrain.js';
+import { makeShade } from '../systems/dread.js';
 import { CAMS, BANK, FEEDS, monitorPos, sees, pickKill } from './cctvLogic.js';
 
 const BURST = 0.7;   // seconds of static when a feed dies
@@ -51,7 +52,7 @@ void main(){
 }`;
 const VERT = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }';
 
-export function makeCctv(ctx, { group, box, brain, wailer, hunting, hide = [] }) {
+export function makeCctv(ctx, { group, box, brain, wailer, hunting, hide = [], decoyOk = () => false }) {
   const { renderer, scene } = ctx;
   const dark = surface('metal', { color: 0x1a1d20, roughness: 0.85 }), olive = surface('metal', { color: 0x62684f, metalness: 0.45, roughness: 0.55 });
   const plain = new THREE.MeshStandardMaterial({ color: 0x24282b, roughness: 0.6, metalness: 0.5 });
@@ -105,6 +106,11 @@ export function makeCctv(ctx, { group, box, brain, wailer, hunting, hide = [] })
   const frustum = new THREE.Frustum(), m4 = new THREE.Matrix4(), wp = { x: 0, y: CHEST, z: 0 };
   const tmpTo = new THREE.Vector3(), tmpDir = new THREE.Vector3();
   let power = false, high = false, killed = 0, acc = 0, next = 0, eyeIn = 0, fresh = false;
+  // the scripted scare (once per run): after a while at the bank, one feed shows him standing right outside the camera room door,
+  // a pale shape drawn only into the feeds (never in the room), while he is really far off. 1.7 s, then it is gone.
+  const decoy = makeShade(); decoy.mesh.material.color.set(0xdcdcdc); group.add(decoy.mesh);
+  let dec = null, lookT = 0, inView = false;
+  const DOOR_SPOT = { x: DOOR_FRONT.x - 0.5, y: CHEST, z: DOOR_FRONT.z };
   const clockText = f => { const s = 11640 + Math.floor(f.time); return [s / 3600 | 0, s / 60 % 60 | 0, s % 60].map(n => String(n).padStart(2, '0')).join(':'); };   // 03:14, Julian's last message
 
   function paint(f) {
@@ -128,13 +134,29 @@ export function makeCctv(ctx, { group, box, brain, wailer, hunting, hide = [] })
     f.label.needsUpdate = true;
   }
 
+  function updateDecoy(dt, now) {
+    if (dec) {
+      dec.t += dt;
+      if (dec.t > 1.7) { dec.f.motion = false; dec = null; decoy.hide(); }
+      else { dec.f.vis = true; dec.f.seen = now; dec.f.dist = 0.2; }
+      return;
+    }
+    if (!inView || ctx.inspect.isOpen || !decoyOk() || Math.hypot(brain.x - DOOR_SPOT.x, brain.z - DOOR_SPOT.z) < 5) { lookT = 0; return; }
+    if ((lookT += dt) < 2.5) return;
+    const f = [2, 0, 3, 1].map(i => feeds[i]).find(x => x.dead < 0 && sees(CAMS[x.i], DOOR_SPOT, FURNITURE));
+    if (!f || !ctx.once('cctvdecoy')) return;
+    decoy.show(new THREE.Vector3(DOOR_SPOT.x, 0, DOOR_SPOT.z), 1.95, 0.95); decoy.mesh.visible = false;
+    dec = { t: 0, f };
+  }
+
   const corner = new THREE.Vector3();
   // the Wailer's bounds on this camera's picture (0..1, y up), or off
   function bounds(f) {
     const u = f.uniforms.uBox.value;
     let x0 = 9, y0 = 9, x1 = -9, y1 = -9, ok = f.vis && f.dead < 0;
+    const at = dec && dec.f === f ? DOOR_SPOT : brain;
     for (let i = 0; ok && i < 8; i++) {
-      corner.set(brain.x + (i & 1 ? 0.5 : -0.5), i & 2 ? 2 : 0, brain.z + (i & 4 ? 0.5 : -0.5)).project(f.cam);
+      corner.set(at.x + (i & 1 ? 0.5 : -0.5), i & 2 ? 2 : 0, at.z + (i & 4 ? 0.5 : -0.5)).project(f.cam);
       if (corner.z > 1) ok = false;
       x0 = Math.min(x0, corner.x); x1 = Math.max(x1, corner.x); y0 = Math.min(y0, corner.y); y1 = Math.max(y1, corner.y);
     }
@@ -148,8 +170,9 @@ export function makeCctv(ctx, { group, box, brain, wailer, hunting, hide = [] })
     const prev = renderer.getRenderTarget(), au = renderer.shadowMap.autoUpdate;
     renderer.shadowMap.autoUpdate = false;   // the flashlight's shadow map is already right; do not redraw it for a 160x120 picture
     wailer.ghost(true, 0.3); f.mesh.visible = false; for (const o of hide) o.visible = false;   // its own screen would read the target it is drawing into
+    decoy.mesh.visible = !!dec && dec.f === f;
     renderer.setRenderTarget(f.rt); renderer.render(scene, f.cam);
-    wailer.ghost(false); f.mesh.visible = true; for (const o of hide) o.visible = true;
+    wailer.ghost(false); f.mesh.visible = true; for (const o of hide) o.visible = true; decoy.mesh.visible = false;
     renderer.setRenderTarget(prev); renderer.shadowMap.autoUpdate = au;
   }
 
@@ -158,7 +181,7 @@ export function makeCctv(ctx, { group, box, brain, wailer, hunting, hide = [] })
     get power() { return power; },
     setPower(on) { power = on; fresh = on; for (const f of feeds) f.uniforms.uPower.value = on ? 1 : 0; },
     reset() {
-      killed = 0; acc = 0;
+      killed = 0; acc = 0; dec = null; lookT = 0; decoy.hide();
       for (const f of feeds) {
         f.dead = -1; f.motion = false; f.seen = -9; f.key = ''; f.time = 0; f.led.color.set(COLORS.crimson); f.tilt.rotation.x = 0;
         f.uniforms.uDead.value = -1; f.g.clearRect(0, 0, 256, 192); f.label.needsUpdate = true;
@@ -176,6 +199,7 @@ export function makeCctv(ctx, { group, box, brain, wailer, hunting, hide = [] })
       return f.mesh.getWorldPosition(new THREE.Vector3());
     },
     setQuality(h) { high = h; },
+    fear(sec = 1.7) { const f = [2, 0, 3, 1].map(i => feeds[i]).find(x => x.dead < 0 && sees(CAMS[x.i], DOOR_SPOT, FURNITURE)); if (!f) return false; decoy.show(new THREE.Vector3(DOOR_SPOT.x, 0, DOOR_SPOT.z), 1.95, 0.95); decoy.mesh.visible = false; dec = { t: 1.7 - sec, f }; return true; },   // testing
     // looking toward the bank (within about 20 degrees): where to turn so the whole bank is centred, and how far a zoom may close
     // in while all four monitors still fit (fit 0..1 of the extra zoom; the bank is about 2.3 m wide and 1.7 m high)
     aim() {
@@ -189,6 +213,8 @@ export function makeCctv(ctx, { group, box, brain, wailer, hunting, hide = [] })
     },
     update(dt) {
       if (!power) return;
+      m4.multiplyMatrices(ctx.player.camera.projectionMatrix, ctx.player.camera.matrixWorldInverse);
+      inView = frustum.setFromProjectionMatrix(m4).intersectsBox(bankBox);
       const now = ctx.time, calm = settings.reduceFlashing ? 1 : 0;
       // who has it in frame (about ten times a second)
       if ((eyeIn -= dt) <= 0) {
@@ -205,6 +231,7 @@ export function makeCctv(ctx, { group, box, brain, wailer, hunting, hide = [] })
         for (const f of feeds) if (f.dead < 0 && now - f.seen < 0.5 && (!best || f.dist < best.dist)) best = f;
         for (const f of feeds) f.motion = f === best;
       }
+      updateDecoy(dt, now);
       for (const f of feeds) {
         const u = f.uniforms;
         if (f.dead >= 0) u.uDead.value = f.dead += dt;
@@ -216,8 +243,7 @@ export function makeCctv(ctx, { group, box, brain, wailer, hunting, hide = [] })
       }
       // draw: only while the bank is in view. High: a feed every 25 ms, Low: every 50 ms (at most two per 100 ms), dead feeds stay frozen
       if (ctx.inspect.isOpen || ctx.journal.isOpen) return;
-      m4.multiplyMatrices(ctx.player.camera.projectionMatrix, ctx.player.camera.matrixWorldInverse);
-      if (!frustum.setFromProjectionMatrix(m4).intersectsBox(bankBox)) return;
+      if (!inView) return;
       if (fresh) { fresh = false; for (const f of feeds) if (f.dead < 0) renderFeed(f); return; }
       if ((acc += dt) < (high ? 0.025 : 0.05)) return;
       acc = 0;

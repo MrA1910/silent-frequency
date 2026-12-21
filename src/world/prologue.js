@@ -10,6 +10,7 @@ import { makeSlider, makeJerk } from '../systems/drag.js';
 import { footprints, lamp } from '../systems/guide.js';
 import { buildShed, SHED } from './shed.js';
 import { buildProps } from './props.js';
+import { makeShade } from '../systems/dread.js';
 
 const CAR_Z = 8, DOOR_Z = -24, BASE_HEMI = 1.7, BASE_MOON = 2.4;
 const CAR_YAW = -Math.PI / 4;   // parked at an angle, so the driver's side window looks at the building
@@ -723,6 +724,10 @@ export function buildPrologue(ctx) {
     if (!reload) ctx.checkpoint('outside');
   }
 
+  // the scripted scare (once per run): while she is at the open trunk, something dark crosses the back of the cabin, behind the rear window
+  const carShade = makeShade(); group.add(carShade.mesh);
+  let carScare = -1;   // -1 waiting, 0.. showing, -2 done
+
   return {
     group, colliders, interactables, fog, background,
     // what to say if she has not moved on for a while (main.js shows it). The wipe re-tips itself.
@@ -738,6 +743,7 @@ export function buildPrologue(ctx) {
       return trunk.done ? ['crowbar', 'hint_crowbar'] : [...drag('trunk', 'hint_trunk', trunkItem), 20];   // 20 s here: the trunk is the one thing students missed
     },
     debugSkip: () => shed.debugSkip(),
+    fear(id) { if (id === 'car') { ctx.once('car'); carScare = 0; } else shed.fear(); },   // testing: play a scripted scare now
     splash(p) {
       const wet = puddles.some(([x, z, r]) => Math.hypot(p.x - x, p.z - z) < r);
       if (wet) waterMat.userData.addDrop(p.x, p.z, 2, ctx.time);
@@ -752,7 +758,7 @@ export function buildPrologue(ctx) {
     onEnter(at) {
       const out = at === 'outside' || at === 'shed';
       readPhone = false; called = false; remembering = false; remembered = false; wiped = false; tapping = false; tapped = false; seated = true; opening = false; falling = false; strike = 0; nextStrike = 5;
-      hinge.rotation.y = 0; cabin.intensity = 1.1;
+      hinge.rotation.y = 0; cabin.intensity = 1.1; carScare = -1; carShade.hide();
       paintTag(); signArt.paint(); badgeArt.paint(); orderArt.paint(); vanSlider.reset();
       photo.visible = order.visible = true;
       if (!out) { ctx.found.clear(); ctx.inventory.delete('badge'); ctx.inventory.delete('crowbar'); ctx.inventory.delete('cutters'); }
@@ -793,6 +799,12 @@ export function buildPrologue(ctx) {
     update(dt) {
       updateWipe(dt);
       shed.update(dt);
+      if (carScare === -1 && !seated && trunk.progress > 0.2 && player.pos.distanceTo(trunkItem.pos) < 3.6 && ctx.once('car')) carScare = 0;
+      if (carScare >= 0) {
+        const k = (carScare += dt) / 1.5;
+        if (k >= 1) { carScare = -2; carShade.hide(); }
+        else carShade.show(inCar(0.8 - 1.6 * k, 0.45, 0.72), 1.05, 0.9 * Math.sin(k * Math.PI));
+      }
       glassWait += dt;
       if (seated && glassWait > 0.05) {
         rainGlass.update(glassWait); glassWait = 0;

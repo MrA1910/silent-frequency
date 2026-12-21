@@ -39,6 +39,7 @@ import { makeKeypad } from './ui/keypad.js';
 import { makeCheckpoints, AREA_OF, ITEM_AREA } from './systems/checkpoint.js';
 import { noteOpen, closeNote } from './ui/notes.js';
 import { makeCards } from './ui/cards.js';
+import { makeDread } from './systems/dread.js';
 import { buildTestroom } from './world/testroom.js';
 
 loadSettings();
@@ -266,7 +267,8 @@ const ctx = {
 // an item whose area is not built yet (after a reload + Continue) builds it, hidden, on demand (ITEM_AREA says which one).
 // thought: a caption key, or a function returning one. before() repaints the art, after() runs when the viewer closes.
 ctx.viewers = {};
-ctx.flags = new Set();   // small saved facts (checkpoint): 'photo2' = the team photo has been looked at once
+ctx.flags = new Set();   // small saved facts (checkpoint): 'photo2' = the team photo has been looked at once; 'fear_<id>' = a scripted scare has played
+ctx.once = id => { const k = 'fear_' + id; if (ctx.flags.has(k)) return false; ctx.flags.add(k); return true; };   // true the first time only
 ctx.addViewer = (id, make, thought, before, after) => {
   ctx.viewers[id] = done => {
     before?.();
@@ -291,6 +293,11 @@ function activate(a) {
   player.colliders = area.colliders;
   scene.fog = area.fog;
   scene.background = area.background || area.fog.color;
+  // the facility is a little darker than the grounds: the torch matters more (the Security Wing scales its own hemisphere light)
+  if (!a.dimmed && ['sl1', 'pump', 'dorm', 'workroom', 'vent', 'exit'].some(n => areas[n] === a)) {
+    a.dimmed = true; a.envIntensity = (a.envIntensity ?? 0.5) * 0.8;
+    a.group.traverse(o => { if (o.isHemisphereLight) o.intensity *= 0.82; });
+  }
   scene.environmentIntensity = area.envIntensity ?? 0.5;
   const g = area.grade || ACT1, u = post.uniforms;
   u.uShadow.value.fromArray(g.shadow); u.uHigh.value.fromArray(g.high); u.uCrush.value = g.crush;
@@ -306,6 +313,8 @@ const checkpoints = makeCheckpoints(ctx.inventory, ctx.found, ctx.cardsSeen, ctx
 const cards = ctx.cards = makeCards($('card'), { t, seen: ctx.cardsSeen, enabled: () => settings.howto, safe: () =>
   state === 'playing' && !busy && !isDead() && !ctx.scaring && !area.memory && !phone.isOpen && !noteOpen() && !ctx.enemyOn && !area.brain?.active && !area.danger?.() });
 let curName = '';
+const dread = makeDread(ctx, { name: () => curName, area: () => area, busy: () => busy || cards.isOpen || isDead() || state !== 'playing' });
+let enemyDist = 99, vigBase = 0, beatT = 0;   // how near the closest creature is; the vignette and the heartbeat at the screen edge
 const TRIGGER = {
   move: () => !player.seated && !player.frozen,
   use: () => !!interact.current,
@@ -343,7 +352,7 @@ function enter(name, at) {
   ctx.scare(false);
   shake.trauma = 0; fx.fish = fx.chroma = fx.red = 0; fx.haze.set(0, 0, 0);
   vibes.clear(); inspect.close(); closeNote(false); journal.toggle(false); keypad.close(); hands.reset(); compass.set(null);
-  quiet(); phone.close();
+  quiet(); phone.close(); dread.reset();
   Object.assign(player, { onStep: null, inWater: false, frozen: false, lookLimit: null, seated: false, flashOn: true, height: null, roll: 0, crawl: false, radius: 0.32 });
   ctx.thrower.reset();
   area.onEnter(at);
@@ -369,7 +378,7 @@ const keys = {};
 ctx.keys = keys;
 // an area calls this each frame for a creature; while one is in front of the camera the tip is lowered to the side
 ctx.enemyOn = false;
-ctx.enemyAt = p => { const dx = p.x - camera.position.x, dz = p.z - camera.position.z, d = Math.hypot(dx, dz), f = camera.getWorldDirection(new THREE.Vector3()); if (d < 40 && (dx * f.x + dz * f.z) / (d || 1) > 0.5) ctx.enemyOn = true; };
+ctx.enemyAt = p => { const dx = p.x - camera.position.x, dz = p.z - camera.position.z, d = Math.hypot(dx, dz), f = camera.getWorldDirection(new THREE.Vector3()); enemyDist = Math.min(enemyDist, d); if (d < 40 && (dx * f.x + dz * f.z) / (d || 1) > 0.5) ctx.enemyOn = true; };
 let state = 'menu'; // menu | playing | paused
 let zMore = 0;
 let zLatch = false, zDown = 0;   // Z zoom for touchpads: a tap switches it, holding zooms while held
@@ -507,8 +516,8 @@ document.documentElement.style.setProperty('--title-mask', `url(${url('porcelain
 const scope = $('scope').getContext('2d');
 function drawScope(time) {
   const W = 210, H = 56; scope.fillStyle = 'rgba(3,16,18,0.5)'; scope.fillRect(0, 0, W, H);
-  scope.strokeStyle = hands.red ? COLORS.crimson : COLORS.cyan; scope.lineWidth = 2.5; scope.beginPath();
-  const amp = 2 + player.noise * 2.6;
+  const tw = Math.min(1, dread.twitch), amp = 2 + player.noise * 2.6 + tw * 15;   // tw: the needle twitches by itself
+  scope.strokeStyle = hands.red || tw > 0.3 ? COLORS.crimson : COLORS.cyan; scope.lineWidth = 2.5; scope.beginPath();
   for (let x = 0; x < W; x++) {
     const y = H / 2 + Math.sin(x * 0.12 + time * 9) * amp * (0.6 + 0.4 * Math.sin(x * 0.031 + time * 2)) + (Math.random() - 0.5) * player.noise;
     x ? scope.lineTo(x, y) : scope.moveTo(x, y);
@@ -539,8 +548,9 @@ function frame(now) {
     due.forEach(x => x.fn());
     const free = !inspect.isOpen && !phone.isOpen && !noteOpen();
     player.update(dt, inspect.isOpen || journal.isOpen || noteOpen() ? {} : keys, ctx.time);
-    ctx.enemyOn = false;
+    ctx.enemyOn = false; enemyDist = 99;
     area.update(dt);
+    dread.update(dt);
     $('tutorial').classList.toggle('lowered', ctx.enemyOn);
     if (tipDone?.()) { tipDone = null; $('tutorial').classList.add('faded'); }
     stuckHint(dt);
@@ -585,12 +595,18 @@ function frame(now) {
   for (const m of waterMaterials) m.uniforms.uTime.value = ctx.time;
   const u = post.uniforms;
   u.uTime.value = ctx.time; u.uFish.value = fx.fish; u.uChroma.value = fx.chroma; u.uRed.value = fx.red; u.uHaze.value.copy(fx.haze);
-  u.uGamma.value = settings.brightness; u.uZoomBlur.value = player.zoom * 0.3;
+  // BCT in WARNING / OVERLOAD: the edges close in. A creature very near: a heartbeat pulses there (two beats, visual only)
+  vigBase += ((state === 'playing' && $('bct').classList.contains('overload') ? 0.32 : 0) - vigBase) * Math.min(1, dt * 3);
+  const near = state === 'playing' && !ctx.scaring && !isDead() ? Math.max(0, Math.min(1, 1 - (enemyDist - 2) / 4.5)) : 0, softer = settings.reduceFlashing;
+  beatT += dt * (1.1 + 1.3 * near) * (softer ? 0.7 : 1);
+  const bp = beatT % 1, pulse = bp < 0.12 ? Math.sin(bp / 0.12 * Math.PI) : bp > 0.24 && bp < 0.38 ? 0.6 * Math.sin((bp - 0.24) / 0.14 * Math.PI) : 0;
+  u.uVig.value = vigBase + near * (0.1 + pulse * 0.4 * (softer ? 0.5 : 1));
+  u.uGamma.value = settings.brightness / (1 + 1.6 * dread.dim); u.uZoomBlur.value = player.zoom * 0.3;
   player.flash.shadow.autoUpdate = player.flash.intensity > 0.05;   // no shadow pass for a torch that is off
   composer.render();
 }
 // Testing only: lets a test script start areas and read the state from the console.
-if (DEBUG) window.dbg = { ctx, areas, composer, scene, camera, enter, newGame, renderer, settings, refreshOptions, play: () => { state = 'playing'; hideScreens(); $('hud').classList.remove('hidden'); } };
+if (DEBUG) window.dbg = { dread, ctx, areas, composer, scene, camera, enter, newGame, renderer, settings, refreshOptions, play: () => { state = 'playing'; hideScreens(); $('hud').classList.remove('hidden'); } };
 
 ready.then(() => {   // pictures must be decoded before any area paints them onto a canvas
   enter('prologue');   // backdrop behind the menus

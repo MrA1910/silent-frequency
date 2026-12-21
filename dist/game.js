@@ -42924,18 +42924,18 @@ void main() {
   function drawTear(g, frozen, k, time) {
     const W5 = g.canvas.width, H9 = g.canvas.height;
     const step = Math.floor(time * (settings.reduceFlashing ? 4 : 18));
-    const rnd3 = (n) => hash(n + step);
+    const rnd4 = (n) => hash(n + step);
     g.clearRect(0, 0, W5, H9);
     g.drawImage(frozen, 0, 0);
     for (let i = 0; i < 4 + k * 14; i++) {
-      const y = rnd3(i) * H9, h = 4 + rnd3(i + 40) * 30;
-      g.drawImage(frozen, 0, y, W5, h, (rnd3(i + 80) - 0.5) * 90 * k, y, W5, h);
+      const y = rnd4(i) * H9, h = 4 + rnd4(i + 40) * 30;
+      g.drawImage(frozen, 0, y, W5, h, (rnd4(i + 80) - 0.5) * 90 * k, y, W5, h);
     }
     const grey = settings.reduceFlashing ? 90 : 200;
     for (let i = 0; i < 900 * k; i++) {
-      const v5 = rnd3(i + 200) * grey | 0;
+      const v5 = rnd4(i + 200) * grey | 0;
       g.fillStyle = `rgb(${v5},${v5},${v5})`;
-      g.fillRect(rnd3(i + 1300) * W5, rnd3(i + 2400) * H9, 6, 3);
+      g.fillRect(rnd4(i + 1300) * W5, rnd4(i + 2400) * H9, 6, 3);
     }
     if (k > 0.75) {
       g.fillStyle = `rgba(0,0,0,${(k - 0.75) * 4})`;
@@ -46361,6 +46361,355 @@ void main(){
     });
   }
 
+  // src/systems/dread.js
+  var rnd = (a, b) => a + (b - a) * Math.random();
+  var shadeTex;
+  function makeShade() {
+    shadeTex ??= Object.assign(new Texture(img("shadow_stand")), { needsUpdate: true });
+    const mat = new MeshBasicMaterial({ map: shadeTex, color: 0, transparent: true, opacity: 0, depthWrite: false });
+    const mesh = new Mesh(new PlaneGeometry(0.7, 2.4).translate(0, 1.2, 0), mat);
+    mesh.visible = false;
+    mesh.frustumCulled = false;
+    mesh.renderOrder = 3;
+    mesh.userData.noAO = true;
+    const cam2 = new Vector3();
+    mesh.onBeforeRender = (r, s, camera2) => {
+      cam2.setFromMatrixPosition(camera2.matrixWorld);
+      mesh.rotation.y = Math.atan2(cam2.x - mesh.position.x, cam2.z - mesh.position.z);
+      mesh.updateMatrixWorld();
+    };
+    return {
+      mesh,
+      show(pos, height = 1.9, opacity = 0.92) {
+        mesh.position.copy(pos);
+        mesh.scale.setScalar(height / 2.4);
+        mat.opacity = opacity;
+        mesh.visible = opacity > 0.01;
+      },
+      hide() {
+        mesh.visible = false;
+        mat.opacity = 0;
+      },
+      get visible() {
+        return mesh.visible;
+      }
+    };
+  }
+  function handShape(g) {
+    const cap2 = (x, y, a, len, w) => {
+      g.save();
+      g.translate(x, y);
+      g.rotate(a);
+      g.beginPath();
+      g.moveTo(-w, 0);
+      g.lineTo(-w, -len);
+      g.arc(0, -len, w, Math.PI, 0);
+      g.lineTo(w, 0);
+      g.closePath();
+      g.fill();
+      g.restore();
+    };
+    g.beginPath();
+    g.ellipse(0, 22, 44, 50, 0, 0, 7);
+    g.fill();
+    cap2(-34, -14, -0.3, 58, 11);
+    cap2(-12, -34, -0.1, 76, 11.5);
+    cap2(12, -36, 0.06, 80, 11.5);
+    cap2(34, -22, 0.24, 66, 10.5);
+    cap2(-44, 28, -1.15, 46, 12);
+  }
+  function handTexture(kind) {
+    const c = document.createElement("canvas");
+    c.width = c.height = 256;
+    const g = c.getContext("2d");
+    if (kind === "glass") {
+      g.translate(128, 120);
+      g.fillStyle = "rgba(200,215,225,0.38)";
+      g.save();
+      g.scale(1.06, 1.06);
+      handShape(g);
+      g.restore();
+      g.fillStyle = "rgba(12,18,22,0.82)";
+      handShape(g);
+      g.strokeStyle = "rgba(12,18,22,0.6)";
+      g.lineWidth = 3.5;
+      g.lineCap = "round";
+      for (const [x, len] of [[-26, 44], [-4, 72], [20, 52], [38, 30]]) {
+        g.beginPath();
+        g.moveTo(x, 66);
+        g.lineTo(x + rnd(-3, 3), 66 + len);
+        g.stroke();
+      }
+    } else {
+      const t2 = document.createElement("canvas");
+      t2.width = t2.height = 256;
+      const h = t2.getContext("2d");
+      for (let k = 0; k < 3; k++) {
+        const s = 1 + k * 0.16;
+        h.globalCompositeOperation = "source-over";
+        h.clearRect(0, 0, 256, 256);
+        h.fillStyle = "#fff";
+        h.save();
+        h.translate(128, 130);
+        h.scale(s, s);
+        handShape(h);
+        h.restore();
+        h.globalCompositeOperation = "destination-out";
+        h.save();
+        h.translate(128, 130);
+        h.scale(s - 0.07, s - 0.07);
+        handShape(h);
+        h.restore();
+        g.globalAlpha = 0.9 - k * 0.27;
+        g.drawImage(t2, 0, 0);
+      }
+      g.globalAlpha = 0.13;
+      g.fillStyle = "#fff";
+      g.save();
+      g.translate(128, 130);
+      handShape(g);
+      g.restore();
+    }
+    const tex2 = new CanvasTexture(c);
+    tex2.colorSpace = SRGBColorSpace;
+    return tex2;
+  }
+  function makeHandPrint(kind, size, color = 16777215) {
+    const m = new Mesh(new PlaneGeometry(size, size), new MeshBasicMaterial({
+      map: handTexture(kind),
+      color,
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+      side: DoubleSide,
+      polygonOffset: true,
+      polygonOffsetFactor: -3
+    }));
+    m.visible = false;
+    m.userData.noAO = true;
+    m.renderOrder = 2;
+    return m;
+  }
+  function makeGripHand() {
+    const skin = new MeshStandardMaterial({ color: 9211782, roughness: 0.85 });
+    const g = new Group(), cyl = (r, h) => new CylinderGeometry(r, r * 0.85, h, 6);
+    const add = (geo, x, y, z, rx = 0, rz = 0) => {
+      const m = new Mesh(geo, skin);
+      m.position.set(x, y, z);
+      m.rotation.set(rx, 0, rz);
+      g.add(m);
+      return m;
+    };
+    add(new CylinderGeometry(0.03, 0.04, 1.6, 8), 0.05, -0.95, 0, 0, 0.06);
+    add(new BoxGeometry(0.05, 0.1, 0.12), 0.04, -0.12, 0);
+    for (let i = 0; i < 4; i++) {
+      const z = -0.045 + i * 0.03, up = 0.17 + (i === 1 || i === 2 ? 0.03 : 0);
+      add(cyl(95e-4, up), 0.012, -0.12 + up / 2 + 0.03, z);
+      add(cyl(9e-3, 0.07), -0.012, 0.02, z, 0, Math.PI / 2);
+      add(cyl(85e-4, 0.06), -0.045, -0.01, z);
+    }
+    add(cyl(0.011, 0.13), 0.075, -0.07, 0.06, 0, -0.9);
+    g.visible = false;
+    return g;
+  }
+  var EVENTS = {
+    prologue: ["ripple", "fog", "twitch", "shadow"],
+    sl1: ["flicker", "door", "dust", "fog", "twitch"],
+    pump: ["flicker", "door", "dust", "fog", "twitch"],
+    dorm: ["flicker", "door", "dust", "ripple", "fog", "twitch", "shadow"],
+    workroom: ["flicker", "door", "dust", "ripple", "fog", "twitch", "shadow"],
+    security: ["flicker", "dust", "fog", "twitch"],
+    vent: ["dust", "fog", "twitch"]
+  };
+  var FLICKER = [[0.06, 0.9], [0.13, 0], [0.2, 0.7], [0.3, 0], [0.38, 0.85], [0.5, 0]];
+  function makeDread(ctx2, { name, area: area2, busy: busy2 }) {
+    const { player: player2, ripples: ripples2, shake: shake2, scene: scene2 } = ctx2;
+    const soft = softDotTexture();
+    const dust = new Particles(scene2, 60, { color: 12106944, size: 0.03, map: soft, opacity: 0.6, gravity: -0.3, drag: 0.4 });
+    const mist = new Particles(scene2, 60, { color: 13161696, size: 0.13, map: soft, opacity: 0.13, drag: 1.6, gravity: 0.12 });
+    const shade = makeShade();
+    scene2.add(shade.mesh);
+    const recent = {};
+    const f = new Vector3(), to2 = new Vector3(), ray = new Ray(), hit = new Vector3(), eye2 = new Vector3();
+    let wait = rnd(20, 45), ev = null, dim = 0, twitch = 0, sh = null;
+    const calm = () => !busy2() && !ctx2.scaring && !ctx2.interact.dragging && !ctx2.tipUp && !ctx2.keypad.isOpen && !ctx2.inspect.isOpen && !ctx2.phone.isOpen && !ctx2.journal.isOpen && !noteOpen() && !player2.seated && !player2.frozen && player2.zoom < 0.2 && !ctx2.enemyOn && !ctx2.thrower.carried && !(settings.holdE && ctx2.keys.KeyE) && !area2().memory && !area2().brain?.active && !area2().danger?.();
+    function ripple(angle, color, strength, life = 1.3) {
+      ripples2.emit({ angle, color, strength, life, range: 40, jag: 0.15 });
+    }
+    function breath() {
+      const c = player2.camera.position;
+      player2.forward(f);
+      for (let i = 0; i < 18; i++) mist.spawn(
+        c.x + f.x * 0.45,
+        c.y - 0.14 + f.y * 0.45,
+        c.z + f.z * 0.45,
+        f.x * 0.35 + rnd(-0.07, 0.07),
+        rnd(-0.04, 0.04),
+        f.z * 0.35 + rnd(-0.07, 0.07),
+        rnd(1.2, 2.2)
+      );
+    }
+    function startShade() {
+      const c = player2.camera.position;
+      player2.forward(f);
+      f.y = 0;
+      if (f.lengthSq() < 0.01) return false;
+      f.normalize();
+      for (let tries = 0; tries < 8; tries++) {
+        const a = (Math.random() < 0.5 ? -1 : 1) * rnd(0.5, 0.95), cs = Math.cos(a), sn = Math.sin(a);
+        to2.set(f.x * cs - f.z * sn, 0, f.x * sn + f.z * cs);
+        ray.set(eye2.set(c.x, 1, c.z), to2);
+        let d = 10;
+        for (const b of player2.colliders) if (ray.intersectBox(b, hit)) d = Math.min(d, hit.distanceTo(eye2) - 0.6);
+        if (d < 4.5) continue;
+        sh = { t: 0, at: new Vector3(c.x + to2.x * d, 0, c.z + to2.z * d), seen: 0, out: -1 };
+        return true;
+      }
+      return false;
+    }
+    function updateShade(dt) {
+      if (!sh) return;
+      sh.t += dt;
+      const c = player2.camera.position;
+      to2.set(sh.at.x - c.x, 0, sh.at.z - c.z).normalize();
+      player2.forward(f);
+      f.y = 0;
+      f.normalize();
+      const look = f.dot(to2);
+      if (sh.out < 0) {
+        if (player2.flashOn && look > 0.985 || sh.t > 2.6) sh.out = 0;
+        else if (look > 0.96 && (sh.seen += dt) > 0.45) sh.out = 0;
+      }
+      let k = Math.min(1, sh.t / 0.4);
+      if (sh.out >= 0) {
+        sh.out += dt;
+        k *= Math.max(0, 1 - sh.out / 0.12);
+      }
+      if (k <= 0 && sh.out >= 0) {
+        shade.hide();
+        sh = null;
+        return;
+      }
+      shade.show(sh.at, 1.95, 0.92 * k);
+    }
+    function start(id) {
+      const calmer = settings.reduceFlashing;
+      if (id === "flicker") {
+        ev = calmer ? { dur: 1.6, run: (t2) => {
+          dim = 0.5 * Math.sin(t2 / 1.6 * Math.PI);
+        } } : { dur: 0.55, run: (t2) => {
+          dim = (FLICKER.find(([u]) => t2 < u) || [0, 0])[1];
+        } };
+      } else if (id === "door") {
+        const a = Math.PI + rnd(-1.2, 1.2);
+        let k = 0;
+        ev = { dur: 2.8, run: (t2) => {
+          if (k === 0) {
+            k = 1;
+            ripple(a, COLORS.silver, 0.3, 1.6);
+          }
+          if (k === 1 && t2 > 0.9) {
+            k = 2;
+            ripple(a, COLORS.silver, 0.4, 1.6);
+          }
+          if (k === 2 && t2 > 1.8) {
+            k = 3;
+            ripple(a, COLORS.silver, 0.85, 1.2);
+            shake2.add(0.16);
+          }
+        } };
+      } else if (id === "dust") {
+        let acc = 0, first = true;
+        ev = { dur: 3.2, run: (t2, dt) => {
+          if (first) {
+            first = false;
+            shake2.add(0.06);
+          }
+          const c = player2.camera.position, top = name() === "vent" ? c.y + 0.3 : c.y + 1.2;
+          for (acc += dt * 18; acc >= 1; acc--) dust.spawn(c.x + rnd(-1.4, 1.4), top, c.z + rnd(-1.4, 1.4), rnd(-0.03, 0.03), -rnd(0.1, 0.4), rnd(-0.03, 0.03), 2.4);
+        } };
+      } else if (id === "ripple") {
+        const a = Math.PI + rnd(-0.5, 0.5);
+        let k = 0;
+        ev = { dur: 1.2, run: (t2) => {
+          if (k === 0) {
+            k = 1;
+            ripple(a, COLORS.amber, 0.6, 1.1);
+            shake2.add(0.06);
+          }
+          if (k === 1 && t2 > 0.55) {
+            k = 2;
+            ripple(a, COLORS.amber, 0.45, 1.1);
+          }
+        } };
+      } else if (id === "fog") {
+        let k = 0;
+        ev = { dur: 5, run: (t2) => {
+          if (t2 >= k * 0.9) {
+            k++;
+            breath();
+          }
+        } };
+      } else if (id === "twitch") {
+        twitch = 1.4;
+        shake2.add(0.02);
+      } else if (id === "shadow") {
+        if (!startShade()) return false;
+      }
+      return true;
+    }
+    return {
+      get dim() {
+        return dim;
+      },
+      // 0..1: main.js darkens the picture by it
+      get twitch() {
+        return twitch;
+      },
+      // 0..1: the BCT needle jumps by itself
+      // the area changed (or a death): nothing may still be going on, and the first event is a little way off
+      reset() {
+        ev = null;
+        dim = 0;
+        twitch = 0;
+        sh = null;
+        shade.hide();
+        dust.clear();
+        mist.clear();
+        wait = rnd(20, 45);
+      },
+      // force one by hand (tests, screenshots)
+      trigger(id) {
+        return start(id);
+      },
+      update(dt) {
+        twitch = Math.max(0, twitch - dt);
+        dust.update(dt);
+        mist.update(dt);
+        updateShade(dt);
+        dim = 0;
+        if (ev) {
+          ev.t = (ev.t || 0) + dt;
+          ev.run(ev.t, dt);
+          if (ev.t >= ev.dur) ev = null;
+          return;
+        }
+        const list = EVENTS[name()];
+        if (!list || sh || (wait -= dt) > 0 || !calm()) return;
+        const r = recent[name()] ??= [];
+        const pool = list.filter((e) => !r.includes(e));
+        for (let n = 0; n < 3 && pool.length; n++) {
+          const i = Math.floor(Math.random() * pool.length), id = pool.splice(i, 1)[0];
+          if (!start(id)) continue;
+          r.push(id);
+          if (r.length > 2) r.shift();
+          break;
+        }
+        wait = rnd(30, 90);
+      }
+    };
+  }
+
   // src/world/shed.js
   var SHED = { x0: -8.6, x1: -4.6, z0: -17.5, z1: -13.5 };
   var { x0, x1, z0, z1 } = SHED;
@@ -46459,6 +46808,11 @@ void main(){
     spill.rotation.x = -Math.PI / 2;
     spill.position.set(x0 + 1.9, 0.05, -15.5);
     group.add(spill);
+    const handPrint = makeHandPrint("glass", 0.66);
+    handPrint.position.set(x0 + 0.05, 1.74, -15.1);
+    handPrint.rotation.y = Math.PI / 2;
+    group.add(handPrint);
+    let printT = 9;
     const figure = createShadowFigure(), walker = { x: x0 - 1.1, z: 0, heading: 0, state: "patrol", moving: true, clock: 0 };
     figure.object.visible = false;
     group.add(figure.object);
@@ -46714,6 +47068,7 @@ void main(){
         walk = null;
         figure.object.visible = false;
         back.material.opacity = 0;
+        if (ctx2.once("shedhand")) printT = 0;
         return;
       }
       walker.z = -18.6 + k * 6.2;
@@ -46727,6 +47082,11 @@ void main(){
       interactables,
       inside,
       handCutters,
+      fear() {
+        ctx2.once("shedhand");
+        printT = 0;
+      },
+      // testing: the handprint at once
       get cut() {
         return cut;
       },
@@ -46768,6 +47128,7 @@ void main(){
         figure.object.visible = false;
         back.material.opacity = 0;
         dim = 1;
+        printT = 9;
       },
       update(dt) {
         if (open) hinge.rotation.y = Math.min(1.9, hinge.rotation.y + dt * 2.2);
@@ -46779,6 +47140,9 @@ void main(){
         }
         dim += ((inside() ? 0.22 : 1) - dim) * Math.min(1, dt * 4);
         updateScare(dt);
+        printT += dt;
+        handPrint.visible = ctx2.flags.has("fear_shedhand");
+        handPrint.material.opacity = 0.9 * Math.min(1, printT / 2.2);
       }
     };
   }
@@ -48078,6 +48442,9 @@ void main(){
       ctx2.objective(armed() ? "obj_reach_door" : "obj_trunk");
       if (!reload) ctx2.checkpoint("outside");
     }
+    const carShade = makeShade();
+    group.add(carShade.mesh);
+    let carScare = -1;
     return {
       group,
       colliders,
@@ -48097,6 +48464,13 @@ void main(){
         return trunk.done ? ["crowbar", "hint_crowbar"] : [...drag("trunk", "hint_trunk", trunkItem), 20];
       },
       debugSkip: () => shed.debugSkip(),
+      fear(id) {
+        if (id === "car") {
+          ctx2.once("car");
+          carScare = 0;
+        } else shed.fear();
+      },
+      // testing: play a scripted scare now
       splash(p) {
         const wet = puddles.some(([x, z, r]) => Math.hypot(p.x - x, p.z - z) < r);
         if (wet) waterMat.userData.addDrop(p.x, p.z, 2, ctx2.time);
@@ -48126,6 +48500,8 @@ void main(){
         nextStrike = 5;
         hinge.rotation.y = 0;
         cabin.intensity = 1.1;
+        carScare = -1;
+        carShade.hide();
         paintTag();
         signArt.paint();
         badgeArt.paint();
@@ -48196,6 +48572,14 @@ void main(){
       update(dt) {
         updateWipe(dt);
         shed.update(dt);
+        if (carScare === -1 && !seated && trunk.progress > 0.2 && player2.pos.distanceTo(trunkItem.pos) < 3.6 && ctx2.once("car")) carScare = 0;
+        if (carScare >= 0) {
+          const k2 = (carScare += dt) / 1.5;
+          if (k2 >= 1) {
+            carScare = -2;
+            carShade.hide();
+          } else carShade.show(inCar(0.8 - 1.6 * k2, 0.45, 0.72), 1.05, 0.9 * Math.sin(k2 * Math.PI));
+        }
         glassWait += dt;
         if (seated && glassWait > 0.05) {
           rainGlass.update(glassWait);
@@ -48267,8 +48651,9 @@ void main(){
         figure.object.updateMatrixWorld(true);
         figure.eyes(eye2, 0);
         scare.from = Math.max(0.3, (eye2.x - player2.pos.x) * x + (eye2.z - player2.pos.z) * z);
+        shake2.add(settings.reduceFlashing ? 0.25 : 0.6);
       }
-      const k = Math.min(1, scare.t / 0.5), d = scare.from + (0.17 - scare.from) * k ** 1.4;
+      const k = Math.min(1, scare.t / 0.3), d = scare.from + (0.1 - scare.from) * k ** 1.4;
       scare.body.heading = Math.atan2(-x, -z);
       scare.body.clock += dt;
       figure.animate(dt, ctx2.time, scare.body, player2.pos.z);
@@ -48283,8 +48668,8 @@ void main(){
       player2.eye += (eye2.y + o.y - player2.eye) * k;
       player2.height = player2.eye;
       player2.pitch += (0 - player2.pitch) * ease;
-      if (!settings.reduceFlashing) shake2.add(dt * 1.5 * k);
-      if (scare.t >= 0.7) {
+      shake2.add(dt * (settings.reduceFlashing ? 0.8 : 4) * k);
+      if (scare.t >= 0.55) {
         scare.done = true;
         ctx2.death();
       }
@@ -48779,8 +49164,8 @@ void main(){
         g.shadow.visible = false;
         if (look2 > 0.85) gSeen[i] += dt;
         else gAway[i] += dt;
-        if (gSeen[i] > 2) haunt.blink();
-        if (gSeen[i] > 2 && haunt.blinkLeft > 0 && haunt.blinkLeft < 0.25 || gAway[i] > 0.4 || look2 < 0.4) {
+        if (gSeen[i] > 0.9) haunt.blink();
+        if (gSeen[i] > 0.9 && haunt.blinkLeft > 0 && haunt.blinkLeft < 0.25 || gAway[i] > 0.4 || look2 < 0.4) {
           g.object.visible = false;
           gs[i] = 2;
         }
@@ -49160,6 +49545,10 @@ void main(){
       m.uniforms.uLightCol.value[1].set(16761466);
     }
     const ring = (x, z, s) => (z > EDGE ? shallowMat : basinMat).userData.addDrop(x, z, s, ctx2.time);
+    const handRing = makeHandPrint("water", 0.8, 12375270);
+    handRing.rotation.order = "YXZ";
+    group.add(handRing);
+    let handT = -1;
     group.add(new HemisphereLight(7177384, 1840914, 1.7));
     const lamps = [-8, -19].map((z) => {
       const l = new PointLight(16761466, 16, 17, 1.5);
@@ -49403,6 +49792,23 @@ void main(){
       }
     }
     const v32 = new Vector3();
+    function updateHand(dt) {
+      if (handT === -1 && stage < 3 && !brain.active && clock > 10 && player2.pos.z < -4 && !ctx2.interact.dragging && ctx2.once("pumphand") || handT === -3) {
+        const f = player2.forward(v32), r = player2.yaw, x = player2.pos.x + f.x * 0.9 + Math.cos(r) * 0.85, z = player2.pos.z + f.z * 0.9 - Math.sin(r) * 0.85;
+        handT = 0;
+        handRing.position.set(x, (z > EDGE ? shallow : basin).position.y + 0.03, z);
+        handRing.rotation.set(-Math.PI / 2, r + 0.3, 0);
+        ring(x, z, 2.2);
+        ripples2.emit({ pos: handRing.position.clone(), color: COLORS.silver, strength: 0.5, life: 1.2 });
+      }
+      if (handT < 0) return;
+      handT += dt;
+      if (handT > 0.45 && handT - dt <= 0.45) ring(handRing.position.x, handRing.position.z, 1.6);
+      handRing.visible = handT < 3.4;
+      handRing.material.opacity = 0.85 * Math.min(1, handT / 0.25) * Math.max(0, 1 - Math.max(0, handT - 1.4) / 2);
+      handRing.scale.setScalar(0.85 + handT * 0.12);
+      if (handT >= 3.4) handT = -2;
+    }
     function updateFigure(dt) {
       if (haunt.scaring) {
         haunt.caught(dt);
@@ -49441,6 +49847,10 @@ void main(){
       get surging() {
         return surging;
       },
+      fear() {
+        handT = -3;
+      },
+      // testing: the hand in the water now
       splash(p) {
         if (stage >= 3) return false;
         ring(p.x, p.z, 2.5);
@@ -49475,6 +49885,8 @@ void main(){
         }
         for (const it of valveItems) it.last = done2 ? 1 : 0;
         wheels[1].limit = done2 ? 1 : 0.34;
+        handT = -1;
+        handRing.visible = false;
         stage = done2 ? 3 : 0;
         kicked = done2;
         clock = 0;
@@ -49519,6 +49931,7 @@ void main(){
         }
         updatePumps(dt);
         updateValves(dt);
+        updateHand(dt);
         updateFigure(dt);
         player2.inWater = stage < 3;
         ctx2.compass.set(v32.set(0, 0, END3), stage >= 3 ? 3 : 1);
@@ -49637,6 +50050,39 @@ void main(){
     for (const dz of [-0.58, 0.58]) part(0.5, 0.78, 0.06, -5.15, 0.39, -17.7 + dz, dark);
     box2(-W2, -18.4, -4.8, -17, 0, 0.85);
     b.build(group);
+    const lump = new Group();
+    {
+      const [s, z] = BUNKS[2];
+      lump.position.set(s * 4.45, 0.57, z);
+      const bodyMat = new MeshStandardMaterial({ color: 7830622, roughness: 0.95 });
+      const part2 = (rx, ry, rz, x, y) => {
+        const m = new Mesh(new SphereGeometry(1, 14, 10), bodyMat);
+        m.scale.set(rx, ry, rz);
+        m.position.set(s * x, y, 0);
+        lump.add(m);
+      };
+      part2(0.13, 0.12, 0.13, 0.78, 0.1);
+      part2(0.4, 0.15, 0.27, 0.3, 0.07);
+      part2(0.3, 0.13, 0.22, -0.14, 0.06);
+      part2(0.5, 0.09, 0.2, -0.62, 0.04);
+      group.add(lump);
+    }
+    let lumpState = 0, lumpSeen = 0;
+    const lumpAt = new Vector3(), fwd3 = new Vector3();
+    function updateLump(dt) {
+      lump.scale.y = 1 + 0.07 * Math.sin(ctx2.time * 1.3);
+      if (lumpState === 2) return;
+      lump.getWorldPosition(lumpAt).sub(player2.camera.position);
+      const d = lumpAt.length(), dot3 = lumpAt.normalize().dot(player2.forward(fwd3));
+      if (lumpState === 0) {
+        lumpSeen = d < 7.5 && dot3 > 0.8 ? lumpSeen + dt : 0;
+        if (lumpSeen > 0.9) lumpState = 1;
+      } else if (dot3 < 0.15 && d > 2 && ctx2.once("lump")) {
+        lumpState = 2;
+        lump.visible = false;
+        ripples2.emit({ pos: lump.position.clone(), color: COLORS.silver, strength: 0.4, life: 1 });
+      }
+    }
     placeIndoor(group, colliders, [
       ...props,
       ["cardboard_box", 5, -3.9, 0.4],
@@ -49742,12 +50188,12 @@ void main(){
     const BIRO = () => settings.reduceGore ? "#0c0a08" : "#4a1410";
     const photoArt = card(PW, PH, (g) => {
       let sd = 7;
-      const rnd3 = () => (sd = sd * 16807 % 2147483647) / 2147483647;
+      const rnd4 = () => (sd = sd * 16807 % 2147483647) / 2147483647;
       g.fillStyle = "#d6cdb3";
       g.fillRect(0, 0, PW, PH);
       for (let i = 0; i < 300; i++) {
-        g.fillStyle = `rgba(110,85,45,${0.04 + rnd3() * 0.09})`;
-        g.fillRect(rnd3() * PW, rnd3() * PH, 1 + rnd3() * 3, 1 + rnd3() * 3);
+        g.fillStyle = `rgba(110,85,45,${0.04 + rnd4() * 0.09})`;
+        g.fillRect(rnd4() * PW, rnd4() * PH, 1 + rnd4() * 3, 1 + rnd4() * 3);
       }
       g.save();
       g.beginPath();
@@ -49780,7 +50226,7 @@ void main(){
       g.fillRect(PX, PY, PRW, PRH);
       const px2 = g.getImageData(PX, PY, PRW, PRH), d = px2.data;
       for (let i = 0; i < d.length; i += 4) {
-        const n = (rnd3() - 0.5) * 40;
+        const n = (rnd4() - 0.5) * 40;
         d[i] += n;
         d[i + 1] += n;
         d[i + 2] += n * 0.9;
@@ -49797,28 +50243,28 @@ void main(){
       }
       g.lineWidth = 1;
       for (let i = 0; i < 7; i++) {
-        const x = PX + rnd3() * PRW, y = PY + rnd3() * PRH * 0.4, l = 60 + rnd3() * 200;
-        g.strokeStyle = `rgba(255,250,235,${0.25 + rnd3() * 0.3})`;
+        const x = PX + rnd4() * PRW, y = PY + rnd4() * PRH * 0.4, l = 60 + rnd4() * 200;
+        g.strokeStyle = `rgba(255,250,235,${0.25 + rnd4() * 0.3})`;
         g.beginPath();
         g.moveTo(x, y);
-        g.quadraticCurveTo(x + (rnd3() - 0.5) * 14, y + l / 2, x + (rnd3() - 0.5) * 20, y + l);
+        g.quadraticCurveTo(x + (rnd4() - 0.5) * 14, y + l / 2, x + (rnd4() - 0.5) * 20, y + l);
         g.stroke();
       }
       for (let i = 0; i < 60; i++) {
-        g.fillStyle = rnd3() < 0.5 ? "rgba(255,250,235,0.5)" : "rgba(30,20,10,0.4)";
-        g.fillRect(PX + rnd3() * PRW, PY + rnd3() * PRH, 1 + rnd3() * 2, 1 + rnd3() * 2);
+        g.fillStyle = rnd4() < 0.5 ? "rgba(255,250,235,0.5)" : "rgba(30,20,10,0.4)";
+        g.fillRect(PX + rnd4() * PRW, PY + rnd4() * PRH, 1 + rnd4() * 2, 1 + rnd4() * 2);
       }
       g.restore();
       const fx2 = PX + 0.24 * PRW, fy = PY + 0.39 * PRH, fw = 0.04 * PRW, fh = 0.085 * PRH;
       g.lineCap = g.lineJoin = "round";
       const scratch2 = (n, al) => {
         for (let i = 0; i < n; i++) {
-          const x = fx2 + (rnd3() - 0.5) * fw * 2.2, y = fy + (rnd3() - 0.5) * fh * 2.2, a = rnd3() * Math.PI, l = 14 + rnd3() * 22;
-          g.strokeStyle = `rgba(247,240,222,${al * (0.6 + rnd3() * 0.4)})`;
-          g.lineWidth = 0.8 + rnd3() * 0.6;
+          const x = fx2 + (rnd4() - 0.5) * fw * 2.2, y = fy + (rnd4() - 0.5) * fh * 2.2, a = rnd4() * Math.PI, l = 14 + rnd4() * 22;
+          g.strokeStyle = `rgba(247,240,222,${al * (0.6 + rnd4() * 0.4)})`;
+          g.lineWidth = 0.8 + rnd4() * 0.6;
           g.beginPath();
           g.moveTo(x, y);
-          g.quadraticCurveTo(x + Math.cos(a) * l / 2 + (rnd3() - 0.5) * 6, y + Math.sin(a) * l / 2 + (rnd3() - 0.5) * 6, x + Math.cos(a) * l, y + Math.sin(a) * l);
+          g.quadraticCurveTo(x + Math.cos(a) * l / 2 + (rnd4() - 0.5) * 6, y + Math.sin(a) * l / 2 + (rnd4() - 0.5) * 6, x + Math.cos(a) * l, y + Math.sin(a) * l);
           g.stroke();
         }
       };
@@ -49826,13 +50272,13 @@ void main(){
         const dx = Math.cos(ang), dy = Math.sin(ang), px3 = -dy, py2 = dx;
         const ext = (Math.abs(px3) * fw + Math.abs(py2) * fh) * 0.95, len = Math.abs(dx) * fw + Math.abs(dy) * fh;
         for (let i = 0; i < n; i++) {
-          const o = (i / (n - 1) - 0.5) * 2 * ext + (rnd3() - 0.5) * 5, half = len * (0.8 + rnd3() * 0.4), sg = i % 2 ? 1 : -1;
+          const o = (i / (n - 1) - 0.5) * 2 * ext + (rnd4() - 0.5) * 5, half = len * (0.8 + rnd4() * 0.4), sg = i % 2 ? 1 : -1;
           g.strokeStyle = BIRO();
-          g.globalAlpha = al * (0.55 + rnd3() * 0.45);
-          g.lineWidth = w * (0.6 + rnd3() * 0.9);
+          g.globalAlpha = al * (0.55 + rnd4() * 0.45);
+          g.lineWidth = w * (0.6 + rnd4() * 0.9);
           g.beginPath();
-          g.moveTo(fx2 + px3 * o - dx * half * sg + (rnd3() - 0.5) * 4, fy + py2 * o - dy * half * sg + (rnd3() - 0.5) * 4);
-          g.quadraticCurveTo(fx2 + px3 * o + (rnd3() - 0.5) * 8, fy + py2 * o + (rnd3() - 0.5) * 8, fx2 + px3 * o + dx * half * sg, fy + py2 * o + dy * half * sg + (rnd3() - 0.5) * 4);
+          g.moveTo(fx2 + px3 * o - dx * half * sg + (rnd4() - 0.5) * 4, fy + py2 * o - dy * half * sg + (rnd4() - 0.5) * 4);
+          g.quadraticCurveTo(fx2 + px3 * o + (rnd4() - 0.5) * 8, fy + py2 * o + (rnd4() - 0.5) * 8, fx2 + px3 * o + dx * half * sg, fy + py2 * o + dy * half * sg + (rnd4() - 0.5) * 4);
           g.stroke();
         }
       };
@@ -50049,13 +50495,13 @@ void main(){
       const k = settings.reduceFlashing ? 0.85 + 0.15 * Math.sin(clock * 1.3) : 0.75 + 0.25 * Math.sin(clock * 5) * Math.sin(clock * 1.7);
       dialMat.color.setRGB(k, 0.62 * k, 0.28 * k);
     }
-    const fwd3 = new Vector2(), to2 = new Vector2();
+    const fwd4 = new Vector2(), to2 = new Vector2();
     function ghostLocker(dt) {
       if (ghost < 0) {
         if (player2.pos.z > -8) return;
-        fwd3.set(-Math.sin(player2.yaw), -Math.cos(player2.yaw));
+        fwd4.set(-Math.sin(player2.yaw), -Math.cos(player2.yaw));
         to2.set(5 - player2.pos.x, LOCKERS[GHOST] - player2.pos.z).normalize();
-        if (fwd3.dot(to2) < 0.8) return;
+        if (fwd4.dot(to2) < 0.8) return;
         ghost = 0;
       }
       if (ghost > 8) return;
@@ -50114,6 +50560,9 @@ void main(){
         told = false;
         ghost = -1;
         ghostDoor.rotation.y = 0;
+        lumpSeen = 0;
+        lumpState = ctx2.flags.has("fear_lump") ? 2 : 0;
+        lump.visible = lumpState < 2;
         photo.visible = !has("teamphoto");
         roster.visible = !has("roster");
         puffs.clear();
@@ -50131,6 +50580,7 @@ void main(){
       update(dt) {
         underFloor(dt);
         ghostLocker(dt);
+        updateLump(dt);
         ctx2.compass.set(exitPos, 2);
         const k = settings.reduceFlashing ? 0.9 + 0.1 * Math.sin(ctx2.time * 1.4) : Math.sin(ctx2.time * 9) + Math.sin(ctx2.time * 23) > 1.55 ? 0.45 : 1;
         lamps[0].intensity = 7;
@@ -50971,7 +51421,7 @@ void main(){
   // src/world/chase.js
   var ARRIVE = 3;
   var H5 = 3.6;
-  var rnd = (a, b) => a + (b - a) * Math.random();
+  var rnd2 = (a, b) => a + (b - a) * Math.random();
   var v4 = new Vector3();
   var MIRRORS = [[-3.9, -0.14], [3.9, 0.14]];
   var MIRROR_Y = 1.3;
@@ -51097,8 +51547,8 @@ void main(){
       for (const h of homes) {
         const dx = h.m.position.x - x, dz = h.m.position.z - z, d = Math.hypot(dx, dz) || 1;
         if (d > 9) continue;
-        const k = rnd(1, 3.5) / d;
-        h.v = new Vector3(dx * k, rnd(1.5, 3.5), dz * k);
+        const k = rnd2(1, 3.5) / d;
+        h.v = new Vector3(dx * k, rnd2(1.5, 3.5), dz * k);
       }
       if (brain.blasts === 1) {
         showMirrors(true);
@@ -51120,15 +51570,16 @@ void main(){
     function updateLunge(dt) {
       clock += dt;
       const calm2 = settings.reduceFlashing, { x, z, from } = lungeDir;
-      if (clock > 0.3 && wailer.lunging !== "scream") {
+      if (clock === dt) shake2.add(calm2 ? 0.2 : 0.5);
+      if (clock > 0.18 && wailer.lunging !== "scream") {
         wailer.lunging = "scream";
         shake2.add(calm2 ? 0.5 : 1);
         fx2.chroma = calm2 ? 0.35 : 1.6;
         if (!settings.reduceGore) fx2.red = calm2 ? 0.45 : 1.3;
       }
-      if (!calm2 && clock > 0.3) shake2.add(dt * 2.5);
-      const k = 1 - (1 - Math.min(1, clock / 0.38)) ** 3;
-      const d = from + (0.53 - from) * k - 0.1 * Math.max(0, clock - 0.38);
+      if (clock > 0.18) shake2.add(dt * (calm2 ? 1 : 5));
+      const k = 1 - (1 - Math.min(1, clock / 0.24)) ** 3;
+      const d = from + (0.36 - from) * k - 0.1 * Math.max(0, clock - 0.24);
       brain.heading = wailer.object.rotation.y = Math.atan2(-x, -z);
       wailer.animate(dt, ctx2.time, brain);
       wailer.object.updateMatrixWorld(true);
@@ -51140,7 +51591,7 @@ void main(){
       player2.height = player2.eye;
       player2.yaw = Math.atan2(-x, -z);
       player2.pitch = 0;
-      if (clock >= 0.72) {
+      if (clock >= 0.58) {
         state2 = "dead";
         ctx2.death();
       }
@@ -51210,7 +51661,7 @@ void main(){
           room.bang();
           shake2.add(ev.type === "knock" ? 0.3 : 0.5);
           ripples2.emit({ pos: new Vector3(-5.05, 1.3, 0.3), color: COLORS.crimson, strength: 1.3, life: 0.6, jag: 1, range: 40 });
-          for (let i = 0; i < 40; i++) snow.spawn(-4.9 + rnd(-0.6, 0.6), H5 - 0.1, 0.3 + rnd(-0.8, 0.8), rnd(-0.1, 0.1), -rnd(0.2, 0.9), rnd(-0.1, 0.1), 3);
+          for (let i = 0; i < 40; i++) snow.spawn(-4.9 + rnd2(-0.6, 0.6), H5 - 0.1, 0.3 + rnd2(-0.8, 0.8), rnd2(-0.1, 0.1), -rnd2(0.2, 0.9), rnd2(-0.1, 0.1), 3);
         } else if (ev.type === "back" && !ev.safe) {
           ctx2.tutorial("tut_back", 7, true);
           ctx2.status("bct_warning");
@@ -51232,7 +51683,7 @@ void main(){
           ripIn = 0.3;
           scream(1.4);
         }
-        for (let i = 0; i < 5; i++) snow.spawn(brain.x + rnd(-3, 3), H5 - 0.1, brain.z + rnd(-5, 1), rnd(-0.2, 0.2), -rnd(0.4, 1.2), rnd(-0.2, 0.2), 4);
+        for (let i = 0; i < 5; i++) snow.spawn(brain.x + rnd2(-3, 3), H5 - 0.1, brain.z + rnd2(-5, 1), rnd2(-0.2, 0.2), -rnd2(0.4, 1.2), rnd2(-0.2, 0.2), 4);
       }
       if (blaring) {
         blareT += dt;
@@ -51249,8 +51700,8 @@ void main(){
           shake2.add(0.07);
         }
         for (let i = 0; i < 3; i++) {
-          const a = rnd(0, 6.3), r = rnd(0.4, 2.2);
-          lift.spawn(brain.x + Math.cos(a) * r, 0.03, brain.z + Math.sin(a) * r, 0, rnd(0.4, 1.3), 0, rnd(0.6, 1.2));
+          const a = rnd2(0, 6.3), r = rnd2(0.4, 2.2);
+          lift.spawn(brain.x + Math.cos(a) * r, 0.03, brain.z + Math.sin(a) * r, 0, rnd2(0.4, 1.3), 0, rnd2(0.6, 1.2));
         }
       }
       const now = Math.floor(brain.clock * 1.4);
@@ -51392,7 +51843,7 @@ void main(){
         pane.material.opacity = 0.09 + 0.1 * rattle;
         if (coming && (snowIn -= dt) <= 0) {
           snowIn = 0.05;
-          for (let i = 0; i < (state2 === "arrive" ? 8 : 2); i++) snow.spawn(player2.pos.x + rnd(-5, 5), H5 - 0.3, player2.pos.z + rnd(-5, 5), rnd(-0.1, 0.1), -rnd(0.1, 0.5), rnd(-0.1, 0.1), 5);
+          for (let i = 0; i < (state2 === "arrive" ? 8 : 2); i++) snow.spawn(player2.pos.x + rnd2(-5, 5), H5 - 0.3, player2.pos.z + rnd2(-5, 5), rnd2(-0.1, 0.1), -rnd2(0.1, 0.5), rnd2(-0.1, 0.1), 5);
         }
         if (waveT >= 0) {
           waveT += dt;
@@ -51572,20 +52023,20 @@ void main(){
     deep.position.set(0.6, 0.6, -6.8);
     group.add(hemi, near, deep);
     const dust = new Particles(group, 260, { color: 13223094, size: 0.035, map: softDotTexture(), opacity: 0.8, gravity: -1.6, drag: 0.8 });
-    const rnd3 = (a, z) => a + (z - a) * Math.random();
+    const rnd4 = (a, z) => a + (z - a) * Math.random();
     const fall = (n, speed) => {
-      for (let i = 0; i < n; i++) dust.spawn(rnd3(-1.5, 1.5), rnd3(2.5, 2.95), rnd3(-4, -0.2), rnd3(-0.1, 0.1), -rnd3(0.1, speed), rnd3(-0.1, 0.1), rnd3(1.5, 3));
+      for (let i = 0; i < n; i++) dust.spawn(rnd4(-1.5, 1.5), rnd4(2.5, 2.95), rnd4(-4, -0.2), rnd4(-0.1, 0.1), -rnd4(0.1, speed), rnd4(-0.1, 0.1), rnd4(1.5, 3));
     };
     const rock = surface("concrete", { color: 7370621, vertexColors: false });
     const heap = [];
     [[6, 0.22, 0.6], [5, 0.62, 0.55], [3, 1, 0.5]].forEach(([n, y, size], layer) => {
       for (let k = 0; k < n; k++) {
-        const w = size * rnd3(0.8, 1.5), h = size * rnd3(0.5, 0.9), d = size * rnd3(0.7, 1.3);
+        const w = size * rnd4(0.8, 1.5), h = size * rnd4(0.5, 0.9), d = size * rnd4(0.7, 1.3);
         const m = new Mesh(jitter(rbox(w, h, d, 0.03), 0.06), rock);
-        const x = (k - (n - 1) / 2) * (2.9 / n) + rnd3(-0.1, 0.1);
-        m.userData.rest = new Vector3(x, y + h * 0.3 + layer * 0.03, -3.6 + rnd3(-0.25, 0.25));
-        m.userData.drop = rnd3(0, 0.35);
-        m.rotation.set(rnd3(-0.5, 0.5), rnd3(0, 3), rnd3(-0.5, 0.5));
+        const x = (k - (n - 1) / 2) * (2.9 / n) + rnd4(-0.1, 0.1);
+        m.userData.rest = new Vector3(x, y + h * 0.3 + layer * 0.03, -3.6 + rnd4(-0.25, 0.25));
+        m.userData.drop = rnd4(0, 0.35);
+        m.rotation.set(rnd4(-0.5, 0.5), rnd4(0, 3), rnd4(-0.5, 0.5));
         group.add(m);
         heap.push(m);
       }
@@ -52249,7 +52700,7 @@ void main(){
   gl_FragColor = vec4(pow(col, vec3(2.2)), 1.0);
 }`;
   var VERT2 = "varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }";
-  function makeCctv(ctx2, { group, box: box2, brain, wailer, hunting, hide = [] }) {
+  function makeCctv(ctx2, { group, box: box2, brain, wailer, hunting, hide = [], decoyOk = () => false }) {
     const { renderer: renderer2, scene: scene2 } = ctx2;
     const dark = surface("metal", { color: 1711392, roughness: 0.85 }), olive = surface("metal", { color: 6449231, metalness: 0.45, roughness: 0.55 });
     const plain = new MeshStandardMaterial({ color: 2369579, roughness: 0.6, metalness: 0.5 });
@@ -52326,6 +52777,11 @@ void main(){
     const frustum = new Frustum(), m4 = new Matrix4(), wp = { x: 0, y: CHEST, z: 0 };
     const tmpTo = new Vector3(), tmpDir = new Vector3();
     let power = false, high = false, killed = 0, acc = 0, next = 0, eyeIn = 0, fresh = false;
+    const decoy = makeShade();
+    decoy.mesh.material.color.set(14474460);
+    group.add(decoy.mesh);
+    let dec = null, lookT = 0, inView = false;
+    const DOOR_SPOT = { x: DOOR_FRONT.x - 0.5, y: CHEST, z: DOOR_FRONT.z };
     const clockText = (f) => {
       const s = 11640 + Math.floor(f.time);
       return [s / 3600 | 0, s / 60 % 60 | 0, s % 60].map((n) => String(n).padStart(2, "0")).join(":");
@@ -52360,12 +52816,38 @@ void main(){
       }
       f.label.needsUpdate = true;
     }
+    function updateDecoy(dt, now) {
+      if (dec) {
+        dec.t += dt;
+        if (dec.t > 1.7) {
+          dec.f.motion = false;
+          dec = null;
+          decoy.hide();
+        } else {
+          dec.f.vis = true;
+          dec.f.seen = now;
+          dec.f.dist = 0.2;
+        }
+        return;
+      }
+      if (!inView || ctx2.inspect.isOpen || !decoyOk() || Math.hypot(brain.x - DOOR_SPOT.x, brain.z - DOOR_SPOT.z) < 5) {
+        lookT = 0;
+        return;
+      }
+      if ((lookT += dt) < 2.5) return;
+      const f = [2, 0, 3, 1].map((i) => feeds[i]).find((x) => x.dead < 0 && sees(CAMS[x.i], DOOR_SPOT, FURNITURE));
+      if (!f || !ctx2.once("cctvdecoy")) return;
+      decoy.show(new Vector3(DOOR_SPOT.x, 0, DOOR_SPOT.z), 1.95, 0.95);
+      decoy.mesh.visible = false;
+      dec = { t: 0, f };
+    }
     const corner = new Vector3();
     function bounds(f) {
       const u = f.uniforms.uBox.value;
       let x02 = 9, y0 = 9, x12 = -9, y1 = -9, ok = f.vis && f.dead < 0;
+      const at2 = dec && dec.f === f ? DOOR_SPOT : brain;
       for (let i = 0; ok && i < 8; i++) {
-        corner.set(brain.x + (i & 1 ? 0.5 : -0.5), i & 2 ? 2 : 0, brain.z + (i & 4 ? 0.5 : -0.5)).project(f.cam);
+        corner.set(at2.x + (i & 1 ? 0.5 : -0.5), i & 2 ? 2 : 0, at2.z + (i & 4 ? 0.5 : -0.5)).project(f.cam);
         if (corner.z > 1) ok = false;
         x02 = Math.min(x02, corner.x);
         x12 = Math.max(x12, corner.x);
@@ -52383,11 +52865,13 @@ void main(){
       wailer.ghost(true, 0.3);
       f.mesh.visible = false;
       for (const o of hide) o.visible = false;
+      decoy.mesh.visible = !!dec && dec.f === f;
       renderer2.setRenderTarget(f.rt);
       renderer2.render(scene2, f.cam);
       wailer.ghost(false);
       f.mesh.visible = true;
       for (const o of hide) o.visible = true;
+      decoy.mesh.visible = false;
       renderer2.setRenderTarget(prev);
       renderer2.shadowMap.autoUpdate = au;
     }
@@ -52405,6 +52889,9 @@ void main(){
       reset() {
         killed = 0;
         acc = 0;
+        dec = null;
+        lookT = 0;
+        decoy.hide();
         for (const f of feeds) {
           f.dead = -1;
           f.motion = false;
@@ -52436,6 +52923,15 @@ void main(){
       setQuality(h) {
         high = h;
       },
+      fear(sec = 1.7) {
+        const f = [2, 0, 3, 1].map((i) => feeds[i]).find((x) => x.dead < 0 && sees(CAMS[x.i], DOOR_SPOT, FURNITURE));
+        if (!f) return false;
+        decoy.show(new Vector3(DOOR_SPOT.x, 0, DOOR_SPOT.z), 1.95, 0.95);
+        decoy.mesh.visible = false;
+        dec = { t: 1.7 - sec, f };
+        return true;
+      },
+      // testing
       // looking toward the bank (within about 20 degrees): where to turn so the whole bank is centred, and how far a zoom may close
       // in while all four monitors still fit (fit 0..1 of the extra zoom; the bank is about 2.3 m wide and 1.7 m high)
       aim() {
@@ -52449,6 +52945,8 @@ void main(){
       },
       update(dt) {
         if (!power) return;
+        m4.multiplyMatrices(ctx2.player.camera.projectionMatrix, ctx2.player.camera.matrixWorldInverse);
+        inView = frustum.setFromProjectionMatrix(m4).intersectsBox(bankBox);
         const now = ctx2.time, calm = settings.reduceFlashing ? 1 : 0;
         if ((eyeIn -= dt) <= 0) {
           eyeIn = 0.1;
@@ -52472,6 +52970,7 @@ void main(){
           for (const f of feeds) if (f.dead < 0 && now - f.seen < 0.5 && (!best || f.dist < best.dist)) best = f;
           for (const f of feeds) f.motion = f === best;
         }
+        updateDecoy(dt, now);
         for (const f of feeds) {
           const u = f.uniforms;
           if (f.dead >= 0) u.uDead.value = f.dead += dt;
@@ -52483,8 +52982,7 @@ void main(){
           if (f.dead < 0 && !calm && Math.floor(now * 0.8) % 2) f.led.color.multiplyScalar(0.25);
         }
         if (ctx2.inspect.isOpen || ctx2.journal.isOpen) return;
-        m4.multiplyMatrices(ctx2.player.camera.projectionMatrix, ctx2.player.camera.matrixWorldInverse);
-        if (!frustum.setFromProjectionMatrix(m4).intersectsBox(bankBox)) return;
+        if (!inView) return;
         if (fresh) {
           fresh = false;
           for (const f of feeds) if (f.dead < 0) renderFeed(f);
@@ -53190,9 +53688,11 @@ void main(){
       outPitch = player2.pitch;
       player2.frozen = true;
       shake2.add(0.35);
+      ctx2.status("bct_warning");
+      ctx2.after(1.7, () => ctx2.status("bct_listening"));
       ripples2.emit({ pos: BLAST.clone(), color: COLORS.silver, strength: 1.1, life: 1.4, jag: 0.3 });
     } });
-    cctv = makeCctv(ctx2, { group, box: box2, brain: chase.brain, wailer: chase.wailer, hunting: () => chase.state === "play", hide: [dust, ...chase.particles] });
+    cctv = makeCctv(ctx2, { group, box: box2, brain: chase.brain, wailer: chase.wailer, hunting: () => chase.state === "play", hide: [dust, ...chase.particles], decoyOk: () => chase.calm() && chase.loop.phase === "watch" });
     let out = -1, outYaw = 0, outPitch = 0;
     const outFrom = new Vector3();
     const ease = (k) => {
@@ -53215,9 +53715,25 @@ void main(){
       });
       btn[3].g.visible = lp.alarmOpen;
     }
+    const doorDust = new Particles(group, 90, { color: 13226714, size: 0.04, map: softDotTexture(), opacity: 0.6, drag: 0.5 });
+    const doorGlow = glow(3.4, 3.8, 14674677, 0);
+    doorGlow.position.set(0, 1.9, -7.6);
+    group.add(doorGlow);
+    const floorGlow = glow(3.6, 5, 13623536, 0);
+    floorGlow.rotation.x = -Math.PI / 2;
+    floorGlow.position.set(0, 0.03, -5.6);
+    group.add(floorGlow);
     function updateOut(dt) {
-      if (out < 0) return;
+      doorDust.update(dt);
+      if (out < 0) {
+        doorGlow.material.opacity = floorGlow.material.opacity = 0;
+        return;
+      }
       out += dt;
+      const lit = ease(out / 1.6) * (settings.reduceFlashing ? 0.4 : 0.6);
+      doorGlow.material.opacity = lit;
+      floorGlow.material.opacity = lit * 0.7;
+      if (out < 3.5) for (let i = 0; i < 2; i++) doorDust.spawn(Math.random() * 2.2 - 1.1, 0.3 + Math.random() * 2.8, -7.6, (Math.random() - 0.5) * 0.15, Math.random() * 0.05, 0.3 + Math.random() * 0.5, 3);
       doorPivot.rotation.y = -1.7 * ease(out / 1.6);
       const a = ease(out / 1.4), b2 = ease((out - 1.5) / 1.5);
       player2.pos.x = outFrom.x * (1 - a);
@@ -53277,7 +53793,8 @@ void main(){
       promptKey: "p_wheel",
       holdKey: "p_wheel_hold",
       drag: wheel,
-      ownTip: false,
+      ownTip: true,
+      // the prompt already says it: no second tip with the same words
       enabled: () => chase.state === "play" && chase.loop.code && !wheel.done
     };
     const doorItems = [
@@ -53382,9 +53899,9 @@ void main(){
       for (const l of tubes) l.intensity = 14 * k;
       for (const h of halos) h.material.opacity = 0.3 * k;
       tubeMat.color.setRGB(8e-3 + 0.8 * k, 0.01 + 0.92 * k, 0.01 + 0.86 * k);
-      hemi.intensity = 0.3 + 0.9 * k;
+      hemi.intensity = (0.3 + 0.9 * k) * 0.82;
       red.intensity = power ? 1 : 3.5 * (0.9 + 0.1 * Math.sin(ctx2.time * 1.3));
-      ctx2.scene.environmentIntensity = 0.08 + 0.2 * k;
+      ctx2.scene.environmentIntensity = (0.08 + 0.2 * k) * 0.8;
       crtLight.intensity = power ? state2 === "play" ? 1.6 : 0.6 : 0;
       staticMat.color.setScalar(power && powerT > 0.4 ? 0.55 * Math.max(0.3, k) : 0);
       if (power && (noiseIn -= dt) <= 0) {
@@ -53491,6 +54008,7 @@ void main(){
         bolts.forEach((b2) => {
           b2.position.x = -1.4;
         });
+        doorDust.clear();
         setDoor(false);
         doorK = 0;
         knock = 0;
@@ -53514,6 +54032,7 @@ void main(){
       chase,
       cctv,
       zoomMore: () => cctv.aim()?.fit ?? 0,
+      fear: (sec) => cctv.fear(sec),
       zoomAim: () => cctv.aim(),
       // the how-to-play card for the cameras: power is back and the Wailer has not come yet
       cardReady: () => power && powerT > STROBE + 0.5 && chase.state === "idle",
@@ -53562,7 +54081,7 @@ void main(){
   var LINES3 = [[1, "vm_1"], [5, "vm_2"], [8.5, "vm_3"], [13, "vm_4"], [17, "vm_5"]];
   var PLAY_END = 21.5;
   function buildWorkroom(ctx2) {
-    const { player: player2, ripples: ripples2 } = ctx2;
+    const { player: player2, ripples: ripples2, shake: shake2 } = ctx2;
     const group = new Group(), colliders = [];
     const box2 = (x02, z02, x12, z12, y0 = 0, y1 = H7) => colliders.push(new Box3(new Vector3(x02, y0, z02), new Vector3(x12, y1, z12)));
     let seed3 = 12;
@@ -53671,8 +54190,50 @@ void main(){
     lid.rotation.x = -0.28;
     laptop.add(lid);
     mesh(rbox(0.42, 0.28, 0.012, 5e-3), shell, 0, 0.14, 0, lid);
-    let clock = -1, paintIn = 0, next = 0, rippleIn = 0;
+    let clock = -1, paintIn = 0, next = 0, rippleIn = 0, cam2 = 0, camLook = 0;
+    function webcam(g) {
+      const s = document.createElement("canvas");
+      s.width = 128;
+      s.height = 80;
+      const c = s.getContext("2d"), ell = (x, y, rx, ry, col) => {
+        c.fillStyle = col;
+        c.beginPath();
+        c.ellipse(x, y, rx, ry, 0, 0, 7);
+        c.fill();
+      };
+      c.fillStyle = "#0d1612";
+      c.fillRect(0, 0, 128, 80);
+      c.fillStyle = "#16231d";
+      c.fillRect(0, 0, 128, 30);
+      c.fillStyle = "#060b09";
+      c.fillRect(66, 36, 38, 44);
+      ell(85, 30, 16, 12, "#060b09");
+      ell(85, 22, 9.5, 12.5, "#cfdcd5");
+      ell(81, 21, 2.2, 3.4, "#030504");
+      ell(89, 21, 2.2, 3.4, "#030504");
+      ell(85, 29, 1.6, 3, "#030504");
+      ell(47, 88, 40, 24, "#15221b");
+      ell(47, 48, 15, 19, "#7f9288");
+      ell(47, 38, 17, 13, "#050a08");
+      ell(41, 49, 1.8, 2.2, "#050a08");
+      ell(53, 49, 1.8, 2.2, "#050a08");
+      for (let i = 0; i < 160; i++) {
+        c.fillStyle = `rgba(190,230,200,${Math.random() * 0.25})`;
+        c.fillRect(Math.random() * 128, Math.random() * 80, 2, 1);
+      }
+      c.fillStyle = "#d4151f";
+      c.beginPath();
+      c.arc(116, 8, 3, 0, 7);
+      c.fill();
+      g.imageSmoothingEnabled = false;
+      g.drawImage(s, 0, 0, 512, 320);
+      g.fillStyle = "rgba(40,90,60,0.22)";
+      g.fillRect(0, 0, 512, 320);
+      g.fillStyle = "rgba(0,0,0,0.25)";
+      for (let y = 0; y < 320; y += 4) g.fillRect(0, y, 512, 1);
+    }
     const screenArt = card(512, 320, (g) => {
+      if (cam2 > 0) return webcam(g);
       const p = clock < 0 ? 0 : Math.min(1, clock / PLAY_END);
       g.fillStyle = "#0a1118";
       g.fillRect(0, 0, 512, 320);
@@ -53930,6 +54491,12 @@ void main(){
         objective();
         ctx2.say("work_after_thought", 6);
       },
+      fear(sec) {
+        ctx2.once("webcam");
+        cam2 = sec || 0.09;
+        screenArt.paint();
+      },
+      // testing: the webcam frame now
       debugSkip() {
         clock = -1;
         ctx2.caption(null);
@@ -53943,6 +54510,20 @@ void main(){
         repaint();
         ctx2.compass.set(seen() && has("keycard") ? doorPos : deskPos, 2);
         deskLight.intensity = 6 * (settings.reduceFlashing ? 0.95 + 0.05 * Math.sin(ctx2.time * 1.4) : Math.sin(ctx2.time * 7) + Math.sin(ctx2.time * 19) > 1.65 ? 0.6 : 1);
+        if (cam2 > 0) {
+          if ((cam2 -= dt) <= 0) {
+            cam2 = 0;
+            screenArt.paint();
+          }
+        } else if (clock < 0 && !seen() && !ctx2.inspect.isOpen && !ctx2.journal.isOpen) {
+          const near = player2.camera.position.distanceTo(laptop.position) < 2.4 && player2.forward(fwd3).dot(to2.subVectors(laptop.position, player2.camera.position).normalize()) > 0.85;
+          camLook = near ? camLook + dt : 0;
+          if (camLook > 1.6 && ctx2.once("webcam")) {
+            cam2 = settings.reduceFlashing ? 0.9 : 0.09;
+            screenArt.paint();
+            shake2.add(0.12);
+          }
+        }
         if (clock < 0 || ctx2.inspect.isOpen) return;
         clock += dt;
         if (next < LINES3.length && clock >= LINES3[next][0]) ctx2.caption(LINES3[next++][1]);
@@ -54224,7 +54805,7 @@ void main(){
     if (!boxes.has(k)) boxes.set(k, rbox(w, h, d, r));
     return boxes.get(k);
   };
-  var rnd2 = (a, b) => a + (b - a) * Math.random();
+  var rnd3 = (a, b) => a + (b - a) * Math.random();
   function markTexture(dir3) {
     const c = document.createElement("canvas");
     c.width = 256;
@@ -54281,7 +54862,7 @@ void main(){
           if (set2.has(i + dx + "," + (j2 + dz)) || holes.includes(`${i},${j2},${dx},${dz}`)) continue;
           const ex = cx + dx * C / 2, ez = cz + dz * C / 2, wide = dx ? [T, H8, C + T] : [C + T, H8, T];
           const dent = Math.random() < 0.28;
-          part(...wide, ex, H8 / 2, ez, { rx: dent ? rnd2(-0.05, 0.05) : 0, rz: dent ? rnd2(-0.05, 0.05) : 0 });
+          part(...wide, ex, H8 / 2, ez, { rx: dent ? rnd3(-0.05, 0.05) : 0, rz: dent ? rnd3(-0.05, 0.05) : 0 });
           colliders.push(new Box3(
             new Vector3(dx > 0 ? ex - T / 2 : dx < 0 ? ex - 0.3 : cx - C / 2 - 0.01, 0, dz > 0 ? ez - T / 2 : dz < 0 ? ez - 0.3 : cz - C / 2 - 0.01),
             new Vector3(dx > 0 ? ex + 0.3 : dx < 0 ? ex + T / 2 : cx + C / 2 + 0.01, 2, dz > 0 ? ez + 0.3 : dz < 0 ? ez + T / 2 : cz + C / 2 + 0.01)
@@ -54424,13 +55005,18 @@ void main(){
     heap.visible = false;
     group.add(heap);
     for (let k = 0; k < 14; k++) {
-      const piece = new Mesh(jitter(rbox(rnd2(0.22, 0.5), rnd2(0.12, 0.32), rnd2(0.2, 0.45), 0.02), 0.04), metal);
-      piece.position.set(cLow.x + rnd2(-0.5, 0.5), rnd2(0.08, 0.5), cLow.z + rnd2(-0.45, 0.45));
-      piece.rotation.set(rnd2(-0.6, 0.6), rnd2(0, 3), rnd2(-0.6, 0.6));
+      const piece = new Mesh(jitter(rbox(rnd3(0.22, 0.5), rnd3(0.12, 0.32), rnd3(0.2, 0.45), 0.02), 0.04), metal);
+      piece.position.set(cLow.x + rnd3(-0.5, 0.5), rnd3(0.08, 0.5), cLow.z + rnd3(-0.45, 0.45));
+      piece.rotation.set(rnd3(-0.6, 0.6), rnd3(0, 3), rnd3(-0.6, 0.6));
       heap.add(piece);
     }
     const blocker = new Box3(new Vector3(cLow.x + 0.45, 0, cLow.z - 0.9), new Vector3(cLow.x + 0.8, 2, cLow.z + 0.9));
     const stage = { fall: -1 };
+    const grip = makeGripHand();
+    grip.position.set(-8.745, -0.02, -21.45);
+    group.add(grip);
+    const S_GRIP = UPLEN + CHUTE + along(LOW, -8.745, -21.45).s;
+    let gripT = -1, gripOut = 0;
     let leaving = false;
     const kick = makeJerk({
       count: 3,
@@ -54469,6 +55055,9 @@ void main(){
       told = {};
       leaving = false;
       stage.fall = -1;
+      gripT = -1;
+      gripOut = 0;
+      grip.visible = false;
       Object.assign(w, { st: "hidden", sw: -7, t: 0, rise: 0, tilt: 0, b: 0, began: false, stared: false, vis: false, ripIn: 0, reappear: 0, awayIn: 0 });
       for (const d of domes) {
         d.visible = false;
@@ -54511,15 +55100,15 @@ void main(){
       d.rotation.y = Math.atan2(dir3.dx, dir3.dz);
       d.visible = true;
       d.userData.t = 0;
-      for (let i = 0; i < 90; i++) falling.spawn(player2.pos.x + rnd2(-0.45, 0.45), level() + H8 - 0.05, player2.pos.z + rnd2(-1.6, 1.6), rnd2(-0.1, 0.1), -rnd2(0, 0.5), rnd2(-0.1, 0.1), rnd2(2, 4));
+      for (let i = 0; i < 90; i++) falling.spawn(player2.pos.x + rnd3(-0.45, 0.45), level() + H8 - 0.05, player2.pos.z + rnd3(-1.6, 1.6), rnd3(-0.1, 0.1), -rnd3(0, 0.5), rnd3(-0.1, 0.1), rnd3(2, 4));
       if (n === 2) {
         stage.fall = 0;
         shake2.add(0.4);
         for (const f of fallers) {
-          f.userData.v = rnd2(0, 0.6);
-          f.userData.spin = [rnd2(-1, 1), rnd2(-0.6, 0.6)];
+          f.userData.v = rnd3(0, 0.6);
+          f.userData.spin = [rnd3(-1, 1), rnd3(-0.6, 0.6)];
         }
-        for (let i = 0; i < 160; i++) falling.spawn(cLow.x + rnd2(-0.6, 0.6), rnd2(0.2, H8), cLow.z + rnd2(-0.55, 0.55), rnd2(-0.6, 0.6), rnd2(0, 0.9), rnd2(-0.4, 0.4), rnd2(2, 5));
+        for (let i = 0; i < 160; i++) falling.spawn(cLow.x + rnd3(-0.6, 0.6), rnd3(0.2, H8), cLow.z + rnd3(-0.55, 0.55), rnd3(-0.6, 0.6), rnd3(0, 0.9), rnd3(-0.4, 0.4), rnd3(2, 5));
         ctx2.after(0.8, () => ctx2.say("say_vent_back", 3));
       }
     }
@@ -54628,7 +55217,7 @@ void main(){
             below(1);
             shake2.add(0.07);
           }
-          for (let i = 0; i < 3; i++) lifting.spawn(player2.pos.x + rnd2(-0.4, 0.4), level() + 0.03, player2.pos.z + rnd2(-1, 1), 0, rnd2(0.2, 0.8), 0, rnd2(0.6, 1.2));
+          for (let i = 0; i < 3; i++) lifting.spawn(player2.pos.x + rnd3(-0.4, 0.4), level() + 0.03, player2.pos.z + rnd3(-1, 1), 0, rnd3(0.2, 0.8), 0, rnd3(0.6, 1.2));
           if (w.t >= 1.5) {
             w.st = "recharge";
             w.t = 0;
@@ -54677,7 +55266,7 @@ void main(){
         player2.pos.set(-16 * C, 0, -35 * C + 0.05);
         shake2.add(1);
         hands2.kick();
-        for (let i = 0; i < 70; i++) falling.spawn(player2.pos.x + rnd2(-0.5, 0.5), rnd2(0.1, 0.8), player2.pos.z + rnd2(-0.6, 0.6), rnd2(-0.5, 0.5), rnd2(0, 0.6), rnd2(-0.5, 0.5), rnd2(1, 2.5));
+        for (let i = 0; i < 70; i++) falling.spawn(player2.pos.x + rnd3(-0.5, 0.5), rnd3(0.1, 0.8), player2.pos.z + rnd3(-0.6, 0.6), rnd3(-0.5, 0.5), rnd3(0, 0.6), rnd3(-0.5, 0.5), rnd3(1, 2.5));
         w.reappear = 2.5;
         w.st = "hidden";
         w.vis = false;
@@ -54742,6 +55331,16 @@ void main(){
         ripples2.clear();
       },
       hint: () => leaving || dropT >= 0 ? null : lvl === "lo" && s > END_S - 2.5 ? ["kick", "hint_vent_kick"] : ["crawl" + Math.floor(s), "hint_vent"],
+      fear() {
+        lvl = "lo";
+        dropT = -1;
+        player2.frozen = false;
+        player2.height = 0.5;
+        player2.pos.set(-16 * C, 0, -20.2);
+        player2.yaw = 0;
+        player2.pitch = -0.2;
+      },
+      // testing: just before the second hand
       debugSkip() {
         if (lvl === "up") {
           player2.pos.set(-16 * C, 0, -30 * C + 0.1);
@@ -54766,6 +55365,19 @@ void main(){
         }
         if (lvl === "drop") updateDrop(dt);
         else wailerUpdate(dt);
+        if (gripT === -1 && lvl === "lo" && s > S_GRIP - 1.7 && s < S_GRIP && ctx2.once("venthand")) {
+          gripT = 0;
+          shake2.add(0.35);
+          below(0.9);
+        }
+        if (gripT >= 0) {
+          gripT += dt;
+          if (!gripOut && (s > S_GRIP + 0.7 || gripT > 6)) gripOut = gripT;
+          const e = Math.min(1, gripT / 0.22) * (gripOut ? 1 - Math.min(1, (gripT - gripOut) / 0.3) : 1);
+          grip.position.set(-8.745 + (gripOut ? 0 : 4e-3 * Math.sin(gripT * 70)), -0.02 - (1 - e) * 1.2, -21.45);
+          grip.visible = e > 0.01;
+          if (gripOut && e <= 0) gripT = -2;
+        }
         placeWailer(dt);
         updateDomes(dt);
         if (w.b >= 2 && stage.fall > 1 && !leaving) {
@@ -54774,7 +55386,7 @@ void main(){
             still = 0;
             shake2.add(0.3);
             below(0.6);
-            for (let i = 0; i < 50; i++) falling.spawn(player2.pos.x + rnd2(-0.4, 0.4), level() + H8, player2.pos.z + rnd2(-1, 1), 0, -rnd2(0, 0.4), 0, rnd2(2, 4));
+            for (let i = 0; i < 50; i++) falling.spawn(player2.pos.x + rnd3(-0.4, 0.4), level() + H8, player2.pos.z + rnd3(-1, 1), 0, -rnd3(0, 0.4), 0, rnd3(2, 4));
             ctx2.tutorial("tut_vent_nudge", 4, true);
           }
         }
@@ -54784,7 +55396,7 @@ void main(){
         }
         if ((dustIn -= dt) <= 0) {
           dustIn = 0.12;
-          floatDust.spawn(player2.pos.x + rnd2(-0.5, 0.5), level() + rnd2(0.1, 0.8), player2.pos.z + rnd2(-2, 0.5), rnd2(-0.03, 0.03), rnd2(-0.02, 0.03), rnd2(-0.03, 0.03), rnd2(3, 6));
+          floatDust.spawn(player2.pos.x + rnd3(-0.5, 0.5), level() + rnd3(0.1, 0.8), player2.pos.z + rnd3(-2, 0.5), rnd3(-0.03, 0.03), rnd3(-0.02, 0.03), rnd3(-0.03, 0.03), rnd3(3, 6));
         }
         floatDust.update(dt);
         falling.update(dt);
@@ -55346,6 +55958,12 @@ void main(){
   };
   ctx.viewers = {};
   ctx.flags = /* @__PURE__ */ new Set();
+  ctx.once = (id) => {
+    const k = "fear_" + id;
+    if (ctx.flags.has(k)) return false;
+    ctx.flags.add(k);
+    return true;
+  };
   ctx.addViewer = (id, make2, thought, before, after2) => {
     ctx.viewers[id] = (done2) => {
       before?.();
@@ -55388,6 +56006,13 @@ void main(){
     player.colliders = area.colliders;
     scene.fog = area.fog;
     scene.background = area.background || area.fog.color;
+    if (!a.dimmed && ["sl1", "pump", "dorm", "workroom", "vent", "exit"].some((n) => areas[n] === a)) {
+      a.dimmed = true;
+      a.envIntensity = (a.envIntensity ?? 0.5) * 0.8;
+      a.group.traverse((o) => {
+        if (o.isHemisphereLight) o.intensity *= 0.82;
+      });
+    }
     scene.environmentIntensity = area.envIntensity ?? 0.5;
     const g = area.grade || ACT1, u = post.uniforms;
     u.uShadow.value.fromArray(g.shadow);
@@ -55402,6 +56027,10 @@ void main(){
   var checkpoints = makeCheckpoints(ctx.inventory, ctx.found, ctx.cardsSeen, ctx.flags);
   var cards = ctx.cards = makeCards($("card"), { t, seen: ctx.cardsSeen, enabled: () => settings.howto, safe: () => state === "playing" && !busy && !isDead() && !ctx.scaring && !area.memory && !phone.isOpen && !noteOpen() && !ctx.enemyOn && !area.brain?.active && !area.danger?.() });
   var curName = "";
+  var dread = makeDread(ctx, { name: () => curName, area: () => area, busy: () => busy || cards.isOpen || isDead() || state !== "playing" });
+  var enemyDist = 99;
+  var vigBase = 0;
+  var beatT = 0;
   var TRIGGER = {
     move: () => !player.seated && !player.frozen,
     use: () => !!interact.current,
@@ -55461,6 +56090,7 @@ void main(){
     compass.set(null);
     quiet();
     phone.close();
+    dread.reset();
     Object.assign(player, { onStep: null, inWater: false, frozen: false, lookLimit: null, seated: false, flashOn: true, height: null, roll: 0, crawl: false, radius: 0.32 });
     ctx.thrower.reset();
     area.onEnter(at2);
@@ -55494,6 +56124,7 @@ void main(){
   ctx.enemyOn = false;
   ctx.enemyAt = (p) => {
     const dx = p.x - camera.position.x, dz = p.z - camera.position.z, d = Math.hypot(dx, dz), f = camera.getWorldDirection(new Vector3());
+    enemyDist = Math.min(enemyDist, d);
     if (d < 40 && (dx * f.x + dz * f.z) / (d || 1) > 0.5) ctx.enemyOn = true;
   };
   var state = "menu";
@@ -55751,10 +56382,10 @@ void main(){
     const W5 = 210, H9 = 56;
     scope.fillStyle = "rgba(3,16,18,0.5)";
     scope.fillRect(0, 0, W5, H9);
-    scope.strokeStyle = hands.red ? COLORS.crimson : COLORS.cyan;
+    const tw = Math.min(1, dread.twitch), amp = 2 + player.noise * 2.6 + tw * 15;
+    scope.strokeStyle = hands.red || tw > 0.3 ? COLORS.crimson : COLORS.cyan;
     scope.lineWidth = 2.5;
     scope.beginPath();
-    const amp = 2 + player.noise * 2.6;
     for (let x = 0; x < W5; x++) {
       const y = H9 / 2 + Math.sin(x * 0.12 + time * 9) * amp * (0.6 + 0.4 * Math.sin(x * 0.031 + time * 2)) + (Math.random() - 0.5) * player.noise;
       x ? scope.lineTo(x, y) : scope.moveTo(x, y);
@@ -55789,7 +56420,9 @@ void main(){
       const free = !inspect.isOpen && !phone.isOpen && !noteOpen();
       player.update(dt, inspect.isOpen || journal.isOpen || noteOpen() ? {} : keys, ctx.time);
       ctx.enemyOn = false;
+      enemyDist = 99;
       area.update(dt);
+      dread.update(dt);
       $("tutorial").classList.toggle("lowered", ctx.enemyOn);
       if (tipDone?.()) {
         tipDone = null;
@@ -55848,12 +56481,17 @@ void main(){
     u.uChroma.value = fx.chroma;
     u.uRed.value = fx.red;
     u.uHaze.value.copy(fx.haze);
-    u.uGamma.value = settings.brightness;
+    vigBase += ((state === "playing" && $("bct").classList.contains("overload") ? 0.32 : 0) - vigBase) * Math.min(1, dt * 3);
+    const near = state === "playing" && !ctx.scaring && !isDead() ? Math.max(0, Math.min(1, 1 - (enemyDist - 2) / 4.5)) : 0, softer = settings.reduceFlashing;
+    beatT += dt * (1.1 + 1.3 * near) * (softer ? 0.7 : 1);
+    const bp = beatT % 1, pulse = bp < 0.12 ? Math.sin(bp / 0.12 * Math.PI) : bp > 0.24 && bp < 0.38 ? 0.6 * Math.sin((bp - 0.24) / 0.14 * Math.PI) : 0;
+    u.uVig.value = vigBase + near * (0.1 + pulse * 0.4 * (softer ? 0.5 : 1));
+    u.uGamma.value = settings.brightness / (1 + 1.6 * dread.dim);
     u.uZoomBlur.value = player.zoom * 0.3;
     player.flash.shadow.autoUpdate = player.flash.intensity > 0.05;
     composer.render();
   }
-  if (DEBUG) window.dbg = { ctx, areas, composer, scene, camera, enter, newGame, renderer, settings, refreshOptions, play: () => {
+  if (DEBUG) window.dbg = { dread, ctx, areas, composer, scene, camera, enter, newGame, renderer, settings, refreshOptions, play: () => {
     state = "playing";
     hideScreens();
     $("hud").classList.remove("hidden");

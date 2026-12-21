@@ -2,7 +2,7 @@
 // the camera room with its heavy door and the lure buttons, three PA speakers, the keypad and the wheel of the blast door.
 // The room is x = -9..9, z = -8..8. South (+z) is the door Maya came in by, north (-z) the blast door.
 import * as THREE from 'three';
-import { COLORS, softDotTexture } from '../fx.js';
+import { COLORS, Particles, softDotTexture } from '../fx.js';
 import { settings } from '../settings.js';
 import { t } from '../i18n.js';
 import { ACT1, surface, rbox, Batch, glow, card, wrap, FONT } from '../look.js';
@@ -481,10 +481,11 @@ export function buildSecurity(ctx) {
   const chase = buildChase(ctx, { group, screens, sheets, pane, lamp: keyLamp, deadMat, room, onBlast: (x, z, n) => cctv.blast(x, z, n), onEscape() {
     out = 0; outFrom.copy(player.pos); outYaw = Math.atan2(Math.sin(player.yaw), Math.cos(player.yaw)); outPitch = player.pitch;
     player.frozen = true; shake.add(0.35);
+    ctx.status('bct_warning'); ctx.after(1.7, () => ctx.status('bct_listening'));   // the BCT calms as the door gives way
     ripples.emit({ pos: BLAST.clone(), color: COLORS.silver, strength: 1.1, life: 1.4, jag: 0.3 });
   } });
 
-  cctv = makeCctv(ctx, { group, box, brain: chase.brain, wailer: chase.wailer, hunting: () => chase.state === 'play', hide: [dust, ...chase.particles] });
+  cctv = makeCctv(ctx, { group, box, brain: chase.brain, wailer: chase.wailer, hunting: () => chase.state === 'play', hide: [dust, ...chase.particles], decoyOk: () => chase.calm() && chase.loop.phase === 'watch' });
 
   /* ---------- the way out: the door lifts, her hands go first ---------- */
   let out = -1, outYaw = 0, outPitch = 0;
@@ -506,9 +507,17 @@ export function buildSecurity(ctx) {
     btn[3].g.visible = lp.alarmOpen;
   }
 
+  // the door opens on a pale light from the corridor behind it, with dust drifting out
+  const doorDust = new Particles(group, 90, { color: 0xc9d2da, size: 0.04, map: softDotTexture(), opacity: 0.6, drag: 0.5 });
+  const doorGlow = glow(3.4, 3.8, 0xdfeaf5, 0); doorGlow.position.set(0, 1.9, -7.6); group.add(doorGlow);
+  const floorGlow = glow(3.6, 5, 0xcfe0f0, 0); floorGlow.rotation.x = -Math.PI / 2; floorGlow.position.set(0, 0.03, -5.6); group.add(floorGlow);
   function updateOut(dt) {
-    if (out < 0) return;
+    doorDust.update(dt);
+    if (out < 0) { doorGlow.material.opacity = floorGlow.material.opacity = 0; return; }
     out += dt;
+    const lit = ease(out / 1.6) * (settings.reduceFlashing ? 0.4 : 0.6);
+    doorGlow.material.opacity = lit; floorGlow.material.opacity = lit * 0.7;
+    if (out < 3.5) for (let i = 0; i < 2; i++) doorDust.spawn(Math.random() * 2.2 - 1.1, 0.3 + Math.random() * 2.8, -7.6, (Math.random() - 0.5) * 0.15, Math.random() * 0.05, 0.3 + Math.random() * 0.5, 3);
     doorPivot.rotation.y = -1.7 * ease(out / 1.6);
     const a = ease(out / 1.4), b = ease((out - 1.5) / 1.5);
     player.pos.x = outFrom.x * (1 - a);
@@ -542,7 +551,7 @@ export function buildSecurity(ctx) {
   const leverItems = pulls.map((p, i) => drag(p, 'p_lever', () => cover.done && !p.done && pulls.slice(0, i).every(q => q.done)));
   const thing = (pos, key, enabled, use, o = {}) => ({ pos, radius: 2.4, cone: 40, icon: 'hand', promptKey: key, enabled, use, ...o });
   const brainInRoom = () => chase.state === 'play' && inRoom(chase.brain.x, chase.brain.z);
-  const wheelItem = { pos: new THREE.Vector3(WX, 1.3, -7.5), radius: 2.6, cone: 60, icon: 'drag', promptKey: 'p_wheel', holdKey: 'p_wheel_hold', drag: wheel, ownTip: false,
+  const wheelItem = { pos: new THREE.Vector3(WX, 1.3, -7.5), radius: 2.6, cone: 60, icon: 'drag', promptKey: 'p_wheel', holdKey: 'p_wheel_hold', drag: wheel, ownTip: true,   // the prompt already says it: no second tip with the same words
     enabled: () => chase.state === 'play' && chase.loop.code && !wheel.done };
   const doorItems = [
     thing(doorPos, 'p_door_shut', () => !shutWant && !inDoorway() && !brainInRoom(), () => { setDoor(true); ctx.hands.play('press', 0.7); ctx.tutorial(null); }, { cone: 60 }),
@@ -607,9 +616,9 @@ export function buildSecurity(ctx) {
     for (const l of tubes) l.intensity = 14 * k;
     for (const h of halos) h.material.opacity = 0.3 * k;
     tubeMat.color.setRGB(0.008 + 0.8 * k, 0.01 + 0.92 * k, 0.01 + 0.86 * k);
-    hemi.intensity = 0.3 + 0.9 * k;
+    hemi.intensity = (0.3 + 0.9 * k) * 0.82;   // the facility is a little darker (fear pass)
     red.intensity = power ? 1 : 3.5 * (0.9 + 0.1 * Math.sin(ctx.time * 1.3));
-    ctx.scene.environmentIntensity = 0.08 + 0.2 * k;
+    ctx.scene.environmentIntensity = (0.08 + 0.2 * k) * 0.8;
     crtLight.intensity = power ? (state === 'play' ? 1.6 : 0.6) : 0;
     staticMat.color.setScalar(power && powerT > 0.4 ? 0.55 * Math.max(0.3, k) : 0);
     if (power && (noiseIn -= dt) <= 0) {
@@ -674,7 +683,7 @@ export function buildSecurity(ctx) {
       ctx.compass.set(BLAST);
       paintedFor = ''; repaint();
       chase.reset(); chase.subscribe(); cctv.reset(); cctv.setPower(done);
-      out = -1; doorPivot.rotation.y = 0; bolts.forEach(b => { b.position.x = -1.4; });
+      out = -1; doorPivot.rotation.y = 0; bolts.forEach(b => { b.position.x = -1.4; }); doorDust.clear();
       setDoor(false); doorK = 0; knock = 0; wheel.reset();
       for (const h of Object.values(horns)) { h.blare = h.broken = false; h.shell.material = brassM; h.body.rotation.z = 0; h.body.position.y = 0; }
       if (!done) ctx.location('loc_sec', 4);
@@ -684,6 +693,7 @@ export function buildSecurity(ctx) {
     },
     chase, cctv,
     zoomMore: () => cctv.aim()?.fit ?? 0,
+    fear: sec => cctv.fear(sec),
     zoomAim: () => cctv.aim(),
     // the how-to-play card for the cameras: power is back and the Wailer has not come yet
     cardReady: () => power && powerT > STROBE + 0.5 && chase.state === 'idle',
