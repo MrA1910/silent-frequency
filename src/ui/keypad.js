@@ -30,13 +30,12 @@ export function makeKeypad(ctx) {
   const open = () => !el.classList.contains('hidden');
 
   function paint() {
-    const locked = hooks.locked();
-    lamp.classList.toggle('green', !locked);
-    lampText.textContent = t(locked ? 'keypad_locked' : 'keypad_ready');
+    lamp.classList.add('green');
+    lampText.textContent = t('keypad_ready');
     display.textContent = typed.padEnd(4, '_');
     display.classList.toggle('wrong', flash > 0);
     const warn = hooks.warn();
-    const key = warn ? 'keypad_warn' : locked ? 'keypad_jammed' : wrong >= 3 ? 'keypad_hint' : idle > IDLE ? 'keypad_idle' : '';
+    const key = warn ? 'keypad_warn' : wrong >= 3 ? 'keypad_hint' : idle > IDLE ? 'keypad_idle' : '';
     if (key !== shown) shown = key;
     msg.textContent = key ? t(key) : '';
     msg.classList.toggle('pulse', key === 'keypad_warn' || key === 'keypad_hint' || key === 'keypad_idle');
@@ -49,7 +48,7 @@ export function makeKeypad(ctx) {
     const [r, c] = [ROWS.findIndex(x => x.includes(key)), ROWS.find(x => x.includes(key)).indexOf(key)];
     buttons[r][c].classList.add('down'); setTimeout(() => buttons[r][c].classList.remove('down'), 120);
     if (key === 'away') return api.close();
-    if (hooks.locked() || hooks.dead()) return;   // jammed: nothing registers, and it costs no attempt
+    if (hooks.dead()) return;   // nothing registers, and it costs no attempt
     if (key === 'back') typed = typed.slice(0, -1);
     else if (key === 'enter') {
       if (typed.length < 4) return;
@@ -63,7 +62,7 @@ export function makeKeypad(ctx) {
   const api = {
     get isOpen() { return open(); },
     get wrong() { return wrong; },
-    // hooks = {locked(), dead(), warn(), onRight()}
+    // hooks = {dead(), warn(), onRight()}
     open(h) {
       hooks = h; idle = 0; flash = 0; ax = ay = 0;
       el.classList.remove('hidden', 'shake');

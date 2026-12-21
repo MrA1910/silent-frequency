@@ -37289,13 +37289,13 @@ void main() {
       }
       const slots = [[-68, 5, -1.05, 72], [-42, -58, -0.28, 88], [-8, -70, -0.05, 100], [28, -64, 0.14, 90], [58, -42, 0.38, 66]];
       for (const f of H9.fingers) {
-        const [fx2, fy, fa, len] = slots[f], L2 = len * R4(0.75, 1.05), bend = R4(-4e-3, 4e-3), press = R4(0.55, 0.95);
-        for (let d = R4(0, 18); d < L2; d += 4) {
-          if (Math.abs(d / L2 - 0.42) < 0.07 && R4(0, 1) < 0.85) continue;
+        const [fx2, fy, fa, len] = slots[f], L3 = len * R4(0.75, 1.05), bend = R4(-4e-3, 4e-3), press = R4(0.55, 0.95);
+        for (let d = R4(0, 18); d < L3; d += 4) {
+          if (Math.abs(d / L3 - 0.42) < 0.07 && R4(0, 1) < 0.85) continue;
           const a = fa + bend * d, [x, y] = at2(fx2 + Math.sin(a) * d + R4(-3, 3), fy - Math.cos(a) * d);
           dab(g, x, y, R4(9, 15), R4(8, 13), R4(0, 3), press * R4(0.5, 1));
         }
-        const [tx, ty] = at2(fx2 + Math.sin(fa) * L2 * 0.75, fy - Math.cos(fa) * L2 * 0.75);
+        const [tx, ty] = at2(fx2 + Math.sin(fa) * L3 * 0.75, fy - Math.cos(fa) * L3 * 0.75);
         for (let k = 0; k < 4; k++) {
           let x = tx + R4(-10, 10);
           const run = H9.slide * R4(0.55, 1.15) + (cy - ty), wd = R4(2.5, 6.5), a0 = R4(0.3, 0.75);
@@ -37740,7 +37740,6 @@ void main() {
     p_replay: "E: Replay the tape",
     tape_missed: "You missed the code. Replay and zoom in.",
     code_learned: "Blast door code: 8-7-9-1 (1978 backwards)",
-    obj_run: "RUN! Blast door, code 8-7-9-1",
     wailer_name: "THE WAILER: Dr. Arthur Vance (no relation)",
     tut_telegraph: "BLAST. Get behind cover. Crouch (C).",
     p_keypad: "E: Use the keypad",
@@ -37898,7 +37897,6 @@ void main() {
     p_lever_hold: "Hold E: pull the lever",
     hint_power: "Open the breaker box under the red light. Then pull the levers.",
     hint_tape: "Walk to the middle screen to watch the tape.",
-    obj_blast: "Go to the blast door. Code 8-7-9-1",
     wall_singing: "IT'S SINGING",
     chalk_power: "POWER \u2192",
     cal_month: "OCTOBER 1978",
@@ -37928,10 +37926,8 @@ void main() {
     print_hand: "Sub-Level 4 \u2014 tune to Mom's voicemail?",
     print_thought: "His handwriting. This horn is how he meant to reach her.",
     tut_mirror: "Watch it in the broken screens by the blast door.",
-    keypad_jammed: "The blasts jam the keypad. Press E to step away, hide, and wait for the green light.",
     tut_throw_here: "Throw (right-click or G) to make it look away.",
     keypad_plate: "BLAST DOOR \xB7 SERIES 7",
-    keypad_locked: "LOCKED",
     keypad_ready: "READY",
     keypad_away: "E: step away",
     keypad_hint: "The code is in your journal (Q)",
@@ -38169,7 +38165,32 @@ void main() {
     card_crawl_title: "Crawling",
     card_crawl_1: "In the duct you can only crawl.",
     card_crawl_2: "Look through the floor grates.",
-    card_crawl_3: "Keep moving."
+    card_crawl_3: "Keep moving.",
+    obj_room: "Get to the camera room and shut the door (E)",
+    obj_watch: "Watch the cameras. Where is he?",
+    obj_lure: "Press a button on the desk to lure him away",
+    obj_door: "Run to the blast door. Code 8-7-9-1",
+    obj_wheel: "Turn the wheel on the blast door",
+    obj_back: "Back to the camera room!",
+    tut_back: "He's coming back. Get to the camera room!",
+    p_lure: "E: Press the button",
+    p_alarm: "E: Pull the alarm lever",
+    p_door_shut: "E: Shut the door",
+    p_door_open: "E: Open the door",
+    p_wheel: "Hold the button and stroke: turn the wheel",
+    p_wheel_click: "Click, then move in circles: turn the wheel",
+    p_wheel_hold: "Hold E: turn the wheel",
+    lure_west: "WEST",
+    lure_east: "EAST",
+    lure_store: "STORE",
+    lure_alarm: "ALARM",
+    lure_bar: "HE COMES BACK IN",
+    hint_lure: "Press a button on the desk (E). A speaker far away will make noise.",
+    hint_wheel: "The wheel is on the blast door (hold left mouse and move in circles).",
+    card_lure_title: "Lure and run",
+    card_lure_1: "The camera room is safe: shut the door (E) and he can only bang on it.",
+    card_lure_2: "Press a button on the desk. A speaker far away makes noise (you see it as ripples) and he goes there.",
+    card_lure_3: "Run to the blast door: code 8-7-9-1, then turn the wheel. When the bar runs out, go back and shut the door."
   };
 
   // lang/th.json
@@ -38235,7 +38256,6 @@ void main() {
     p_replay: "E: \u0E40\u0E25\u0E48\u0E19\u0E40\u0E17\u0E1B\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07",
     tape_missed: "\u0E1E\u0E25\u0E32\u0E14\u0E23\u0E2B\u0E31\u0E2A \u0E40\u0E25\u0E48\u0E19\u0E0B\u0E49\u0E33\u0E41\u0E25\u0E49\u0E27\u0E0B\u0E39\u0E21",
     code_learned: "\u0E23\u0E2B\u0E31\u0E2A\u0E1B\u0E23\u0E30\u0E15\u0E39\u0E01\u0E31\u0E19\u0E23\u0E30\u0E40\u0E1A\u0E34\u0E14: 8-7-9-1 (1978 \u0E01\u0E25\u0E31\u0E1A\u0E2B\u0E25\u0E31\u0E07)",
-    obj_run: "\u0E27\u0E34\u0E48\u0E07! \u0E1B\u0E23\u0E30\u0E15\u0E39\u0E01\u0E31\u0E19\u0E23\u0E30\u0E40\u0E1A\u0E34\u0E14 \u0E23\u0E2B\u0E31\u0E2A 8-7-9-1",
     wailer_name: "\u0E40\u0E14\u0E2D\u0E30 \u0E40\u0E27\u0E25\u0E40\u0E25\u0E2D\u0E23\u0E4C: \u0E14\u0E23.\u0E2D\u0E32\u0E40\u0E18\u0E2D\u0E23\u0E4C \u0E41\u0E27\u0E19\u0E0B\u0E4C (\u0E44\u0E21\u0E48\u0E43\u0E0A\u0E48\u0E0D\u0E32\u0E15\u0E34)",
     tut_telegraph: "\u0E23\u0E30\u0E40\u0E1A\u0E34\u0E14! \u0E2B\u0E25\u0E1A\u0E2B\u0E25\u0E31\u0E07\u0E17\u0E35\u0E48\u0E01\u0E33\u0E1A\u0E31\u0E07 \u0E22\u0E48\u0E2D\u0E15\u0E31\u0E27 (C)",
     p_keypad: "E: \u0E43\u0E0A\u0E49\u0E41\u0E1B\u0E49\u0E19\u0E23\u0E2B\u0E31\u0E2A",
@@ -38539,8 +38559,6 @@ void main() {
     hint_power: "\u0E40\u0E1B\u0E34\u0E14\u0E15\u0E39\u0E49\u0E40\u0E1A\u0E23\u0E01\u0E40\u0E01\u0E2D\u0E23\u0E4C\u0E43\u0E15\u0E49\u0E44\u0E1F\u0E41\u0E14\u0E07 \u0E41\u0E25\u0E49\u0E27\u0E14\u0E36\u0E07\u0E04\u0E31\u0E19\u0E42\u0E22\u0E01",
     _review_hint_tape: true,
     hint_tape: "\u0E40\u0E14\u0E34\u0E19\u0E44\u0E1B\u0E17\u0E35\u0E48\u0E08\u0E2D\u0E01\u0E25\u0E32\u0E07\u0E2B\u0E49\u0E2D\u0E07\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E14\u0E39\u0E40\u0E17\u0E1B",
-    _review_obj_blast: true,
-    obj_blast: "\u0E44\u0E1B\u0E17\u0E35\u0E48\u0E1B\u0E23\u0E30\u0E15\u0E39\u0E01\u0E31\u0E19\u0E23\u0E30\u0E40\u0E1A\u0E34\u0E14 \u0E23\u0E2B\u0E31\u0E2A 8-7-9-1",
     _review_wall_singing: true,
     wall_singing: "\u0E21\u0E31\u0E19\u0E01\u0E33\u0E25\u0E31\u0E07\u0E23\u0E49\u0E2D\u0E07\u0E40\u0E1E\u0E25\u0E07",
     _review_chalk_power: true,
@@ -38600,14 +38618,10 @@ void main() {
     _review_tut_telegraph: true,
     tut_mirror: "\u0E14\u0E39\u0E21\u0E31\u0E19\u0E43\u0E19\u0E08\u0E2D\u0E41\u0E15\u0E01\u0E02\u0E49\u0E32\u0E07\u0E1B\u0E23\u0E30\u0E15\u0E39\u0E01\u0E31\u0E19\u0E23\u0E30\u0E40\u0E1A\u0E34\u0E14",
     _review_tut_mirror: true,
-    keypad_jammed: "\u0E41\u0E23\u0E07\u0E23\u0E30\u0E40\u0E1A\u0E34\u0E14\u0E23\u0E1A\u0E01\u0E27\u0E19\u0E41\u0E1B\u0E49\u0E19\u0E01\u0E14 \u0E01\u0E14 E \u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E16\u0E2D\u0E22\u0E2D\u0E2D\u0E01\u0E21\u0E32 \u0E0B\u0E48\u0E2D\u0E19\u0E15\u0E31\u0E27 \u0E41\u0E25\u0E49\u0E27\u0E23\u0E2D\u0E44\u0E1F\u0E40\u0E02\u0E35\u0E22\u0E27",
-    _review_keypad_jammed: true,
     tut_throw_here: "\u0E02\u0E27\u0E49\u0E32\u0E07 (\u0E04\u0E25\u0E34\u0E01\u0E02\u0E27\u0E32\u0E2B\u0E23\u0E37\u0E2D G) \u0E43\u0E2B\u0E49\u0E21\u0E31\u0E19\u0E2B\u0E31\u0E19\u0E44\u0E1B\u0E17\u0E32\u0E07\u0E2D\u0E37\u0E48\u0E19",
     _review_tut_throw_here: true,
     keypad_plate: "\u0E1B\u0E23\u0E30\u0E15\u0E39\u0E01\u0E31\u0E19\u0E23\u0E30\u0E40\u0E1A\u0E34\u0E14 \xB7 \u0E23\u0E38\u0E48\u0E19 7",
     _review_keypad_plate: true,
-    keypad_locked: "\u0E25\u0E47\u0E2D\u0E01",
-    _review_keypad_locked: true,
     keypad_ready: "\u0E1E\u0E23\u0E49\u0E2D\u0E21",
     _review_keypad_ready: true,
     _review_keypad_help: true,
@@ -38651,7 +38665,6 @@ void main() {
     _review_obj_security: true,
     _review_obj_power: true,
     _review_obj_tape: true,
-    _review_obj_run: true,
     _review_tape_missed: true,
     p_shed: "\u0E01\u0E14\u0E0B\u0E49\u0E32\u0E22\u0E04\u0E49\u0E32\u0E07 \u0E14\u0E36\u0E07\u0E25\u0E07: \u0E07\u0E31\u0E14\u0E1B\u0E23\u0E30\u0E15\u0E39",
     _review_p_shed: true,
@@ -39027,7 +39040,57 @@ void main() {
     card_crawl_2: "\u0E21\u0E2D\u0E07\u0E25\u0E07\u0E44\u0E1B\u0E1C\u0E48\u0E32\u0E19\u0E15\u0E30\u0E41\u0E01\u0E23\u0E07\u0E17\u0E35\u0E48\u0E1E\u0E37\u0E49\u0E19",
     _review_card_crawl_2: true,
     card_crawl_3: "\u0E40\u0E04\u0E25\u0E37\u0E48\u0E2D\u0E19\u0E17\u0E35\u0E48\u0E15\u0E48\u0E2D\u0E44\u0E1B",
-    _review_card_crawl_3: true
+    _review_card_crawl_3: true,
+    obj_room: "\u0E44\u0E1B\u0E17\u0E35\u0E48\u0E2B\u0E49\u0E2D\u0E07\u0E01\u0E25\u0E49\u0E2D\u0E07 \u0E41\u0E25\u0E49\u0E27\u0E1B\u0E34\u0E14\u0E1B\u0E23\u0E30\u0E15\u0E39 (E)",
+    _review_obj_room: true,
+    obj_watch: "\u0E14\u0E39\u0E01\u0E25\u0E49\u0E2D\u0E07 \u0E40\u0E02\u0E32\u0E2D\u0E22\u0E39\u0E48\u0E17\u0E35\u0E48\u0E44\u0E2B\u0E19",
+    _review_obj_watch: true,
+    obj_lure: "\u0E01\u0E14\u0E1B\u0E38\u0E48\u0E21\u0E1A\u0E19\u0E42\u0E15\u0E4A\u0E30\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E25\u0E48\u0E2D\u0E40\u0E02\u0E32\u0E44\u0E1B\u0E17\u0E35\u0E48\u0E2D\u0E37\u0E48\u0E19",
+    _review_obj_lure: true,
+    obj_door: "\u0E27\u0E34\u0E48\u0E07\u0E44\u0E1B\u0E17\u0E35\u0E48\u0E1B\u0E23\u0E30\u0E15\u0E39\u0E01\u0E31\u0E19\u0E23\u0E30\u0E40\u0E1A\u0E34\u0E14 \u0E23\u0E2B\u0E31\u0E2A 8-7-9-1",
+    _review_obj_door: true,
+    obj_wheel: "\u0E2B\u0E21\u0E38\u0E19\u0E27\u0E07\u0E25\u0E49\u0E2D\u0E17\u0E35\u0E48\u0E1B\u0E23\u0E30\u0E15\u0E39\u0E01\u0E31\u0E19\u0E23\u0E30\u0E40\u0E1A\u0E34\u0E14",
+    _review_obj_wheel: true,
+    obj_back: "\u0E01\u0E25\u0E31\u0E1A\u0E44\u0E1B\u0E2B\u0E49\u0E2D\u0E07\u0E01\u0E25\u0E49\u0E2D\u0E07!",
+    _review_obj_back: true,
+    tut_back: "\u0E40\u0E02\u0E32\u0E01\u0E33\u0E25\u0E31\u0E07\u0E01\u0E25\u0E31\u0E1A\u0E21\u0E32! \u0E44\u0E1B\u0E17\u0E35\u0E48\u0E2B\u0E49\u0E2D\u0E07\u0E01\u0E25\u0E49\u0E2D\u0E07!",
+    _review_tut_back: true,
+    p_lure: "E: \u0E01\u0E14\u0E1B\u0E38\u0E48\u0E21",
+    _review_p_lure: true,
+    p_alarm: "E: \u0E14\u0E36\u0E07\u0E04\u0E31\u0E19\u0E42\u0E22\u0E01\u0E2A\u0E31\u0E0D\u0E0D\u0E32\u0E13\u0E40\u0E15\u0E37\u0E2D\u0E19",
+    _review_p_alarm: true,
+    p_door_shut: "E: \u0E1B\u0E34\u0E14\u0E1B\u0E23\u0E30\u0E15\u0E39",
+    _review_p_door_shut: true,
+    p_door_open: "E: \u0E40\u0E1B\u0E34\u0E14\u0E1B\u0E23\u0E30\u0E15\u0E39",
+    _review_p_door_open: true,
+    p_wheel: "\u0E01\u0E14\u0E1B\u0E38\u0E48\u0E21\u0E04\u0E49\u0E32\u0E07\u0E41\u0E25\u0E49\u0E27\u0E25\u0E32\u0E01\u0E19\u0E34\u0E49\u0E27: \u0E2B\u0E21\u0E38\u0E19\u0E27\u0E07\u0E25\u0E49\u0E2D",
+    _review_p_wheel: true,
+    p_wheel_click: "\u0E04\u0E25\u0E34\u0E01 \u0E41\u0E25\u0E49\u0E27\u0E25\u0E32\u0E01\u0E40\u0E1B\u0E47\u0E19\u0E27\u0E07\u0E01\u0E25\u0E21: \u0E2B\u0E21\u0E38\u0E19\u0E27\u0E07\u0E25\u0E49\u0E2D",
+    _review_p_wheel_click: true,
+    p_wheel_hold: "\u0E01\u0E14 E \u0E04\u0E49\u0E32\u0E07: \u0E2B\u0E21\u0E38\u0E19\u0E27\u0E07\u0E25\u0E49\u0E2D",
+    _review_p_wheel_hold: true,
+    lure_west: "\u0E15\u0E30\u0E27\u0E31\u0E19\u0E15\u0E01",
+    _review_lure_west: true,
+    lure_east: "\u0E15\u0E30\u0E27\u0E31\u0E19\u0E2D\u0E2D\u0E01",
+    _review_lure_east: true,
+    lure_store: "\u0E04\u0E25\u0E31\u0E07\u0E02\u0E2D\u0E07",
+    _review_lure_store: true,
+    lure_alarm: "\u0E2A\u0E31\u0E0D\u0E0D\u0E32\u0E13\u0E40\u0E15\u0E37\u0E2D\u0E19",
+    _review_lure_alarm: true,
+    lure_bar: "\u0E40\u0E02\u0E32\u0E08\u0E30\u0E01\u0E25\u0E31\u0E1A\u0E21\u0E32\u0E43\u0E19",
+    _review_lure_bar: true,
+    hint_lure: "\u0E01\u0E14\u0E1B\u0E38\u0E48\u0E21\u0E1A\u0E19\u0E42\u0E15\u0E4A\u0E30 (E) \u0E25\u0E33\u0E42\u0E1E\u0E07\u0E17\u0E35\u0E48\u0E44\u0E01\u0E25\u0E2D\u0E2D\u0E01\u0E44\u0E1B\u0E08\u0E30\u0E2A\u0E48\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07",
+    _review_hint_lure: true,
+    hint_wheel: "\u0E27\u0E07\u0E25\u0E49\u0E2D\u0E2D\u0E22\u0E39\u0E48\u0E17\u0E35\u0E48\u0E1B\u0E23\u0E30\u0E15\u0E39\u0E01\u0E31\u0E19\u0E23\u0E30\u0E40\u0E1A\u0E34\u0E14 (\u0E01\u0E14\u0E0B\u0E49\u0E32\u0E22\u0E04\u0E49\u0E32\u0E07\u0E41\u0E25\u0E49\u0E27\u0E25\u0E32\u0E01\u0E40\u0E1B\u0E47\u0E19\u0E27\u0E07\u0E01\u0E25\u0E21)",
+    _review_hint_wheel: true,
+    card_lure_title: "\u0E25\u0E48\u0E2D\u0E41\u0E25\u0E49\u0E27\u0E27\u0E34\u0E48\u0E07",
+    _review_card_lure_title: true,
+    card_lure_1: "\u0E2B\u0E49\u0E2D\u0E07\u0E01\u0E25\u0E49\u0E2D\u0E07\u0E1B\u0E25\u0E2D\u0E14\u0E20\u0E31\u0E22: \u0E1B\u0E34\u0E14\u0E1B\u0E23\u0E30\u0E15\u0E39 (E) \u0E41\u0E25\u0E49\u0E27\u0E40\u0E02\u0E32\u0E17\u0E33\u0E44\u0E14\u0E49\u0E41\u0E04\u0E48\u0E17\u0E38\u0E1A\u0E1B\u0E23\u0E30\u0E15\u0E39",
+    _review_card_lure_1: true,
+    card_lure_2: "\u0E01\u0E14\u0E1B\u0E38\u0E48\u0E21\u0E1A\u0E19\u0E42\u0E15\u0E4A\u0E30 \u0E25\u0E33\u0E42\u0E1E\u0E07\u0E17\u0E35\u0E48\u0E44\u0E01\u0E25\u0E2D\u0E2D\u0E01\u0E44\u0E1B\u0E08\u0E30\u0E2A\u0E48\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07 (\u0E04\u0E38\u0E13\u0E40\u0E2B\u0E47\u0E19\u0E40\u0E1B\u0E47\u0E19\u0E23\u0E30\u0E25\u0E2D\u0E01\u0E04\u0E25\u0E37\u0E48\u0E19) \u0E41\u0E25\u0E30\u0E40\u0E02\u0E32\u0E08\u0E30\u0E44\u0E1B\u0E17\u0E35\u0E48\u0E19\u0E31\u0E48\u0E19",
+    _review_card_lure_2: true,
+    card_lure_3: "\u0E27\u0E34\u0E48\u0E07\u0E44\u0E1B\u0E17\u0E35\u0E48\u0E1B\u0E23\u0E30\u0E15\u0E39\u0E01\u0E31\u0E19\u0E23\u0E30\u0E40\u0E1A\u0E34\u0E14: \u0E23\u0E2B\u0E31\u0E2A 8-7-9-1 \u0E41\u0E25\u0E49\u0E27\u0E2B\u0E21\u0E38\u0E19\u0E27\u0E07\u0E25\u0E49\u0E2D \u0E40\u0E21\u0E37\u0E48\u0E2D\u0E41\u0E16\u0E1A\u0E2B\u0E21\u0E14\u0E43\u0E2B\u0E49\u0E01\u0E25\u0E31\u0E1A\u0E21\u0E32\u0E1B\u0E34\u0E14\u0E1B\u0E23\u0E30\u0E15\u0E39",
+    _review_card_lure_3: true
   };
 
   // lang/lo.json
@@ -39093,7 +39156,6 @@ void main() {
     p_replay: "E: \u0EAB\u0EBC\u0EB4\u0EC9\u0E99\u0EC0\u0E97\u0E9A\u0EAD\u0EB5\u0E81\u0E84\u0EB1\u0EC9\u0E87",
     tape_missed: "\u0E9E\u0EB2\u0E94\u0EA5\u0EB0\u0EAB\u0EB1\u0E94. \u0EAB\u0EBC\u0EB4\u0EC9\u0E99\u0E84\u0EB7\u0E99\u0EC1\u0EA5\u0EC9\u0EA7\u0E8A\u0EB9\u0EA1",
     code_learned: "\u0EA5\u0EB0\u0EAB\u0EB1\u0E94\u0E9B\u0EB0\u0E95\u0EB9\u0E81\u0EB1\u0E99\u0EA5\u0EB0\u0EC0\u0E9A\u0EB5\u0E94: 8-7-9-1 (1978 \u0E81\u0EB1\u0E9A\u0EAB\u0EBC\u0EB1\u0E87)",
-    obj_run: "\u0EC1\u0EA5\u0EC8\u0E99! \u0E9B\u0EB0\u0E95\u0EB9\u0E81\u0EB1\u0E99\u0EA5\u0EB0\u0EC0\u0E9A\u0EB5\u0E94 \u0EA5\u0EB0\u0EAB\u0EB1\u0E94 8-7-9-1",
     wailer_name: "\u0EC0\u0E94\u0EB5 \u0EC0\u0EA7\u0EA5\u0EC0\u0EA5\u0EB5: \u0E94\u0EA3. \u0EAD\u0EB2\u0EC0\u0E97\u0EB5 \u0EC1\u0EA7\u0E99\u0EAA\u0ECC (\u0E9A\u0ECD\u0EC8\u0EC1\u0EA1\u0EC8\u0E99\u0E8D\u0EB2\u0E94\u0E9E\u0EB5\u0EC8\u0E99\u0EC9\u0EAD\u0E87)",
     tut_telegraph: "\u0EA5\u0EB0\u0EC0\u0E9A\u0EB5\u0E94! \u0EA5\u0EB5\u0EC9\u0EAB\u0EBC\u0EB1\u0E87\u0E97\u0EB5\u0EC8\u0E9A\u0EB1\u0E87. \u0E8D\u0ECD\u0EC9\u0E95\u0EBB\u0EA7 (C)",
     p_keypad: "E: \u0EC3\u0E8A\u0EC9\u0EC1\u0E9B\u0EC9\u0E99\u0EA5\u0EB0\u0EAB\u0EB1\u0E94",
@@ -39397,8 +39459,6 @@ void main() {
     hint_power: "\u0EC0\u0E9B\u0EB5\u0E94\u0E95\u0EB9\u0EC9\u0EC0\u0E9A\u0EA3\u0E81\u0EC0\u0E81\u0EB5\u0EC3\u0E95\u0EC9\u0EC4\u0E9F\u0EC1\u0E94\u0E87 \u0EC1\u0EA5\u0EC9\u0EA7\u0E94\u0EB6\u0E87\u0E84\u0EB1\u0E99\u0EC2\u0E8D\u0E81",
     _review_hint_tape: true,
     hint_tape: "\u0E8D\u0EC8\u0EB2\u0E87\u0EC4\u0E9B\u0E97\u0EB5\u0EC8\u0E88\u0ECD\u0E81\u0EB2\u0E87\u0EAB\u0EC9\u0EAD\u0E87\u0EC0\u0E9E\u0EB7\u0EC8\u0EAD\u0EC0\u0E9A\u0EB4\u0EC8\u0E87\u0EC0\u0E97\u0E9A",
-    _review_obj_blast: true,
-    obj_blast: "\u0EC4\u0E9B\u0E97\u0EB5\u0EC8\u0E9B\u0EB0\u0E95\u0EB9\u0E81\u0EB1\u0E99\u0EA5\u0EB0\u0EC0\u0E9A\u0EB5\u0E94 \u0EA5\u0EB0\u0EAB\u0EB1\u0E94 8-7-9-1",
     _review_wall_singing: true,
     wall_singing: "\u0EA1\u0EB1\u0E99\u0E81\u0EB3\u0EA5\u0EB1\u0E87\u0EAE\u0EC9\u0EAD\u0E87\u0EC0\u0E9E\u0E87",
     _review_chalk_power: true,
@@ -39458,14 +39518,10 @@ void main() {
     _review_tut_telegraph: true,
     tut_mirror: "\u0EC0\u0E9A\u0EB4\u0EC8\u0E87\u0EA1\u0EB1\u0E99\u0EC3\u0E99\u0E88\u0ECD\u0EC1\u0E95\u0E81\u0E82\u0EC9\u0EB2\u0E87\u0E9B\u0EB0\u0E95\u0EB9\u0E81\u0EB1\u0E99\u0EA5\u0EB0\u0EC0\u0E9A\u0EB5\u0E94",
     _review_tut_mirror: true,
-    keypad_jammed: "\u0EC1\u0EAE\u0E87\u0EA5\u0EB0\u0EC0\u0E9A\u0EB5\u0E94\u0EA5\u0EBB\u0E9A\u0E81\u0EA7\u0E99\u0EC1\u0E9B\u0EC9\u0E99\u0E81\u0EBB\u0E94 \u0E81\u0EBB\u0E94 E \u0EC0\u0E9E\u0EB7\u0EC8\u0EAD\u0E96\u0EAD\u0E8D\u0EAD\u0EAD\u0E81, \u0EA5\u0EB5\u0EC9\u0E95\u0EBB\u0EA7 \u0EC1\u0EA5\u0EC9\u0EA7\u0EA5\u0ECD\u0E96\u0EC9\u0EB2\u0EC4\u0E9F\u0E82\u0EBD\u0EA7",
-    _review_keypad_jammed: true,
     tut_throw_here: "\u0E96\u0EB4\u0EC9\u0EA1 (\u0E84\u0EA5\u0EB4\u0E81\u0E82\u0EA7\u0EB2 \u0EAB\u0EBC\u0EB7 G) \u0EC3\u0EAB\u0EC9\u0EA1\u0EB1\u0E99\u0EAB\u0EB1\u0E99\u0EC4\u0E9B\u0E97\u0EB2\u0E87\u0EAD\u0EB7\u0EC8\u0E99",
     _review_tut_throw_here: true,
     keypad_plate: "\u0E9B\u0EB0\u0E95\u0EB9\u0E81\u0EB1\u0E99\u0EA5\u0EB0\u0EC0\u0E9A\u0EB5\u0E94 \xB7 \u0EA5\u0EB8\u0EC9\u0E99 7",
     _review_keypad_plate: true,
-    keypad_locked: "\u0EA5\u0EB1\u0EAD\u0E81",
-    _review_keypad_locked: true,
     keypad_ready: "\u0E9E\u0EC9\u0EAD\u0EA1",
     _review_keypad_ready: true,
     _review_keypad_help: true,
@@ -39509,7 +39565,6 @@ void main() {
     _review_obj_security: true,
     _review_obj_power: true,
     _review_obj_tape: true,
-    _review_obj_run: true,
     _review_tape_missed: true,
     p_shed: "\u0E81\u0EBB\u0E94\u0E8A\u0EC9\u0EB2\u0E8D\u0E84\u0EC9\u0EB2\u0E87 \u0E94\u0EB6\u0E87\u0EA5\u0EBB\u0E87: \u0E87\u0EB1\u0E94\u0E9B\u0EB0\u0E95\u0EB9",
     _review_p_shed: true,
@@ -39885,7 +39940,57 @@ void main() {
     card_crawl_2: "\u0EC0\u0E9A\u0EB4\u0EC8\u0E87\u0EA5\u0EBB\u0E87\u0EC4\u0E9B\u0E9C\u0EC8\u0EB2\u0E99\u0E95\u0EB0\u0EC1\u0E81\u0E87\u0E97\u0EB5\u0EC8\u0E9E\u0EB7\u0EC9\u0E99",
     _review_card_crawl_2: true,
     card_crawl_3: "\u0EC0\u0E84\u0EB7\u0EC8\u0EAD\u0E99\u0E97\u0EB5\u0EC8\u0E95\u0ECD\u0EC8\u0EC4\u0E9B",
-    _review_card_crawl_3: true
+    _review_card_crawl_3: true,
+    obj_room: "\u0EC4\u0E9B\u0EAB\u0EC9\u0EAD\u0E87\u0E81\u0EC9\u0EAD\u0E87 \u0EC1\u0EA5\u0EC9\u0EA7\u0E9B\u0EB4\u0E94\u0E9B\u0EB0\u0E95\u0EB9 (E)",
+    _review_obj_room: true,
+    obj_watch: "\u0EC0\u0E9A\u0EB4\u0EC8\u0E87\u0E81\u0EC9\u0EAD\u0E87 \u0EA5\u0EB2\u0EA7\u0EA2\u0EB9\u0EC8\u0EC3\u0EAA",
+    _review_obj_watch: true,
+    obj_lure: "\u0E81\u0EBB\u0E94\u0E9B\u0EB8\u0EC8\u0EA1\u0EC0\u0E97\u0EB4\u0E87\u0EC2\u0E95\u0EB0\u0EC0\u0E9E\u0EB7\u0EC8\u0EAD\u0EA5\u0ECD\u0EC9\u0EA5\u0EB2\u0EA7\u0EC4\u0E9B\u0E9A\u0EC8\u0EAD\u0E99\u0EAD\u0EB7\u0EC8\u0E99",
+    _review_obj_lure: true,
+    obj_door: "\u0EC1\u0EA5\u0EC8\u0E99\u0EC4\u0E9B\u0E9B\u0EB0\u0E95\u0EB9\u0E81\u0EB1\u0E99\u0EA5\u0EB0\u0EC0\u0E9A\u0EB5\u0E94 \u0EA5\u0EB0\u0EAB\u0EB1\u0E94 8-7-9-1",
+    _review_obj_door: true,
+    obj_wheel: "\u0EDD\u0EB8\u0E99\u0EA7\u0EBB\u0E87\u0EA5\u0ECD\u0EC9\u0E97\u0EB5\u0EC8\u0E9B\u0EB0\u0E95\u0EB9\u0E81\u0EB1\u0E99\u0EA5\u0EB0\u0EC0\u0E9A\u0EB5\u0E94",
+    _review_obj_wheel: true,
+    obj_back: "\u0E81\u0EB1\u0E9A\u0EC4\u0E9B\u0EAB\u0EC9\u0EAD\u0E87\u0E81\u0EC9\u0EAD\u0E87!",
+    _review_obj_back: true,
+    tut_back: "\u0EA5\u0EB2\u0EA7\u0E81\u0EB3\u0EA5\u0EB1\u0E87\u0E81\u0EB1\u0E9A\u0EA1\u0EB2! \u0EC4\u0E9B\u0EAB\u0EC9\u0EAD\u0E87\u0E81\u0EC9\u0EAD\u0E87!",
+    _review_tut_back: true,
+    p_lure: "E: \u0E81\u0EBB\u0E94\u0E9B\u0EB8\u0EC8\u0EA1",
+    _review_p_lure: true,
+    p_alarm: "E: \u0E94\u0EB6\u0E87\u0E84\u0EB1\u0E99\u0EC2\u0E8D\u0E81\u0EAA\u0EB1\u0E99\u0E8D\u0EB2\u0E99\u0EC0\u0E95\u0EB7\u0EAD\u0E99",
+    _review_p_alarm: true,
+    p_door_shut: "E: \u0E9B\u0EB4\u0E94\u0E9B\u0EB0\u0E95\u0EB9",
+    _review_p_door_shut: true,
+    p_door_open: "E: \u0EC0\u0E9B\u0EB5\u0E94\u0E9B\u0EB0\u0E95\u0EB9",
+    _review_p_door_open: true,
+    p_wheel: "\u0E81\u0EBB\u0E94\u0E9B\u0EB8\u0EC8\u0EA1\u0E84\u0EC9\u0EB2\u0E87\u0EC1\u0EA5\u0EC9\u0EA7\u0EA5\u0EB2\u0E81\u0E99\u0EB4\u0EC9\u0EA7: \u0EDD\u0EB8\u0E99\u0EA7\u0EBB\u0E87\u0EA5\u0ECD\u0EC9",
+    _review_p_wheel: true,
+    p_wheel_click: "\u0E84\u0EA5\u0EB4\u0E81 \u0EC1\u0EA5\u0EC9\u0EA7\u0EA5\u0EB2\u0E81\u0EC0\u0E9B\u0EB1\u0E99\u0EA7\u0EBB\u0E87\u0EA1\u0EBB\u0E99: \u0EDD\u0EB8\u0E99\u0EA7\u0EBB\u0E87\u0EA5\u0ECD\u0EC9",
+    _review_p_wheel_click: true,
+    p_wheel_hold: "\u0E81\u0EBB\u0E94 E \u0E84\u0EC9\u0EB2\u0E87: \u0EDD\u0EB8\u0E99\u0EA7\u0EBB\u0E87\u0EA5\u0ECD\u0EC9",
+    _review_p_wheel_hold: true,
+    lure_west: "\u0E95\u0EB2\u0EC0\u0EA7\u0EB1\u0E99\u0E95\u0EBB\u0E81",
+    _review_lure_west: true,
+    lure_east: "\u0E95\u0EB2\u0EC0\u0EA7\u0EB1\u0E99\u0EAD\u0EAD\u0E81",
+    _review_lure_east: true,
+    lure_store: "\u0EAA\u0EB2\u0E87",
+    _review_lure_store: true,
+    lure_alarm: "\u0EAA\u0EB1\u0E99\u0E8D\u0EB2\u0E99\u0EC0\u0E95\u0EB7\u0EAD\u0E99",
+    _review_lure_alarm: true,
+    lure_bar: "\u0EA5\u0EB2\u0EA7\u0E88\u0EB0\u0E81\u0EB1\u0E9A\u0EA1\u0EB2\u0EC3\u0E99",
+    _review_lure_bar: true,
+    hint_lure: "\u0E81\u0EBB\u0E94\u0E9B\u0EB8\u0EC8\u0EA1\u0EC0\u0E97\u0EB4\u0E87\u0EC2\u0E95\u0EB0 (E) \u0EA5\u0EB3\u0EC2\u0E9E\u0E87\u0E97\u0EB5\u0EC8\u0EA2\u0EB9\u0EC8\u0EC4\u0E81\u0E88\u0EB0\u0EAA\u0EBB\u0EC8\u0E87\u0EAA\u0EBD\u0E87",
+    _review_hint_lure: true,
+    hint_wheel: "\u0EA7\u0EBB\u0E87\u0EA5\u0ECD\u0EC9\u0EA2\u0EB9\u0EC8\u0E97\u0EB5\u0EC8\u0E9B\u0EB0\u0E95\u0EB9\u0E81\u0EB1\u0E99\u0EA5\u0EB0\u0EC0\u0E9A\u0EB5\u0E94 (\u0E81\u0EBB\u0E94\u0E8A\u0EC9\u0EB2\u0E8D\u0E84\u0EC9\u0EB2\u0E87\u0EC1\u0EA5\u0EC9\u0EA7\u0EA5\u0EB2\u0E81\u0EC0\u0E9B\u0EB1\u0E99\u0EA7\u0EBB\u0E87\u0EA1\u0EBB\u0E99)",
+    _review_hint_wheel: true,
+    card_lure_title: "\u0EA5\u0ECD\u0EC9\u0EC1\u0EA5\u0EC9\u0EA7\u0EC1\u0EA5\u0EC8\u0E99",
+    _review_card_lure_title: true,
+    card_lure_1: "\u0EAB\u0EC9\u0EAD\u0E87\u0E81\u0EC9\u0EAD\u0E87\u0E9B\u0EAD\u0E94\u0EC4\u0E9E: \u0E9B\u0EB4\u0E94\u0E9B\u0EB0\u0E95\u0EB9 (E) \u0EC1\u0EA5\u0EC9\u0EA7\u0EA5\u0EB2\u0EA7\u0EC0\u0EAE\u0EB1\u0E94\u0EC4\u0E94\u0EC9\u0E9E\u0EBD\u0E87\u0E97\u0EB8\u0E9A\u0E9B\u0EB0\u0E95\u0EB9",
+    _review_card_lure_1: true,
+    card_lure_2: "\u0E81\u0EBB\u0E94\u0E9B\u0EB8\u0EC8\u0EA1\u0EC0\u0E97\u0EB4\u0E87\u0EC2\u0E95\u0EB0 \u0EA5\u0EB3\u0EC2\u0E9E\u0E87\u0E97\u0EB5\u0EC8\u0EA2\u0EB9\u0EC8\u0EC4\u0E81\u0E88\u0EB0\u0EAA\u0EBB\u0EC8\u0E87\u0EAA\u0EBD\u0E87 (\u0EC0\u0E88\u0EBB\u0EC9\u0EB2\u0EC0\u0EAB\u0EB1\u0E99\u0EC0\u0E9B\u0EB1\u0E99\u0E84\u0EB7\u0EC9\u0E99) \u0EC1\u0EA5\u0EC9\u0EA7\u0EA5\u0EB2\u0EA7\u0E88\u0EB0\u0EC4\u0E9B\u0E9A\u0EC8\u0EAD\u0E99\u0E99\u0EB1\u0EC9\u0E99",
+    _review_card_lure_2: true,
+    card_lure_3: "\u0EC1\u0EA5\u0EC8\u0E99\u0EC4\u0E9B\u0E9B\u0EB0\u0E95\u0EB9\u0E81\u0EB1\u0E99\u0EA5\u0EB0\u0EC0\u0E9A\u0EB5\u0E94: \u0EA5\u0EB0\u0EAB\u0EB1\u0E94 8-7-9-1 \u0EC1\u0EA5\u0EC9\u0EA7\u0EDD\u0EB8\u0E99\u0EA7\u0EBB\u0E87\u0EA5\u0ECD\u0EC9 \u0EC0\u0EA1\u0EB7\u0EC8\u0EAD\u0EC1\u0E96\u0E9A\u0EDD\u0EBB\u0E94\u0EC3\u0EAB\u0EC9\u0E81\u0EB1\u0E9A\u0EA1\u0EB2\u0E9B\u0EB4\u0E94\u0E9B\u0EB0\u0E95\u0EB9",
+    _review_card_lure_3: true
   };
 
   // src/i18n.js
@@ -43598,9 +43703,9 @@ void main() {
       this.yaw -= dx * s;
       this.pitch -= dy * s * settings.sensY * (settings.invertY ? -1 : 1);
       if (this.lookLimit) {
-        const L2 = this.lookLimit;
-        this.yaw = Math.max(L2.yaw0 - L2.yaw, Math.min(L2.yaw0 + L2.yaw, this.yaw));
-        this.pitch = Math.max(-L2.pitch, Math.min(L2.pitch, this.pitch));
+        const L3 = this.lookLimit;
+        this.yaw = Math.max(L3.yaw0 - L3.yaw, Math.min(L3.yaw0 + L3.yaw, this.yaw));
+        this.pitch = Math.max(-L3.pitch, Math.min(L3.pitch, this.pitch));
       }
       this.pitch = Math.max(-1.45, Math.min(1.45, this.pitch));
     }
@@ -44854,6 +44959,7 @@ void main() {
     { id: "journal", lines: 3, draw: drawJournal },
     { id: "keypad", lines: 2, draw: drawKeypad },
     { id: "cameras", lines: 3, draw: drawCameras },
+    { id: "lure", lines: 3, draw: drawLure },
     { id: "crawl", lines: 3, draw: drawCrawl }
   ];
   var INK = "#17130f";
@@ -45198,6 +45304,46 @@ void main() {
     box(g, 322, 30, 48, 16, 3, "rgba(122,10,14,.6)", RED, 2);
     line(g, [[330, 38], [362, 38]], 2.4);
     arrow(g, 352, 62, 312, 90);
+  }
+  function drawLure(g) {
+    box(g, 10, 14, 76, 56, 5, "rgba(255,255,255,.3)");
+    box(g, 16, 20, 64, 40, 3, "rgba(23,19,15,.16)", INK, 1.6);
+    line(g, [[48, 70], [48, 82]], 3);
+    line(g, [[32, 82], [64, 82]], 3);
+    g.strokeStyle = INK;
+    g.lineWidth = 2.2;
+    g.beginPath();
+    g.arc(34, 34, 4, 0, Math.PI * 2);
+    g.stroke();
+    line(g, [[34, 38], [38, 52]], 2.2);
+    box(g, 22, 104, 70, 38, 6, "rgba(255,255,255,.3)");
+    g.fillStyle = "rgba(122,10,14,.7)";
+    g.beginPath();
+    g.arc(57, 112, 15, 0, Math.PI * 2);
+    g.fill();
+    g.strokeStyle = INK;
+    g.lineWidth = 2.6;
+    g.stroke();
+    cap(g, 112, 108, "E", 36, true);
+    line(g, [[196, 56], [226, 40], [226, 92], [196, 76], [196, 56]], 2.6);
+    arcs(g, 232, 66, "#dfe7ef", 3, -0.9, 0.9);
+    arrow(g, 160, 66, 192, 66, INK);
+    box(g, 336, 40, 50, 92, 3, "rgba(255,255,255,.35)");
+    line(g, [[348, 132], [348, 50]], 1.8);
+    g.fillStyle = INK;
+    g.beginPath();
+    g.arc(376, 88, 2.4, 0, Math.PI * 2);
+    g.fill();
+    g.strokeStyle = INK;
+    g.lineWidth = 2.6;
+    g.beginPath();
+    g.arc(262, 98, 6, 0, Math.PI * 2);
+    g.stroke();
+    line(g, [[262, 104], [270, 122]], 3);
+    line(g, [[270, 122], [258, 140]], 3);
+    line(g, [[270, 122], [284, 134]], 3);
+    line(g, [[264, 110], [280, 106]], 2.6);
+    arrow(g, 290, 112, 330, 100, RED, [5, 6]);
   }
   function drawCrawl(g) {
     box(g, 70, 14, 260, 124, 6, "rgba(255,255,255,.22)");
@@ -50243,12 +50389,14 @@ void main(){
     // the blast kills this far, if it can see her
     touch: 1.4,
     // closer than this kills
-    jamBlasts: 2,
-    // the blast-door keypad works only after this many blasts
+    lureSpeed: 3.2,
+    // m/s toward a speaker that is blaring noise
+    goSpeed: 2,
+    // m/s when it walks to the camera-room door or back to its post
     distract: 2,
     // seconds it turns toward a thrown object
     atKeypad: 0.5,
-    // its speed and timers while she types (1 = no help, lower = easier)
+    // its speed, timers and the countdown while she types or turns the wheel (1 = no help, lower = easier)
     grace: 1.5,
     // after a checkpoint: stands still this long at the door
     lunge: 0.6,
@@ -50260,15 +50408,25 @@ void main(){
     // a thrown object this close (m) distracts it
   };
   var START = { x: 0, z: 8.6 };
-  var RESPAWN = { x: 0, z: -2.4 };
   var CHEST = 1.35;
+  var ROOM = { x1: -5.2, z0: -4.45, z1: 1 };
+  var DOOR_BOX = [-5.2, -0.35, -4.9, 0.95, 3.6];
+  var DOOR_FRONT = { x: -3.6, z: 0.3 };
+  var DOOR_IN = { x: -5, z: 0.3 };
+  var ROAM = { x: 0, z: 3.6 };
+  var inRoom = (x, z) => x < ROOM.x1 + 0.3 && z > ROOM.z0 && z < ROOM.z1;
   var FURNITURE = [
     ...[-4.2, 4.2].flatMap((x) => [-3.6, 2.6].map((z) => [x - 0.45, z - 0.45, x + 0.45, z + 0.45, 3.6])),
     // pillars
     [-1.6, -1.55, 1.6, -0.45, 1.25],
     // console
-    ...[-6.4, 6.4].flatMap((x) => [-3.4, -0.4, 2.6].map((z) => [x - 0.45, z - 0.95, x + 0.45, z + 0.95, 1.25])),
+    ...[[-6.4, 2.6], ...[-3.4, -0.4, 2.6].map((z) => [6.4, z])].map(([x, z]) => [x - 0.45, z - 0.95, x + 0.45, z + 0.95, 1.25]),
     // desks
+    [-9, -4.75, -4.9, -4.45, 3.6],
+    [-9, 1, -4.9, 1.3, 3.6],
+    [-5.2, -4.75, -4.9, -0.35, 3.6],
+    [-5.2, 0.95, -4.9, 1.3, 3.6],
+    // camera room walls
     [-9, 3.1, -8.3, 6.8, 1.7],
     // filing cabinets
     [-7.6, -7.45, -5.6, -6.4, 0.85]
@@ -50308,11 +50466,29 @@ void main(){
       arriving: false,
       screamT: 0,
       grace: 0,
+      aim: null,
+      mode: "hunt",
+      arrived: false,
+      safe: false,
+      doorShut: false,
+      // aim: walk here first. mode 'hunt' | 'lure' (blast there, then stand) | 'go' (stand there). safe: she is behind the shut door
       get active() {
         return b.state !== "off" && b.state !== "stopped";
       },
       reset() {
-        Object.assign(b, { x: START.x, z: START.z, heading: Math.PI, state: "off", timer: 0, clock: 0, blasts: 0, hit: false, moving: false, lure: null, lureT: 0, arriving: false, screamT: 0, grace: 0 });
+        Object.assign(b, { x: START.x, z: START.z, heading: Math.PI, state: "off", timer: 0, clock: 0, blasts: 0, hit: false, moving: false, lure: null, lureT: 0, arriving: false, screamT: 0, grace: 0, aim: null, mode: "hunt", arrived: false, safe: false, doorShut: false });
+      },
+      // walk to (x, z); mode 'lure': telegraph and blast there (never at her), then stand. 'go': stand there. Both end in state 'stand'.
+      goto(x, z, mode) {
+        Object.assign(b, { aim: { x, z }, mode, arrived: false, state: "walk", timer: 1 });
+      },
+      hunt() {
+        Object.assign(b, { aim: null, mode: "hunt", arrived: false, state: "walk", timer: W3.walk });
+      },
+      // placed at (x, z) standing still
+      park(x, z) {
+        b.reset();
+        Object.assign(b, { x, z, state: "stand", mode: "go", arrived: true });
       },
       // arriving: the first time through the door it stops to scream before it hunts
       start(grace = 0, arriving = false) {
@@ -50328,7 +50504,7 @@ void main(){
       },
       // it stands and screams at the spot; the blast cycle keeps running. True if it noticed.
       distract(pos) {
-        if (!b.active || Math.hypot(pos.x - b.x, pos.z - b.z) > W3.hear) return false;
+        if (!b.active || b.mode !== "hunt" || Math.hypot(pos.x - b.x, pos.z - b.z) > W3.hear) return false;
         b.lure = { x: pos.x, z: pos.z };
         b.lureT = W3.distract;
         return true;
@@ -50339,9 +50515,10 @@ void main(){
         if (d > W3.range) return false;
         if (b.lureT > 0 && dx * Math.sin(b.heading) + dz * Math.cos(b.heading) < 0) return false;
         const from = { x: b.x, y: CHEST, z: b.z }, sx = (d ? -dz / d : 1) * 0.2, sz = (d ? dx / d : 0) * 0.2;
-        return [-1, 1].every((k) => !blocked(from, { x: p.x + sx * k, y: p.y, z: p.z + sz * k }));
+        const boxes2 = b.doorShut ? [...FURNITURE, DOOR_BOX] : FURNITURE;
+        return [-1, 1].every((k) => !blocked(from, { x: p.x + sx * k, y: p.y, z: p.z + sz * k }, boxes2));
       },
-      // player = {x, y (head), z}. Returns 'telegraph', 'blast' (b.hit says if it kills), 'scream' (arrival) or 'caught', once.
+      // player = {x, y (head), z}. Returns 'telegraph', 'blast' (b.hit says if it kills), 'scream' (arrival), 'arrived' (reached its aim) or 'caught', once.
       update(dt, player2) {
         b.moving = false;
         if (!b.active) return;
@@ -50349,20 +50526,31 @@ void main(){
         b.lureT = Math.max(0, b.lureT - dt);
         if (b.state === "scream" && (b.screamT -= dt) <= 0) b.state = "walk";
         if (b.state !== "scream") b.timer -= dt;
-        const to2 = b.lureT > 0 ? b.lure : player2;
+        if (b.aim && !b.arrived && b.mode !== "hunt") b.timer = 1;
+        const to2 = b.aim || (b.lureT > 0 ? b.lure : player2);
         const dx = to2.x - b.x, dz = to2.z - b.z, d = Math.hypot(dx, dz);
         if (d > 0.05) b.heading = Math.atan2(dx, dz);
         const waiting = b.clock < b.grace;
-        if (b.state === "walk" && !waiting && !b.lureT && d > 0.05) {
-          const k = Math.min(1, W3.speed * dt / d);
+        if (b.state === "walk" && !waiting && !(b.aim ? b.arrived : b.lureT) && d > 0.05) {
+          const k = Math.min(1, (b.aim ? b.mode === "lure" ? W3.lureSpeed : W3.goSpeed : W3.speed) * dt / d);
           b.x += dx * k;
           b.z += dz * k;
           b.moving = true;
         }
-        if (b.z < 7.6 && Math.hypot(player2.x - b.x, player2.z - b.z) < W3.touch) {
+        if (!b.safe && b.z < 7.6 && Math.hypot(player2.x - b.x, player2.z - b.z) < W3.touch) {
           b.state = "stopped";
           return "caught";
         }
+        if (b.aim && !b.arrived && d <= 0.3) {
+          b.arrived = true;
+          if (b.mode === "hunt") b.aim = null;
+          else if (b.mode === "lure") b.timer = 0;
+          else {
+            b.state = "stand";
+            return "arrived";
+          }
+        }
+        if (b.state === "stand") return;
         if (b.arriving && b.z <= W3.screamAt) {
           b.arriving = false;
           b.state = "scream";
@@ -50379,8 +50567,12 @@ void main(){
           b.state = "recharge";
           b.timer = W3.recharge;
           b.blasts++;
-          b.hit = b.sees(player2);
+          b.hit = b.mode !== "lure" && b.sees(player2);
           return "blast";
+        }
+        if (b.mode === "lure") {
+          b.state = "stand";
+          return "arrived";
         }
         b.state = "walk";
         b.timer = W3.walk;
@@ -50616,6 +50808,149 @@ void main(){
     };
   }
 
+  // src/entities/lureLoop.js
+  var L = {
+    first: 11,
+    // seconds after the first button before he comes back (it teaches the loop)
+    retry: 9,
+    // and after every later one
+    bang: 5,
+    // how long he bangs on the shut door before he wanders off
+    beat: 1.1,
+    // seconds between two bangs
+    away: 2.5
+    // standing outside the room this long while he is idle makes him hunt her again
+  };
+  var SPEAKERS = [
+    { id: "west", at: { x: -7.3, z: 6.6 }, mount: [-8.93, 2.5, 7], ry: Math.PI / 2 },
+    { id: "east", at: { x: 7.6, z: 3 }, mount: [8.93, 2.5, 3], ry: -Math.PI / 2 },
+    { id: "store", at: { x: 5.3, z: 6.5 }, mount: [5.5, 2.5, 7.93], ry: Math.PI }
+  ];
+  var ALARM = { id: "alarm", at: { x: -3.2, z: 6.2 }, mount: [-3.2, 2.9, 7.93], ry: Math.PI };
+  var ALL = [...SPEAKERS, ALARM];
+  function makeLoop(brain) {
+    const s = {
+      phase: "hunt",
+      // hunt (he comes for her) | bang | roam | watch | lure | done
+      used: /* @__PURE__ */ new Set(),
+      pressed: null,
+      count: 0,
+      total: 0,
+      tries: 0,
+      code: false,
+      wheel: 0,
+      back: false,
+      bangT: 0,
+      beatT: 0,
+      idleOut: 0,
+      watchT: 0,
+      get alarmOpen() {
+        return SPEAKERS.every((x) => s.used.has(x.id));
+      },
+      available(id) {
+        return !!ALL.find((x) => x.id === id) && (id === "alarm" ? s.alarmOpen : !s.used.has(id));
+      },
+      // a button was pressed: he goes to that speaker, blasts it, and searches there until the countdown ends
+      press(id) {
+        if (s.phase === "lure" || s.phase === "done" || !s.available(id)) return false;
+        const sp = ALL.find((x) => x.id === id);
+        s.phase = "lure";
+        s.pressed = sp;
+        s.back = false;
+        s.total = s.count = s.tries++ ? L.retry : L.first;
+        if (id !== "alarm") s.used.add(id);
+        brain.goto(sp.at.x, sp.at.z, "lure");
+        return true;
+      },
+      clear() {
+        Object.assign(s, { phase: "hunt", used: /* @__PURE__ */ new Set(), pressed: null, count: 0, total: 0, tries: 0, code: false, wheel: 0, back: false, bangT: 0, beatT: 0, idleOut: 0, watchT: 0 });
+      },
+      // after a reload at the checkpoint: he stands at his post, she is in the room
+      restore({ used = [], code = false } = {}) {
+        s.phase = "watch";
+        s.used = new Set(used);
+        s.code = code;
+        s.wheel = 0;
+        s.back = false;
+        s.pressed = null;
+        s.tries = used.length;
+        brain.park(ROAM.x, ROAM.z);
+      },
+      // env = {inRoom, shut, working (keypad open or wheel turning), player: {x, y, z}}. Returns a list of events.
+      update(dt, env) {
+        const ev = [];
+        brain.doorShut = env.shut;
+        brain.safe = env.shut && env.inRoom;
+        const sdt = env.working ? dt * W3.atKeypad : dt;
+        if (s.phase === "hunt") {
+          if (env.inRoom && env.shut) {
+            if (brain.mode !== "go") brain.goto(DOOR_FRONT.x, DOOR_FRONT.z, "go");
+          } else {
+            if (brain.mode === "go") brain.hunt();
+            if (env.inRoom && !brain.aim && brain.x > DOOR_IN.x + 0.35) {
+              brain.aim = { x: DOOR_IN.x, z: DOOR_IN.z };
+              brain.arrived = false;
+            }
+            if (!env.inRoom && brain.aim) brain.aim = null;
+          }
+        }
+        const e = brain.update(sdt, env.player);
+        if (e) ev.push({ type: "brain", e });
+        if (e === "arrived") {
+          if (s.phase === "hunt") {
+            s.phase = "bang";
+            s.bangT = 0;
+            s.beatT = 0.2;
+            s.back = false;
+            ev.push({ type: "knock" });
+          } else if (s.phase === "roam") {
+            s.phase = "watch";
+            s.watchT = 0;
+            s.idleOut = 0;
+            ev.push({ type: "safe" });
+          }
+        }
+        if (s.phase === "bang") {
+          s.bangT += dt;
+          if ((s.beatT -= dt) <= 0) {
+            s.beatT = L.beat;
+            ev.push({ type: "bang" });
+          }
+          if (s.bangT >= L.bang) {
+            s.phase = "roam";
+            brain.goto(ROAM.x, ROAM.z, "go");
+            ev.push({ type: "leave" });
+          }
+        } else if (s.phase === "roam" || s.phase === "watch") {
+          if (s.phase === "watch") s.watchT += dt;
+          s.idleOut = env.inRoom ? 0 : s.idleOut + dt;
+          if (s.idleOut > L.away) {
+            s.phase = "hunt";
+            s.idleOut = 0;
+            brain.hunt();
+            ev.push({ type: "spotted" });
+          }
+        } else if (s.phase === "lure") {
+          if (e === "blast") ev.push({ type: "smash", id: s.pressed.id });
+          if ((s.count -= sdt) <= 0) {
+            s.count = 0;
+            s.phase = "hunt";
+            s.back = !(env.inRoom && env.shut);
+            brain.hunt();
+            ev.push({ type: "back", safe: !s.back });
+          }
+        }
+        if (s.code && s.wheel >= 1 && s.phase !== "done") {
+          s.phase = "done";
+          brain.stop();
+          ev.push({ type: "done" });
+        }
+        return ev;
+      }
+    };
+    return s;
+  }
+
   // src/world/chase.js
   var ARRIVE = 3;
   var H5 = 3.6;
@@ -50624,9 +50959,10 @@ void main(){
   var MIRRORS = [[-2.8, -0.14], [2.8, 0.14]];
   var MIRROR_Y = 1.3;
   var MIRROR_Z = -7.69;
-  function buildChase(ctx2, { group, screens: screens2, sheets, pane, lamp: lamp2, deadMat, onBlast, onEscape }) {
+  function buildChase(ctx2, { group, screens: screens2, sheets, pane, lamp: lamp2, deadMat, onBlast, onEscape, room }) {
     const { player: player2, ripples: ripples2, shake: shake2, fx: fx2 } = ctx2;
-    const brain = makeWailer(), wailer = createWailer();
+    const brain = makeWailer(), wailer = createWailer(), loop = makeLoop(brain);
+    const bar = document.getElementById("lurebar");
     group.add(wailer.object);
     const cracked = new MeshBasicMaterial({ map: TEX.cracked, color: 10132122 });
     const soft = softDotTexture();
@@ -50673,11 +51009,15 @@ void main(){
         m.glass.visible = m.cracks.visible = on;
       }
     };
-    let state2, clock, ripIn, snowIn, slow, overload, dieIn, waveT, step, dark, taught, toldThrow, lungeDir;
+    let state2, clock, ripIn, snowIn, slow, overload, dieIn, waveT, step, dark, taught, toldThrow, lungeDir, blareT, blaring;
     function reset() {
       brain.reset();
+      loop.clear();
+      bar.classList.add("hidden");
       wailer.object.visible = false;
       wailer.lunging = false;
+      blareT = 0;
+      blaring = null;
       state2 = "idle";
       clock = 0;
       ripIn = snowIn = 0;
@@ -50705,13 +51045,13 @@ void main(){
       fx2.haze.set(0, 0, 0);
     }
     function hunt(grace, arriving) {
-      state2 = "hunt";
+      state2 = "play";
       brain.start(grace, arriving);
+      loop.phase = "hunt";
       wailer.object.visible = true;
       wailer.animate(1e-3, ctx2.time, brain);
       wailer.object.rotation.y = brain.heading;
       ctx2.location("wailer_name", 3);
-      ctx2.objective("obj_run");
     }
     function scream(strength) {
       ripples2.emit({ pos: new Vector3(brain.x, 1.7, brain.z), color: COLORS.crimson, strength, life: 0.8, jag: 1, range: 40 });
@@ -50761,14 +51101,14 @@ void main(){
     }
     function updateLunge(dt) {
       clock += dt;
-      const calm = settings.reduceFlashing, { x, z, from } = lungeDir;
+      const calm2 = settings.reduceFlashing, { x, z, from } = lungeDir;
       if (clock > 0.3 && wailer.lunging !== "scream") {
         wailer.lunging = "scream";
-        shake2.add(calm ? 0.5 : 1);
-        fx2.chroma = calm ? 0.35 : 1.6;
-        if (!settings.reduceGore) fx2.red = calm ? 0.45 : 1.3;
+        shake2.add(calm2 ? 0.5 : 1);
+        fx2.chroma = calm2 ? 0.35 : 1.6;
+        if (!settings.reduceGore) fx2.red = calm2 ? 0.45 : 1.3;
       }
-      if (!calm && clock > 0.3) shake2.add(dt * 2.5);
+      if (!calm2 && clock > 0.3) shake2.add(dt * 2.5);
       const k = 1 - (1 - Math.min(1, clock / 0.38)) ** 3;
       const d = from + (0.53 - from) * k - 0.1 * Math.max(0, clock - 0.38);
       brain.heading = wailer.object.rotation.y = Math.atan2(-x, -z);
@@ -50807,26 +51147,80 @@ void main(){
       ctx2.tutorial(null);
       onEscape();
     }
-    function updateHunt(dt) {
-      const e = brain.update(ctx2.keypad.isOpen ? dt * W3.atKeypad : dt, { x: player2.pos.x, y: player2.eye, z: player2.pos.z });
-      if (e === "caught") dieIn = 0.01;
-      if (e === "telegraph") {
-        ctx2.status("bct_warning");
-        ripIn = 0;
-        if (!taught) {
-          taught = true;
-          slow = 1;
-          ctx2.tutorial("tut_telegraph", 4, true);
-        }
+    const env = () => ({ inRoom: inRoom(player2.pos.x, player2.pos.z), shut: room.shut(), working: ctx2.keypad.isOpen || room.turning(), player: { x: player2.pos.x, y: player2.eye, z: player2.pos.z } });
+    const calm = () => state2 === "play" && inRoom(player2.pos.x, player2.pos.z) && ["watch", "roam", "bang"].includes(loop.phase);
+    function save() {
+      for (const f of [...ctx2.flags]) if (f.startsWith("lure_") || f === "code_in") ctx2.flags.delete(f);
+      for (const id of loop.used) ctx2.flags.add("lure_" + id);
+      if (loop.code) ctx2.flags.add("code_in");
+      ctx2.checkpoint("chase");
+    }
+    function objective() {
+      const p = loop.phase;
+      ctx2.objective(p === "done" ? null : p === "lure" ? loop.code ? "obj_wheel" : "obj_door" : p === "hunt" ? loop.back ? "obj_back" : "obj_room" : loop.tries || loop.watchT > 6 ? "obj_lure" : "obj_watch");
+    }
+    function press(id) {
+      if (state2 !== "play" || !loop.press(id)) return;
+      blaring = id;
+      blareT = 0;
+      room.blare(id, true);
+      ctx2.tutorial(null);
+    }
+    function updateLoop(dt) {
+      for (const ev of loop.update(dt, env())) {
+        if (ev.type === "brain") {
+          const e = ev.e;
+          if (e === "caught") dieIn = 0.01;
+          if (e === "telegraph") {
+            ctx2.status("bct_warning");
+            ripIn = 0;
+            if (!taught && brain.mode === "hunt") {
+              taught = true;
+              slow = 1;
+              ctx2.tutorial("tut_telegraph", 4, true);
+            }
+          }
+          if (e === "blast") blast();
+          if (e === "scream") ripIn = 0;
+        } else if (ev.type === "smash") {
+          if (blaring) room.blare(blaring, false);
+          room.smash(ev.id);
+          blaring = null;
+          sparks.burst(room.speakerPos(ev.id), 30, 1.6, 0.8, 0.9);
+        } else if (ev.type === "knock" || ev.type === "bang") {
+          room.bang();
+          shake2.add(ev.type === "knock" ? 0.3 : 0.5);
+          ripples2.emit({ pos: new Vector3(-5.05, 1.3, 0.3), color: COLORS.crimson, strength: 1.3, life: 0.6, jag: 1, range: 40 });
+          for (let i = 0; i < 40; i++) snow.spawn(-4.9 + rnd(-0.6, 0.6), H5 - 0.1, 0.3 + rnd(-0.8, 0.8), rnd(-0.1, 0.1), -rnd(0.2, 0.9), rnd(-0.1, 0.1), 3);
+        } else if (ev.type === "back" && !ev.safe) {
+          ctx2.tutorial("tut_back", 7, true);
+          ctx2.status("bct_warning");
+          ctx2.after(1.5, () => ctx2.status("bct_listening"));
+          shake2.add(0.3);
+          ripples2.emit({ all: true, color: COLORS.crimson, strength: 0.8, life: 0.9, jag: 1 });
+        } else if (ev.type === "safe") {
+          ctx2.tutorial(null);
+          save();
+        } else if (ev.type === "done") escape();
       }
-      if (e === "blast") blast();
-      if (e === "scream") ripIn = 0;
+      objective();
+    }
+    function updateHunt(dt) {
+      updateLoop(dt);
+      if (state2 !== "play") return;
       if (brain.state === "scream") {
         if ((ripIn -= dt) <= 0) {
           ripIn = 0.3;
           scream(1.4);
         }
         for (let i = 0; i < 5; i++) snow.spawn(brain.x + rnd(-3, 3), H5 - 0.1, brain.z + rnd(-5, 1), rnd(-0.2, 0.2), -rnd(0.4, 1.2), rnd(-0.2, 0.2), 4);
+      }
+      if (blaring) {
+        blareT += dt;
+        if (blareT > 0.35) {
+          blareT = 0;
+          ripples2.emit({ pos: room.speakerPos(blaring), color: COLORS.silver, strength: 1.5, life: 0.9, jag: 0.4, range: 60 });
+        }
       }
       const d = Math.hypot(brain.x - player2.pos.x, brain.z - player2.pos.z);
       if (brain.state === "telegraph") {
@@ -50850,7 +51244,7 @@ void main(){
       else fx2.haze.set(0, 0, 0);
       wailer.animate(dt, ctx2.time, brain);
       if (wailer.object.visible) ctx2.enemyAt(wailer.object.position);
-      lamp2.material.color.set(brain.blasts >= W3.jamBlasts ? 3735402 : COLORS.crimson);
+      lamp2.material.color.set(loop.code ? 3735402 : COLORS.crimson);
     }
     const fall = (dt) => {
       for (const h of homes) {
@@ -50891,14 +51285,21 @@ void main(){
         reset();
         state2 = "soon";
       },
-      // checkpoint 'chase': no build-up again, and it waits a moment at the door
+      // checkpoint 'chase': she is inside the camera room, he stands at his post, what she did before (speakers, code) is kept
       resume() {
         reset();
         taught = true;
-        player2.set(RESPAWN.x, RESPAWN.z, Math.PI);
+        state2 = "play";
+        player2.set(-5.8, -1.5, Math.PI / 2);
         dark = 1;
-        hunt(W3.grace);
+        loop.restore({ used: ["west", "east", "store"].filter((id) => ctx2.flags.has("lure_" + id)), code: ctx2.flags.has("code_in") });
+        wailer.object.visible = true;
+        wailer.animate(1e-3, ctx2.time, brain);
       },
+      loop,
+      press,
+      calm,
+      save,
       // wide cone and long reach: nothing to aim at precisely
       keypadItem: {
         icon: "hand",
@@ -50906,33 +51307,38 @@ void main(){
         cone: 60,
         promptKey: "p_keypad",
         pos: new Vector3(2.05, 1.35, -7.85),
-        enabled: () => state2 === "hunt",
-        use: () => ctx2.keypad.open({ locked: () => brain.blasts < W3.jamBlasts, dead: () => !!dieIn || state2 !== "hunt", warn: () => brain.state === "telegraph", onRight: escape })
+        enabled: () => state2 === "play" && !loop.code,
+        use: () => ctx2.keypad.open({ dead: () => !!dieIn || state2 !== "play", warn: () => brain.state === "telegraph" && brain.mode === "hunt", onRight() {
+          loop.code = true;
+          ctx2.tutorial(null);
+        } })
       },
+      // the 'safe room' card and the camera card wait for a quiet moment
+      lureReady: () => state2 === "soon" || state2 === "arrive" || calm(),
       skip() {
         if (state2 !== "idle" && state2 !== "escaped" && state2 !== "dead") escape();
       },
       // called every time the room is entered (the bus and the ripple emitters are cleared by then)
       subscribe() {
         ctx2.vibes.subscribe((e) => {
-          if (e.source === "throw" && state2 === "hunt" && brain.distract(e.pos) && brain.state === "walk") scream(0.9);
+          if (e.source === "throw" && state2 === "play" && brain.distract(e.pos) && brain.state === "walk") scream(0.9);
         });
         ripples2.addEmitter({
           getPos: () => brain,
           color: COLORS.amber,
           strength: 0.9,
           range: 30,
-          active: () => state2 === "hunt" && brain.moving,
+          active: () => state2 === "play" && brain.moving,
           pattern: () => Math.max(0, 1 - brain.clock * 1.4 % 1 * 3)
         });
       },
       update(dt) {
         if (ctx2.inspect.isOpen || ctx2.journal.isOpen) return;
-        if (ctx2.thrower.carried && !toldThrow && state2 === "hunt") {
+        if (ctx2.thrower.carried && !toldThrow && state2 === "play" && brain.mode === "hunt" && loop.phase === "hunt") {
           toldThrow = true;
           ctx2.tutorial("tut_throw_here", 7);
         }
-        if (dieIn && state2 === "hunt" && (dieIn -= dt) <= 0) {
+        if (dieIn && state2 === "play" && (dieIn -= dt) <= 0) {
           dieIn = 0;
           lunge();
         }
@@ -50956,11 +51362,11 @@ void main(){
             shake2.add(0.06 + clock * 0.03);
           }
           if (clock >= ARRIVE) hunt(0, true);
-        } else if (state2 === "hunt") updateHunt(dt);
+        } else if (state2 === "play") updateHunt(dt);
         else if (state2 === "lunge") updateLunge(dt);
         const coming = state2 !== "idle" && state2 !== "soon" && state2 !== "escaped";
         dark += ((coming ? 1 : 0) - dark) * Math.min(1, dt * 1.5);
-        const rattle = state2 === "arrive" || brain.state === "scream" ? 1 : state2 === "hunt" && brain.state === "telegraph" ? 0.6 : 0;
+        const rattle = state2 === "arrive" || brain.state === "scream" ? 1 : state2 === "play" && brain.state === "telegraph" ? 0.6 : 0;
         pane.position.x = 9.02 + Math.sin(ctx2.time * 95) * 0.012 * rattle;
         pane.material.opacity = 0.09 + 0.1 * rattle;
         if (coming && (snowIn -= dt) <= 0) {
@@ -50977,15 +51383,23 @@ void main(){
             wave2.visible = false;
           }
         }
-        if (overload > 0 && (overload -= dt) <= 0) ctx2.status(state2 === "hunt" && brain.state === "telegraph" ? "bct_warning" : "bct_listening");
+        if (overload > 0 && (overload -= dt) <= 0) ctx2.status(state2 === "play" && brain.state === "telegraph" ? "bct_warning" : "bct_listening");
         sparks.update(dt);
         snow.update(dt);
         lift.update(dt);
         fall(dt);
         ctx2.keypad.update(dt);
+        const counting = state2 === "play" && loop.phase === "lure";
+        bar.classList.toggle("hidden", !counting);
+        if (counting) {
+          bar.querySelector("b").textContent = Math.ceil(loop.count);
+          bar.querySelector("u").style.width = 100 * loop.count / loop.total + "%";
+          bar.classList.toggle("low", loop.count < 3);
+        }
       },
       // leaving the room: free the mirrors' video memory (they are made again if it is entered again)
       dispose() {
+        bar.classList.add("hidden");
         for (const m of mirrors) m.glass.getRenderTarget().dispose();
       },
       setQuality(high) {
@@ -51731,8 +52145,8 @@ void main(){
   var CAMS = [
     { pos: [-2.1, 3.1, -7.75], aim: [0.6, 0.9, 7.5], fov: 64 },
     // 1: north wall, down the room to the south door
-    { pos: [8.5, 2.95, -7.5], aim: [-2, 0.8, 3], fov: 66 },
-    // 2: north-east corner
+    { pos: [8.5, 2.95, -7.5], aim: [-3, 1, -4.5], fov: 66 },
+    // 2: north-east corner, along the north wall: the way to the blast door (it never dies)
     { pos: [-8.5, 2.95, 7.5], aim: [2, 0.8, 1.5], fov: 66 },
     // 3: south-west corner, the door side-on
     { pos: [8.5, 2.95, 7.5], aim: [-4, 0.8, 2], fov: 66 }
@@ -51755,13 +52169,12 @@ void main(){
     if (Math.abs(dot2(v5, up) / f) > th || Math.abs(dot2(v5, right) / f) > th * 4 / 3) return false;
     return !blocked({ x: cam2.pos[0], y: cam2.pos[1], z: cam2.pos[2] }, p, boxes2);
   }
-  function pickKill(alive, n, w) {
-    const left = alive.filter(Boolean).length;
-    if (!left || left === 1 && n < W3.jamBlasts + 2) return -1;
+  var PATH2 = 1;
+  function pickKill(alive, w) {
     let best = -1, bd = Infinity;
     alive.forEach((a, i) => {
       const d = Math.hypot(CAMS[i].pos[0] - w.x, CAMS[i].pos[2] - w.z);
-      if (a && d < bd) {
+      if (a && i !== PATH2 && d < bd) {
         bd = d;
         best = i;
       }
@@ -51983,7 +52396,7 @@ void main(){
       // blast number n at (x, z): returns where the dead monitor is (for sparks), or null
       blast(x, z, n) {
         if (!power) return null;
-        const i = pickKill(feeds.map((f2) => f2.dead < 0), n, { x, z });
+        const i = pickKill(feeds.map((f2) => f2.dead < 0), { x, z });
         if (i < 0) return null;
         const f = feeds[i];
         f.dead = 0;
@@ -52127,6 +52540,18 @@ void main(){
       slab(x, H6 - 0.1, z, 1, 0.2, 1, trim, { ao: 0 });
       for (const y of [1.2, 2.4]) slab(x, y, z, 0.87, 0.03, 0.87, dark, { ao: 0 });
     }
+    slab(-6.95, H6 / 2, -4.6, 4.1, H6, 0.3);
+    slab(-6.95, H6 / 2, 1.15, 4.1, H6, 0.3);
+    slab(-5.05, H6 / 2, -2.55, 0.3, H6, 4.4);
+    slab(-5.05, H6 / 2, 1.125, 0.3, H6, 0.35);
+    slab(-5.05, 2.85, 0.3, 0.3, 1.5, 1.3);
+    for (const z of [-0.42, 1.02]) slab(-5.05, 1.05, z, 0.36, 2.1, 0.14, trim);
+    slab(-7, 0.76, -4.05, 2.2, 0.07, 0.7, rust, { ao: 0 });
+    for (const x of [-8, -6]) slab(x, 0.37, -4.05, 0.1, 0.74, 0.62, rust);
+    box2(-8.15, -4.45, -5.85, -3.65, 1.1);
+    for (const [x, y, z, w, h] of [[6.6, 0.4, 7.35, 0.8, 0.8], [7.55, 0.3, 7.4, 0.6, 0.6], [6.95, 1.05, 7.3, 0.5, 0.5], [8.2, 0.35, 6.5, 0.7, 0.7]]) slab(x, y, z, w, h, w, olive);
+    box2(6.15, 6.9, 7.8, 7.8, 1.3);
+    box2(7.85, 6.15, 8.55, 6.85, 0.75);
     for (let z = -6; z <= 6; z += 4) slab(0, H6 - 0.12, z, 18, 0.24, 0.35, trim, { ao: 0 });
     for (const x of [-8.6, 8.6]) b.add(cyl(0.09, 0.09, 15.8), rust, x, H6 - 0.45, 0, { rx: Math.PI / 2, ao: 0 });
     for (const s of [-1, 1]) slab(s * 8.97, 0.15, 0, 0.08, 0.3, 16, dark, { ao: 0 });
@@ -52190,10 +52615,8 @@ void main(){
         smash(screen);
       }
     };
-    for (const z of [-3.4, -0.4, 2.6]) {
-      desk(-6.4, z, 1);
-      desk(6.4, z, -1);
-    }
+    desk(-6.4, 2.6, 1);
+    for (const z of [-3.4, -0.4, 2.6]) desk(6.4, z, -1);
     for (const z of [3.6, 4.5, 5.4, 6.3]) {
       slab(-8.65, 0.8, z, 0.6, 1.6, 0.85, olive);
       for (let i = 0; i < 4; i++) {
@@ -52214,7 +52637,7 @@ void main(){
       g.position.set(x, tipped ? 0.24 : 0, z);
       group.add(g);
     };
-    chair(-5.4, 1.2, 0.6, true);
+    chair(-4.5, 2.4, 0.6, true);
     chair(5.3, -2.1, -1.9, true);
     chair(1.4, 1.1, 2.6, true);
     chair(-1.1, 0.3, 0.3, false);
@@ -52581,7 +53004,7 @@ void main(){
         ctx2.found.add("code");
         ctx2.checkpoint("security_tape");
         ctx2.say("code_learned", 6);
-        ctx2.objective("obj_blast");
+        ctx2.objective("obj_room");
         ctx2.tutorial(null);
         chase.soon();
       }
@@ -52601,9 +53024,126 @@ void main(){
       cam2.getWorldDirection(fwd2);
       return cam2.position.z > SCREEN.z && d < 7 && fwd2.angleTo(to) < Math.atan(0.42 / d) + 0.09;
     }
+    let shutWant = false, doorK = 0, knock = 0;
+    const doorCol = new Box3(new Vector3(-5.2, 0, -0.35), new Vector3(-4.9, 3.6, 0.95));
+    const pivot = new Group();
+    pivot.position.set(-5.05, 0, 0.95);
+    group.add(pivot);
+    const leaf = new Group();
+    leaf.position.set(0, 1.05, -0.65);
+    pivot.add(leaf);
+    mesh(rbox(0.14, 2.1, 1.3, 0.02), metal.clone(), 0, 0, 0, leaf);
+    for (const y of [-0.6, 0, 0.6]) mesh(rbox(0.18, 0.1, 1.2, 0.02), rust, 0, y, 0, leaf);
+    mesh(cyl(0.05, 0.05, 0.3, 10), dark, 0.12, 0, 0.45, leaf).rotation.x = Math.PI / 2;
+    const setDoor = (shut) => {
+      shutWant = shut;
+      const at2 = colliders.indexOf(doorCol);
+      if (shut && at2 < 0) colliders.push(doorCol);
+      else if (!shut && at2 >= 0) colliders.splice(at2, 1);
+    };
+    const doorPos = new Vector3(-5.05, 1.2, 0.3);
+    const inDoorway = () => Math.abs(player2.pos.x + 5.05) < 0.8 && player2.pos.z > -0.5 && player2.pos.z < 1.1;
+    const plates = {};
+    const labelArt = (id) => plates[id] ??= card(256, 96, (g) => {
+      g.fillStyle = "#1b1e20";
+      g.fillRect(0, 0, 256, 96);
+      g.strokeStyle = "#8a8f93";
+      g.lineWidth = 4;
+      g.strokeRect(4, 4, 248, 88);
+      g.fillStyle = "#e2dccb";
+      g.textAlign = "center";
+      g.font = "700 46px " + FONT;
+      g.fillText(t("lure_" + id), 128, 64, 230);
+    });
+    const labelMesh = (id, w, h) => new Mesh(new PlaneGeometry(w, h), new MeshBasicMaterial({ map: labelArt(id).tex, color: 11579568, polygonOffset: true, polygonOffsetFactor: -3 }));
+    const btn = ALL.map((sp, i) => {
+      const alarm = i === 3, x = -7.55 + i * 0.6, g = new Group();
+      const lm = new MeshBasicMaterial({ color: 3735402 }), cap2 = new MeshStandardMaterial({ color: alarm ? 10493978 : 9051156, roughness: 0.4, emissive: 1704962 });
+      if (alarm) {
+        g.position.set(-6.4, 1.5, -4.43);
+        mesh(rbox(0.34, 0.46, 0.08, 0.02), dark, 0, 0, 0.04, g);
+        mesh(rbox(0.07, 0.3, 0.07, 0.02), cap2, 0, -0.02, 0.1, g).rotation.x = 0.35;
+        mesh(new SphereGeometry(0.022, 10, 8), lm, 0.12, 0.17, 0.09, g);
+        const pl = labelMesh(sp.id, 0.36, 0.135);
+        pl.position.set(0, 0.34, 0.012);
+        g.add(pl);
+        g.visible = false;
+      } else {
+        g.position.set(x, 0, -4);
+        mesh(cyl(0.115, 0.125, 0.04, 20), dark, 0, 0.815, 0, g);
+        mesh(cyl(0.085, 0.09, 0.05, 20), cap2, 0, 0.86, 0, g);
+        mesh(new SphereGeometry(0.02, 10, 8), lm, 0, 0.84, -0.19, g);
+        const pl = labelMesh(sp.id, 0.4, 0.15);
+        pl.rotation.x = -Math.PI / 2;
+        pl.position.set(0, 0.797, 0.21);
+        g.add(pl);
+      }
+      group.add(g);
+      return { g, lm, cap: cap2, pos: alarm ? new Vector3(-6.4, 1.5, -4.3) : new Vector3(x, 0.88, -4) };
+    });
+    const brassM = new MeshStandardMaterial({ color: 7035444, metalness: 0.6, roughness: 0.5, side: DoubleSide });
+    const brokenM = new MeshStandardMaterial({ color: 1776152, metalness: 0.3, roughness: 0.9, side: DoubleSide });
+    const horns = Object.fromEntries(ALL.map((sp) => {
+      const g = new Group();
+      g.position.set(...sp.mount);
+      g.rotation.y = sp.ry;
+      group.add(g);
+      const body2 = new Group();
+      g.add(body2);
+      let shell;
+      if (sp.id === "alarm") {
+        shell = mesh(new SphereGeometry(0.17, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2), brassM, 0, 0, 0.1, body2);
+        shell.rotation.x = Math.PI / 2;
+        mesh(cyl(0.012, 0.012, 0.2, 6), dark, 0, 0, 0.1, body2).rotation.x = Math.PI / 2;
+      } else {
+        mesh(rbox(0.3, 0.3, 0.2, 0.03), dark, 0, 0, 0.1, body2);
+        shell = mesh(new CylinderGeometry(0.26, 0.07, 0.5, 22, 1, true), brassM, 0, 0, 0.42, body2);
+        shell.rotation.x = Math.PI / 2;
+      }
+      const pl = labelMesh(sp.id, 0.5, 0.19);
+      pl.position.set(0, -0.36, 0.02);
+      g.add(pl);
+      return [sp.id, { g, body: body2, shell, blare: false, broken: false }];
+    }));
+    const speakerPos = (id) => new Vector3(...ALL.find((x) => x.id === id).mount);
+    const wheelMesh = new Group();
+    wheelMesh.position.set(0, 1.3, -7.75);
+    group.add(wheelMesh);
+    const wheelMat = new MeshStandardMaterial({ color: 9054748, roughness: 0.5, metalness: 0.5 });
+    mesh(new TorusGeometry(0.4, 0.045, 10, 36), wheelMat, 0, 0, 0, wheelMesh);
+    for (let i = 0; i < 3; i++) mesh(cyl(0.025, 0.025, 0.8, 8), wheelMat, 0, 0, 0, wheelMesh).rotation.z = i * Math.PI / 3;
+    mesh(cyl(0.09, 0.09, 0.12, 14), dark, 0, 0, 0, wheelMesh).rotation.x = Math.PI / 2;
+    const wheel = makeWheel({ pixels: 420, onChange: (v5) => {
+      wheelMesh.rotation.z = -v5 * 6 * Math.PI;
+      blastDoor.group.scale.y = 1 - 0.3 * v5;
+      chase.loop.wheel = v5;
+    } });
+    const turning = () => ctx2.interact.current === wheelItem && (ctx2.interact.dragging || settings.holdE && ctx2.keys.KeyE);
+    const room = {
+      shut: () => shutWant,
+      turning,
+      bang() {
+        knock = 1;
+      },
+      blare(id, on) {
+        horns[id].blare = on;
+      },
+      smash(id) {
+        const h = horns[id];
+        h.blare = false;
+        if (id !== "alarm") {
+          h.broken = true;
+          h.shell.material = brokenM;
+          h.body.rotation.z = 0.4;
+          h.body.position.y = -0.06;
+        }
+      },
+      speakerPos
+    };
     let cctv;
-    const chase = buildChase(ctx2, { group, screens: screens2, sheets, pane, lamp: keyLamp, deadMat, onBlast: (x, z, n2) => cctv.blast(x, z, n2), onEscape() {
+    const chase = buildChase(ctx2, { group, screens: screens2, sheets, pane, lamp: keyLamp, deadMat, room, onBlast: (x, z, n2) => cctv.blast(x, z, n2), onEscape() {
       out = 0;
+      outScale = blastDoor.group.scale.y;
       outFrom.copy(player2.pos);
       outYaw = Math.atan2(Math.sin(player2.yaw), Math.cos(player2.yaw));
       outPitch = player2.pitch;
@@ -52611,17 +53151,33 @@ void main(){
       shake2.add(0.35);
       ripples2.emit({ pos: BLAST.clone(), color: COLORS.silver, strength: 1.1, life: 1.4, jag: 0.3 });
     } });
-    cctv = makeCctv(ctx2, { group, box: box2, brain: chase.brain, wailer: chase.wailer, hunting: () => chase.state === "hunt", hide: [dust, ...chase.particles] });
-    let out = -1, outYaw = 0, outPitch = 0;
+    cctv = makeCctv(ctx2, { group, box: box2, brain: chase.brain, wailer: chase.wailer, hunting: () => chase.state === "play", hide: [dust, ...chase.particles] });
+    let out = -1, outYaw = 0, outPitch = 0, outScale = 1;
     const outFrom = new Vector3();
     const ease = (k) => {
       k = Math.max(0, Math.min(1, k));
       return k * k * (3 - 2 * k);
     };
+    function updateRoom(dt) {
+      doorK += Math.sign((shutWant ? 1 : 0) - doorK) * Math.min(Math.abs((shutWant ? 1 : 0) - doorK), dt * 1.6);
+      pivot.rotation.y = -1.5 * (1 - ease(doorK));
+      knock = Math.max(0, knock - dt * 4);
+      leaf.position.x = -0.07 * knock;
+      const lp = chase.loop, lure = lp.phase === "lure";
+      ALL.forEach((sp, i) => {
+        const on = chase.state === "play" && lp.available(sp.id) && !lure && lp.phase !== "done", ringing = lure && lp.pressed?.id === sp.id;
+        btn[i].lm.color.set(ringing ? Math.floor(ctx2.time * 5) % 2 ? 16726570 : 4852230 : on ? 3735402 : 858640);
+        btn[i].cap.emissive.set(on ? 5902088 : 1180675);
+        const h = horns[sp.id], k = h.blare ? Math.sin(ctx2.time * 70) : 0;
+        h.body.scale.setScalar(1 + 0.05 * k);
+        h.g.rotation.z = 0.03 * k;
+      });
+      btn[3].g.visible = lp.alarmOpen;
+    }
     function updateOut(dt) {
       if (out < 0) return;
       out += dt;
-      blastDoor.group.scale.y = 1 - 0.96 * ease(out / 1.6);
+      blastDoor.group.scale.y = outScale - (outScale - 0.04) * ease(out / 1.6);
       const a = ease(out / 1.4), b2 = ease((out - 1.5) / 1.5);
       player2.pos.x = outFrom.x * (1 - a);
       player2.pos.z = outFrom.z + (-6.7 - outFrom.z) * a - 1.8 * b2;
@@ -52670,11 +53226,48 @@ void main(){
     const drag = (slider, key, enabled) => ({ pos: BOX, radius: 2.6, cone: 45, icon: "drag", promptKey: key, holdKey: key + "_hold", drag: slider, enabled });
     const coverItem = drag(cover, "p_cover", () => !cover.done);
     const leverItems = pulls.map((p, i) => drag(p, "p_lever", () => cover.done && !p.done && pulls.slice(0, i).every((q2) => q2.done)));
+    const thing = (pos, key, enabled, use, o = {}) => ({ pos, radius: 2.4, cone: 40, icon: "hand", promptKey: key, enabled, use, ...o });
+    const brainInRoom = () => chase.state === "play" && inRoom(chase.brain.x, chase.brain.z);
+    const wheelItem = {
+      pos: new Vector3(0, 1.3, -7.6),
+      radius: 2.6,
+      cone: 60,
+      icon: "drag",
+      promptKey: "p_wheel",
+      holdKey: "p_wheel_hold",
+      drag: wheel,
+      ownTip: false,
+      enabled: () => chase.state === "play" && chase.loop.code && !wheel.done
+    };
+    const doorItems = [
+      thing(doorPos, "p_door_shut", () => !shutWant && !inDoorway() && !brainInRoom(), () => {
+        setDoor(true);
+        ctx2.hands.play("press", 0.7);
+        ctx2.tutorial(null);
+      }, { cone: 60 }),
+      thing(doorPos, "p_door_open", () => shutWant && chase.loop.phase !== "bang", () => {
+        setDoor(false);
+        ctx2.hands.play("press", 0.7);
+      }, { cone: 60 })
+    ];
+    const buttonItems = ALL.map((sp, i) => thing(
+      btn[i].pos,
+      sp.id === "alarm" ? "p_alarm" : "p_lure",
+      () => chase.state === "play" && chase.loop.available(sp.id) && chase.loop.phase !== "lure" && chase.loop.phase !== "done",
+      () => {
+        ctx2.hands.play("press", 0.6);
+        chase.press(sp.id);
+      },
+      { radius: 2.3, cone: 16 }
+    ));
     const interactables = [
       coverItem,
       ...leverItems,
       ...chunks,
       chase.keypadItem,
+      wheelItem,
+      ...doorItems,
+      ...buttonItems,
       {
         pos: SCREEN,
         radius: 3.2,
@@ -52707,7 +53300,7 @@ void main(){
       paintedFor = key;
       for (const m of printMats) m.color.set(settings.reduceGore ? 789516 : 9403773);
       writeMat.color.set(settings.reduceGore ? 789516 : 9403773);
-      for (const a of [calArt, writeArt, chalkArt, plateArt, logArt, wrapArt, printArt]) a.paint();
+      for (const a of [calArt, writeArt, chalkArt, plateArt, logArt, wrapArt, printArt, ...Object.values(plates)]) a.paint();
       paintTape();
     }
     const lipTip = () => ctx2.tutorial(ctx2.thrower.carried ? "tut_lips_z" : "tut_lips", 0, false, () => state2 !== "play" || player2.zoom > 0.6);
@@ -52844,7 +53437,7 @@ void main(){
           player2.set(0, 1.8, 0);
         } else player2.set(0, 6.6, 0);
         ctx2.status("bct_listening");
-        ctx2.objective(done2 ? "obj_blast" : "obj_power");
+        ctx2.objective(done2 ? "obj_room" : "obj_power");
         ctx2.compass.set(BLAST);
         paintedFor = "";
         repaint();
@@ -52854,6 +53447,16 @@ void main(){
         cctv.setPower(done2);
         out = -1;
         blastDoor.group.scale.y = 1;
+        setDoor(false);
+        doorK = 0;
+        knock = 0;
+        wheel.reset();
+        for (const h of Object.values(horns)) {
+          h.blare = h.broken = false;
+          h.shell.material = brassM;
+          h.body.rotation.z = 0;
+          h.body.position.y = 0;
+        }
         if (!done2) ctx2.location("loc_sec", 4);
         if (at2 === "chase") chase.resume();
         else if (done2) chase.soon();
@@ -52870,9 +53473,16 @@ void main(){
       cardReady: () => power && powerT > STROBE + 0.5 && chase.state === "idle",
       // testing only (F8): read the tape, then end the chase, then skip the door
       // what to say if she has not moved on for a while (main.js shows it)
-      danger: () => chase.state !== "idle" && chase.state !== "escaped",
-      // no how-to-play card now
-      hint: () => out < 0 && chase.state === "hunt" && !ctx2.keypad.isOpen && chase.brain.blasts >= W3.jamBlasts && chase.brain.state !== "telegraph" ? ["keypad", "hint_keypad"] : null,
+      // a how-to-play card may show only while nothing can reach her: before it arrives, or with her in the camera room
+      danger: () => chase.state === "lunge" || chase.state === "play" && !chase.calm(),
+      lureReady: () => chase.lureReady(),
+      hint() {
+        if (out >= 0 || chase.state !== "play" || ctx2.keypad.isOpen) return null;
+        const p = chase.loop.phase;
+        if (p === "watch") return ["lure", "hint_lure"];
+        if (p === "lure") return chase.loop.code ? chase.loop.wheel < 1 ? ["wheel", "hint_wheel"] : null : ["keypad", "hint_keypad"];
+        return null;
+      },
       debugSkip() {
         if (out >= 0) return ctx2.goto("exit");
         if (state2 === "done") return chase.skip();
@@ -52887,6 +53497,7 @@ void main(){
         updateHint(dt);
         chase.update(dt);
         cctv.update(dt);
+        updateRoom(dt);
         const cur = ctx2.interact.current;
         ctx2.hands.set(cur?.drag ? "pull" : cur ? "reach" : ctx2.keypad.isOpen ? "keypad" : "idle");
         updateOut(dt);
@@ -53314,12 +53925,12 @@ void main(){
   var EYE = 1.2;
   var CENTRE = [1350, 720];
   var toWorld2 = (x, y) => [(x - CENTRE[0]) * METRE2, EYE - (y - CENTRE[1]) * METRE2];
-  var L = { x0: 95, x1: 1520, y0: 215, y1: 1449 };
-  var Rt = { ...L, x0: 1520, x1: 2576 };
+  var L2 = { x0: 95, x1: 1520, y0: 215, y1: 1449 };
+  var Rt = { ...L2, x0: 1520, x1: 2576 };
   var HAND = [[998, 728], [1008, 690], [1022, 640], [1045, 590], [1062, 545], [1088, 518], [1108, 519], [1137, 528], [1138, 558], [1124, 594], [1124, 612], [1140, 616], [1163, 618], [1162, 646], [1133, 680], [1106, 704], [1082, 735], [1056, 760], [1022, 752]];
   var WRIST = [1032, 748];
   function split() {
-    const source = img("mom_hospital_l"), k = source.width / (L.x1 - L.x0), map = (x, y) => [(x - L.x0) * k, (y - L.y0) * k];
+    const source = img("mom_hospital_l"), k = source.width / (L2.x1 - L2.x0), map = (x, y) => [(x - L2.x0) * k, (y - L2.y0) * k];
     const layer = (draw) => {
       const c2 = document.createElement("canvas");
       c2.width = source.width;
@@ -53353,7 +53964,7 @@ void main(){
     g.fill();
     g.filter = "none";
     g.globalCompositeOperation = "source-in";
-    g.drawImage(source, -(x02 - L.x0) * k, -(y0 - L.y0) * k);
+    g.drawImage(source, -(x02 - L2.x0) * k, -(y0 - L2.y0) * k);
     return { body: canvasTexture(body2), hand: canvasTexture(c), x0: x02, y0, w, h };
   }
   function buildHospital(ctx2) {
@@ -53432,7 +54043,7 @@ void main(){
     rec.renderOrder = 2;
     group.add(rec);
     const art = split();
-    layer(art.body, L.x0, L.y0, L.x1 - L.x0, L.y1 - L.y0, 3, 0);
+    layer(art.body, L2.x0, L2.y0, L2.x1 - L2.x0, L2.y1 - L2.y0, 3, 0);
     layer(still("mom_hospital_r"), Rt.x0, Rt.y0, Rt.x1 - Rt.x0, Rt.y1 - Rt.y0, 3, 0);
     const wrist = new Group();
     group.add(wrist);
@@ -53642,12 +54253,12 @@ void main(){
     deck("up", UP4, ["-17,-30,0,-1", "-16,-30,0,-1", "-1,0,0,1", "0,0,0,1"]);
     deck("lo", LO, ["-17,-35,0,1", "-16,-35,0,1", "3,-58,0,-1", "4,-58,0,-1"]);
     {
-      const tube = new Group(), L2 = Math.hypot(D, CHUTE), b = new Batch();
+      const tube = new Group(), L3 = Math.hypot(D, CHUTE), b = new Batch();
       const part = (w2, h, d, x, y, z) => b.add(panel(w2, h, d), metal, x, y, z, { ao: 0 });
-      part(2 * C + 2 * T, T, L2, 0, -T / 2, 0);
-      part(2 * C + 2 * T, T, L2, 0, H8 + T / 2, 0);
-      part(T, H8, L2, -C - T / 2, H8 / 2, 0);
-      part(T, H8, L2, C + T / 2, H8 / 2, 0);
+      part(2 * C + 2 * T, T, L3, 0, -T / 2, 0);
+      part(2 * C + 2 * T, T, L3, 0, H8 + T / 2, 0);
+      part(T, H8, L3, -C - T / 2, H8 / 2, 0);
+      part(T, H8, L3, C + T / 2, H8 / 2, 0);
       b.build(tube);
       tube.rotation.x = -SLOPE;
       tube.position.set(-16 * C, D / 2, -(30 * C + CHUTE / 2));
@@ -54165,13 +54776,12 @@ void main(){
     }
     const open = () => !el3.classList.contains("hidden");
     function paint3() {
-      const locked = hooks.locked();
-      lamp2.classList.toggle("green", !locked);
-      lampText.textContent = t(locked ? "keypad_locked" : "keypad_ready");
+      lamp2.classList.add("green");
+      lampText.textContent = t("keypad_ready");
       display.textContent = typed.padEnd(4, "_");
       display.classList.toggle("wrong", flash > 0);
       const warn2 = hooks.warn();
-      const key = warn2 ? "keypad_warn" : locked ? "keypad_jammed" : wrong >= 3 ? "keypad_hint" : idle > IDLE ? "keypad_idle" : "";
+      const key = warn2 ? "keypad_warn" : wrong >= 3 ? "keypad_hint" : idle > IDLE ? "keypad_idle" : "";
       if (key !== shown) shown = key;
       msg.textContent = key ? t(key) : "";
       msg.classList.toggle("pulse", key === "keypad_warn" || key === "keypad_hint" || key === "keypad_idle");
@@ -54184,7 +54794,7 @@ void main(){
       buttons[r][c].classList.add("down");
       setTimeout(() => buttons[r][c].classList.remove("down"), 120);
       if (key === "away") return api.close();
-      if (hooks.locked() || hooks.dead()) return;
+      if (hooks.dead()) return;
       if (key === "back") typed = typed.slice(0, -1);
       else if (key === "enter") {
         if (typed.length < 4) return;
@@ -54212,7 +54822,7 @@ void main(){
       get wrong() {
         return wrong;
       },
-      // hooks = {locked(), dead(), warn(), onRight()}
+      // hooks = {dead(), warn(), onRight()}
       open(h) {
         hooks = h;
         idle = 0;
@@ -54760,8 +55370,10 @@ void main(){
     keypad: () => curName === "security",
     // in the Security Wing, before the chase
     crawl: () => curName === "vent",
-    cameras: () => curName === "security" && !!area.cardReady?.()
+    cameras: () => curName === "security" && !!area.cardReady?.(),
     // power is back, the Wailer has not come
+    lure: () => curName === "security" && !!area.lureReady?.()
+    // in the camera room, nothing can reach her
   };
   function cardWatch() {
     for (const id in TRIGGER) if (!ctx.cardsSeen.has(id) && TRIGGER[id]()) cards.queue(id);

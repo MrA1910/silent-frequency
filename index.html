@@ -124,6 +124,12 @@ body[data-lang="th"] #location, body[data-lang="lo"] #location { letter-spacing:
 #bct .head { display:flex; justify-content:space-between; gap:6px; font-size:9px; letter-spacing:.06em; color:#c9a35c; }
 #bct canvas { width:100%; height:38px; background:#031012; border:1px solid #1d3b40; display:block; margin:4px 0; }
 #bct .status { font-size:11px; letter-spacing:.12em; color:var(--cyan); font-weight:700; }
+#lurebar { margin-top:5px; font-size:10px; letter-spacing:.08em; color:#ffb02e; font-weight:700; }
+#lurebar i { display:block; height:7px; background:#1b1410; border:1px solid #6b5326; margin-top:3px; }
+#lurebar u { display:block; height:100%; width:100%; background:#ffb02e; }
+#lurebar.low { color:var(--crimson); }
+#lurebar.low u { background:var(--crimson); }
+body[data-lang="th"] #lurebar, body[data-lang="lo"] #lurebar { font-size:12px; letter-spacing:normal; }
 #bct.overload { border-color:var(--crimson); }
 #bct.overload .status { color:var(--crimson); }
 
@@ -250,7 +256,7 @@ body[data-lang="th"] #card .lines, body[data-lang="lo"] #card .lines { line-heig
   <div id="subs" class="hidden"><canvas id="hands" width="120" height="90"></canvas><div class="box"><span class="speaker"></span><span class="line"></span></div></div>
   <div id="skip" class="hidden"><span data-t="skip_hold"></span><div class="bar"></div></div>
   <div id="toast"></div>
-  <div id="bct"><div class="head"><span>BCT · PROTO-3</span><span data-t="hud_noise"></span></div><canvas id="scope" width="210" height="56"></canvas><div class="status">—</div><div id="compass"><span class="arrow">▲</span><span data-t="hud_signal"></span><span class="bars"><i></i><i></i><i></i><i></i></span></div></div>
+  <div id="bct"><div class="head"><span>BCT · PROTO-3</span><span data-t="hud_noise"></span></div><canvas id="scope" width="210" height="56"></canvas><div class="status">—</div><div id="lurebar" class="hidden"><span data-t="lure_bar"></span> <b></b><i><u></u></i></div><div id="compass"><span class="arrow">▲</span><span data-t="hud_signal"></span><span class="bars"><i></i><i></i><i></i><i></i></span></div></div>
 </div>
 
 <div id="phone" class="hidden">

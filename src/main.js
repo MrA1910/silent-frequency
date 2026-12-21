@@ -319,6 +319,7 @@ const TRIGGER = {
   keypad: () => curName === 'security',   // in the Security Wing, before the chase
   crawl: () => curName === 'vent',
   cameras: () => curName === 'security' && !!area.cardReady?.(),   // power is back, the Wailer has not come
+  lure: () => curName === 'security' && !!area.lureReady?.(),   // in the camera room, nothing can reach her
 };
 function cardWatch() { for (const id in TRIGGER) if (!ctx.cardsSeen.has(id) && TRIGGER[id]()) cards.queue(id); }
 let toastTimer;

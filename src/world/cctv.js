@@ -168,7 +168,7 @@ export function makeCctv(ctx, { group, box, brain, wailer, hunting, hide = [] })
     // blast number n at (x, z): returns where the dead monitor is (for sparks), or null
     blast(x, z, n) {
       if (!power) return null;
-      const i = pickKill(feeds.map(f => f.dead < 0), n, { x, z });
+      const i = pickKill(feeds.map(f => f.dead < 0), { x, z });
       if (i < 0) return null;
       const f = feeds[i];
       f.dead = 0; f.kind = killed++ % 2 ? 0 : 1; f.motion = false; f.uniforms.uKind.value = f.kind;

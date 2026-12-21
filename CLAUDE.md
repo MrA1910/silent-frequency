@@ -49,7 +49,8 @@ silent-frequency/
     systems/              ✅ interact.js, drag.js, throw.js, vibration.js, guide.js (§14), checkpoint.js
   test/systems.mjs        `node test/systems.mjs` checks drag and vibration logic
   test/figure.mjs         `node test/figure.mjs` checks the Shadow Figure's hearing and the checkpoints
-  test/wailer.mjs         `node test/wailer.mjs` checks line of sight and simulates many chases (run it after changing `W`)
+  test/wailer.mjs         `node test/wailer.mjs` checks line of sight, the camera room walls, lure and go modes (run it after changing `W`)
+  test/lure.mjs           `node test/lure.mjs` plays the lure-and-run loop (keyboard, touchpad, too slow, standing still in the room)
   test/cards.mjs          `node test/cards.mjs` checks that every how-to-play card has en/th/lo strings
   test/vent.mjs           `node test/vent.mjs` checks the vent duct path is clear and its beats (`world/ventPath.js`) can fire
   test/items.mjs          `node test/items.mjs` checks every kept item has a journal viewer (ITEM_AREA) and the save keeps flags
@@ -134,7 +135,7 @@ The car is parked at 45° so the driver's side window faces the building.
 5. **Escape:** enter 8-7-9-1 on the blast-door keypad and seal it. A final shockwave dents the door.
    This is the end of Phase 1, shown with a "To be continued" card.
 
-**Chase rules (step 7):** the blast-door keypad is jammed until the Wailer has blasted twice (`W.jamBlasts`).
+**Chase rules:** replaced by the lure-and-run loop (§19 [13b]). There is no jam any more; the keypad always works.
 With `DEBUG` on, `window.dbg` lets a test script enter areas from the console.
 
 **Checkpoints:** car exit, Sub-Level 1 stairwell, after the Shadow Figure, Security Wing entry, after the tape, and the Wailer chase start.
@@ -452,8 +453,8 @@ node tools/release.js
 - Not tried on a real touchpad or by a real student. Play tests used simulated mouse movement.
 - High graphics can fall below 30 fps on weak integrated graphics; Low is the default.
 - One save per browser (`localStorage`, `systems/checkpoint.js`): "Continue" resumes the last checkpoint; things done after it are lost.
-- The chase objective text shows the door code, but it fades after 5 s; after that the code is in the journal (Q).
-- A slow touchpad player relies on `W.atKeypad` (the Wailer runs at half speed while the keypad is open).
+- The objective text shows the door code, but it fades after 5 s; after that the code is in the journal (Q).
+- A slow touchpad player relies on `W.atKeypad` (the lure countdown and the Wailer run at half speed while the keypad is open or the wheel turns). Partial wheel progress is lost on a death.
 
 ## 19. Chapter 1 expansion (steps 9–14)
 
@@ -461,7 +462,7 @@ Target: Chapter 1 ≈ **45–50 minutes**. Where this section disagrees with §4
 
 **Flow:** car → outside → **[9] maintenance shed** → service door → Sub-Level 1 corridor (Shadow Figure #1) →
 **[10] flooded pump room** (Shadow Figure #2) → **[11] 1978 staff dormitory** → **[12] Julian's work room + hospital flashback** →
-Security Wing (power, tape) → **[13] Wailer chase with CCTV tracking** → keypad → **[14] vent crawl escape** →
+Security Wing (power, tape) → **[13] CCTV + [13b] lure and run** → keypad + wheel → **[14] vent crawl escape** →
 Sub-Level 4 stairwell → end card.
 
 **New checkpoints:** `shed`, `pump`, `pump_done`, `dorm`, `workroom`, `vent`. Save / Continue must support them.
@@ -514,11 +515,20 @@ Sub-Level 4 stairwell → end card.
   That's not crazy. That's engineering."
 
 ### [13] CCTV tracking (Security Wing, during the Wailer chase)
-- **Done (step 13).** `world/cctv.js`: a 2×2 bank on the west wall (x = -8.6, z about -1.5, readable from the console and the pillars; right-click zoom reads it). 4 wall cameras (north wall, NE, SW, SE corners; red LED, droop when dead) render the room into 160×120 targets, one per frame round-robin (High every 25 ms, Low every 50 ms; only while the bank is in view; flashlight shadow map not redrawn; particles hidden). Shader: green B&W, barrel lens, scanlines, grain, `CAM n`, running 03:14 clock. The Wailer gets a pale rim (`ghost(true, 0.3)`) and, drawn in the picture itself (so it bends with the lens and freezes or dies with the feed), a thin red motion-detection box around his projected bounds; a red `MOTION` tag shows only on the one live feed where he is closest to its camera (steady with Reduce flashing). Looking at the bank with zoom held narrows the field of view a little more (`area.zoomMore`, 13°). Each blast kills one feed, nearest camera first (`cctvLogic.pickKill`): static burst, then a cracked frozen frame or `NO SIGNAL`, alternating; the last feed only dies at blast `jamBlasts + 2`. Card `cameras` is shown after power, before the Wailer. `node test/cctv.mjs` checks coverage and the kill order.
+- **Done (step 13).** `world/cctv.js`: a 2×2 bank on the west wall (x = -8.6, z about -1.5, readable from the console and the pillars; right-click zoom reads it). 4 wall cameras (north wall, NE, SW, SE corners; red LED, droop when dead) render the room into 160×120 targets, one per frame round-robin (High every 25 ms, Low every 50 ms; only while the bank is in view; flashlight shadow map not redrawn; particles hidden). Shader: green B&W, barrel lens, scanlines, grain, `CAM n`, running 03:14 clock. The Wailer gets a pale rim (`ghost(true, 0.3)`) and, drawn in the picture itself (so it bends with the lens and freezes or dies with the feed), a thin red motion-detection box around his projected bounds; a red `MOTION` tag shows only on the one live feed where he is closest to its camera (steady with Reduce flashing). Looking at the bank with zoom held narrows the field of view a little more (`area.zoomMore`, 13°). Each blast kills one feed, nearest camera first (`cctvLogic.pickKill`): static burst, then a cracked frozen frame or `NO SIGNAL`, alternating; the path camera (`cctvLogic.PATH`, CAM 2, aimed along the north wall) never dies, so the way to the blast door is always on a feed. Card `cameras` is shown after power, before the Wailer. `node test/cctv.mjs` checks coverage and the kill order.
 - Original plan: after power, the side monitor bank shows 4 live low-res camera feeds (render targets, CCTV look):
   the room from 4 angles + the south door.
 - During the chase the player can glance at them to see where the Wailer is. Each blast that breaks monitors
   removes feeds, so tracking gets harder as the chase goes on. Keep the existing reflections too.
+
+### [13b] Lure and run (Security Wing, after the tape; replaces the open-room chase)
+- **Done.** Loop: safe room → watch → lure → run → code → wheel → door. `entities/lureLoop.js` (no DOM; `test/lure.mjs` plays it) decides where the Wailer goes; `world/chase.js` draws it; `world/security.js` builds the room.
+- **Camera room:** closed room off the west wall (interior x < -5.2, z -4.45..1.0) with the CCTV bank, a control desk with 3 lure buttons (WEST / EAST / STORE, lamps) and a heavy door (E, `shutWant`, collider `doorCol` pushed and spliced live). Shut door: he cannot touch her or see her (`brain.safe`, `brain.doorShut`; the room walls are in `FURNITURE`). He walks to `DOOR_FRONT` and bangs (every `L.beat` s, `L.bang` s: shake, dust, crimson ripple from the door, the door jolts), then walks to `ROAM` and stands. The door cannot be opened while he bangs, and cannot be shut with her in the doorway or him inside.
+- **Lure:** a button sends him (`brain.goto(..., 'lure')`, 3.2 m/s) to a PA speaker in the hall (west, east, store; silver ripples from the speaker while it blares); he telegraphs and blasts the speaker (never her), the nearest non-path feed dies, the button lamp dies, he stands there. Each speaker works once. After all three, an ALARM lever appears on the wall above the desk; it works again and again.
+- **Run:** a bar on the BCT (`#lurebar`) counts down from the press: `L.first` 11 s the first time, then `L.retry` 9 s. It runs at `W.atKeypad` (half) speed while the keypad is open or the wheel is turning. Keypad code 8-7-9-1, then the wheel on the blast door (`makeWheel`, `pixels: 420`, about 3 turns, the door lifts 30 % as it turns); code and wheel progress are kept between tries. Wheel done → `escape()` → the old door-lifts sequence → `exit.js`.
+- **Too slow:** at 0 he hunts her again (crimson "He's coming back. Get to the camera room!", objective `obj_back`): the old walk, telegraph and blast with cover and LOS. Back in the room with the door shut she is safe. Standing outside the room for `L.away` s while he is idle makes him hunt.
+- **Checkpoint `chase`:** saved when he leaves the door (`safe`); she respawns inside the room, door open, he stands at `ROAM`. Flags `lure_<id>` and `code_in` keep the used speakers and the code; partial wheel progress is not saved.
+- Card `lure` (before the first try, shown while nothing can reach her: `area.danger()` is false inside the room). Objectives: `obj_room`, `obj_watch`, `obj_lure`, `obj_door`, `obj_wheel`, `obj_back`. Screens: `docs/screens/security2/`. Tests: `node test/lure.mjs`, `test/wailer.mjs`, `test/cctv.mjs`.
 
 ### [14] Vent crawl escape (after the keypad, ~4 min)
 - **Done (step 14).** `exit.js` runs twice (`ctx.exitMode` 'door' then 'stairs'): door slams, collapse behind her, pry the low west-wall grate (`makeJerk`), fade to `vent.js`. The duct is 0.55 m cells (2 wide): three high-deck legs (y = 3.2), a scripted slide down a chute, three low-deck legs; `player.crawl` (crouch-only, 0.8 m/s, low swaying camera) and hand poses `crawlA/B` alternate with each stride. Beats are keyed on `s` (metres along the path, `G` in vent.js): Wailer appears under grate 1, stops and rises under grate 2 (`G.look`) and looks up, blast 1 (`G.b1`), drop, blast 2 (`G.b2`) with the ceiling cells at `G.collapse` falling and a blocker collider added. No death; after the collapse, standing still 7 s makes it creak and shows a nudge. End: kick the grate (`makeJerk`), `exitMode = 'stairs'`, stairwell, end card. Zoom on the CCTV bank now drifts onto it and fits all four monitors (`cctv.aim()`).

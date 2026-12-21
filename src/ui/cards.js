@@ -15,6 +15,7 @@ export const CARDS = [
   { id: 'journal', lines: 3, draw: drawJournal },
   { id: 'keypad', lines: 2, draw: drawKeypad },
   { id: 'cameras', lines: 3, draw: drawCameras },
+  { id: 'lure', lines: 3, draw: drawLure },
   { id: 'crawl', lines: 3, draw: drawCrawl },
 ];
 export const cardKeys = c => [`card_${c.id}_title`, ...Array.from({ length: c.lines }, (_, i) => `card_${c.id}_${i + 1}`)];
@@ -176,6 +177,20 @@ function drawCameras(g) {
   line(g, [[274, 66], [284, 84], [296, 104]], 3); line(g, [[284, 84], [276, 104], [270, 112]], 3); line(g, [[278, 70], [268, 58]], 2.6);
   box(g, 322, 30, 48, 16, 3, 'rgba(122,10,14,.6)', RED, 2); line(g, [[330, 38], [362, 38]], 2.4);   // the MOTION tag
   arrow(g, 352, 62, 312, 90);
+}
+
+function drawLure(g) {   // monitor, the button, the speaker's ripples, a run to the door
+  box(g, 10, 14, 76, 56, 5, 'rgba(255,255,255,.3)'); box(g, 16, 20, 64, 40, 3, 'rgba(23,19,15,.16)', INK, 1.6); line(g, [[48, 70], [48, 82]], 3); line(g, [[32, 82], [64, 82]], 3);
+  g.strokeStyle = INK; g.lineWidth = 2.2; g.beginPath(); g.arc(34, 34, 4, 0, Math.PI * 2); g.stroke(); line(g, [[34, 38], [38, 52]], 2.2);   // him, on the monitor
+  box(g, 22, 104, 70, 38, 6, 'rgba(255,255,255,.3)'); g.fillStyle = 'rgba(122,10,14,.7)'; g.beginPath(); g.arc(57, 112, 15, 0, Math.PI * 2); g.fill(); g.strokeStyle = INK; g.lineWidth = 2.6; g.stroke();
+  cap(g, 112, 108, 'E', 36, true);
+  line(g, [[196, 56], [226, 40], [226, 92], [196, 76], [196, 56]], 2.6);   // the horn
+  arcs(g, 232, 66, '#dfe7ef', 3, -0.9, 0.9);
+  arrow(g, 160, 66, 192, 66, INK);
+  box(g, 336, 40, 50, 92, 3, 'rgba(255,255,255,.35)'); line(g, [[348, 132], [348, 50]], 1.8); g.fillStyle = INK; g.beginPath(); g.arc(376, 88, 2.4, 0, Math.PI * 2); g.fill();   // the blast door
+  g.strokeStyle = INK; g.lineWidth = 2.6; g.beginPath(); g.arc(262, 98, 6, 0, Math.PI * 2); g.stroke();   // Maya, running
+  line(g, [[262, 104], [270, 122]], 3); line(g, [[270, 122], [258, 140]], 3); line(g, [[270, 122], [284, 134]], 3); line(g, [[264, 110], [280, 106]], 2.6);
+  arrow(g, 290, 112, 330, 100, RED, [5, 6]);
 }
 
 function drawCrawl(g) {   // a duct seen from inside: the floor grate, something under it

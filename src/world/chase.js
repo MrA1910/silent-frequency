@@ -1,12 +1,14 @@
-// The Wailer chase in the Security Wing: arrival, blast, broken-screen mirrors, keypad.
-// security.js owns the room and hands over the parts that break.
+// The Wailer in the Security Wing: arrival, then the loop (lureLoop.js): safe room, watch, lure, run, code, wheel, door.
+// Blasts, broken-screen mirrors, the jump scare. security.js owns the room and hands over the parts that break; `room` is what it gives back
+// (shut(), turning(), bang(), blare(id, on), smash(id), speakerPos(id)).
 import * as THREE from 'three';
 import { Reflector } from 'three/examples/jsm/objects/Reflector.js';
 import { COLORS, Particles, softDotTexture } from '../fx.js';
 import { TEX } from '../textures.js';
 import { settings } from '../settings.js';
 import { createWailer } from '../entities/wailer.js';
-import { W, START, RESPAWN, KEYPAD, CHEST, makeWailer } from '../entities/wailerBrain.js';
+import { CHEST, inRoom, makeWailer } from '../entities/wailerBrain.js';
+import { makeLoop } from '../entities/lureLoop.js';
 
 const ARRIVE = 3, H = 3.6;
 const rnd = (a, b) => a + (b - a) * Math.random();
@@ -14,9 +16,10 @@ const v = new THREE.Vector3();
 export const MIRRORS = [[-2.8, -0.14], [2.8, 0.14]];   // [x, yaw] on the north wall, by the blast door
 export const MIRROR_Y = 1.3, MIRROR_Z = -7.69;
 
-export function buildChase(ctx, { group, screens, sheets, pane, lamp, deadMat, onBlast, onEscape }) {
+export function buildChase(ctx, { group, screens, sheets, pane, lamp, deadMat, onBlast, onEscape, room }) {
   const { player, ripples, shake, fx } = ctx;
-  const brain = makeWailer(), wailer = createWailer();
+  const brain = makeWailer(), wailer = createWailer(), loop = makeLoop(brain);
+  const bar = document.getElementById('lurebar');   // the countdown on the BCT
   group.add(wailer.object);
 
   // everything the blast needs is made now, so nothing stutters at the first one
@@ -48,10 +51,10 @@ export function buildChase(ctx, { group, screens, sheets, pane, lamp, deadMat, o
   });
   const showMirrors = on => { for (const m of mirrors) { m.dead.visible = !on; m.glass.visible = m.cracks.visible = on; } };
 
-  let state, clock, ripIn, snowIn, slow, overload, dieIn, waveT, step, dark, taught, toldThrow, lungeDir;
+  let state, clock, ripIn, snowIn, slow, overload, dieIn, waveT, step, dark, taught, toldThrow, lungeDir, blareT, blaring;
 
   function reset() {
-    brain.reset(); wailer.object.visible = false; wailer.lunging = false;
+    brain.reset(); loop.clear(); bar.classList.add('hidden'); wailer.object.visible = false; wailer.lunging = false; blareT = 0; blaring = null;
     state = 'idle'; clock = 0; ripIn = snowIn = 0; slow = 0; overload = 0; dieIn = 0; waveT = -1; step = -1; dark = 0; toldThrow = false;
     ctx.keypad.reset();
     wave.visible = false; pane.position.x = 9.02; pane.material.opacity = 0.09;
@@ -64,10 +67,9 @@ export function buildChase(ctx, { group, screens, sheets, pane, lamp, deadMat, o
   }
 
   function hunt(grace, arriving) {
-    state = 'hunt'; brain.start(grace, arriving);
+    state = 'play'; brain.start(grace, arriving); loop.phase = 'hunt';
     wailer.object.visible = true; wailer.animate(0.001, ctx.time, brain); wailer.object.rotation.y = brain.heading;
     ctx.location('wailer_name', 3);
-    ctx.objective('obj_run');
   }
 
   // silent, so it has to be seen: a crimson ripple from its mouth and a jolt
@@ -147,21 +149,70 @@ export function buildChase(ctx, { group, screens, sheets, pane, lamp, deadMat, o
     onEscape();
   }
 
-  function updateHunt(dt) {
-    const e = brain.update(ctx.keypad.isOpen ? dt * W.atKeypad : dt, { x: player.pos.x, y: player.eye, z: player.pos.z });
-    if (e === 'caught') dieIn = 0.01;
-    if (e === 'telegraph') {
-      ctx.status('bct_warning'); ripIn = 0;
-      if (!taught) {
-        taught = true; slow = 1;
-        ctx.tutorial('tut_telegraph', 4, true);
-      }
+  // the facts the loop needs about her this frame
+  const env = () => ({ inRoom: inRoom(player.pos.x, player.pos.z), shut: room.shut(), working: ctx.keypad.isOpen || room.turning(), player: { x: player.pos.x, y: player.eye, z: player.pos.z } });
+  const calm = () => state === 'play' && inRoom(player.pos.x, player.pos.z) && ['watch', 'roam', 'bang'].includes(loop.phase);   // nothing can reach her
+
+  function save() {   // the checkpoint inside the camera room, with what she has done so far
+    for (const f of [...ctx.flags]) if (f.startsWith('lure_') || f === 'code_in') ctx.flags.delete(f);
+    for (const id of loop.used) ctx.flags.add('lure_' + id);
+    if (loop.code) ctx.flags.add('code_in');
+    ctx.checkpoint('chase');
+  }
+
+  // what the player is to do now
+  function objective() {
+    const p = loop.phase;
+    ctx.objective(p === 'done' ? null : p === 'lure' ? (loop.code ? 'obj_wheel' : 'obj_door')
+      : p === 'hunt' ? (loop.back ? 'obj_back' : 'obj_room')
+      : loop.tries || loop.watchT > 6 ? 'obj_lure' : 'obj_watch');
+  }
+
+  function press(id) {
+    if (state !== 'play' || !loop.press(id)) return;
+    blaring = id; blareT = 0; room.blare(id, true);
+    ctx.tutorial(null);
+  }
+
+  function updateLoop(dt) {
+    for (const ev of loop.update(dt, env())) {
+      if (ev.type === 'brain') {
+        const e = ev.e;
+        if (e === 'caught') dieIn = 0.01;
+        if (e === 'telegraph') {
+          ctx.status('bct_warning'); ripIn = 0;
+          if (!taught && brain.mode === 'hunt') { taught = true; slow = 1; ctx.tutorial('tut_telegraph', 4, true); }
+        }
+        if (e === 'blast') blast();
+        if (e === 'scream') ripIn = 0;
+      } else if (ev.type === 'smash') {
+        if (blaring) room.blare(blaring, false);
+        room.smash(ev.id); blaring = null;
+        sparks.burst(room.speakerPos(ev.id), 30, 1.6, 0.8, 0.9);
+      } else if (ev.type === 'knock' || ev.type === 'bang') {
+        room.bang(); shake.add(ev.type === 'knock' ? 0.3 : 0.5);
+        ripples.emit({ pos: new THREE.Vector3(-5.05, 1.3, 0.3), color: COLORS.crimson, strength: 1.3, life: 0.6, jag: 1, range: 40 });
+        for (let i = 0; i < 40; i++) snow.spawn(-4.9 + rnd(-0.6, 0.6), H - 0.1, 0.3 + rnd(-0.8, 0.8), rnd(-0.1, 0.1), -rnd(0.2, 0.9), rnd(-0.1, 0.1), 3);
+      } else if (ev.type === 'back' && !ev.safe) {
+        ctx.tutorial('tut_back', 7, true); ctx.status('bct_warning'); ctx.after(1.5, () => ctx.status('bct_listening'));
+        shake.add(0.3); ripples.emit({ all: true, color: COLORS.crimson, strength: 0.8, life: 0.9, jag: 1 });
+      } else if (ev.type === 'safe') { ctx.tutorial(null); save(); }
+      else if (ev.type === 'done') escape();
     }
-    if (e === 'blast') blast();
-    if (e === 'scream') ripIn = 0;
+    objective();
+  }
+
+  function updateHunt(dt) {
+    updateLoop(dt);
+    if (state !== 'play') return;
     if (brain.state === 'scream') {   // the arrival: it shakes the dust off the ceiling
       if ((ripIn -= dt) <= 0) { ripIn = 0.3; scream(1.4); }
       for (let i = 0; i < 5; i++) snow.spawn(brain.x + rnd(-3, 3), H - 0.1, brain.z + rnd(-5, 1), rnd(-0.2, 0.2), -rnd(0.4, 1.2), rnd(-0.2, 0.2), 4);
+    }
+    // the speaker blares: silver waves from where it hangs (it is silent, so it has to be seen)
+    if (blaring) {
+      blareT += dt;
+      if (blareT > 0.35) { blareT = 0; ripples.emit({ pos: room.speakerPos(blaring), color: COLORS.silver, strength: 1.5, life: 0.9, jag: 0.4, range: 60 }); }
     }
     const d = Math.hypot(brain.x - player.pos.x, brain.z - player.pos.z);
     if (brain.state === 'telegraph') {
@@ -184,7 +235,7 @@ export function buildChase(ctx, { group, screens, sheets, pane, lamp, deadMat, o
     wailer.animate(dt, ctx.time, brain);
     if (wailer.object.visible) ctx.enemyAt(wailer.object.position);
 
-    lamp.material.color.set(brain.blasts >= W.jamBlasts ? 0x38ff6a : COLORS.crimson);
+    lamp.material.color.set(loop.code ? 0x38ff6a : COLORS.crimson);
   }
 
   const fall = dt => {
@@ -208,30 +259,34 @@ export function buildChase(ctx, { group, screens, sheets, pane, lamp, deadMat, o
     newRun() { taught = false; },
     // a few seconds after the code is learned
     soon() { reset(); state = 'soon'; },
-    // checkpoint 'chase': no build-up again, and it waits a moment at the door
+    // checkpoint 'chase': she is inside the camera room, he stands at his post, what she did before (speakers, code) is kept
     resume() {
-      reset(); taught = true;
-      player.set(RESPAWN.x, RESPAWN.z, Math.PI);
+      reset(); taught = true; state = 'play';
+      player.set(-5.8, -1.5, Math.PI / 2);
       dark = 1;
-      hunt(W.grace);
+      loop.restore({ used: ['west', 'east', 'store'].filter(id => ctx.flags.has('lure_' + id)), code: ctx.flags.has('code_in') });
+      wailer.object.visible = true; wailer.animate(0.001, ctx.time, brain);
     },
+    loop, press, calm, save,
     // wide cone and long reach: nothing to aim at precisely
     keypadItem: {
-      icon: 'hand', radius: 2.4, cone: 60, promptKey: 'p_keypad', pos: new THREE.Vector3(2.05, 1.35, -7.85), enabled: () => state === 'hunt',
-      use: () => ctx.keypad.open({ locked: () => brain.blasts < W.jamBlasts, dead: () => !!dieIn || state !== 'hunt', warn: () => brain.state === 'telegraph', onRight: escape }),
+      icon: 'hand', radius: 2.4, cone: 60, promptKey: 'p_keypad', pos: new THREE.Vector3(2.05, 1.35, -7.85), enabled: () => state === 'play' && !loop.code,
+      use: () => ctx.keypad.open({ dead: () => !!dieIn || state !== 'play', warn: () => brain.state === 'telegraph' && brain.mode === 'hunt', onRight() { loop.code = true; ctx.tutorial(null); } }),
     },
+    // the 'safe room' card and the camera card wait for a quiet moment
+    lureReady: () => state === 'soon' || state === 'arrive' || calm(),
     skip() { if (state !== 'idle' && state !== 'escaped' && state !== 'dead') escape(); },
     // called every time the room is entered (the bus and the ripple emitters are cleared by then)
     subscribe() {
-      ctx.vibes.subscribe(e => { if (e.source === 'throw' && state === 'hunt' && brain.distract(e.pos) && brain.state === 'walk') scream(0.9); });
-      ripples.addEmitter({ getPos: () => brain, color: COLORS.amber, strength: 0.9, range: 30, active: () => state === 'hunt' && brain.moving,
+      ctx.vibes.subscribe(e => { if (e.source === 'throw' && state === 'play' && brain.distract(e.pos) && brain.state === 'walk') scream(0.9); });
+      ripples.addEmitter({ getPos: () => brain, color: COLORS.amber, strength: 0.9, range: 30, active: () => state === 'play' && brain.moving,
         pattern: () => Math.max(0, 1 - ((brain.clock * 1.4) % 1) * 3) });
     },
     update(dt) {
       // reading an item or the journal: the chase waits
       if (ctx.inspect.isOpen || ctx.journal.isOpen) return;
-      if (ctx.thrower.carried && !toldThrow && state === 'hunt') { toldThrow = true; ctx.tutorial('tut_throw_here', 7); }
-      if (dieIn && state === 'hunt' && (dieIn -= dt) <= 0) { dieIn = 0; lunge(); }
+      if (ctx.thrower.carried && !toldThrow && state === 'play' && brain.mode === 'hunt' && loop.phase === 'hunt') { toldThrow = true; ctx.tutorial('tut_throw_here', 7); }
+      if (dieIn && state === 'play' && (dieIn -= dt) <= 0) { dieIn = 0; lunge(); }
       const real = dt;
       if (slow > 0) { slow -= real; dt *= 0.5; }   // the first warning: everything it does runs at half speed
 
@@ -247,12 +302,12 @@ export function buildChase(ctx, { group, screens, sheets, pane, lamp, deadMat, o
           shake.add(0.06 + clock * 0.03);
         }
         if (clock >= ARRIVE) hunt(0, true);
-      } else if (state === 'hunt') updateHunt(dt);
+      } else if (state === 'play') updateHunt(dt);
       else if (state === 'lunge') updateLunge(dt);
 
       const coming = state !== 'idle' && state !== 'soon' && state !== 'escaped';
       dark += ((coming ? 1 : 0) - dark) * Math.min(1, dt * 1.5);
-      const rattle = state === 'arrive' || brain.state === 'scream' ? 1 : state === 'hunt' && brain.state === 'telegraph' ? 0.6 : 0;
+      const rattle = state === 'arrive' || brain.state === 'scream' ? 1 : state === 'play' && brain.state === 'telegraph' ? 0.6 : 0;
       pane.position.x = 9.02 + Math.sin(ctx.time * 95) * 0.012 * rattle;
       pane.material.opacity = 0.09 + 0.1 * rattle;
       if (coming && (snowIn -= dt) <= 0) {
@@ -266,12 +321,19 @@ export function buildChase(ctx, { group, screens, sheets, pane, lamp, deadMat, o
         wave.material.opacity = Math.max(0, 1 - k) * (settings.reduceFlashing ? 0.07 : 0.2);
         if (k >= 1) { waveT = -1; wave.visible = false; }
       }
-      if (overload > 0 && (overload -= dt) <= 0) ctx.status(state === 'hunt' && brain.state === 'telegraph' ? 'bct_warning' : 'bct_listening');
+      if (overload > 0 && (overload -= dt) <= 0) ctx.status(state === 'play' && brain.state === 'telegraph' ? 'bct_warning' : 'bct_listening');
       sparks.update(dt); snow.update(dt); lift.update(dt); fall(dt);
       ctx.keypad.update(dt);
+      const counting = state === 'play' && loop.phase === 'lure';
+      bar.classList.toggle('hidden', !counting);
+      if (counting) {
+        bar.querySelector('b').textContent = Math.ceil(loop.count);
+        bar.querySelector('u').style.width = (100 * loop.count / loop.total) + '%';
+        bar.classList.toggle('low', loop.count < 3);
+      }
     },
     // leaving the room: free the mirrors' video memory (they are made again if it is entered again)
-    dispose() { for (const m of mirrors) m.glass.getRenderTarget().dispose(); },
+    dispose() { bar.classList.add('hidden'); for (const m of mirrors) m.glass.getRenderTarget().dispose(); },
     setQuality(high) {
       sharp = high;
       for (const m of mirrors) m.glass.getRenderTarget().setSize(high ? 256 : 128, high ? 192 : 96);
