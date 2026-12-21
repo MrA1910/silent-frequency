@@ -46364,9 +46364,21 @@ void main(){
   // src/systems/dread.js
   var rnd = (a, b) => a + (b - a) * Math.random();
   var shadeTex;
-  function makeShade() {
+  var paleTex;
+  function makeShade(pale = false) {
     shadeTex ??= Object.assign(new Texture(img("shadow_stand")), { needsUpdate: true });
-    const mat = new MeshBasicMaterial({ map: shadeTex, color: 0, transparent: true, opacity: 0, depthWrite: false });
+    if (pale && !paleTex) {
+      const src = img("shadow_stand"), c = document.createElement("canvas");
+      c.width = src.width;
+      c.height = src.height;
+      const g = c.getContext("2d");
+      g.drawImage(src, 0, 0);
+      g.globalCompositeOperation = "source-in";
+      g.fillStyle = "#fff";
+      g.fillRect(0, 0, c.width, c.height);
+      paleTex = new CanvasTexture(c);
+    }
+    const mat = new MeshBasicMaterial({ map: pale ? paleTex : shadeTex, color: pale ? 16777215 : 0, transparent: true, opacity: 0, depthWrite: false, fog: !pale, depthTest: !pale });
     const mesh = new Mesh(new PlaneGeometry(0.7, 2.4).translate(0, 1.2, 0), mat);
     mesh.visible = false;
     mesh.frustumCulled = false;
@@ -46418,26 +46430,44 @@ void main(){
     cap2(34, -22, 0.24, 66, 10.5);
     cap2(-44, 28, -1.15, 46, 12);
   }
+  var gz = { f: new Vector3(), t: new Vector3() };
+  function gazeAt(player2, pos, deg = 25, dmin = 1.2, dmax = 9) {
+    gz.t.copy(pos).sub(player2.camera.position);
+    const d = gz.t.length();
+    return d >= dmin && d <= dmax && gz.t.normalize().dot(player2.forward(gz.f)) > Math.cos(deg * Math.PI / 180);
+  }
   function handTexture(kind) {
     const c = document.createElement("canvas");
     c.width = c.height = 256;
     const g = c.getContext("2d");
     if (kind === "glass") {
-      g.translate(128, 120);
-      g.fillStyle = "rgba(200,215,225,0.38)";
+      g.translate(128, 112);
+      g.fillStyle = "rgba(170,185,195,0.5)";
       g.save();
-      g.scale(1.06, 1.06);
+      g.scale(1.14, 1.12);
       handShape(g);
       g.restore();
-      g.fillStyle = "rgba(12,18,22,0.82)";
+      g.fillStyle = "rgba(170,185,195,0.3)";
+      g.fillRect(-36, 40, 72, 78);
+      const grad = g.createLinearGradient(0, -80, 0, 110);
+      grad.addColorStop(0, "rgba(2,3,4,1)");
+      grad.addColorStop(1, "rgba(2,3,4,0.9)");
+      g.fillStyle = grad;
       handShape(g);
-      g.strokeStyle = "rgba(12,18,22,0.6)";
-      g.lineWidth = 3.5;
-      g.lineCap = "round";
-      for (const [x, len] of [[-26, 44], [-4, 72], [20, 52], [38, 30]]) {
+      g.fillStyle = "rgba(2,3,4,0.85)";
+      g.beginPath();
+      g.moveTo(-30, 60);
+      g.lineTo(30, 60);
+      g.lineTo(22, 118);
+      g.lineTo(-24, 122);
+      g.closePath();
+      g.fill();
+      g.strokeStyle = "rgba(170,185,195,0.5)";
+      g.lineWidth = 1.5;
+      for (let i = 0; i < 6; i++) {
         g.beginPath();
-        g.moveTo(x, 66);
-        g.lineTo(x + rnd(-3, 3), 66 + len);
+        g.moveTo(-26 + i * 10, 62);
+        g.lineTo(-24 + i * 10, 112);
         g.stroke();
       }
     } else {
@@ -46445,7 +46475,7 @@ void main(){
       t2.width = t2.height = 256;
       const h = t2.getContext("2d");
       for (let k = 0; k < 3; k++) {
-        const s = 1 + k * 0.16;
+        const s = 1 + k * 0.2;
         h.globalCompositeOperation = "source-over";
         h.clearRect(0, 0, 256, 256);
         h.fillStyle = "#fff";
@@ -46457,58 +46487,102 @@ void main(){
         h.globalCompositeOperation = "destination-out";
         h.save();
         h.translate(128, 130);
-        h.scale(s - 0.07, s - 0.07);
+        h.scale(s - 0.11, s - 0.11);
         handShape(h);
         h.restore();
-        g.globalAlpha = 0.9 - k * 0.27;
+        g.globalAlpha = 1 - k * 0.25;
         g.drawImage(t2, 0, 0);
       }
-      g.globalAlpha = 0.13;
+      g.globalAlpha = 0.28;
       g.fillStyle = "#fff";
       g.save();
       g.translate(128, 130);
       handShape(g);
       g.restore();
     }
+    if (kind === "glass") {
+      const c2 = document.createElement("canvas");
+      c2.width = c2.height = 256;
+      const g2 = c2.getContext("2d");
+      g2.filter = "blur(2.2px)";
+      g2.drawImage(c, 0, 0);
+      const t2 = new CanvasTexture(c2);
+      t2.colorSpace = SRGBColorSpace;
+      return t2;
+    }
     const tex2 = new CanvasTexture(c);
     tex2.colorSpace = SRGBColorSpace;
     return tex2;
   }
+  var refresh = (obj) => obj.traverse((o) => {
+    if (o.material) o.material.needsUpdate = true;
+  });
   function makeHandPrint(kind, size, color = 16777215) {
-    const m = new Mesh(new PlaneGeometry(size, size), new MeshBasicMaterial({
-      map: handTexture(kind),
-      color,
-      transparent: true,
-      opacity: 0,
-      depthWrite: false,
-      side: DoubleSide,
-      polygonOffset: true,
-      polygonOffsetFactor: -3
-    }));
+    const map = handTexture(kind);
+    const mat = kind === "glass" ? new MeshStandardMaterial({ map, color, roughness: 1, metalness: 0, envMapIntensity: 0, transparent: true, opacity: 0, depthWrite: false, side: DoubleSide, polygonOffset: true, polygonOffsetFactor: -3 }) : new MeshBasicMaterial({ map, color, transparent: true, opacity: 0, depthWrite: false, side: DoubleSide, fog: false, polygonOffset: true, polygonOffsetFactor: -3 });
+    const m = new Mesh(new PlaneGeometry(size, size), mat);
     m.visible = false;
     m.userData.noAO = true;
     m.renderOrder = 2;
     return m;
   }
   function makeGripHand() {
-    const skin = new MeshStandardMaterial({ color: 9211782, roughness: 0.85 });
-    const g = new Group(), cyl = (r, h) => new CylinderGeometry(r, r * 0.85, h, 6);
-    const add = (geo, x, y, z, rx = 0, rz = 0) => {
-      const m = new Mesh(geo, skin);
-      m.position.set(x, y, z);
-      m.rotation.set(rx, 0, rz);
+    const c = document.createElement("canvas");
+    c.width = c.height = 64;
+    const x = c.getContext("2d");
+    x.fillStyle = "#6d6f69";
+    x.fillRect(0, 0, 64, 64);
+    for (let i = 0; i < 140; i++) {
+      x.fillStyle = `rgba(${i % 3 ? "30,26,22" : "170,172,165"},${0.05 + i % 5 * 0.04})`;
+      x.fillRect(Math.random() * 64, Math.random() * 64, 1 + i % 4, 2 + i % 12);
+    }
+    const tex2 = new CanvasTexture(c);
+    tex2.colorSpace = SRGBColorSpace;
+    tex2.wrapS = tex2.wrapT = RepeatWrapping;
+    const skin = new MeshStandardMaterial({ map: tex2, color: 3815991, roughness: 0.9, emissive: 1180164, emissiveIntensity: 0.4 });
+    const nail = new MeshStandardMaterial({ color: 3814444, roughness: 0.6 });
+    const g = new Group(), Y2 = new Vector3(0, 1, 0), a = new Vector3(), d = new Vector3();
+    const limb = (p, q2, r0, r1, mat = skin) => {
+      a.set(...p);
+      d.set(...q2).sub(a);
+      const m = new Mesh(new CylinderGeometry(r1, r0, d.length(), 7), mat);
+      m.position.copy(a).addScaledVector(d, 0.5);
+      m.quaternion.setFromUnitVectors(Y2, d.normalize());
       g.add(m);
       return m;
     };
-    add(new CylinderGeometry(0.03, 0.04, 1.6, 8), 0.05, -0.95, 0, 0, 0.06);
-    add(new BoxGeometry(0.05, 0.1, 0.12), 0.04, -0.12, 0);
+    const knob = (p, r, sx = 1) => {
+      const m = new Mesh(new SphereGeometry(r, 7, 5), skin);
+      m.position.set(...p);
+      m.scale.x = sx;
+      g.add(m);
+    };
+    limb([0.05, -0.2, 0], [0.12, -1.8, 0.02], 0.02, 0.026);
+    limb([0.07, -0.2, 0.014], [0.14, -1.6, 0.04], 0.012, 0.014);
+    knob([0.05, -0.2, 0], 0.028);
+    const palm = new Mesh(new BoxGeometry(0.03, 0.105, 0.095), skin);
+    palm.position.set(0.045, -0.115, 0);
+    g.add(palm);
+    for (let i = 0; i < 4; i++) limb([0.062, -0.17, -0.036 + i * 0.024], [0.06, -0.075, -0.04 + i * 0.026], 4e-3, 4e-3);
+    const lens = [0.95, 1.15, 1.2, 1];
     for (let i = 0; i < 4; i++) {
-      const z = -0.045 + i * 0.03, up = 0.17 + (i === 1 || i === 2 ? 0.03 : 0);
-      add(cyl(95e-4, up), 0.012, -0.12 + up / 2 + 0.03, z);
-      add(cyl(9e-3, 0.07), -0.012, 0.02, z, 0, Math.PI / 2);
-      add(cyl(85e-4, 0.06), -0.045, -0.01, z);
+      const z = -0.037 + i * 0.025, L3 = lens[i];
+      const p0 = [0.05, -0.065, z], p1 = [0.032, -0.065 + 0.085 * L3, z], p2 = [-4e-3, 0.034 + 0.01 * L3, z + (i - 1.5) * 2e-3], p3 = [-0.042, 0.02 + 0.012 * L3 - 0.04 * L3, z + (i - 1.5) * 3e-3];
+      limb(p0, p1, 85e-4, 72e-4);
+      knob(p1, 98e-4);
+      limb(p1, p2, 72e-4, 64e-4);
+      knob(p2, 9e-3);
+      limb(p2, p3, 64e-4, 5e-3);
+      const tip = [p3[0] - 4e-3, p3[1] - 0.026 * L3, p3[2]];
+      limb(p3, tip, 5e-3, 35e-4);
+      limb([p3[0] - 2e-3, p3[1] - 0.012, p3[2]], tip, 4e-3, 4e-3, nail);
     }
-    add(cyl(0.011, 0.13), 0.075, -0.07, 0.06, 0, -0.9);
+    limb([0.05, -0.15, 0.05], [0.03, -0.095, 0.066], 0.011, 9e-3);
+    knob([0.03, -0.095, 0.066], 0.01);
+    limb([0.03, -0.095, 0.066], [0.012, -0.06, 0.04], 9e-3, 6e-3);
+    const light = new PointLight(16722490, 0, 2.2, 1.6);
+    light.position.set(0.05, -0.55, 0.05);
+    g.userData.light = light;
     g.visible = false;
     return g;
   }
@@ -46808,11 +46882,19 @@ void main(){
     spill.rotation.x = -Math.PI / 2;
     spill.position.set(x0 + 1.9, 0.05, -15.5);
     group.add(spill);
-    const handPrint = makeHandPrint("glass", 0.66);
-    handPrint.position.set(x0 + 0.05, 1.74, -15.1);
+    const handPrint = makeHandPrint("glass", 0.72);
+    handPrint.position.set(x0 + 0.05, 1.7, -15.5);
     handPrint.rotation.y = Math.PI / 2;
     group.add(handPrint);
-    let printT = 9;
+    const drips = [[-0.07, 0.2, 0], [-0.01, 0.34, 3], [0.05, 0.26, 6], [0.1, 0.16, 2]].map(([x, len, lag]) => {
+      const m = new Mesh(new PlaneGeometry(0.012, 1).translate(0, -0.5, 0), new MeshBasicMaterial({ color: 329738, transparent: true, opacity: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 }));
+      m.position.set(x, -0.2, 2e-3);
+      m.scale.y = 1e-3;
+      m.userData = { len, lag };
+      handPrint.add(m);
+      return m;
+    });
+    let printT = 9, printWait = false, printLook = 0;
     const figure = createShadowFigure(), walker = { x: x0 - 1.1, z: 0, heading: 0, state: "patrol", moving: true, clock: 0 };
     figure.object.visible = false;
     group.add(figure.object);
@@ -47068,7 +47150,8 @@ void main(){
         walk = null;
         figure.object.visible = false;
         back.material.opacity = 0;
-        if (ctx2.once("shedhand")) printT = 0;
+        printWait = true;
+        printLook = 0;
         return;
       }
       walker.z = -18.6 + k * 6.2;
@@ -47082,11 +47165,10 @@ void main(){
       interactables,
       inside,
       handCutters,
-      fear() {
-        ctx2.once("shedhand");
-        printT = 0;
-      },
-      // testing: the handprint at once
+      ...ctx2.debug ? { fear() {
+        printWait = true;
+      } } : {},
+      // testing: the figure has passed
       get cut() {
         return cut;
       },
@@ -47129,6 +47211,8 @@ void main(){
         back.material.opacity = 0;
         dim = 1;
         printT = 9;
+        printWait = false;
+        printLook = 0;
       },
       update(dt) {
         if (open) hinge.rotation.y = Math.min(1.9, hinge.rotation.y + dt * 2.2);
@@ -47140,9 +47224,21 @@ void main(){
         }
         dim += ((inside() ? 0.22 : 1) - dim) * Math.min(1, dt * 4);
         updateScare(dt);
+        if (printWait && inside() && !ctx2.inspect.isOpen && !noteOpen()) {
+          printLook = gazeAt(player2, handPrint.position, 25, 0.8, 6) ? printLook + dt : 0;
+          if (printLook > 0.5 && ctx2.once("shedhand")) {
+            printT = 0;
+            printWait = false;
+            refresh(handPrint);
+          }
+        }
         printT += dt;
         handPrint.visible = ctx2.flags.has("fear_shedhand");
-        handPrint.material.opacity = 0.9 * Math.min(1, printT / 2.2);
+        handPrint.material.opacity = 0.95 * Math.min(1, printT / 2);
+        for (const d of drips) {
+          d.material.opacity = handPrint.material.opacity * 0.85;
+          d.scale.y = d.userData.len * Math.min(1, Math.max(0, printT - d.userData.lag * 0.4) / 18);
+        }
       }
     };
   }
@@ -47629,7 +47725,7 @@ void main(){
     car.rotation.y = CAR_YAW;
     group.add(car);
     car.updateMatrixWorld();
-    const inCar = (x, y, z) => car.localToWorld(new Vector3(x, y, z));
+    const inCar = (x, y, z, v5 = new Vector3()) => car.localToWorld(v5.set(x, y, z));
     const drive = new CubicBezierCurve3(inCar(0, 0, -1.65), inCar(0, 0, 5), new Vector3(0, 0, CAR_Z + 5), new Vector3(0, 0, CAR_Z + 25));
     const driveLen = drive.getLength();
     for (const side of [-0.95, 0.95]) {
@@ -48444,7 +48540,8 @@ void main(){
     }
     const carShade = makeShade();
     group.add(carShade.mesh);
-    let carScare = -1;
+    let carScare = -1, carLook = 0, forceTrunk = false;
+    const carSpot = new Vector3();
     return {
       group,
       colliders,
@@ -48464,13 +48561,11 @@ void main(){
         return trunk.done ? ["crowbar", "hint_crowbar"] : [...drag("trunk", "hint_trunk", trunkItem), 20];
       },
       debugSkip: () => shed.debugSkip(),
-      fear(id) {
-        if (id === "car") {
-          ctx2.once("car");
-          carScare = 0;
-        } else shed.fear();
-      },
-      // testing: play a scripted scare now
+      ...ctx2.debug ? { fear(id) {
+        if (id === "car") forceTrunk = true;
+        else shed.fear();
+      } } : {},
+      // testing: prime a scripted scare (it still waits for her eyes)
       splash(p) {
         const wet = puddles.some(([x, z, r]) => Math.hypot(p.x - x, p.z - z) < r);
         if (wet) waterMat.userData.addDrop(p.x, p.z, 2, ctx2.time);
@@ -48501,6 +48596,8 @@ void main(){
         hinge.rotation.y = 0;
         cabin.intensity = 1.1;
         carScare = -1;
+        carLook = 0;
+        forceTrunk = false;
         carShade.hide();
         paintTag();
         signArt.paint();
@@ -48572,13 +48669,16 @@ void main(){
       update(dt) {
         updateWipe(dt);
         shed.update(dt);
-        if (carScare === -1 && !seated && trunk.progress > 0.2 && player2.pos.distanceTo(trunkItem.pos) < 3.6 && ctx2.once("car")) carScare = 0;
+        if (carScare === -1) {
+          carLook = !seated && (forceTrunk || trunk.progress > 0.2) && player2.pos.distanceTo(trunkItem.pos) < 6 && gazeAt(player2, inCar(0, 0.8, 0.45, carSpot), 25, 1.6, 8) ? carLook + dt : 0;
+          if (carLook > 0.4 && ctx2.once("car")) carScare = 0;
+        }
         if (carScare >= 0) {
-          const k2 = (carScare += dt) / 1.5;
+          const k2 = (carScare += dt) / 2;
           if (k2 >= 1) {
             carScare = -2;
             carShade.hide();
-          } else carShade.show(inCar(0.8 - 1.6 * k2, 0.45, 0.72), 1.05, 0.9 * Math.sin(k2 * Math.PI));
+          } else carShade.show(inCar(0.75 - 1.5 * k2, 0.2, 0.5), 1.5, 0.97 * Math.min(1, Math.sin(k2 * Math.PI) * 2.2));
         }
         glassWait += dt;
         if (seated && glassWait > 0.05) {
@@ -49545,10 +49645,10 @@ void main(){
       m.uniforms.uLightCol.value[1].set(16761466);
     }
     const ring = (x, z, s) => (z > EDGE ? shallowMat : basinMat).userData.addDrop(x, z, s, ctx2.time);
-    const handRing = makeHandPrint("water", 0.8, 12375270);
+    const handRing = makeHandPrint("water", 1.7, 14083826);
     handRing.rotation.order = "YXZ";
     group.add(handRing);
-    let handT = -1;
+    let handT = -1, handLook = 0, handForce = false;
     group.add(new HemisphereLight(7177384, 1840914, 1.7));
     const lamps = [-8, -19].map((z) => {
       const l = new PointLight(16761466, 16, 17, 1.5);
@@ -49793,20 +49893,25 @@ void main(){
     }
     const v32 = new Vector3();
     function updateHand(dt) {
-      if (handT === -1 && stage < 3 && !brain.active && clock > 10 && player2.pos.z < -4 && !ctx2.interact.dragging && ctx2.once("pumphand") || handT === -3) {
-        const f = player2.forward(v32), r = player2.yaw, x = player2.pos.x + f.x * 0.9 + Math.cos(r) * 0.85, z = player2.pos.z + f.z * 0.9 - Math.sin(r) * 0.85;
-        handT = 0;
-        handRing.position.set(x, (z > EDGE ? shallow : basin).position.y + 0.03, z);
-        handRing.rotation.set(-Math.PI / 2, r + 0.3, 0);
-        ring(x, z, 2.2);
-        ripples2.emit({ pos: handRing.position.clone(), color: COLORS.silver, strength: 0.5, life: 1.2 });
+      if (handT === -1 && (handForce || stage < 3 && !brain.active && clock > 10) && player2.pos.z < -3 && player2.pos.z > -22 && !ctx2.interact.dragging && !ctx2.tipUp) {
+        const f = player2.forward(v32), wy = (player2.pos.z > EDGE ? shallow : basin).position.y + 0.03, c = player2.camera.position;
+        const dist2 = f.y < -0.25 ? (c.y - wy) / -f.y : 0;
+        handLook = dist2 > 2 && dist2 < 6 ? handLook + dt : 0;
+        if (handLook > 0.5 && ctx2.once("pumphand")) {
+          const r = player2.yaw, x = c.x + f.x * dist2 + Math.cos(r) * 0.55, z = c.z + f.z * dist2 - Math.sin(r) * 0.55;
+          handT = 0;
+          handRing.position.set(x, (z > EDGE ? shallow : basin).position.y + 0.03, z);
+          handRing.rotation.set(-Math.PI / 2, r + 0.3, 0);
+          ring(x, z, 2.2);
+          ripples2.emit({ pos: handRing.position.clone(), color: COLORS.silver, strength: 0.5, life: 1.2 });
+        }
       }
       if (handT < 0) return;
       handT += dt;
       if (handT > 0.45 && handT - dt <= 0.45) ring(handRing.position.x, handRing.position.z, 1.6);
       handRing.visible = handT < 3.4;
-      handRing.material.opacity = 0.85 * Math.min(1, handT / 0.25) * Math.max(0, 1 - Math.max(0, handT - 1.4) / 2);
-      handRing.scale.setScalar(0.85 + handT * 0.12);
+      handRing.material.opacity = 0.95 * Math.min(1, handT / 0.25) * Math.max(0, 1 - Math.max(0, handT - 2.2) / 1.2);
+      handRing.scale.setScalar(0.9 + handT * 0.08);
       if (handT >= 3.4) handT = -2;
     }
     function updateFigure(dt) {
@@ -49847,10 +49952,10 @@ void main(){
       get surging() {
         return surging;
       },
-      fear() {
-        handT = -3;
-      },
-      // testing: the hand in the water now
+      ...ctx2.debug ? { fear() {
+        handForce = true;
+      } } : {},
+      // testing: skip the waiting (it still needs her eyes on the water)
       splash(p) {
         if (stage >= 3) return false;
         ring(p.x, p.z, 2.5);
@@ -49886,6 +49991,8 @@ void main(){
         for (const it of valveItems) it.last = done2 ? 1 : 0;
         wheels[1].limit = done2 ? 1 : 0.34;
         handT = -1;
+        handLook = 0;
+        handForce = false;
         handRing.visible = false;
         stage = done2 ? 3 : 0;
         kicked = done2;
@@ -50054,17 +50161,22 @@ void main(){
     {
       const [s, z] = BUNKS[2];
       lump.position.set(s * 4.45, 0.57, z);
-      const bodyMat = new MeshStandardMaterial({ color: 7830622, roughness: 0.95 });
-      const part2 = (rx, ry, rz, x, y) => {
-        const m = new Mesh(new SphereGeometry(1, 14, 10), bodyMat);
+      const body2 = new MeshStandardMaterial({ color: 4212015, roughness: 0.97 });
+      const part2 = (rx, ry, rz, x, y, z2 = 0, ry2 = 0) => {
+        const m = new Mesh(new SphereGeometry(1, 16, 12), body2);
         m.scale.set(rx, ry, rz);
-        m.position.set(s * x, y, 0);
+        m.position.set(s * x, y, z2);
+        m.rotation.y = ry2;
         lump.add(m);
       };
-      part2(0.13, 0.12, 0.13, 0.78, 0.1);
-      part2(0.4, 0.15, 0.27, 0.3, 0.07);
-      part2(0.3, 0.13, 0.22, -0.14, 0.06);
-      part2(0.5, 0.09, 0.2, -0.62, 0.04);
+      part2(0.13, 0.13, 0.12, 0.84, 0.13, 0.06);
+      part2(0.14, 0.19, 0.3, 0.58, 0.16, -0.02);
+      part2(0.3, 0.15, 0.2, 0.22, 0.12, 0);
+      part2(0.2, 0.19, 0.27, -0.12, 0.13, 0);
+      part2(0.3, 0.11, 0.1, 0, 0.1, -0.24, 0.35);
+      part2(0.13, 0.12, 0.1, 0.28, 0.1, -0.27);
+      part2(0.26, 0.07, 0.08, -0.2, 0.07, -0.29, -0.3);
+      part2(0.1, 0.06, 0.08, -0.48, 0.05, -0.2);
       group.add(lump);
     }
     let lumpState = 0, lumpSeen = 0;
@@ -50075,7 +50187,7 @@ void main(){
       lump.getWorldPosition(lumpAt).sub(player2.camera.position);
       const d = lumpAt.length(), dot3 = lumpAt.normalize().dot(player2.forward(fwd3));
       if (lumpState === 0) {
-        lumpSeen = d < 7.5 && dot3 > 0.8 ? lumpSeen + dt : 0;
+        lumpSeen = d > 1.5 && d < 7.5 && dot3 > 0.906 ? lumpSeen + dt : 0;
         if (lumpSeen > 0.9) lumpState = 1;
       } else if (dot3 < 0.15 && d > 2 && ctx2.once("lump")) {
         lumpState = 2;
@@ -52777,8 +52889,7 @@ void main(){
     const frustum = new Frustum(), m4 = new Matrix4(), wp = { x: 0, y: CHEST, z: 0 };
     const tmpTo = new Vector3(), tmpDir = new Vector3();
     let power = false, high = false, killed = 0, acc = 0, next = 0, eyeIn = 0, fresh = false;
-    const decoy = makeShade();
-    decoy.mesh.material.color.set(14474460);
+    const decoy = makeShade(true);
     group.add(decoy.mesh);
     let dec = null, lookT = 0, inView = false;
     const DOOR_SPOT = { x: DOOR_FRONT.x - 0.5, y: CHEST, z: DOOR_FRONT.z };
@@ -52816,25 +52927,26 @@ void main(){
       }
       f.label.needsUpdate = true;
     }
+    const bankV = new Vector3(BANK.x, BANK.y, BANK.z);
     function updateDecoy(dt, now) {
+      const looking = gazeAt(ctx2.player, bankV, 25, 1.2, 8);
       if (dec) {
-        dec.t += dt;
+        if (looking) dec.t += dt;
+        dec.f.vis = true;
+        dec.f.seen = now;
+        dec.f.dist = 0.2;
         if (dec.t > 1.7) {
           dec.f.motion = false;
           dec = null;
           decoy.hide();
-        } else {
-          dec.f.vis = true;
-          dec.f.seen = now;
-          dec.f.dist = 0.2;
         }
         return;
       }
-      if (!inView || ctx2.inspect.isOpen || !decoyOk() || Math.hypot(brain.x - DOOR_SPOT.x, brain.z - DOOR_SPOT.z) < 5) {
+      if (!looking || ctx2.inspect.isOpen || !decoyOk() || Math.hypot(brain.x - DOOR_SPOT.x, brain.z - DOOR_SPOT.z) < 5) {
         lookT = 0;
         return;
       }
-      if ((lookT += dt) < 2.5) return;
+      if ((lookT += dt) < 1.2) return;
       const f = [2, 0, 3, 1].map((i) => feeds[i]).find((x) => x.dead < 0 && sees(CAMS[x.i], DOOR_SPOT, FURNITURE));
       if (!f || !ctx2.once("cctvdecoy")) return;
       decoy.show(new Vector3(DOOR_SPOT.x, 0, DOOR_SPOT.z), 1.95, 0.95);
@@ -52923,15 +53035,6 @@ void main(){
       setQuality(h) {
         high = h;
       },
-      fear(sec = 1.7) {
-        const f = [2, 0, 3, 1].map((i) => feeds[i]).find((x) => x.dead < 0 && sees(CAMS[x.i], DOOR_SPOT, FURNITURE));
-        if (!f) return false;
-        decoy.show(new Vector3(DOOR_SPOT.x, 0, DOOR_SPOT.z), 1.95, 0.95);
-        decoy.mesh.visible = false;
-        dec = { t: 1.7 - sec, f };
-        return true;
-      },
-      // testing
       // looking toward the bank (within about 20 degrees): where to turn so the whole bank is centred, and how far a zoom may close
       // in while all four monitors still fit (fit 0..1 of the extra zoom; the bank is about 2.3 m wide and 1.7 m high)
       aim() {
@@ -54032,7 +54135,6 @@ void main(){
       chase,
       cctv,
       zoomMore: () => cctv.aim()?.fit ?? 0,
-      fear: (sec) => cctv.fear(sec),
       zoomAim: () => cctv.aim(),
       // the how-to-play card for the cameras: power is back and the Wailer has not come yet
       cardReady: () => power && powerT > STROBE + 0.5 && chase.state === "idle",
@@ -54491,12 +54593,6 @@ void main(){
         objective();
         ctx2.say("work_after_thought", 6);
       },
-      fear(sec) {
-        ctx2.once("webcam");
-        cam2 = sec || 0.09;
-        screenArt.paint();
-      },
-      // testing: the webcam frame now
       debugSkip() {
         clock = -1;
         ctx2.caption(null);
@@ -54516,7 +54612,7 @@ void main(){
             screenArt.paint();
           }
         } else if (clock < 0 && !seen() && !ctx2.inspect.isOpen && !ctx2.journal.isOpen) {
-          const near = player2.camera.position.distanceTo(laptop.position) < 2.4 && player2.forward(fwd3).dot(to2.subVectors(laptop.position, player2.camera.position).normalize()) > 0.85;
+          const near = player2.camera.position.distanceTo(laptop.position) > 0.9 && player2.camera.position.distanceTo(laptop.position) < 2.6 && player2.forward(fwd3).dot(to2.subVectors(laptop.position, player2.camera.position).normalize()) > 0.906;
           camLook = near ? camLook + dt : 0;
           if (camLook > 1.6 && ctx2.once("webcam")) {
             cam2 = settings.reduceFlashing ? 0.9 : 0.09;
@@ -54916,7 +55012,7 @@ void main(){
     }
     const marks = { r: markTexture(1), l: markTexture(-1) };
     const mark = (tex2, x, y, z, ry) => {
-      const m = new Mesh(new PlaneGeometry(0.46, 0.23), new MeshStandardMaterial({ map: tex2, transparent: true, opacity: 0.95, roughness: 0.8, emissive: 16777215, emissiveMap: tex2, emissiveIntensity: 0.7, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 }));
+      const m = new Mesh(new PlaneGeometry(0.34, 0.17), new MeshStandardMaterial({ map: tex2, transparent: true, opacity: 0.95, roughness: 0.8, emissive: 16777215, emissiveMap: tex2, emissiveIntensity: 0.7, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 }));
       m.position.set(x, y, z);
       m.rotation.y = ry;
       m.userData.noAO = true;
@@ -54926,7 +55022,7 @@ void main(){
     mark(marks.r, -17 * C + T / 2 + 2e-3, D + 0.42, -20 * C + 0.1, Math.PI / 2);
     mark(marks.r, -16 * C - 0.05, 0.42, -44 * C + T / 2 + 2e-3, 0);
     mark(marks.l, 5 * C - T / 2 - 2e-3, 0.42, -43 * C - 0.05, -Math.PI / 2);
-    mark(marks.r, -17 * C + T / 2 + 2e-3, 0.42, -38 * C, Math.PI / 2);
+    mark(marks.r, -17 * C + T / 2 + 2e-3, 0.3, -41.5 * C, Math.PI / 2);
     const barMat = new MeshStandardMaterial({ color: 5988968, metalness: 0.6, roughness: 0.5 });
     {
       const back = new Mesh(new PlaneGeometry(1, 0.7), new MeshBasicMaterial({ color: 2898247 }));
@@ -55014,9 +55110,11 @@ void main(){
     const stage = { fall: -1 };
     const grip = makeGripHand();
     grip.position.set(-8.745, -0.02, -21.45);
-    group.add(grip);
+    group.add(grip, grip.userData.light);
+    const gripSpot = new Vector3(-8.745, 0.05, -21.45);
+    grip.scale.setScalar(1.7);
     const S_GRIP = UPLEN + CHUTE + along(LOW, -8.745, -21.45).s;
-    let gripT = -1, gripOut = 0;
+    let gripT = -1, gripOut = 0, gripLook = 0;
     let leaving = false;
     const kick = makeJerk({
       count: 3,
@@ -55057,7 +55155,9 @@ void main(){
       stage.fall = -1;
       gripT = -1;
       gripOut = 0;
+      gripLook = 0;
       grip.visible = false;
+      grip.userData.light.intensity = 0;
       Object.assign(w, { st: "hidden", sw: -7, t: 0, rise: 0, tilt: 0, b: 0, began: false, stared: false, vis: false, ripIn: 0, reappear: 0, awayIn: 0 });
       for (const d of domes) {
         d.visible = false;
@@ -55331,15 +55431,15 @@ void main(){
         ripples2.clear();
       },
       hint: () => leaving || dropT >= 0 ? null : lvl === "lo" && s > END_S - 2.5 ? ["kick", "hint_vent_kick"] : ["crawl" + Math.floor(s), "hint_vent"],
-      fear() {
+      ...ctx2.debug ? { fear() {
         lvl = "lo";
         dropT = -1;
         player2.frozen = false;
         player2.height = 0.5;
-        player2.pos.set(-16 * C, 0, -20.2);
+        player2.pos.set(-16 * C, 0, -19.55);
         player2.yaw = 0;
-        player2.pitch = -0.2;
-      },
+        player2.pitch = -0.3;
+      } } : {},
       // testing: just before the second hand
       debugSkip() {
         if (lvl === "up") {
@@ -55365,10 +55465,14 @@ void main(){
         }
         if (lvl === "drop") updateDrop(dt);
         else wailerUpdate(dt);
-        if (gripT === -1 && lvl === "lo" && s > S_GRIP - 1.7 && s < S_GRIP && ctx2.once("venthand")) {
-          gripT = 0;
-          shake2.add(0.35);
-          below(0.9);
+        if (gripT === -1) {
+          gripLook = lvl === "lo" && s < S_GRIP + 0.2 && gazeAt(player2, gripSpot, 25, 1.4, 2.9) ? gripLook + dt : 0;
+          if (gripLook > 0.35 && ctx2.once("venthand")) {
+            gripT = 0;
+            refresh(grip);
+            shake2.add(0.35);
+            below(0.9);
+          }
         }
         if (gripT >= 0) {
           gripT += dt;
@@ -55376,6 +55480,8 @@ void main(){
           const e = Math.min(1, gripT / 0.22) * (gripOut ? 1 - Math.min(1, (gripT - gripOut) / 0.3) : 1);
           grip.position.set(-8.745 + (gripOut ? 0 : 4e-3 * Math.sin(gripT * 70)), -0.02 - (1 - e) * 1.2, -21.45);
           grip.visible = e > 0.01;
+          grip.userData.light.intensity = 2 * e;
+          grip.userData.light.position.set(-8.7, -0.5, -21.4);
           if (gripOut && e <= 0) gripT = -2;
         }
         placeWailer(dt);
@@ -55958,6 +56064,7 @@ void main(){
   };
   ctx.viewers = {};
   ctx.flags = /* @__PURE__ */ new Set();
+  ctx.debug = DEBUG;
   ctx.once = (id) => {
     const k = "fear_" + id;
     if (ctx.flags.has(k)) return false;

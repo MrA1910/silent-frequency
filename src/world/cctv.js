@@ -8,7 +8,7 @@ import { t } from '../i18n.js';
 import { surface, rbox, Batch, FONT } from '../look.js';
 import { TEX } from '../textures.js';
 import { CHEST, FURNITURE, DOOR_FRONT } from '../entities/wailerBrain.js';
-import { makeShade } from '../systems/dread.js';
+import { gazeAt, makeShade } from '../systems/dread.js';
 import { CAMS, BANK, FEEDS, monitorPos, sees, pickKill } from './cctvLogic.js';
 
 const BURST = 0.7;   // seconds of static when a feed dies
@@ -108,7 +108,7 @@ export function makeCctv(ctx, { group, box, brain, wailer, hunting, hide = [], d
   let power = false, high = false, killed = 0, acc = 0, next = 0, eyeIn = 0, fresh = false;
   // the scripted scare (once per run): after a while at the bank, one feed shows him standing right outside the camera room door,
   // a pale shape drawn only into the feeds (never in the room), while he is really far off. 1.7 s, then it is gone.
-  const decoy = makeShade(); decoy.mesh.material.color.set(0xdcdcdc); group.add(decoy.mesh);
+  const decoy = makeShade(true); group.add(decoy.mesh);
   let dec = null, lookT = 0, inView = false;
   const DOOR_SPOT = { x: DOOR_FRONT.x - 0.5, y: CHEST, z: DOOR_FRONT.z };
   const clockText = f => { const s = 11640 + Math.floor(f.time); return [s / 3600 | 0, s / 60 % 60 | 0, s % 60].map(n => String(n).padStart(2, '0')).join(':'); };   // 03:14, Julian's last message
@@ -134,15 +134,17 @@ export function makeCctv(ctx, { group, box, brain, wailer, hunting, hide = [], d
     f.label.needsUpdate = true;
   }
 
+  const bankV = new THREE.Vector3(BANK.x, BANK.y, BANK.z);
   function updateDecoy(dt, now) {
+    const looking = gazeAt(ctx.player, bankV, 25, 1.2, 8);   // the bank is within 25° of the middle of the view
     if (dec) {
-      dec.t += dt;
+      if (looking) dec.t += dt;   // it waits if she looks away, so it cannot be missed
+      dec.f.vis = true; dec.f.seen = now; dec.f.dist = 0.2;
       if (dec.t > 1.7) { dec.f.motion = false; dec = null; decoy.hide(); }
-      else { dec.f.vis = true; dec.f.seen = now; dec.f.dist = 0.2; }
       return;
     }
-    if (!inView || ctx.inspect.isOpen || !decoyOk() || Math.hypot(brain.x - DOOR_SPOT.x, brain.z - DOOR_SPOT.z) < 5) { lookT = 0; return; }
-    if ((lookT += dt) < 2.5) return;
+    if (!looking || ctx.inspect.isOpen || !decoyOk() || Math.hypot(brain.x - DOOR_SPOT.x, brain.z - DOOR_SPOT.z) < 5) { lookT = 0; return; }
+    if ((lookT += dt) < 1.2) return;
     const f = [2, 0, 3, 1].map(i => feeds[i]).find(x => x.dead < 0 && sees(CAMS[x.i], DOOR_SPOT, FURNITURE));
     if (!f || !ctx.once('cctvdecoy')) return;
     decoy.show(new THREE.Vector3(DOOR_SPOT.x, 0, DOOR_SPOT.z), 1.95, 0.95); decoy.mesh.visible = false;
@@ -199,7 +201,6 @@ export function makeCctv(ctx, { group, box, brain, wailer, hunting, hide = [], d
       return f.mesh.getWorldPosition(new THREE.Vector3());
     },
     setQuality(h) { high = h; },
-    fear(sec = 1.7) { const f = [2, 0, 3, 1].map(i => feeds[i]).find(x => x.dead < 0 && sees(CAMS[x.i], DOOR_SPOT, FURNITURE)); if (!f) return false; decoy.show(new THREE.Vector3(DOOR_SPOT.x, 0, DOOR_SPOT.z), 1.95, 0.95); decoy.mesh.visible = false; dec = { t: 1.7 - sec, f }; return true; },   // testing
     // looking toward the bank (within about 20 degrees): where to turn so the whole bank is centred, and how far a zoom may close
     // in while all four monitors still fit (fit 0..1 of the extra zoom; the bank is about 2.3 m wide and 1.7 m high)
     aim() {

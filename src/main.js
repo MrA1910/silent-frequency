@@ -268,6 +268,7 @@ const ctx = {
 // thought: a caption key, or a function returning one. before() repaints the art, after() runs when the viewer closes.
 ctx.viewers = {};
 ctx.flags = new Set();   // small saved facts (checkpoint): 'photo2' = the team photo has been looked at once; 'fear_<id>' = a scripted scare has played
+ctx.debug = DEBUG;   // test hooks (area.fear) exist only when this is on
 ctx.once = id => { const k = 'fear_' + id; if (ctx.flags.has(k)) return false; ctx.flags.add(k); return true; };   // true the first time only
 ctx.addViewer = (id, make, thought, before, after) => {
   ctx.viewers[id] = done => {

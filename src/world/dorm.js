@@ -94,9 +94,17 @@ export function buildDorm(ctx) {
   const lump = new THREE.Group();
   {
     const [s, z] = BUNKS[2]; lump.position.set(s * 4.45, 0.57, z);
-    const bodyMat = new THREE.MeshStandardMaterial({ color: 0x777c5e, roughness: 0.95 });
-    const part = (rx, ry, rz, x, y) => { const m = new THREE.Mesh(new THREE.SphereGeometry(1, 14, 10), bodyMat); m.scale.set(rx, ry, rz); m.position.set(s * x, y, 0); lump.add(m); };
-    part(0.13, 0.12, 0.13, 0.78, 0.1); part(0.4, 0.15, 0.27, 0.3, 0.07); part(0.3, 0.13, 0.22, -0.14, 0.06); part(0.5, 0.09, 0.2, -0.62, 0.04);   // head, chest, hips, legs
+    // a person curled on their side under the blanket, head to the wall: head, a high shoulder, the back, the hip, knees drawn up (x along the bunk, toward the wall = +; z across it)
+    const body = new THREE.MeshStandardMaterial({ color: 0x40452f, roughness: 0.97 });
+    const part = (rx, ry, rz, x, y, z = 0, ry2 = 0) => { const m = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 12), body); m.scale.set(rx, ry, rz); m.position.set(s * x, y, z); m.rotation.y = ry2; lump.add(m); };
+    part(0.13, 0.13, 0.12, 0.84, 0.13, 0.06);               // the head, on the pillow
+    part(0.14, 0.19, 0.3, 0.58, 0.16, -0.02);               // the shoulders (the high one)
+    part(0.3, 0.15, 0.2, 0.22, 0.12, 0);                    // the back
+    part(0.2, 0.19, 0.27, -0.12, 0.13, 0);                  // the hip
+    part(0.3, 0.11, 0.1, 0.0, 0.1, -0.24, 0.35);            // thighs, pulled up
+    part(0.13, 0.12, 0.1, 0.28, 0.1, -0.27);                // the knees
+    part(0.26, 0.07, 0.08, -0.2, 0.07, -0.29, -0.3);        // the shins folded back
+    part(0.1, 0.06, 0.08, -0.48, 0.05, -0.2);               // the feet
     group.add(lump);
   }
   let lumpState = 0, lumpSeen = 0;   // 0 waiting, 1 looked at, 2 flat
@@ -106,7 +114,7 @@ export function buildDorm(ctx) {
     if (lumpState === 2) return;
     lump.getWorldPosition(lumpAt).sub(player.camera.position);
     const d = lumpAt.length(), dot = lumpAt.normalize().dot(player.forward(fwd3));
-    if (lumpState === 0) { lumpSeen = d < 7.5 && dot > 0.8 ? lumpSeen + dt : 0; if (lumpSeen > 0.9) lumpState = 1; }
+    if (lumpState === 0) { lumpSeen = d > 1.5 && d < 7.5 && dot > 0.906 ? lumpSeen + dt : 0; if (lumpSeen > 0.9) lumpState = 1; }   // looked at: within 25° of the middle of the view
     else if (dot < 0.15 && d > 2 && ctx.once('lump')) { lumpState = 2; lump.visible = false; ripples.emit({ pos: lump.position.clone(), color: COLORS.silver, strength: 0.4, life: 1 }); }
   }
   // Poly Haven props in the gaps between bunks and in the corners; the aisle, the lockers and the desk stay free

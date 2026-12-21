@@ -10,7 +10,7 @@ import { makeSlider, makeJerk } from '../systems/drag.js';
 import { footprints, lamp } from '../systems/guide.js';
 import { buildShed, SHED } from './shed.js';
 import { buildProps } from './props.js';
-import { makeShade } from '../systems/dread.js';
+import { gazeAt, makeShade } from '../systems/dread.js';
 
 const CAR_Z = 8, DOOR_Z = -24, BASE_HEMI = 1.7, BASE_MOON = 2.4;
 const CAR_YAW = -Math.PI / 4;   // parked at an angle, so the driver's side window looks at the building
@@ -228,7 +228,7 @@ export function buildPrologue(ctx) {
   /* ---------- car (about 4.5 m long) ---------- */
   const car = new THREE.Group(); car.position.z = CAR_Z; car.rotation.y = CAR_YAW; group.add(car);
   car.updateMatrixWorld();
-  const inCar = (x, y, z) => car.localToWorld(new THREE.Vector3(x, y, z));
+  const inCar = (x, y, z, v = new THREE.Vector3()) => car.localToWorld(v.set(x, y, z));
   // tyre tracks: out from under the car at its angle, then bending back down the path it drove up
   const drive = new THREE.CubicBezierCurve3(inCar(0, 0, -1.65), inCar(0, 0, 5), new THREE.Vector3(0, 0, CAR_Z + 5), new THREE.Vector3(0, 0, CAR_Z + 25));
   const driveLen = drive.getLength();
@@ -726,7 +726,8 @@ export function buildPrologue(ctx) {
 
   // the scripted scare (once per run): while she is at the open trunk, something dark crosses the back of the cabin, behind the rear window
   const carShade = makeShade(); group.add(carShade.mesh);
-  let carScare = -1;   // -1 waiting, 0.. showing, -2 done
+  let carScare = -1, carLook = 0, forceTrunk = false;   // -1 waiting, 0.. showing, -2 done
+  const carSpot = new THREE.Vector3();
 
   return {
     group, colliders, interactables, fog, background,
@@ -743,7 +744,7 @@ export function buildPrologue(ctx) {
       return trunk.done ? ['crowbar', 'hint_crowbar'] : [...drag('trunk', 'hint_trunk', trunkItem), 20];   // 20 s here: the trunk is the one thing students missed
     },
     debugSkip: () => shed.debugSkip(),
-    fear(id) { if (id === 'car') { ctx.once('car'); carScare = 0; } else shed.fear(); },   // testing: play a scripted scare now
+    ...(ctx.debug ? { fear(id) { if (id === 'car') forceTrunk = true; else shed.fear(); } } : {}),   // testing: prime a scripted scare (it still waits for her eyes)
     splash(p) {
       const wet = puddles.some(([x, z, r]) => Math.hypot(p.x - x, p.z - z) < r);
       if (wet) waterMat.userData.addDrop(p.x, p.z, 2, ctx.time);
@@ -758,7 +759,7 @@ export function buildPrologue(ctx) {
     onEnter(at) {
       const out = at === 'outside' || at === 'shed';
       readPhone = false; called = false; remembering = false; remembered = false; wiped = false; tapping = false; tapped = false; seated = true; opening = false; falling = false; strike = 0; nextStrike = 5;
-      hinge.rotation.y = 0; cabin.intensity = 1.1; carScare = -1; carShade.hide();
+      hinge.rotation.y = 0; cabin.intensity = 1.1; carScare = -1; carLook = 0; forceTrunk = false; carShade.hide();
       paintTag(); signArt.paint(); badgeArt.paint(); orderArt.paint(); vanSlider.reset();
       photo.visible = order.visible = true;
       if (!out) { ctx.found.clear(); ctx.inventory.delete('badge'); ctx.inventory.delete('crowbar'); ctx.inventory.delete('cutters'); }
@@ -799,11 +800,15 @@ export function buildPrologue(ctx) {
     update(dt) {
       updateWipe(dt);
       shed.update(dt);
-      if (carScare === -1 && !seated && trunk.progress > 0.2 && player.pos.distanceTo(trunkItem.pos) < 3.6 && ctx.once('car')) carScare = 0;
+      // once per run: while she is at the open trunk and looking at the car (middle of the view, 1.6-8 m), something tall and dark crosses the cabin
+      if (carScare === -1) {
+        carLook = !seated && (forceTrunk || trunk.progress > 0.2) && player.pos.distanceTo(trunkItem.pos) < 6 && gazeAt(player, inCar(0, 0.8, 0.45, carSpot), 25, 1.6, 8) ? carLook + dt : 0;
+        if (carLook > 0.4 && ctx.once('car')) carScare = 0;
+      }
       if (carScare >= 0) {
-        const k = (carScare += dt) / 1.5;
+        const k = (carScare += dt) / 2.0;
         if (k >= 1) { carScare = -2; carShade.hide(); }
-        else carShade.show(inCar(0.8 - 1.6 * k, 0.45, 0.72), 1.05, 0.9 * Math.sin(k * Math.PI));
+        else carShade.show(inCar(0.75 - 1.5 * k, 0.2, 0.5), 1.5, 0.97 * Math.min(1, Math.sin(k * Math.PI) * 2.2));
       }
       glassWait += dt;
       if (seated && glassWait > 0.05) {

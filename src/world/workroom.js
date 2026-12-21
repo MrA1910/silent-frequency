@@ -285,7 +285,6 @@ export function buildWorkroom(ctx) {
       ctx.found.add('voicemail'); ctx.checkpoint('workroom');
       objective(); ctx.say('work_after_thought', 6);
     },
-    fear(sec) { ctx.once('webcam'); cam = sec || 0.09; screenArt.paint(); },   // testing: the webcam frame now
     debugSkip() {
       clock = -1; ctx.caption(null); ctx.found.add('voicemail'); ctx.inventory.add('keycard'); ctx.found.add('keycard');
       keycard.visible = false; objective();
@@ -296,7 +295,7 @@ export function buildWorkroom(ctx) {
       deskLight.intensity = 6 * (settings.reduceFlashing ? 0.95 + 0.05 * Math.sin(ctx.time * 1.4) : Math.sin(ctx.time * 7) + Math.sin(ctx.time * 19) > 1.65 ? 0.6 : 1);
       if (cam > 0) { if ((cam -= dt) <= 0) { cam = 0; screenArt.paint(); } }
       else if (clock < 0 && !seen() && !ctx.inspect.isOpen && !ctx.journal.isOpen) {   // she has been looking at the screen from close by
-        const near = player.camera.position.distanceTo(laptop.position) < 2.4 && player.forward(fwd).dot(to.subVectors(laptop.position, player.camera.position).normalize()) > 0.85;
+        const near = player.camera.position.distanceTo(laptop.position) > 0.9 && player.camera.position.distanceTo(laptop.position) < 2.6 && player.forward(fwd).dot(to.subVectors(laptop.position, player.camera.position).normalize()) > 0.906;   // looking at the screen: within 25° of the middle of the view
         camLook = near ? camLook + dt : 0;
         if (camLook > 1.6 && ctx.once('webcam')) { cam = settings.reduceFlashing ? 0.9 : 0.09; screenArt.paint(); shake.add(0.12); }
       }

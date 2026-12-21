@@ -693,7 +693,6 @@ export function buildSecurity(ctx) {
     },
     chase, cctv,
     zoomMore: () => cctv.aim()?.fit ?? 0,
-    fear: sec => cctv.fear(sec),
     zoomAim: () => cctv.aim(),
     // the how-to-play card for the cameras: power is back and the Wailer has not come yet
     cardReady: () => power && powerT > STROBE + 0.5 && chase.state === 'idle',

@@ -10,7 +10,7 @@ import { makeSlider, makeJerk } from '../systems/drag.js';
 import { footprints, lamp } from '../systems/guide.js';
 import { createShadowFigure } from '../entities/shadowFigure.js';
 import { placeIndoor } from './indoor.js';
-import { makeHandPrint } from '../systems/dread.js';
+import { gazeAt, makeHandPrint, refresh } from '../systems/dread.js';
 
 export const SHED = { x0: -8.6, x1: -4.6, z0: -17.5, z1: -13.5 };
 const { x0, x1, z0, z1 } = SHED, H = 2.65, DZ0 = -16.1, DZ1 = -14.9, WZ0 = -16.3, WZ1 = -14.7, WY0 = 1.2, WY1 = 2.35;
@@ -79,8 +79,12 @@ export function buildShed(ctx, { group, colliders, doorPoint, noise, outside, ar
   back.material.fog = false; back.position.set(x0 - 2.4, 1.9, -15.5); back.rotation.y = Math.PI / 2; group.add(back);
   const spill = glow(2.6, 2.2, 0x8fa3bd, 0.07); spill.rotation.x = -Math.PI / 2; spill.position.set(x0 + 1.9, 0.05, -15.5); group.add(spill);
   // the scripted scare (once per run): after the figure has passed, a wet handprint is on the INSIDE of the glass (dark water and a pale rim, no blood)
-  const handPrint = makeHandPrint('glass', 0.66); handPrint.position.set(x0 + 0.05, 1.74, -15.1); handPrint.rotation.y = Math.PI / 2; group.add(handPrint);
-  let printT = 9;
+  const handPrint = makeHandPrint('glass', 0.72); handPrint.position.set(x0 + 0.05, 1.7, -15.5); handPrint.rotation.y = Math.PI / 2; group.add(handPrint);
+  const drips = [[-0.07, 0.2, 0], [-0.01, 0.34, 3], [0.05, 0.26, 6], [0.1, 0.16, 2]].map(([x, len, lag]) => {   // water running down from it: they grow slowly
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(0.012, 1).translate(0, -0.5, 0), new THREE.MeshBasicMaterial({ color: 0x05080a, transparent: true, opacity: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 }));
+    m.position.set(x, -0.2, 0.002); m.scale.y = 0.001; m.userData = { len, lag }; handPrint.add(m); return m;
+  });
+  let printT = 9, printWait = false, printLook = 0;   // printWait: the figure has passed; the print comes when she looks at the glass
   const figure = createShadowFigure(), walker = { x: x0 - 1.1, z: 0, heading: 0, state: 'patrol', moving: true, clock: 0 };
   figure.object.visible = false; group.add(figure.object);
 
@@ -215,7 +219,7 @@ export function buildShed(ctx, { group, colliders, doorPoint, noise, outside, ar
     }
     walk += dt;
     const k = walk / 3.2;
-    if (k >= 1) { walk = null; figure.object.visible = false; back.material.opacity = 0; if (ctx.once('shedhand')) printT = 0; return; }
+    if (k >= 1) { walk = null; figure.object.visible = false; back.material.opacity = 0; printWait = true; printLook = 0; return; }
     walker.z = -18.6 + k * 6.2; walker.clock += dt;
     figure.animate(dt, ctx.time, walker);
     figure.object.visible = true; figure.fade.value = 1;
@@ -226,7 +230,7 @@ export function buildShed(ctx, { group, colliders, doorPoint, noise, outside, ar
 
   return {
     interactables, inside, handCutters,
-    fear() { ctx.once('shedhand'); printT = 0; },   // testing: the handprint at once
+    ...(ctx.debug ? { fear() { printWait = true; } } : {}),   // testing: the figure has passed
     get cut() { return cut; },
     get dim() { return dim; },
     repaint() { signArt.paint(); calArt.paint(); },   // the language can change in the pause menu
@@ -247,7 +251,7 @@ export function buildShed(ctx, { group, colliders, doorPoint, noise, outside, ar
       hinge.rotation.y = open ? 1.9 : 0;
       wallCutters.visible = !has();
       padlock.position.copy(HOME); padlock.rotation.set(0, 0, 0);
-      figure.object.visible = false; back.material.opacity = 0; dim = 1; printT = 9;
+      figure.object.visible = false; back.material.opacity = 0; dim = 1; printT = 9; printWait = false; printLook = 0;
     },
     update(dt) {
       if (open) hinge.rotation.y = Math.min(1.9, hinge.rotation.y + dt * 2.2);
@@ -258,7 +262,13 @@ export function buildShed(ctx, { group, colliders, doorPoint, noise, outside, ar
       }
       dim += ((inside() ? 0.22 : 1) - dim) * Math.min(1, dt * 4);
       updateScare(dt);
-      printT += dt; handPrint.visible = ctx.flags.has('fear_shedhand'); handPrint.material.opacity = 0.9 * Math.min(1, printT / 2.2);
+      // the print waits until she is looking at the window glass (within 25° of the middle of the view, 0.8-6 m), then fades in over two seconds
+      if (printWait && inside() && !ctx.inspect.isOpen && !noteOpen()) {
+        printLook = gazeAt(player, handPrint.position, 25, 0.8, 6) ? printLook + dt : 0;
+        if (printLook > 0.5 && ctx.once('shedhand')) { printT = 0; printWait = false; refresh(handPrint); }
+      }
+      printT += dt; handPrint.visible = ctx.flags.has('fear_shedhand'); handPrint.material.opacity = 0.95 * Math.min(1, printT / 2);
+      for (const d of drips) { d.material.opacity = handPrint.material.opacity * 0.85; d.scale.y = d.userData.len * Math.min(1, Math.max(0, printT - d.userData.lag * 0.4) / 18); }
     },
   };
 }

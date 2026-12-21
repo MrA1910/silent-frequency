@@ -190,8 +190,8 @@ export function buildPumproom(ctx) {
   }
   const ring = (x, z, s) => (z > EDGE ? shallowMat : basinMat).userData.addDrop(x, z, s, ctx.time);
   // the scripted scare (once per run): a hand drawn in rings on the water beside her, which spreads out and is gone
-  const handRing = makeHandPrint('water', 0.8, 0xbcd4e6); handRing.rotation.order = 'YXZ'; group.add(handRing);
-  let handT = -1;   // -1 waiting, 0.. showing, -2 done
+  const handRing = makeHandPrint('water', 1.7, 0xd6e6f2); handRing.rotation.order = 'YXZ'; group.add(handRing);
+  let handT = -1, handLook = 0, handForce = false;   // -1 waiting, 0.. showing, -2 done
 
   /* ---------- lights ---------- */
   group.add(new THREE.HemisphereLight(0x6d84a8, 0x1c1712, 1.7));
@@ -362,17 +362,23 @@ export function buildPumproom(ctx) {
   const v3 = new THREE.Vector3();
 
   function updateHand(dt) {
-    if (handT === -1 && stage < 3 && !brain.active && clock > 10 && player.pos.z < -4 && !ctx.interact.dragging && ctx.once('pumphand') || handT === -3) {
-      const f = player.forward(v3), r = player.yaw, x = player.pos.x + f.x * 0.9 + Math.cos(r) * 0.85, z = player.pos.z + f.z * 0.9 - Math.sin(r) * 0.85;
-      handT = 0; handRing.position.set(x, (z > EDGE ? shallow : basin).position.y + 0.03, z); handRing.rotation.set(-Math.PI / 2, r + 0.3, 0);
-      ring(x, z, 2.2); ripples.emit({ pos: handRing.position.clone(), color: COLORS.silver, strength: 0.5, life: 1.2 });
+    // once per run: she is looking down at the water 2-6 m ahead (so it is in the torch, near the middle of the view); a hand of rings opens beside that spot
+    if (handT === -1 && (handForce || (stage < 3 && !brain.active && clock > 10)) && player.pos.z < -3 && player.pos.z > -22 && !ctx.interact.dragging && !ctx.tipUp) {
+      const f = player.forward(v3), wy = (player.pos.z > EDGE ? shallow : basin).position.y + 0.03, c = player.camera.position;
+      const dist = f.y < -0.25 ? (c.y - wy) / -f.y : 0;
+      handLook = dist > 2 && dist < 6 ? handLook + dt : 0;
+      if (handLook > 0.5 && ctx.once('pumphand')) {
+        const r = player.yaw, x = c.x + f.x * dist + Math.cos(r) * 0.55, z = c.z + f.z * dist - Math.sin(r) * 0.55;
+        handT = 0; handRing.position.set(x, (z > EDGE ? shallow : basin).position.y + 0.03, z); handRing.rotation.set(-Math.PI / 2, r + 0.3, 0);
+        ring(x, z, 2.2); ripples.emit({ pos: handRing.position.clone(), color: COLORS.silver, strength: 0.5, life: 1.2 });
+      }
     }
     if (handT < 0) return;
     handT += dt;
     if (handT > 0.45 && handT - dt <= 0.45) ring(handRing.position.x, handRing.position.z, 1.6);
     handRing.visible = handT < 3.4;
-    handRing.material.opacity = 0.85 * Math.min(1, handT / 0.25) * Math.max(0, 1 - Math.max(0, handT - 1.4) / 2);
-    handRing.scale.setScalar(0.85 + handT * 0.12);
+    handRing.material.opacity = 0.95 * Math.min(1, handT / 0.25) * Math.max(0, 1 - Math.max(0, handT - 2.2) / 1.2);
+    handRing.scale.setScalar(0.9 + handT * 0.08);
     if (handT >= 3.4) handT = -2;
   }
 
@@ -400,7 +406,7 @@ export function buildPumproom(ctx) {
     group, colliders, interactables, envIntensity: 0.25, brain, wheels,
     fog: new THREE.FogExp2(ACT1.fog, 0.048),
     get stage() { return stage; }, get surging() { return surging; },
-    fear() { handT = -3; },   // testing: the hand in the water now
+    ...(ctx.debug ? { fear() { handForce = true; } } : {}),   // testing: skip the waiting (it still needs her eyes on the water)
     splash(p) { if (stage >= 3) return false; ring(p.x, p.z, 2.5); return true; },
     throwFrom() { const h = hide(); return h ? leanOut.set(h.lean[0], h.lean[1], Math.max(h.z0 + 0.4, Math.min(h.z1 - 0.4, player.pos.z))) : null; },
     hint() {
@@ -419,7 +425,7 @@ export function buildPumproom(ctx) {
       for (const w of wheels) { w.reset(); if (done) w.restore(); }
       for (const it of valveItems) it.last = done ? 1 : 0;
       wheels[1].limit = done ? 1 : 0.34;
-      handT = -1; handRing.visible = false;
+      handT = -1; handLook = 0; handForce = false; handRing.visible = false;
       stage = done ? 3 : 0; kicked = done; clock = 0; surging = false; creak = pulse = 0; beat = -1; status = null;
       told = { mask: done, kick: done, throw: done }; deepTold = -99;
       down = done ? 1 : 0;
