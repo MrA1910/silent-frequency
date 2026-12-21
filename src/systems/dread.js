@@ -112,15 +112,16 @@ export function makeGripHand() {
   for (let i = 0; i < 140; i++) { x.fillStyle = `rgba(${i % 3 ? '30,26,22' : '110,112,106'},${0.05 + (i % 5) * 0.04})`; x.fillRect(Math.random() * 64, Math.random() * 64, 1 + i % 4, 2 + i % 12); }
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
   // unlit on purpose: a lit grey hand came out cream-coloured in the torch and the red light (the dread mood must stay dark)
-  const skin = new THREE.MeshBasicMaterial({ map: tex, color: 0xa09490, fog: false });
+  const skin = new THREE.MeshBasicMaterial({ map: tex, color: 0xa89c96, fog: false });
+  const joint = new THREE.MeshBasicMaterial({ color: 0x6e6560, fog: false });   // knuckles a little paler so the bones and fingers separate
   const nail = new THREE.MeshBasicMaterial({ color: 0x120f0c, fog: false });
   const g = new THREE.Group(), Y = new THREE.Vector3(0, 1, 0), a = new THREE.Vector3(), d = new THREE.Vector3();
   const limb = (p, q, r0, r1, mat = skin) => {   // a tapered rod from p to q
     a.set(...p); d.set(...q).sub(a);
-    const m = new THREE.Mesh(new THREE.CylinderGeometry(r1, r0, d.length(), 7), mat);
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(r1 * 1.35, r0 * 1.35, d.length(), 7), mat);
     m.position.copy(a).addScaledVector(d, 0.5); m.quaternion.setFromUnitVectors(Y, d.normalize()); g.add(m); return m;
   };
-  const knob = (p, r, sx = 1) => { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 7, 5), skin); m.position.set(...p); m.scale.x = sx; g.add(m); };
+  const knob = (p, r, sx = 1) => { const m = new THREE.Mesh(new THREE.SphereGeometry(r * 1.1, 7, 5), skin); m.position.set(...p); m.scale.x = sx; g.add(m); };
   // arm: wrist at (0.05,-0.2), thin and sinewy, down into the dark; two bones with a gap (the forearm)
   limb([0.05, -0.2, 0], [0.12, -1.8, 0.02], 0.02, 0.026); limb([0.07, -0.2, 0.014], [0.14, -1.6, 0.04], 0.012, 0.014);
   knob([0.05, -0.2, 0], 0.028);

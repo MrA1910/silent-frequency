@@ -185,7 +185,7 @@ export function buildVent(ctx) {
   const stage = { fall: -1 };
 
   // the scripted scare (once per run): after the drop, a second hand comes up through the first low grate and grips a bar as she crawls over it
-  const grip = makeGripHand(); grip.position.set(-8.745, -0.02, -21.45); group.add(grip, grip.userData.light);
+  const grip = makeGripHand(); grip.position.set(-8.745, -0.07, -21.45); group.add(grip, grip.userData.light);
   const gripSpot = new THREE.Vector3(-8.745, 0.05, -21.45); grip.scale.setScalar(2.4);
   const S_GRIP = UPLEN + CHUTE + along(LOW, -8.745, -21.45).s;
   let gripT = -1, gripOut = 0, gripLook = 0;   // -1 waiting, 0.. showing, -2 done
@@ -382,10 +382,11 @@ export function buildVent(ctx) {
         if (gripLook > 0.35 && ctx.once('venthand')) { gripT = 0; refresh(grip); shake.add(0.35); below(0.9); }
       }
       if (gripT >= 0) {
+        ctx.scareView = true;
         gripT += dt;
         if (!gripOut && gripT > 1.6) gripOut = gripT;   // it grips for about 1.5 s, then slides down
         const e = Math.min(1, gripT / 0.22) * (gripOut ? 1 - Math.min(1, (gripT - gripOut) / 0.9) : 1);
-        grip.position.set(-8.745 + (gripOut ? 0 : 0.004 * Math.sin(gripT * 70)), -0.02 - (1 - e) * 1.2, -21.45);   // it shakes the bar
+        grip.position.set(-8.745 + (gripOut ? 0 : 0.004 * Math.sin(gripT * 70)), -0.07 - (1 - e) * 1.2, -21.45);   // it shakes the bar
         grip.visible = e > 0.01; grip.userData.light.intensity = 2 * e; grip.userData.light.position.set(-8.7, -0.5, -21.4);
         if (gripOut && e <= 0) gripT = -2;
       }

@@ -43467,6 +43467,8 @@ void main() {
       uniforms: UniformsUtils.merge([UniformsLib.fog, {
         uTime: { value: 0 },
         uRain: { value: rain },
+        uWake: { value: new Vector4(0, 0, 0, 1) },
+        uWakeA: { value: 0 },
         uOpacity: { value: 0.6 },
         uTint: { value: new Color(131844) },
         uSky: { value: new Color(1910579) },
@@ -43477,7 +43479,7 @@ void main() {
       varying vec3 vW; varying float vFogDepth;
       void main(){ vec4 w = modelMatrix * vec4(position,1.0); vW = w.xyz; vec4 mv = viewMatrix * w; vFogDepth = -mv.z; gl_Position = projectionMatrix * mv; }`,
       fragmentShader: `
-      uniform float uTime, uRain, uOpacity; uniform vec3 uTint, uSky; uniform vec4 uDrops[24];
+      uniform float uTime, uRain, uOpacity, uWakeA; uniform vec4 uWake; uniform vec3 uTint, uSky; uniform vec4 uDrops[24];
       uniform vec3 uLightPos[3], uLightCol[3];
       uniform vec3 fogColor; uniform float fogDensity;
       varying vec3 vW; varying float vFogDepth;
@@ -43499,6 +43501,9 @@ void main() {
             a += ring(distance(q, cc + o), tt * 1.4, 0.45) * uRain;
           }
         }
+        vec2 wq = p - uWake.xy; float wal = dot(wq, uWake.zw), wla = dot(wq, vec2(-uWake.w, uWake.z));   // a V wake behind something big moving under the surface, and the swell over it
+        if (uWakeA > 0.0 && wal < 0.0 && wal > -4.5) a += smoothstep(0.1 - wal * 0.04, 0.0, abs(abs(wla) + wal * 0.38)) * (1.0 + wal / 4.5) * (0.75 + 0.25 * sin(wal * 9.0 + uTime * 2.0)) * uWakeA * 0.6;
+        float bulge = exp(-(wal * wal / 2.4 + wla * wla / 0.5)) * uWakeA;
         float shimmer = 0.04 * sin(p.x * 3.0 + uTime) * sin(p.y * 2.7 - uTime * 0.7);
         vec3 V = normalize(cameraPosition - vW);
         vec3 wob = vec3(sin(p.x * 9.0 + uTime * 2.0) + sin(p.y * 13.0 - uTime * 3.0), 0.0, sin(p.y * 8.0 + uTime * 1.7)) * 0.008;
@@ -43507,6 +43512,7 @@ void main() {
         vec3 col = uTint + uSky * fres * 1.6 + vec3(0.16, 0.2, 0.24) * a + shimmer * 0.15;
         vec3 R = reflect(-V, N);
         for (int i = 0; i < 3; i++) col += uLightCol[i] * pow(max(dot(R, normalize(uLightPos[i] - vW)), 0.0), 140.0);
+        col = mix(col, uTint, bulge * 0.85) + vec3(0.012, 0.018, 0.024) * bulge;
         float alpha = clamp(uOpacity + fres * 0.4 + a * 0.3, 0.0, 1.0);
         float fogF = 1.0 - exp(-fogDensity * fogDensity * vFogDepth * vFogDepth);
         col = mix(col, fogColor, fogF);
@@ -46537,20 +46543,21 @@ void main(){
     const tex2 = new CanvasTexture(c);
     tex2.colorSpace = SRGBColorSpace;
     tex2.wrapS = tex2.wrapT = RepeatWrapping;
-    const skin = new MeshBasicMaterial({ map: tex2, color: 10523792, fog: false });
+    const skin = new MeshBasicMaterial({ map: tex2, color: 11050134, fog: false });
+    const joint = new MeshBasicMaterial({ color: 7234912, fog: false });
     const nail = new MeshBasicMaterial({ color: 1183500, fog: false });
     const g = new Group(), Y2 = new Vector3(0, 1, 0), a = new Vector3(), d = new Vector3();
     const limb = (p, q2, r0, r1, mat = skin) => {
       a.set(...p);
       d.set(...q2).sub(a);
-      const m = new Mesh(new CylinderGeometry(r1, r0, d.length(), 7), mat);
+      const m = new Mesh(new CylinderGeometry(r1 * 1.35, r0 * 1.35, d.length(), 7), mat);
       m.position.copy(a).addScaledVector(d, 0.5);
       m.quaternion.setFromUnitVectors(Y2, d.normalize());
       g.add(m);
       return m;
     };
     const knob = (p, r, sx = 1) => {
-      const m = new Mesh(new SphereGeometry(r, 7, 5), skin);
+      const m = new Mesh(new SphereGeometry(r * 1.1, 7, 5), skin);
       m.position.set(...p);
       m.scale.x = sx;
       g.add(m);
@@ -47230,6 +47237,7 @@ void main(){
             refresh(handPrint);
           }
         }
+        if (printT >= 0 && printT < 5 && ctx2.flags.has("fear_shedhand")) ctx2.scareView = true;
         printT += dt;
         handPrint.visible = ctx2.flags.has("fear_shedhand");
         handPrint.material.opacity = 0.95 * Math.min(1, printT / 2);
@@ -48671,6 +48679,7 @@ void main(){
           carLook = !seated && (forceTrunk || trunk.progress > 0.2) && player2.pos.distanceTo(trunkItem.pos) < 6 && gazeAt(player2, inCar(0, 0.8, 0.45, carSpot), 25, 1.6, 8) ? carLook + dt : 0;
           if (carLook > 0.4 && ctx2.once("car")) carScare = 0;
         }
+        if (carScare >= 0) ctx2.scareView = true;
         if (carScare >= 0) {
           const k2 = (carScare += dt) / 2;
           if (k2 >= 1) {
@@ -49246,13 +49255,14 @@ void main(){
           if (i === 0 && player2.pos.z < -3.5 && lookAt(0.4, player2.pos.z - 20) > 0.9) {
             at2[0] = 0.4;
             at2[1] = Math.max(END2 + 4, player2.pos.z - 20);
-          } else if (!(i === 1 && player2.pos.z < -7.5 && player2.pos.z > -11 && lookAt(at2[0], at2[1]) > 0.8)) return;
+          } else if (!(i === 1 && player2.pos.z < -7.5 && player2.pos.z > -11 && lookAt(at2[0], at2[1]) > 0.9)) return;
           gs[i] = 1;
           gSeen[i] = gAway[i] = 0;
           g.object.visible = true;
           g.fade.value = 0;
         }
         if (gs[i] !== 1) return;
+        ctx2.scareView = true;
         const dx = at2[0] - player2.pos.x, dz = at2[1] - player2.pos.z, look2 = lookAt(at2[0], at2[1]);
         fake.x = at2[0];
         fake.z = at2[1];
@@ -49643,9 +49653,15 @@ void main(){
       m.uniforms.uLightCol.value[1].set(16761466);
     }
     const ring = (x, z, s) => (z > EDGE ? shallowMat : basinMat).userData.addDrop(x, z, s, ctx2.time);
-    const handAt = new Vector3(), handDir = new Vector3();
-    let handT = -1, handLook = 0, handForce = false, handStep = 0;
-    const FINGERS = [[-0.3, 0.1], [-0.16, 0.34], [-0.04, 0.42], [0.09, 0.38], [0.2, 0.28]];
+    const wake = new Vector3(), wakeEnd = new Vector3(), wakeDir = new Vector3(), wakeAt = new Vector3();
+    let handT = -1, handLook = 0, handForce = false;
+    const WAKE_SEC = 3.2;
+    const setWake = (x, z, dx, dz, k) => {
+      for (const m of [shallowMat, basinMat]) {
+        m.uniforms.uWake.value.set(x, z, dx, dz);
+        m.uniforms.uWakeA.value = k;
+      }
+    };
     group.add(new HemisphereLight(7177384, 1840914, 1.7));
     const lamps = [-8, -19].map((z) => {
       const l = new PointLight(16761466, 16, 17, 1.5);
@@ -49895,23 +49911,23 @@ void main(){
         const dist2 = f.y < -0.25 ? (c.y - wy) / -f.y : 0;
         handLook = dist2 > 2 && dist2 < 6 ? handLook + dt : 0;
         if (handLook > 0.5 && ctx2.once("pumphand")) {
-          const r = player2.yaw, x = c.x + f.x * dist2 + Math.cos(r) * 0.55, z = c.z + f.z * dist2 - Math.sin(r) * 0.55;
+          wakeDir.set(f.x, 0, f.z).normalize();
+          const side = player2.pos.x > 0.5 ? -1 : 1, rx = -wakeDir.z * side, rz = wakeDir.x * side;
+          wake.set(c.x + rx * 1.4 + wakeDir.x * 9, wy, c.z + rz * 1.4 + wakeDir.z * 9);
+          wakeEnd.set(wake.x - wakeDir.x * 13, wy, wake.z - wakeDir.z * 13);
           handT = 0;
-          handStep = 0;
-          handAt.set(x, wy, z);
-          handDir.set(f.x, 0, f.z).normalize();
-          ripples2.emit({ pos: handAt.clone(), color: COLORS.silver, strength: 0.3, life: 1.2 });
         }
       }
       if (handT < 0) return;
+      ctx2.scareView = true;
       handT += dt;
-      const beats = [[0, 0.7, 0.6], [0.8, 0.5, 0.45], [1.7, 0.35, 0.3]];
-      while (handStep < beats.length && handT >= beats[handStep][0]) {
-        const [, ps, fs] = beats[handStep++], rx = -handDir.z, rz = handDir.x;
-        ring(handAt.x, handAt.z, -ps);
-        for (const [a, b2] of FINGERS) ring(handAt.x + rx * a * 1.3 + handDir.x * b2 * 1.3, handAt.z + rz * a * 1.3 + handDir.z * b2 * 1.3, -fs);
+      const k = Math.min(1, handT / WAKE_SEC);
+      wakeAt.lerpVectors(wake, wakeEnd, k);
+      setWake(wakeAt.x, wakeAt.z, wakeDir.x, wakeDir.z, Math.sin(k * Math.PI));
+      if (handT >= WAKE_SEC + 0.2) {
+        handT = -2;
+        setWake(0, 0, 0, 1, 0);
       }
-      if (handT >= 3.4) handT = -2;
     }
     function updateFigure(dt) {
       if (haunt.scaring) {
@@ -49992,7 +50008,7 @@ void main(){
         handT = -1;
         handLook = 0;
         handForce = false;
-        handStep = 0;
+        setWake(0, 0, 0, 1, 0);
         stage = done2 ? 3 : 0;
         kicked = done2;
         clock = 0;
@@ -50161,28 +50177,18 @@ void main(){
       const [s, z] = BUNKS[2];
       lump.position.set(s * 4.45, 0.57, z);
       const body2 = new MeshStandardMaterial({ color: 1315343, roughness: 1, metalness: 0 });
-      const part2 = (rx, ry, rz, x, y, z2 = 0, ry2 = 0) => {
-        const m = new Mesh(new SphereGeometry(1, 16, 12), body2);
-        m.scale.set(rx, ry, rz);
-        m.position.set(s * x, y, z2);
-        m.rotation.y = ry2;
-        lump.add(m);
-      };
-      part2(0.13, 0.13, 0.12, 0.84, 0.13, 0.06);
-      part2(0.14, 0.19, 0.3, 0.58, 0.16, -0.02);
-      part2(0.3, 0.15, 0.2, 0.22, 0.12, 0);
-      part2(0.2, 0.19, 0.27, -0.12, 0.13, 0);
-      part2(0.3, 0.11, 0.1, 0, 0.1, -0.24, 0.35);
-      part2(0.13, 0.12, 0.1, 0.28, 0.1, -0.27);
-      part2(0.26, 0.07, 0.08, -0.2, 0.07, -0.29, -0.3);
-      part2(0.1, 0.06, 0.08, -0.48, 0.05, -0.2);
+      const mound = new Mesh(new SphereGeometry(1, 20, 12), body2);
+      mound.scale.set(0.8, 0.17, 0.3);
+      mound.position.set(s * 0.2, 0.07, 0);
+      lump.add(mound);
       group.add(lump);
     }
     let lumpState = 0, lumpSeen = 0;
     const lumpAt = new Vector3(), fwd3 = new Vector3();
     function updateLump(dt) {
-      lump.scale.y = 1 + 0.07 * Math.sin(ctx2.time * 1.3);
+      lump.scale.y = 0.55 + 0.45 * (0.5 - 0.5 * Math.cos(ctx2.time * Math.PI * 2 / 3));
       if (lumpState === 2) return;
+      if (lumpState === 1 || lumpSeen > 0) ctx2.scareView = true;
       lump.getWorldPosition(lumpAt).sub(player2.camera.position);
       const d = lumpAt.length(), dot3 = lumpAt.normalize().dot(player2.forward(fwd3));
       if (lumpState === 0) {
@@ -54302,6 +54308,11 @@ void main(){
         c.ellipse(x, y, rx, ry, 0, 0, 7);
         c.fill();
       };
+      c.fillStyle = "#000";
+      c.fillRect(0, 0, 128, 80);
+      g.imageSmoothingEnabled = false;
+      g.drawImage(s, 0, 0, 512, 320);
+      return;
       c.fillStyle = "#0d1612";
       c.fillRect(0, 0, 128, 80);
       c.fillStyle = "#16231d";
@@ -54605,6 +54616,7 @@ void main(){
         repaint();
         ctx2.compass.set(seen() && has("keycard") ? doorPos : deskPos, 2);
         deskLight.intensity = 6 * (settings.reduceFlashing ? 0.95 + 0.05 * Math.sin(ctx2.time * 1.4) : Math.sin(ctx2.time * 7) + Math.sin(ctx2.time * 19) > 1.65 ? 0.6 : 1);
+        if (cam2 > 0) ctx2.scareView = true;
         if (cam2 > 0) {
           if ((cam2 -= dt) <= 0) {
             cam2 = 0;
@@ -55108,7 +55120,7 @@ void main(){
     const blocker = new Box3(new Vector3(cLow.x + 0.45, 0, cLow.z - 0.9), new Vector3(cLow.x + 0.8, 2, cLow.z + 0.9));
     const stage = { fall: -1 };
     const grip = makeGripHand();
-    grip.position.set(-8.745, -0.02, -21.45);
+    grip.position.set(-8.745, -0.07, -21.45);
     group.add(grip, grip.userData.light);
     const gripSpot = new Vector3(-8.745, 0.05, -21.45);
     grip.scale.setScalar(2.4);
@@ -55474,10 +55486,11 @@ void main(){
           }
         }
         if (gripT >= 0) {
+          ctx2.scareView = true;
           gripT += dt;
           if (!gripOut && gripT > 1.6) gripOut = gripT;
           const e = Math.min(1, gripT / 0.22) * (gripOut ? 1 - Math.min(1, (gripT - gripOut) / 0.9) : 1);
-          grip.position.set(-8.745 + (gripOut ? 0 : 4e-3 * Math.sin(gripT * 70)), -0.02 - (1 - e) * 1.2, -21.45);
+          grip.position.set(-8.745 + (gripOut ? 0 : 4e-3 * Math.sin(gripT * 70)), -0.07 - (1 - e) * 1.2, -21.45);
           grip.visible = e > 0.01;
           grip.userData.light.intensity = 2 * e;
           grip.userData.light.position.set(-8.7, -0.5, -21.4);
@@ -56548,9 +56561,11 @@ void main(){
       player.update(dt, inspect.isOpen || journal.isOpen || noteOpen() ? {} : keys, ctx.time);
       ctx.enemyOn = false;
       enemyDist = 99;
+      ctx.scareView = false;
       area.update(dt);
       dread.update(dt);
       $("tutorial").classList.toggle("lowered", ctx.enemyOn);
+      document.body.classList.toggle("scare", ctx.scareView);
       if (tipDone?.()) {
         tipDone = null;
         $("tutorial").classList.add("faded");

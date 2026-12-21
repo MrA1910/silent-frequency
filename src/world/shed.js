@@ -267,6 +267,7 @@ export function buildShed(ctx, { group, colliders, doorPoint, noise, outside, ar
         printLook = gazeAt(player, handPrint.position, 25, 0.8, 6) ? printLook + dt : 0;
         if (printLook > 0.5 && ctx.once('shedhand')) { printT = 0; printWait = false; refresh(handPrint); }
       }
+      if (printT >= 0 && printT < 5 && ctx.flags.has('fear_shedhand')) ctx.scareView = true;
       printT += dt; handPrint.visible = ctx.flags.has('fear_shedhand'); handPrint.material.opacity = 0.95 * Math.min(1, printT / 2);
       for (const d of drips) { d.material.opacity = handPrint.material.opacity * 0.6; d.scale.y = d.userData.len * Math.min(1, Math.max(0, printT - d.userData.lag * 0.4) / 18); }
     },

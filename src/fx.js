@@ -252,7 +252,7 @@ export function makeWater(rain = 0) {
   const mat = new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, fog: true,
     uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, {
-      uTime: { value: 0 }, uRain: { value: rain }, uOpacity: { value: 0.6 }, uTint: { value: new THREE.Color(0x020304) },
+      uTime: { value: 0 }, uRain: { value: rain }, uWake: { value: new THREE.Vector4(0, 0, 0, 1) }, uWakeA: { value: 0 }, uOpacity: { value: 0.6 }, uTint: { value: new THREE.Color(0x020304) },
       uSky: { value: new THREE.Color(0x1d2733) },
       uLightPos: { value: [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()] },
       uLightCol: { value: [new THREE.Color(0), new THREE.Color(0), new THREE.Color(0)] },
@@ -261,7 +261,7 @@ export function makeWater(rain = 0) {
       varying vec3 vW; varying float vFogDepth;
       void main(){ vec4 w = modelMatrix * vec4(position,1.0); vW = w.xyz; vec4 mv = viewMatrix * w; vFogDepth = -mv.z; gl_Position = projectionMatrix * mv; }`,
     fragmentShader: `
-      uniform float uTime, uRain, uOpacity; uniform vec3 uTint, uSky; uniform vec4 uDrops[24];
+      uniform float uTime, uRain, uOpacity, uWakeA; uniform vec4 uWake; uniform vec3 uTint, uSky; uniform vec4 uDrops[24];
       uniform vec3 uLightPos[3], uLightCol[3];
       uniform vec3 fogColor; uniform float fogDensity;
       varying vec3 vW; varying float vFogDepth;
@@ -283,6 +283,9 @@ export function makeWater(rain = 0) {
             a += ring(distance(q, cc + o), tt * 1.4, 0.45) * uRain;
           }
         }
+        vec2 wq = p - uWake.xy; float wal = dot(wq, uWake.zw), wla = dot(wq, vec2(-uWake.w, uWake.z));   // a V wake behind something big moving under the surface, and the swell over it
+        if (uWakeA > 0.0 && wal < 0.0 && wal > -4.5) a += smoothstep(0.1 - wal * 0.04, 0.0, abs(abs(wla) + wal * 0.38)) * (1.0 + wal / 4.5) * (0.75 + 0.25 * sin(wal * 9.0 + uTime * 2.0)) * uWakeA * 0.6;
+        float bulge = exp(-(wal * wal / 2.4 + wla * wla / 0.5)) * uWakeA;
         float shimmer = 0.04 * sin(p.x * 3.0 + uTime) * sin(p.y * 2.7 - uTime * 0.7);
         vec3 V = normalize(cameraPosition - vW);
         vec3 wob = vec3(sin(p.x * 9.0 + uTime * 2.0) + sin(p.y * 13.0 - uTime * 3.0), 0.0, sin(p.y * 8.0 + uTime * 1.7)) * 0.008;
@@ -291,6 +294,7 @@ export function makeWater(rain = 0) {
         vec3 col = uTint + uSky * fres * 1.6 + vec3(0.16, 0.2, 0.24) * a + shimmer * 0.15;
         vec3 R = reflect(-V, N);
         for (int i = 0; i < 3; i++) col += uLightCol[i] * pow(max(dot(R, normalize(uLightPos[i] - vW)), 0.0), 140.0);
+        col = mix(col, uTint, bulge * 0.85) + vec3(0.012, 0.018, 0.024) * bulge;
         float alpha = clamp(uOpacity + fres * 0.4 + a * 0.3, 0.0, 1.0);
         float fogF = 1.0 - exp(-fogDensity * fogDensity * vFogDepth * vFogDepth);
         col = mix(col, fogColor, fogF);

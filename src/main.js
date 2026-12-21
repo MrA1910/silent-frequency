@@ -562,10 +562,11 @@ function frame(now) {
     due.forEach(x => x.fn());
     const free = !inspect.isOpen && !phone.isOpen && !noteOpen();
     player.update(dt, inspect.isOpen || journal.isOpen || noteOpen() ? {} : keys, ctx.time);
-    ctx.enemyOn = false; enemyDist = 99;
+    ctx.enemyOn = false; enemyDist = 99; ctx.scareView = false;
     area.update(dt);
     dread.update(dt);
     $('tutorial').classList.toggle('lowered', ctx.enemyOn);
+    document.body.classList.toggle('scare', ctx.scareView);   // no icons, tags or tips over a scripted scare (areas set ctx.scareView while theirs shows)
     if (tipDone?.()) { tipDone = null; $('tutorial').classList.add('faded'); }
     dedupeTip();
     stuckHint(dt);

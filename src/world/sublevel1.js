@@ -313,10 +313,11 @@ export function buildSublevel1(ctx) {
       if (gs[i] === 0) {
         if (ctx.time < titleUntil || gs.includes(1)) return;   // not under the area title, and only one at a time
         if (i === 0 && player.pos.z < -3.5 && lookAt(0.4, player.pos.z - 20) > 0.9) { at[0] = 0.4; at[1] = Math.max(END + 4, player.pos.z - 20); }
-        else if (!(i === 1 && player.pos.z < -7.5 && player.pos.z > -11 && lookAt(at[0], at[1]) > 0.8)) return;
+        else if (!(i === 1 && player.pos.z < -7.5 && player.pos.z > -11 && lookAt(at[0], at[1]) > 0.9)) return;
         gs[i] = 1; gSeen[i] = gAway[i] = 0; g.object.visible = true; g.fade.value = 0;
       }
       if (gs[i] !== 1) return;
+      ctx.scareView = true;
       const dx = at[0] - player.pos.x, dz = at[1] - player.pos.z, look = lookAt(at[0], at[1]);
       fake.x = at[0]; fake.z = at[1]; fake.heading = Math.atan2(-dx, -dz);
       g.animate(dt, ctx.time, fake, player.pos.z); g.fade.value = Math.min(1, g.fade.value + dt * 1.2); g.shadow.visible = false;

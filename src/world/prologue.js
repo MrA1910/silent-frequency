@@ -805,6 +805,7 @@ export function buildPrologue(ctx) {
         carLook = !seated && (forceTrunk || trunk.progress > 0.2) && player.pos.distanceTo(trunkItem.pos) < 6 && gazeAt(player, inCar(0, 0.8, 0.45, carSpot), 25, 1.6, 8) ? carLook + dt : 0;
         if (carLook > 0.4 && ctx.once('car')) carScare = 0;
       }
+      if (carScare >= 0) ctx.scareView = true;
       if (carScare >= 0) {
         const k = (carScare += dt) / 2.0;
         if (k >= 1) { carScare = -2; carShade.hide(); }

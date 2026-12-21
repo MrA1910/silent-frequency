@@ -188,11 +188,12 @@ export function buildPumproom(ctx) {
     m.uniforms.uLightPos.value[1].set(0, H - 0.8, -19); m.uniforms.uLightCol.value[1].set(0xffc27a);
   }
   const ring = (x, z, s) => (z > EDGE ? shallowMat : basinMat).userData.addDrop(x, z, s, ctx.time);
-  // the scripted scare (once per run): a hand drawn in rings on the water beside her, which spreads out and is gone
-  // the scripted scare is made of the water's own ripple rings (lit by the torch like all the water): a palm ring and five finger dents
-  const handAt = new THREE.Vector3(), handDir = new THREE.Vector3();
-  let handT = -1, handLook = 0, handForce = false, handStep = 0;   // -1 waiting, 0.. showing, -2 done
-  const FINGERS = [[-0.3, 0.1], [-0.16, 0.34], [-0.04, 0.42], [0.09, 0.38], [0.2, 0.28]];   // [right, forward] from the palm, metres: thumb, then four fingers
+  // the scripted scare (once per run): something big passes under the water beside her. Its wake is the water's own ripple rings (they spread into a V),
+  // and a soft dark swell on the surface moves with it. No glow, no icon.
+  const wake = new THREE.Vector3(), wakeEnd = new THREE.Vector3(), wakeDir = new THREE.Vector3(), wakeAt = new THREE.Vector3();
+  let handT = -1, handLook = 0, handForce = false;   // -1 waiting, 0.. showing, -2 done
+  const WAKE_SEC = 3.2;
+  const setWake = (x, z, dx, dz, k) => { for (const m of [shallowMat, basinMat]) { m.uniforms.uWake.value.set(x, z, dx, dz); m.uniforms.uWakeA.value = k; } };
 
   /* ---------- lights ---------- */
   group.add(new THREE.HemisphereLight(0x6d84a8, 0x1c1712, 1.7));
@@ -363,27 +364,25 @@ export function buildPumproom(ctx) {
   const v3 = new THREE.Vector3();
 
   function updateHand(dt) {
-    // once per run: she is looking down at the water 2-6 m ahead (so it is in the torch, near the middle of the view); a hand of rings opens beside that spot
+    // once per run: she is looking down at the water 2-6 m ahead (so it is in the torch); then it passes by on her far side, 2-3 s
     if (handT === -1 && (handForce || (stage < 3 && !brain.active && clock > 10)) && player.pos.z < -3 && player.pos.z > -22 && !ctx.interact.dragging && !ctx.tipUp) {
       const f = player.forward(v3), wy = (player.pos.z > EDGE ? shallow : basin).position.y + 0.03, c = player.camera.position;
       const dist = f.y < -0.25 ? (c.y - wy) / -f.y : 0;
       handLook = dist > 2 && dist < 6 ? handLook + dt : 0;
       if (handLook > 0.5 && ctx.once('pumphand')) {
-        const r = player.yaw, x = c.x + f.x * dist + Math.cos(r) * 0.55, z = c.z + f.z * dist - Math.sin(r) * 0.55;
-        handT = 0; handStep = 0; handAt.set(x, wy, z); handDir.set(f.x, 0, f.z).normalize();
-        ripples.emit({ pos: handAt.clone(), color: COLORS.silver, strength: 0.3, life: 1.2 });
+        wakeDir.set(f.x, 0, f.z).normalize();
+        const side = player.pos.x > 0.5 ? -1 : 1, rx = -wakeDir.z * side, rz = wakeDir.x * side;   // toward the middle of the hall
+        wake.set(c.x + rx * 1.4 + wakeDir.x * 9, wy, c.z + rz * 1.4 + wakeDir.z * 9);
+        wakeEnd.set(wake.x - wakeDir.x * 13, wy, wake.z - wakeDir.z * 13);
+        handT = 0;
       }
     }
     if (handT < 0) return;
+    ctx.scareView = true;
     handT += dt;
-    // beats: the palm and the five finger dents, then the palm and the fingers again, fainter
-    const beats = [[0, 0.7, 0.6], [0.8, 0.5, 0.45], [1.7, 0.35, 0.3]];
-    while (handStep < beats.length && handT >= beats[handStep][0]) {
-      const [, ps, fs] = beats[handStep++], rx = -handDir.z, rz = handDir.x;   // right = forward turned a quarter
-      ring(handAt.x, handAt.z, -ps);
-      for (const [a, b] of FINGERS) ring(handAt.x + rx * a * 1.3 + handDir.x * b * 1.3, handAt.z + rz * a * 1.3 + handDir.z * b * 1.3, -fs);
-    }
-    if (handT >= 3.4) handT = -2;
+    const k = Math.min(1, handT / WAKE_SEC); wakeAt.lerpVectors(wake, wakeEnd, k);
+    setWake(wakeAt.x, wakeAt.z, wakeDir.x, wakeDir.z, Math.sin(k * Math.PI));   // the wake and swell are drawn by the water shader
+    if (handT >= WAKE_SEC + 0.2) { handT = -2; setWake(0, 0, 0, 1, 0); }
   }
 
   function updateFigure(dt) {
@@ -429,7 +428,7 @@ export function buildPumproom(ctx) {
       for (const w of wheels) { w.reset(); if (done) w.restore(); }
       for (const it of valveItems) it.last = done ? 1 : 0;
       wheels[1].limit = done ? 1 : 0.34;
-      handT = -1; handLook = 0; handForce = false; handStep = 0;
+      handT = -1; handLook = 0; handForce = false; setWake(0, 0, 0, 1, 0);
       stage = done ? 3 : 0; kicked = done; clock = 0; surging = false; creak = pulse = 0; beat = -1; status = null;
       told = { mask: done, kick: done, throw: done }; deepTold = -99;
       down = done ? 1 : 0;

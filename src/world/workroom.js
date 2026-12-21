@@ -118,6 +118,8 @@ export function buildWorkroom(ctx) {
   function webcam(g) {
     const s = document.createElement('canvas'); s.width = 128; s.height = 80;
     const c = s.getContext('2d'), ell = (x, y, rx, ry, col) => { c.fillStyle = col; c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, 7); c.fill(); };
+    c.fillStyle = '#000'; c.fillRect(0, 0, 128, 80);   // placeholder: the real webcam picture comes later, until then the screen shows nothing
+    g.imageSmoothingEnabled = false; g.drawImage(s, 0, 0, 512, 320); return;
     c.fillStyle = '#0d1612'; c.fillRect(0, 0, 128, 80);
     c.fillStyle = '#16231d'; c.fillRect(0, 0, 128, 30);
     c.fillStyle = '#060b09'; c.fillRect(66, 36, 38, 44); ell(85, 30, 16, 12, '#060b09');                       // the one behind: dark body, tilted head
@@ -293,6 +295,7 @@ export function buildWorkroom(ctx) {
       repaint();
       ctx.compass.set(seen() && has('keycard') ? doorPos : deskPos, 2);
       deskLight.intensity = 6 * (settings.reduceFlashing ? 0.95 + 0.05 * Math.sin(ctx.time * 1.4) : Math.sin(ctx.time * 7) + Math.sin(ctx.time * 19) > 1.65 ? 0.6 : 1);
+      if (cam > 0) ctx.scareView = true;
       if (cam > 0) { if ((cam -= dt) <= 0) { cam = 0; screenArt.paint(); } }
       else if (clock < 0 && !seen() && !ctx.inspect.isOpen && !ctx.journal.isOpen) {   // she has been looking at the screen from close by
         const near = player.camera.position.distanceTo(laptop.position) > 0.9 && player.camera.position.distanceTo(laptop.position) < 2.6 && player.forward(fwd).dot(to.subVectors(laptop.position, player.camera.position).normalize()) > 0.906;   // looking at the screen: within 25° of the middle of the view
