@@ -400,7 +400,7 @@ export function buildPrologue(ctx) {
   doorBar.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), aim);
   doorBar.userData.offset = aim.clone().multiplyScalar(0.55);
 
-  const trunkGlow = glow(1.7, 0.9, 0xffd9a8, 0.35); trunkGlow.rotation.x = -Math.PI / 2; trunkGlow.position.set(0, 0.425, 1.5); car.add(trunkGlow);   // trunk lamp
+  const trunkGlow = glow(1.7, 0.9, 0xffd9a8, 0.6); trunkGlow.rotation.x = -Math.PI / 2; trunkGlow.position.set(0, 0.425, 1.5); car.add(trunkGlow);   // trunk lamp
   const lid = new THREE.Group(); lid.position.set(0, 0.9, 1.03); car.add(lid);
   const lb = new Batch();
   lb.add(rbox(1.9, 0.07, 0.99, 0.03), paint, 0, 0, 0.49, { ao: 0, tint: 1 });
@@ -667,7 +667,7 @@ export function buildPrologue(ctx) {
   ];
   const signItem = { pos: world(signPost), radius: 3.2, icon: 'eye', promptKey: 'p_sign', enabled: outside,
     use() { look('sign', makeSign(), [{ normal: front, captionKey: 'sign_thought' }]); } };
-  const trunkItem = { pos: inCar(0, 0.92, 1.9), radius: 2.4, icon: 'drag', drag: trunk,
+  const trunkItem = { pos: inCar(0, 0.92, 1.9), radius: 2.4, far: 12, icon: 'drag', drag: trunk,   // its icon shows from across the clearing
     promptKey: 'p_trunk', holdKey: 'p_trunk_hold', enabled: () => outside() && !trunk.done };
   const pryItem = { pos: doorPoint, radius: 2.4, icon: 'drag', drag: pry,
     promptKey: 'p_pry', holdKey: 'p_pry_hold', enabled: () => outside() && armed() && shed.cut };
@@ -698,7 +698,7 @@ export function buildPrologue(ctx) {
         ctx.inspect.open(makeCrowbar(), {
           titleKey: 'item_crowbar',
           details: [{ normal: new THREE.Vector3(0, 0, -1), captionKey: 'crowbar_detail' }],
-          onKeep() { ctx.inventory.add('crowbar'); ctx.objective('obj_reach_door'); },
+          onKeep() { ctx.inventory.add('crowbar'); ctx.objective('obj_reach_door'); ctx.compass.set(new THREE.Vector3(0, 0, DOOR_Z), 1); },
           onBack() { trunkBar.visible = true; },
         });
       } },
@@ -714,11 +714,12 @@ export function buildPrologue(ctx) {
     const p = inCar(-1.7, 0, 0.2);   // out of the driver's door
     player.set(p.x, p.z, 0);
     player.eye = 1.65;
-    ctx.compass.set(new THREE.Vector3(0, 0, DOOR_Z), 1);   // Julian's phone: a weak signal, far under the building
+    // the BCT points at the trunk first (the crowbar), then at the door (Julian's phone: a weak signal, far under the building)
+    ctx.compass.set(armed() ? new THREE.Vector3(0, 0, DOOR_Z) : inCar(0, 0.9, 1.6), armed() ? 1 : 2);
     cabin.intensity = 0;
     rain.mesh.visible = true;
     ctx.status('bct_listening');
-    ctx.objective('obj_reach_door');
+    ctx.objective(armed() ? 'obj_reach_door' : 'obj_trunk');
     if (!reload) ctx.checkpoint('outside');
   }
 
@@ -734,7 +735,7 @@ export function buildPrologue(ctx) {
       if (opening) return null;
       const drag = (id, key, item) => [id + item.drag.progress, player.pos.distanceTo(item.pos) < 2.6 ? [key, ctx.interact.key(item)] : key];
       if (armed()) return shed.cut ? drag('pry', 'hint_pry', pryItem) : shed.hint(drag);
-      return trunk.done ? ['crowbar', 'hint_crowbar'] : drag('trunk', 'hint_trunk', trunkItem);
+      return trunk.done ? ['crowbar', 'hint_crowbar'] : [...drag('trunk', 'hint_trunk', trunkItem), 20];   // 20 s here: the trunk is the one thing students missed
     },
     debugSkip: () => shed.debugSkip(),
     splash(p) {

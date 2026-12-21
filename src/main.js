@@ -462,6 +462,7 @@ function refreshOptions() {
   $('o-gore').textContent = t(settings.reduceGore ? 'on' : 'off');
   $('o-sub').textContent = settings.subSize;
   $('o-howto').textContent = t(settings.howto ? 'on' : 'off');
+  $('o-invy').textContent = t(settings.invertY ? 'on' : 'off');
   $('o-hold').textContent = t(settings.holdE ? 'on' : 'off');
   $('o-drag').textContent = t('drag_' + settings.dragMode);
   $('o-bright').value = settings.brightness; $('o-ripple').value = settings.ripple; $('o-sens').value = settings.sens;
@@ -489,6 +490,7 @@ $('btn-quit').onclick = () => { state = 'menu'; $('hud').classList.add('hidden')
 $('btn-end').onclick = $('btn-quit').onclick;
 $('o-flash').onclick = () => { settings.reduceFlashing = !settings.reduceFlashing; saveSettings(); refreshOptions(); };
 $('o-gore').onclick = () => { settings.reduceGore = !settings.reduceGore; saveSettings(); refreshOptions(); };
+$('o-invy').onclick = () => { settings.invertY = !settings.invertY; saveSettings(); refreshOptions(); };
 $('o-hold').onclick = () => { settings.holdE = !settings.holdE; saveSettings(); refreshOptions(); area?.onModeChange?.(); };
 $('o-drag').onclick = () => { settings.dragMode = settings.dragMode === 'toggle' ? 'hold' : 'toggle'; saveSettings(); refreshOptions(); interact.release(); area?.onModeChange?.(); };
 $('o-howto').onclick = () => { settings.howto = !settings.howto; saveSettings(); refreshOptions(); };
@@ -518,7 +520,7 @@ let hintId = null, hintFor = 0;
 function stuckHint(dt) {
   const h = busy || inspect.isOpen || phone.isOpen || journal.isOpen || noteOpen() ? null : area.hint?.();
   if (!h || h[0] !== hintId) { hintId = h && h[0]; hintFor = 0; return; }
-  if (ctx.tipUp || (hintFor += dt) < STUCK) return;
+  if (ctx.tipUp || (hintFor += dt) < (h[2] ?? STUCK)) return;
   hintFor = 0;
   const first = k => [].concat(k ?? [])[0], key = first(h[1]);
   ctx.tutorial(h[1], 0, false, () => first(area.hint?.()?.[1]) !== key);

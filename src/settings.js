@@ -7,6 +7,8 @@ export const settings = {
   brightness: 1.4,
   ripple: 1.0,
   sens: 1.0,
+  sensY: 0.7,             // vertical look, as a share of the horizontal speed
+  invertY: false,
   subSize: 'M',
   holdE: false,           // accessibility: hold E instead of dragging the mouse
   dragMode: 'toggle',     // 'toggle': click to grab, click to let go (touchpads). 'hold': keep the button down

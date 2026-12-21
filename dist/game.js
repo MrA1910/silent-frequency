@@ -37389,6 +37389,9 @@ void main() {
     brightness: 1.4,
     ripple: 1,
     sens: 1,
+    sensY: 0.7,
+    // vertical look, as a share of the horizontal speed
+    invertY: false,
     subSize: "M",
     holdE: false,
     // accessibility: hold E instead of dragging the mouse
@@ -37686,6 +37689,7 @@ void main() {
     opt_bright: "Brightness",
     opt_ripple: "Ripple strength",
     opt_sens: "Mouse sensitivity",
+    opt_invy: "Invert mouse Y (look up/down)",
     opt_sub: "Subtitle size",
     on: "ON",
     off: "OFF",
@@ -37702,24 +37706,24 @@ void main() {
     bct_warning: "WARNING",
     tut_ripple: "Edge ripples show where a vibration comes from.",
     p_exit_car: "E: Get out of the car",
-    obj_reach_door: "Go to the service door",
+    obj_reach_door: "Walk to the chained door",
     p_pry: "Hold left mouse, pull down: pry",
     loc_sl1: "SUB-LEVEL 1",
     tut_noise: "Wrist meter = your noise. Crouch (C) is quiet, water is loud.",
-    obj_explore_sl1: "Go deeper",
+    obj_explore_sl1: "Walk down the flooded corridor",
     warn_figure: "HIDE. Alcove, right. Crouch. Stay still.",
-    obj_hide: "Hide. Stay still.",
+    obj_hide: "Hide behind the filing cabinet. Stay still.",
     note_title: "JULIAN'S NOTE",
     note_text: "Sub-Level 4. Anechoic Core.\nDon't trust what you hear.\nTrust what you see.\n\u2014 J",
     note_close: "E or Q: Close",
     signs: "[{name} signs]",
     name_maya: "Maya",
     maya_sign_1: "Hold on, Julian. I'm coming.",
-    obj_security: "Find the Security Wing",
+    obj_security: "Go to the door at the far end",
     p_enter_sec: "E: Enter the Security & Monitoring Wing",
     loc_sec: "SECURITY & MONITORING WING",
-    obj_power: "Restore power",
-    obj_tape: "Watch the tape",
+    obj_power: "Open the breaker box. Pull the levers.",
+    obj_tape: "Watch the tape on the middle screen",
     lip_label: "[Lip-reading]",
     lip_lead: "SHUT IT DOWN! IT'S INSIDE MY HEAD! IT'S SINGING!",
     lip_tech: "The door code... eight... seven... nine... one.",
@@ -37782,7 +37786,7 @@ void main() {
     door_need_crowbar: "Chained. Try the car trunk for a tool.",
     p_pry_hold: "Hold E: pry the chains",
     p_pick_rock: "E: Pick up the rock",
-    obj_get_tool: "Find something to open the door",
+    obj_get_tool: "Get a tool from the car's trunk",
     video_1: "Maya, it's me. Don't be mad.",
     video_2: "The horn works... I tuned it to Mom's old voicemails.",
     video_3: "Last night it answered. It said my name in her voice.",
@@ -37791,7 +37795,7 @@ void main() {
     video_6: "Promise me.",
     video_hint: "E or click: next line",
     video_ended: "Call ended",
-    tut_photo: "Look at the photo (E)",
+    tut_photo: "Look at the photo on the dashboard (E)",
     p_photo: "E: Look at the photo",
     item_photo: "Family photo",
     photo_back: "Mom's 50th \u2014 J & M",
@@ -37882,9 +37886,9 @@ void main() {
     p_lever: "Hold left mouse, pull down: lever",
     p_lever_click: "Click, pull down, click: lever",
     p_lever_hold: "Hold E: pull the lever",
-    hint_power: "Breaker box: behind you, under the red light.",
-    hint_tape: "Go to the middle screen.",
-    obj_blast: "Reach the blast door",
+    hint_power: "Open the breaker box under the red light. Then pull the levers.",
+    hint_tape: "Walk to the middle screen to watch the tape.",
+    obj_blast: "Go to the blast door. Code 8-7-9-1",
     wall_singing: "IT'S SINGING",
     chalk_power: "POWER \u2192",
     cal_month: "OCTOBER 1978",
@@ -37926,9 +37930,10 @@ void main() {
     hint_photo_back: "Turn the photo over (E).",
     hint_tap: "E: tap the BCT.",
     hint_exit: "E: get out of the car.",
-    hint_trunk: "Check the car trunk.",
-    hint_crowbar: "Take the crowbar (E).",
-    hint_pry: "Pry the chained door.",
+    hint_trunk: "Go to the back of the car. Open the trunk.",
+    obj_trunk: "Open the trunk, at the car's back",
+    hint_crowbar: "Look in the trunk. Take the crowbar (E).",
+    hint_pry: "Pry the chained door with the crowbar.",
     hint_walk: "Follow the arrows (W A S D).",
     hint_secdoor: "The door is at the far end (E).",
     hint_keypad: "Keypad: right of the blast door (E).",
@@ -37944,7 +37949,7 @@ void main() {
     p_cut_click: "Click, pull down: cut the padlock",
     p_cut_hold: "Hold E: cut the padlock",
     tut_padlock: "The padlock needs cutting.",
-    obj_cutters: "Find something to cut the padlock",
+    obj_cutters: "Find bolt cutters. Try the shed.",
     hint_shed: "Julian's footprints lead to a shed. Pry its door open.",
     hint_cutters: "Look for cutters on the tool wall in the shed.",
     hint_cut: "Cut the padlock on the service door.",
@@ -38178,6 +38183,8 @@ void main() {
     opt_bright: "\u0E04\u0E27\u0E32\u0E21\u0E2A\u0E27\u0E48\u0E32\u0E07",
     opt_ripple: "\u0E04\u0E27\u0E32\u0E21\u0E41\u0E23\u0E07\u0E02\u0E2D\u0E07\u0E04\u0E25\u0E37\u0E48\u0E19",
     opt_sens: "\u0E04\u0E27\u0E32\u0E21\u0E44\u0E27\u0E02\u0E2D\u0E07\u0E40\u0E21\u0E32\u0E2A\u0E4C",
+    opt_invy: "\u0E01\u0E25\u0E31\u0E1A\u0E17\u0E34\u0E28\u0E40\u0E21\u0E32\u0E2A\u0E4C\u0E41\u0E19\u0E27\u0E15\u0E31\u0E49\u0E07 (\u0E21\u0E2D\u0E07\u0E02\u0E36\u0E49\u0E19/\u0E25\u0E07)",
+    _review_opt_invy: true,
     opt_sub: "\u0E02\u0E19\u0E32\u0E14\u0E04\u0E33\u0E1A\u0E23\u0E23\u0E22\u0E32\u0E22",
     on: "\u0E40\u0E1B\u0E34\u0E14",
     off: "\u0E1B\u0E34\u0E14",
@@ -38194,24 +38201,24 @@ void main() {
     bct_warning: "\u0E2D\u0E31\u0E19\u0E15\u0E23\u0E32\u0E22",
     tut_ripple: "\u0E04\u0E25\u0E37\u0E48\u0E19\u0E17\u0E35\u0E48\u0E02\u0E2D\u0E1A\u0E08\u0E2D\u0E1A\u0E2D\u0E01\u0E17\u0E34\u0E28\u0E02\u0E2D\u0E07\u0E41\u0E23\u0E07\u0E2A\u0E31\u0E48\u0E19",
     p_exit_car: "E: \u0E25\u0E07\u0E08\u0E32\u0E01\u0E23\u0E16",
-    obj_reach_door: "\u0E44\u0E1B\u0E17\u0E35\u0E48\u0E1B\u0E23\u0E30\u0E15\u0E39\u0E40\u0E08\u0E49\u0E32\u0E2B\u0E19\u0E49\u0E32\u0E17\u0E35\u0E48",
+    obj_reach_door: "\u0E40\u0E14\u0E34\u0E19\u0E44\u0E1B\u0E17\u0E35\u0E48\u0E1B\u0E23\u0E30\u0E15\u0E39\u0E17\u0E35\u0E48\u0E25\u0E48\u0E32\u0E21\u0E42\u0E0B\u0E48",
     p_pry: "\u0E01\u0E14\u0E0B\u0E49\u0E32\u0E22\u0E04\u0E49\u0E32\u0E07 \u0E14\u0E36\u0E07\u0E25\u0E07: \u0E07\u0E31\u0E14",
     loc_sl1: "\u0E0A\u0E31\u0E49\u0E19\u0E43\u0E15\u0E49\u0E14\u0E34\u0E19 1",
     tut_noise: "\u0E02\u0E49\u0E2D\u0E21\u0E37\u0E2D\u0E27\u0E31\u0E14\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E02\u0E2D\u0E07\u0E04\u0E38\u0E13 \u0E22\u0E48\u0E2D (C) = \u0E40\u0E07\u0E35\u0E22\u0E1A \u0E19\u0E49\u0E33 = \u0E14\u0E31\u0E07",
-    obj_explore_sl1: "\u0E40\u0E14\u0E34\u0E19\u0E25\u0E36\u0E01\u0E40\u0E02\u0E49\u0E32\u0E44\u0E1B",
+    obj_explore_sl1: "\u0E40\u0E14\u0E34\u0E19\u0E44\u0E1B\u0E15\u0E32\u0E21\u0E17\u0E32\u0E07\u0E40\u0E14\u0E34\u0E19\u0E17\u0E35\u0E48\u0E19\u0E49\u0E33\u0E17\u0E48\u0E27\u0E21",
     warn_figure: "\u0E0B\u0E48\u0E2D\u0E19! \u0E0B\u0E2D\u0E01\u0E17\u0E32\u0E07\u0E02\u0E27\u0E32 \u0E22\u0E48\u0E2D\u0E15\u0E31\u0E27 \u0E2D\u0E22\u0E48\u0E32\u0E02\u0E22\u0E31\u0E1A",
-    obj_hide: "\u0E0B\u0E48\u0E2D\u0E19 \u0E2D\u0E22\u0E39\u0E48\u0E19\u0E34\u0E48\u0E07 \u0E46",
+    obj_hide: "\u0E0B\u0E48\u0E2D\u0E19\u0E2B\u0E25\u0E31\u0E07\u0E15\u0E39\u0E49\u0E40\u0E01\u0E47\u0E1A\u0E40\u0E2D\u0E01\u0E2A\u0E32\u0E23 \u0E2D\u0E22\u0E39\u0E48\u0E19\u0E34\u0E48\u0E07 \u0E46",
     note_title: "\u0E42\u0E19\u0E49\u0E15\u0E02\u0E2D\u0E07\u0E08\u0E39\u0E40\u0E25\u0E35\u0E22\u0E19",
     note_text: "\u0E0A\u0E31\u0E49\u0E19\u0E43\u0E15\u0E49\u0E14\u0E34\u0E19 4 \u0E41\u0E01\u0E19\u0E01\u0E25\u0E32\u0E07\u0E2B\u0E49\u0E2D\u0E07\u0E40\u0E01\u0E47\u0E1A\u0E40\u0E2A\u0E35\u0E22\u0E07\n\u0E2D\u0E22\u0E48\u0E32\u0E40\u0E0A\u0E37\u0E48\u0E2D\u0E2A\u0E34\u0E48\u0E07\u0E17\u0E35\u0E48\u0E44\u0E14\u0E49\u0E22\u0E34\u0E19\n\u0E08\u0E07\u0E40\u0E0A\u0E37\u0E48\u0E2D\u0E2A\u0E34\u0E48\u0E07\u0E17\u0E35\u0E48\u0E40\u0E2B\u0E47\u0E19\n\u2014 J",
     note_close: "E \u0E2B\u0E23\u0E37\u0E2D Q: \u0E1B\u0E34\u0E14",
     signs: "[{name} \u0E43\u0E0A\u0E49\u0E20\u0E32\u0E29\u0E32\u0E21\u0E37\u0E2D]",
     name_maya: "\u0E21\u0E32\u0E22\u0E32",
     maya_sign_1: "\u0E23\u0E2D\u0E01\u0E48\u0E2D\u0E19\u0E19\u0E30 \u0E08\u0E39\u0E40\u0E25\u0E35\u0E22\u0E19 \u0E09\u0E31\u0E19\u0E01\u0E33\u0E25\u0E31\u0E07\u0E44\u0E1B",
-    obj_security: "\u0E2B\u0E32\u0E2B\u0E49\u0E2D\u0E07\u0E23\u0E31\u0E01\u0E29\u0E32\u0E04\u0E27\u0E32\u0E21\u0E1B\u0E25\u0E2D\u0E14\u0E20\u0E31\u0E22",
+    obj_security: "\u0E44\u0E1B\u0E17\u0E35\u0E48\u0E1B\u0E23\u0E30\u0E15\u0E39\u0E2A\u0E38\u0E14\u0E17\u0E32\u0E07\u0E40\u0E14\u0E34\u0E19",
     p_enter_sec: "E: \u0E40\u0E02\u0E49\u0E32\u0E2B\u0E49\u0E2D\u0E07\u0E23\u0E31\u0E01\u0E29\u0E32\u0E04\u0E27\u0E32\u0E21\u0E1B\u0E25\u0E2D\u0E14\u0E20\u0E31\u0E22\u0E41\u0E25\u0E30\u0E40\u0E1D\u0E49\u0E32\u0E23\u0E30\u0E27\u0E31\u0E07",
     loc_sec: "\u0E2B\u0E49\u0E2D\u0E07\u0E23\u0E31\u0E01\u0E29\u0E32\u0E04\u0E27\u0E32\u0E21\u0E1B\u0E25\u0E2D\u0E14\u0E20\u0E31\u0E22\u0E41\u0E25\u0E30\u0E40\u0E1D\u0E49\u0E32\u0E23\u0E30\u0E27\u0E31\u0E07",
-    obj_power: "\u0E40\u0E1B\u0E34\u0E14\u0E44\u0E1F\u0E1F\u0E49\u0E32",
-    obj_tape: "\u0E14\u0E39\u0E40\u0E17\u0E1B",
+    obj_power: "\u0E40\u0E1B\u0E34\u0E14\u0E15\u0E39\u0E49\u0E40\u0E1A\u0E23\u0E01\u0E40\u0E01\u0E2D\u0E23\u0E4C \u0E41\u0E25\u0E49\u0E27\u0E14\u0E36\u0E07\u0E04\u0E31\u0E19\u0E42\u0E22\u0E01",
+    obj_tape: "\u0E14\u0E39\u0E40\u0E17\u0E1B\u0E17\u0E35\u0E48\u0E08\u0E2D\u0E01\u0E25\u0E32\u0E07\u0E2B\u0E49\u0E2D\u0E07",
     lip_label: "[\u0E2D\u0E48\u0E32\u0E19\u0E1B\u0E32\u0E01]",
     lip_lead: "\u0E1B\u0E34\u0E14\u0E21\u0E31\u0E19\u0E0B\u0E30! \u0E21\u0E31\u0E19\u0E2D\u0E22\u0E39\u0E48\u0E43\u0E19\u0E2B\u0E31\u0E27\u0E1C\u0E21! \u0E21\u0E31\u0E19\u0E01\u0E33\u0E25\u0E31\u0E07\u0E23\u0E49\u0E2D\u0E07\u0E40\u0E1E\u0E25\u0E07!",
     lip_tech: "\u0E23\u0E2B\u0E31\u0E2A\u0E1B\u0E23\u0E30\u0E15\u0E39... \u0E41\u0E1B\u0E14... \u0E40\u0E08\u0E47\u0E14... \u0E40\u0E01\u0E49\u0E32... \u0E2B\u0E19\u0E36\u0E48\u0E07",
@@ -38317,7 +38324,7 @@ void main() {
     _review_p_pry_hold: true,
     p_pick_rock: "E: \u0E40\u0E01\u0E47\u0E1A\u0E01\u0E49\u0E2D\u0E19\u0E2B\u0E34\u0E19",
     _review_p_pick_rock: true,
-    obj_get_tool: "\u0E2B\u0E32\u0E02\u0E2D\u0E07\u0E17\u0E35\u0E48\u0E43\u0E0A\u0E49\u0E40\u0E1B\u0E34\u0E14\u0E1B\u0E23\u0E30\u0E15\u0E39",
+    obj_get_tool: "\u0E40\u0E2D\u0E32\u0E40\u0E04\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E21\u0E37\u0E2D\u0E08\u0E32\u0E01\u0E17\u0E49\u0E32\u0E22\u0E23\u0E16",
     _review_obj_get_tool: true,
     video_1: "\u0E21\u0E32\u0E22\u0E32 \u0E1E\u0E35\u0E48\u0E40\u0E2D\u0E07 \u0E2D\u0E22\u0E48\u0E32\u0E42\u0E01\u0E23\u0E18\u0E19\u0E30",
     _review_video_1: true,
@@ -38519,11 +38526,11 @@ void main() {
     _review_p_lever_hold: true,
     p_lever_hold: "\u0E01\u0E14 E \u0E04\u0E49\u0E32\u0E07: \u0E14\u0E36\u0E07\u0E04\u0E31\u0E19\u0E42\u0E22\u0E01",
     _review_hint_power: true,
-    hint_power: "\u0E15\u0E39\u0E49\u0E40\u0E1A\u0E23\u0E01\u0E40\u0E01\u0E2D\u0E23\u0E4C: \u0E02\u0E49\u0E32\u0E07\u0E2B\u0E25\u0E31\u0E07\u0E04\u0E38\u0E13 \u0E43\u0E15\u0E49\u0E44\u0E1F\u0E41\u0E14\u0E07",
+    hint_power: "\u0E40\u0E1B\u0E34\u0E14\u0E15\u0E39\u0E49\u0E40\u0E1A\u0E23\u0E01\u0E40\u0E01\u0E2D\u0E23\u0E4C\u0E43\u0E15\u0E49\u0E44\u0E1F\u0E41\u0E14\u0E07 \u0E41\u0E25\u0E49\u0E27\u0E14\u0E36\u0E07\u0E04\u0E31\u0E19\u0E42\u0E22\u0E01",
     _review_hint_tape: true,
-    hint_tape: "\u0E44\u0E1B\u0E17\u0E35\u0E48\u0E08\u0E2D\u0E01\u0E25\u0E32\u0E07\u0E2B\u0E49\u0E2D\u0E07",
+    hint_tape: "\u0E40\u0E14\u0E34\u0E19\u0E44\u0E1B\u0E17\u0E35\u0E48\u0E08\u0E2D\u0E01\u0E25\u0E32\u0E07\u0E2B\u0E49\u0E2D\u0E07\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E14\u0E39\u0E40\u0E17\u0E1B",
     _review_obj_blast: true,
-    obj_blast: "\u0E44\u0E1B\u0E17\u0E35\u0E48\u0E1B\u0E23\u0E30\u0E15\u0E39\u0E01\u0E31\u0E19\u0E23\u0E30\u0E40\u0E1A\u0E34\u0E14",
+    obj_blast: "\u0E44\u0E1B\u0E17\u0E35\u0E48\u0E1B\u0E23\u0E30\u0E15\u0E39\u0E01\u0E31\u0E19\u0E23\u0E30\u0E40\u0E1A\u0E34\u0E14 \u0E23\u0E2B\u0E31\u0E2A 8-7-9-1",
     _review_wall_singing: true,
     wall_singing: "\u0E21\u0E31\u0E19\u0E01\u0E33\u0E25\u0E31\u0E07\u0E23\u0E49\u0E2D\u0E07\u0E40\u0E1E\u0E25\u0E07",
     _review_chalk_power: true,
@@ -38608,11 +38615,13 @@ void main() {
     _review_hint_tap: true,
     hint_exit: "E: \u0E25\u0E07\u0E08\u0E32\u0E01\u0E23\u0E16",
     _review_hint_exit: true,
-    hint_trunk: "\u0E14\u0E39\u0E17\u0E49\u0E32\u0E22\u0E23\u0E16",
+    obj_trunk: "\u0E40\u0E1B\u0E34\u0E14\u0E01\u0E23\u0E30\u0E42\u0E1B\u0E23\u0E07\u0E17\u0E49\u0E32\u0E22\u0E23\u0E16",
+    _review_obj_trunk: true,
+    hint_trunk: "\u0E44\u0E1B\u0E17\u0E49\u0E32\u0E22\u0E23\u0E16 \u0E41\u0E25\u0E49\u0E27\u0E40\u0E1B\u0E34\u0E14\u0E01\u0E23\u0E30\u0E42\u0E1B\u0E23\u0E07\u0E17\u0E49\u0E32\u0E22",
     _review_hint_trunk: true,
-    hint_crowbar: "\u0E2B\u0E22\u0E34\u0E1A\u0E0A\u0E30\u0E41\u0E25\u0E07 (E)",
+    hint_crowbar: "\u0E14\u0E39\u0E43\u0E19\u0E01\u0E23\u0E30\u0E42\u0E1B\u0E23\u0E07\u0E17\u0E49\u0E32\u0E22 \u0E2B\u0E22\u0E34\u0E1A\u0E0A\u0E30\u0E41\u0E25\u0E07 (E)",
     _review_hint_crowbar: true,
-    hint_pry: "\u0E07\u0E31\u0E14\u0E1B\u0E23\u0E30\u0E15\u0E39\u0E17\u0E35\u0E48\u0E25\u0E48\u0E32\u0E21\u0E42\u0E0B\u0E48",
+    hint_pry: "\u0E07\u0E31\u0E14\u0E1B\u0E23\u0E30\u0E15\u0E39\u0E17\u0E35\u0E48\u0E25\u0E48\u0E32\u0E21\u0E42\u0E0B\u0E48\u0E14\u0E49\u0E27\u0E22\u0E0A\u0E30\u0E41\u0E25\u0E07",
     _review_hint_pry: true,
     hint_walk: "\u0E40\u0E14\u0E34\u0E19\u0E15\u0E32\u0E21\u0E25\u0E39\u0E01\u0E28\u0E23 (W A S D)",
     _review_hint_walk: true,
@@ -38656,7 +38665,7 @@ void main() {
     _review_p_cut_hold: true,
     tut_padlock: "\u0E15\u0E49\u0E2D\u0E07\u0E15\u0E31\u0E14\u0E41\u0E21\u0E48\u0E01\u0E38\u0E0D\u0E41\u0E08\u0E01\u0E48\u0E2D\u0E19",
     _review_tut_padlock: true,
-    obj_cutters: "\u0E2B\u0E32\u0E2D\u0E30\u0E44\u0E23\u0E21\u0E32\u0E15\u0E31\u0E14\u0E41\u0E21\u0E48\u0E01\u0E38\u0E0D\u0E41\u0E08",
+    obj_cutters: "\u0E2B\u0E32\u0E17\u0E35\u0E48\u0E15\u0E31\u0E14\u0E42\u0E1A\u0E25\u0E15\u0E4C \u0E25\u0E2D\u0E07\u0E14\u0E39\u0E43\u0E19\u0E42\u0E23\u0E07\u0E40\u0E01\u0E47\u0E1A\u0E02\u0E2D\u0E07",
     _review_obj_cutters: true,
     hint_shed: "\u0E23\u0E2D\u0E22\u0E40\u0E17\u0E49\u0E32\u0E02\u0E2D\u0E07\u0E08\u0E39\u0E40\u0E25\u0E35\u0E22\u0E19\u0E44\u0E1B\u0E17\u0E35\u0E48\u0E40\u0E1E\u0E34\u0E07\u0E40\u0E01\u0E47\u0E1A\u0E02\u0E2D\u0E07 \u0E07\u0E31\u0E14\u0E1B\u0E23\u0E30\u0E15\u0E39\u0E40\u0E02\u0E49\u0E32\u0E44\u0E1B",
     _review_hint_shed: true,
@@ -39032,6 +39041,8 @@ void main() {
     opt_bright: "\u0E84\u0EA7\u0EB2\u0EA1\u0EC1\u0E88\u0EC9\u0E87",
     opt_ripple: "\u0E84\u0EA7\u0EB2\u0EA1\u0EC1\u0EAE\u0E87\u0E82\u0EAD\u0E87\u0E84\u0EB7\u0EC9\u0E99",
     opt_sens: "\u0E84\u0EA7\u0EB2\u0EA1\u0EC4\u0EA7\u0E82\u0EAD\u0E87\u0EC0\u0EA1\u0EBB\u0EB2\u0EAA\u0ECC",
+    opt_invy: "\u0E81\u0EB1\u0E9A\u0E97\u0EB4\u0E94\u0EC0\u0EA1\u0EBB\u0EB2\u0EAA\u0ECC\u0EC1\u0E99\u0EA7\u0E95\u0EB1\u0EC9\u0E87 (\u0EC1\u0E99\u0EA1\u0E82\u0EB6\u0EC9\u0E99/\u0EA5\u0EBB\u0E87)",
+    _review_opt_invy: true,
     opt_sub: "\u0E82\u0EB0\u0EDC\u0EB2\u0E94\u0E84\u0EB3\u0E9A\u0EB1\u0E99\u0E8D\u0EB2\u0E8D",
     on: "\u0EC0\u0E9B\u0EB5\u0E94",
     off: "\u0E9B\u0EB4\u0E94",
@@ -39048,24 +39059,24 @@ void main() {
     bct_warning: "\u0EAD\u0EB1\u0E99\u0E95\u0EB0\u0EA5\u0EB2\u0E8D",
     tut_ripple: "\u0E84\u0EB7\u0EC9\u0E99\u0E82\u0EAD\u0E9A\u0E88\u0ECD\u0E9A\u0EAD\u0E81\u0E97\u0EB4\u0E94\u0E82\u0EAD\u0E87\u0EC1\u0EAE\u0E87\u0EAA\u0EB1\u0EC8\u0E99",
     p_exit_car: "E: \u0EA5\u0EBB\u0E87\u0E88\u0EB2\u0E81\u0EA5\u0EBB\u0E94",
-    obj_reach_door: "\u0EC4\u0E9B\u0E97\u0EB5\u0EC8\u0E9B\u0EB0\u0E95\u0EB9\u0E9E\u0EB0\u0E99\u0EB1\u0E81\u0E87\u0EB2\u0E99",
+    obj_reach_door: "\u0E8D\u0EC8\u0EB2\u0E87\u0EC4\u0E9B\u0E97\u0EB5\u0EC8\u0E9B\u0EB0\u0E95\u0EB9\u0E97\u0EB5\u0EC8\u0EA5\u0EC8\u0EB2\u0EA1\u0EC2\u0EAA\u0EC9",
     p_pry: "\u0E81\u0EBB\u0E94\u0E8A\u0EC9\u0EB2\u0E8D\u0E84\u0EC9\u0EB2\u0E87 \u0E94\u0EB6\u0E87\u0EA5\u0EBB\u0E87: \u0E87\u0EB1\u0E94",
     loc_sl1: "\u0E8A\u0EB1\u0EC9\u0E99\u0EC3\u0E95\u0EC9\u0E94\u0EB4\u0E99 1",
     tut_noise: "\u0E82\u0ECD\u0EC9\u0EA1\u0EB7\u0EA7\u0EB1\u0E94\u0EAA\u0EBD\u0E87\u0E82\u0EAD\u0E87\u0E97\u0EC8\u0EB2\u0E99. \u0E8D\u0ECD\u0EC9 (C) = \u0E87\u0EBD\u0E9A, \u0E99\u0EC9\u0EB3 = \u0E94\u0EB1\u0E87",
-    obj_explore_sl1: "\u0E8D\u0EC8\u0EB2\u0E87\u0EC0\u0EA5\u0EB4\u0E81\u0EC0\u0E82\u0EBB\u0EC9\u0EB2\u0EC4\u0E9B",
+    obj_explore_sl1: "\u0E8D\u0EC8\u0EB2\u0E87\u0EC4\u0E9B\u0E95\u0EB2\u0EA1\u0E97\u0EB2\u0E87\u0E8D\u0EC8\u0EB2\u0E87\u0E97\u0EB5\u0EC8\u0E99\u0EC9\u0EB3\u0E96\u0EC9\u0EA7\u0EA1",
     warn_figure: "\u0EA5\u0EB5\u0EC9! \u0E8A\u0EAD\u0E81\u0E97\u0EB2\u0E87\u0E82\u0EA7\u0EB2. \u0E8D\u0ECD\u0EC9\u0E95\u0EBB\u0EA7. \u0EA2\u0EC8\u0EB2\u0EC0\u0EDC\u0EB1\u0E87.",
-    obj_hide: "\u0EA5\u0EB5\u0EC9. \u0EA2\u0EB9\u0EC8\u0E99\u0EB4\u0EC9\u0E87\u0EC6.",
+    obj_hide: "\u0EA5\u0EB5\u0EC9\u0EAB\u0EBC\u0EB1\u0E87\u0E95\u0EB9\u0EC9\u0EC0\u0E81\u0EB1\u0E9A\u0EC0\u0EAD\u0E81\u0EB0\u0EAA\u0EB2\u0E99 \u0EA2\u0EB9\u0EC8\u0E99\u0EB4\u0EC9\u0E87\u0EC6",
     note_title: "\u0E9A\u0EBB\u0E94\u0E9A\u0EB1\u0E99\u0E97\u0EB6\u0E81\u0E82\u0EAD\u0E87\u0E88\u0EB9\u0EA5\u0EBD\u0E99",
     note_text: "\u0E8A\u0EB1\u0EC9\u0E99\u0EC3\u0E95\u0EC9\u0E94\u0EB4\u0E99 4. \u0EC1\u0E81\u0E99\u0E81\u0EB2\u0E87\u0EAB\u0EC9\u0EAD\u0E87\u0E94\u0EB9\u0E94\u0EAA\u0EBD\u0E87.\n\u0EA2\u0EC8\u0EB2\u0EC0\u0E8A\u0EB7\u0EC8\u0EAD\u0EAA\u0EB4\u0EC8\u0E87\u0E97\u0EB5\u0EC8\u0EC4\u0E94\u0EC9\u0E8D\u0EB4\u0E99.\n\u0E88\u0EBB\u0EC8\u0E87\u0EC0\u0E8A\u0EB7\u0EC8\u0EAD\u0EAA\u0EB4\u0EC8\u0E87\u0E97\u0EB5\u0EC8\u0EC0\u0EAB\u0EB1\u0E99.\n\u2014 J",
     note_close: "E \u0EAB\u0EBC\u0EB7 Q: \u0E9B\u0EB4\u0E94",
     signs: "[{name} \u0EC3\u0E8A\u0EC9\u0E9E\u0EB2\u0EAA\u0EB2\u0EA1\u0EB7]",
     name_maya: "\u0EA1\u0EB2\u0E8D\u0EB2",
     maya_sign_1: "\u0EA5\u0ECD\u0E96\u0EC9\u0EB2\u0E81\u0EC8\u0EAD\u0E99\u0EC0\u0E94\u0EB5\u0EC9 \u0E88\u0EB9\u0EA5\u0EBD\u0E99. \u0E82\u0EC9\u0EAD\u0E8D\u0E81\u0EB3\u0EA5\u0EB1\u0E87\u0EC4\u0E9B.",
-    obj_security: "\u0E8A\u0EAD\u0E81\u0EAB\u0EC9\u0EAD\u0E87\u0EAE\u0EB1\u0E81\u0EAA\u0EB2\u0E84\u0EA7\u0EB2\u0EA1\u0E9B\u0EAD\u0E94\u0EC4\u0E9E",
+    obj_security: "\u0EC4\u0E9B\u0E97\u0EB5\u0EC8\u0E9B\u0EB0\u0E95\u0EB9\u0EAA\u0EB8\u0E94\u0E97\u0EB2\u0E87\u0E8D\u0EC8\u0EB2\u0E87",
     p_enter_sec: "E: \u0EC0\u0E82\u0EBB\u0EC9\u0EB2\u0EAB\u0EC9\u0EAD\u0E87\u0EAE\u0EB1\u0E81\u0EAA\u0EB2\u0E84\u0EA7\u0EB2\u0EA1\u0E9B\u0EAD\u0E94\u0EC4\u0E9E \u0EC1\u0EA5\u0EB0 \u0EC0\u0E9D\u0EBB\u0EC9\u0EB2\u0EA5\u0EB0\u0EA7\u0EB1\u0E87",
     loc_sec: "\u0EAB\u0EC9\u0EAD\u0E87\u0EAE\u0EB1\u0E81\u0EAA\u0EB2\u0E84\u0EA7\u0EB2\u0EA1\u0E9B\u0EAD\u0E94\u0EC4\u0E9E \u0EC1\u0EA5\u0EB0 \u0EC0\u0E9D\u0EBB\u0EC9\u0EB2\u0EA5\u0EB0\u0EA7\u0EB1\u0E87",
-    obj_power: "\u0EC0\u0E9B\u0EB5\u0E94\u0EC4\u0E9F\u0E9F\u0EC9\u0EB2",
-    obj_tape: "\u0EC0\u0E9A\u0EB4\u0EC8\u0E87\u0EC0\u0E97\u0E9A",
+    obj_power: "\u0EC0\u0E9B\u0EB5\u0E94\u0E95\u0EB9\u0EC9\u0EC0\u0E9A\u0EA3\u0E81\u0EC0\u0E81\u0EB5 \u0EC1\u0EA5\u0EC9\u0EA7\u0E94\u0EB6\u0E87\u0E84\u0EB1\u0E99\u0EC2\u0E8D\u0E81",
+    obj_tape: "\u0EC0\u0E9A\u0EB4\u0EC8\u0E87\u0EC0\u0E97\u0E9A\u0E97\u0EB5\u0EC8\u0E88\u0ECD\u0E81\u0EB2\u0E87\u0EAB\u0EC9\u0EAD\u0E87",
     lip_label: "[\u0EAD\u0EC8\u0EB2\u0E99\u0E9B\u0EB2\u0E81]",
     lip_lead: "\u0E9B\u0EB4\u0E94\u0EA1\u0EB1\u0E99\u0EC0\u0E94\u0EB5\u0EC9! \u0EA1\u0EB1\u0E99\u0EA2\u0EB9\u0EC8\u0EC3\u0E99\u0EAB\u0EBB\u0EA7\u0E82\u0EC9\u0EAD\u0E8D! \u0EA1\u0EB1\u0E99\u0E81\u0EB3\u0EA5\u0EB1\u0E87\u0EAE\u0EC9\u0EAD\u0E87\u0EC0\u0E9E\u0E87!",
     lip_tech: "\u0EA5\u0EB0\u0EAB\u0EB1\u0E94\u0E9B\u0EB0\u0E95\u0EB9... \u0EC1\u0E9B\u0E94... \u0EC0\u0E88\u0EB1\u0E94... \u0EC0\u0E81\u0EBB\u0EC9\u0EB2... \u0EDC\u0EB6\u0EC8\u0E87.",
@@ -39171,7 +39182,7 @@ void main() {
     _review_p_pry_hold: true,
     p_pick_rock: "E: \u0EC0\u0E81\u0EB1\u0E9A\u0E81\u0EC9\u0EAD\u0E99\u0EAB\u0EB5\u0E99",
     _review_p_pick_rock: true,
-    obj_get_tool: "\u0EAB\u0EB2\u0EAA\u0EB4\u0EC8\u0E87\u0E97\u0EB5\u0EC8\u0EC3\u0E8A\u0EC9\u0EC0\u0E9B\u0EB5\u0E94\u0E9B\u0EB0\u0E95\u0EB9",
+    obj_get_tool: "\u0EC0\u0EAD\u0EBB\u0EB2\u0EC0\u0E84\u0EB7\u0EC8\u0EAD\u0E87\u0EA1\u0EB7\u0E88\u0EB2\u0E81\u0E97\u0EC9\u0EB2\u0E8D\u0EA5\u0EBB\u0E94",
     _review_obj_get_tool: true,
     video_1: "\u0EA1\u0EB2\u0E8D\u0EB2, \u0EAD\u0EC9\u0EB2\u0E8D\u0EC0\u0EAD\u0E87. \u0EA2\u0EC8\u0EB2\u0EC3\u0E88\u0EAE\u0EC9\u0EB2\u0E8D\u0EC0\u0E94\u0EB5.",
     _review_video_1: true,
@@ -39373,11 +39384,11 @@ void main() {
     _review_p_lever_hold: true,
     p_lever_hold: "\u0E81\u0EBB\u0E94 E \u0E84\u0EC9\u0EB2\u0E87: \u0E94\u0EB6\u0E87\u0E84\u0EB1\u0E99\u0EC2\u0E8D\u0E81",
     _review_hint_power: true,
-    hint_power: "\u0E95\u0EB9\u0EC9\u0EC0\u0E9A\u0EA3\u0E81\u0EC0\u0E81\u0EB5: \u0E97\u0EB2\u0E87\u0EAB\u0EBC\u0EB1\u0E87 \u0EC3\u0E95\u0EC9\u0EC4\u0E9F\u0EC1\u0E94\u0E87",
+    hint_power: "\u0EC0\u0E9B\u0EB5\u0E94\u0E95\u0EB9\u0EC9\u0EC0\u0E9A\u0EA3\u0E81\u0EC0\u0E81\u0EB5\u0EC3\u0E95\u0EC9\u0EC4\u0E9F\u0EC1\u0E94\u0E87 \u0EC1\u0EA5\u0EC9\u0EA7\u0E94\u0EB6\u0E87\u0E84\u0EB1\u0E99\u0EC2\u0E8D\u0E81",
     _review_hint_tape: true,
-    hint_tape: "\u0EC4\u0E9B\u0E97\u0EB5\u0EC8\u0E88\u0ECD\u0E81\u0EB2\u0E87\u0EAB\u0EC9\u0EAD\u0E87",
+    hint_tape: "\u0E8D\u0EC8\u0EB2\u0E87\u0EC4\u0E9B\u0E97\u0EB5\u0EC8\u0E88\u0ECD\u0E81\u0EB2\u0E87\u0EAB\u0EC9\u0EAD\u0E87\u0EC0\u0E9E\u0EB7\u0EC8\u0EAD\u0EC0\u0E9A\u0EB4\u0EC8\u0E87\u0EC0\u0E97\u0E9A",
     _review_obj_blast: true,
-    obj_blast: "\u0EC4\u0E9B\u0EAB\u0EB2\u0E9B\u0EB0\u0E95\u0EB9\u0E81\u0EB1\u0E99\u0EA5\u0EB0\u0EC0\u0E9A\u0EB5\u0E94",
+    obj_blast: "\u0EC4\u0E9B\u0E97\u0EB5\u0EC8\u0E9B\u0EB0\u0E95\u0EB9\u0E81\u0EB1\u0E99\u0EA5\u0EB0\u0EC0\u0E9A\u0EB5\u0E94 \u0EA5\u0EB0\u0EAB\u0EB1\u0E94 8-7-9-1",
     _review_wall_singing: true,
     wall_singing: "\u0EA1\u0EB1\u0E99\u0E81\u0EB3\u0EA5\u0EB1\u0E87\u0EAE\u0EC9\u0EAD\u0E87\u0EC0\u0E9E\u0E87",
     _review_chalk_power: true,
@@ -39462,11 +39473,13 @@ void main() {
     _review_hint_tap: true,
     hint_exit: "E: \u0EA5\u0EBB\u0E87\u0E88\u0EB2\u0E81\u0EA5\u0EBB\u0E94",
     _review_hint_exit: true,
-    hint_trunk: "\u0EC0\u0E9A\u0EB4\u0EC8\u0E87\u0E97\u0EC9\u0EB2\u0E8D\u0EA5\u0EBB\u0E94",
+    obj_trunk: "\u0EC0\u0E9B\u0EB5\u0E94\u0E81\u0EB0\u0EC2\u0E9B\u0E87\u0E97\u0EC9\u0EB2\u0E8D\u0EA5\u0EBB\u0E94",
+    _review_obj_trunk: true,
+    hint_trunk: "\u0EC4\u0E9B\u0E97\u0EC9\u0EB2\u0E8D\u0EA5\u0EBB\u0E94 \u0EC1\u0EA5\u0EC9\u0EA7\u0EC0\u0E9B\u0EB5\u0E94\u0E81\u0EB0\u0EC2\u0E9B\u0E87\u0E97\u0EC9\u0EB2\u0E8D",
     _review_hint_trunk: true,
-    hint_crowbar: "\u0EC0\u0EAD\u0EBB\u0EB2\u0EC0\u0EAB\u0EBC\u0EB1\u0E81\u0E87\u0EB1\u0E94 (E)",
+    hint_crowbar: "\u0EC0\u0E9A\u0EB4\u0EC8\u0E87\u0EC3\u0E99\u0E81\u0EB0\u0EC2\u0E9B\u0E87\u0E97\u0EC9\u0EB2\u0E8D \u0EC0\u0EAD\u0EBB\u0EB2\u0EC0\u0EAB\u0EBC\u0EB1\u0E81\u0E87\u0EB1\u0E94 (E)",
     _review_hint_crowbar: true,
-    hint_pry: "\u0E87\u0EB1\u0E94\u0E9B\u0EB0\u0E95\u0EB9\u0E97\u0EB5\u0EC8\u0EA5\u0EC8\u0EB2\u0EA1\u0EC2\u0EAA\u0EC9",
+    hint_pry: "\u0E87\u0EB1\u0E94\u0E9B\u0EB0\u0E95\u0EB9\u0E97\u0EB5\u0EC8\u0EA5\u0EC8\u0EB2\u0EA1\u0EC2\u0EAA\u0EC9\u0E94\u0EC9\u0EA7\u0E8D\u0EC0\u0EAB\u0EBC\u0EB1\u0E81\u0E87\u0EB1\u0E94",
     _review_hint_pry: true,
     hint_walk: "\u0E8D\u0EC8\u0EB2\u0E87\u0E95\u0EB2\u0EA1\u0EA5\u0EB9\u0E81\u0EAA\u0EAD\u0E99 (W A S D)",
     _review_hint_walk: true,
@@ -39510,7 +39523,7 @@ void main() {
     _review_p_cut_hold: true,
     tut_padlock: "\u0E95\u0EC9\u0EAD\u0E87\u0E95\u0EB1\u0E94\u0EC1\u0EA1\u0EC8\u0E81\u0EB0\u0EC1\u0E88\u0E81\u0EC8\u0EAD\u0E99",
     _review_tut_padlock: true,
-    obj_cutters: "\u0EAB\u0EB2\u0E9A\u0EB2\u0E87\u0EA2\u0EC8\u0EB2\u0E87\u0EA1\u0EB2\u0E95\u0EB1\u0E94\u0EC1\u0EA1\u0EC8\u0E81\u0EB0\u0EC1\u0E88",
+    obj_cutters: "\u0EAB\u0EB2\u0E84\u0EB5\u0EA1\u0E95\u0EB1\u0E94\u0EAA\u0EB0\u0E81\u0EB9 \u0EA5\u0EAD\u0E87\u0EC0\u0E9A\u0EB4\u0EC8\u0E87\u0EC3\u0E99\u0EC0\u0EAE\u0EB7\u0EAD\u0E99\u0EC0\u0E81\u0EB1\u0E9A\u0EC0\u0E84\u0EB7\u0EC8\u0EAD\u0E87",
     _review_obj_cutters: true,
     hint_shed: "\u0EAE\u0EAD\u0E8D\u0E95\u0EB5\u0E99\u0E82\u0EAD\u0E87\u0E88\u0EB9\u0EA5\u0EBD\u0E99\u0EC4\u0E9B\u0E97\u0EB5\u0EC8\u0E95\u0EB9\u0E9A\u0EC0\u0E81\u0EB1\u0E9A\u0EC0\u0E84\u0EB7\u0EC8\u0EAD\u0E87. \u0E87\u0EB1\u0E94\u0E9B\u0EB0\u0E95\u0EB9\u0EC0\u0E82\u0EBB\u0EC9\u0EB2\u0EC4\u0E9B",
     _review_hint_shed: true,
@@ -43515,6 +43528,8 @@ void main() {
       this.yaw = 0;
       this.pitch = 0;
       this.roll = 0;
+      this.pdx = 0;
+      this.pdy = 0;
       this.eye = 1.65;
       this.crouching = false;
       this.running = false;
@@ -43553,15 +43568,25 @@ void main() {
       this.pos.set(x, 0, z);
       this.yaw = yaw;
       this.pitch = pitch;
+      this.pdx = this.pdy = 0;
       this.crouching = false;
       this.eye = 1.65;
       this.noise = 0;
       this.height = null;
     }
+    // Mouse deltas are collected here and turned into view movement in lookStep (very short smoothing, no deltas lost).
     onMouse(dx, dy) {
+      this.pdx += dx;
+      this.pdy += dy;
+    }
+    lookStep(dt) {
+      const k = 1 - Math.exp(-dt / 0.022);
+      const dx = this.pdx * k, dy = this.pdy * k;
+      this.pdx -= dx;
+      this.pdy -= dy;
       const s = 22e-4 * settings.sens * (1 - this.zoom * 0.65);
       this.yaw -= dx * s;
-      this.pitch -= dy * s;
+      this.pitch -= dy * s * settings.sensY * (settings.invertY ? -1 : 1);
       if (this.lookLimit) {
         const L2 = this.lookLimit;
         this.yaw = Math.max(L2.yaw0 - L2.yaw, Math.min(L2.yaw0 + L2.yaw, this.yaw));
@@ -43573,6 +43598,7 @@ void main() {
       this.flashOn = !this.flashOn;
     }
     update(dt, keys2, time) {
+      this.lookStep(dt);
       let mx = 0, mz = 0;
       if (!this.frozen) {
         if (keys2.KeyW) mz -= 1;
@@ -44756,7 +44782,7 @@ void main() {
       for (const it of list) {
         if (!it.icon || !it.pos || it.enabled && !it.enabled()) continue;
         const reach = it.radius ?? 2.2, d = v3.copy(it.pos).distanceTo(this.camera.position);
-        const alpha = Math.min(1, (reach + 3 - d) / 3);
+        const fade = it.far ?? 3, alpha = Math.min(1, (reach + fade - d) / fade);
         v3.project(this.camera);
         if (alpha <= 0 || v3.z > 1 || Math.abs(v3.x) > 1 || Math.abs(v3.y) > 1) continue;
         g.save();
@@ -47319,7 +47345,7 @@ void main(){
     const aim = new Vector3(-0.25, 0.45, -0.85).normalize();
     doorBar.quaternion.setFromUnitVectors(new Vector3(0, 1, 0), aim);
     doorBar.userData.offset = aim.clone().multiplyScalar(0.55);
-    const trunkGlow = glow(1.7, 0.9, 16767400, 0.35);
+    const trunkGlow = glow(1.7, 0.9, 16767400, 0.6);
     trunkGlow.rotation.x = -Math.PI / 2;
     trunkGlow.position.set(0, 0.425, 1.5);
     car.add(trunkGlow);
@@ -47792,8 +47818,10 @@ void main(){
     const trunkItem = {
       pos: inCar(0, 0.92, 1.9),
       radius: 2.4,
+      far: 12,
       icon: "drag",
       drag: trunk,
+      // its icon shows from across the clearing
       promptKey: "p_trunk",
       holdKey: "p_trunk_hold",
       enabled: () => outside() && !trunk.done
@@ -47847,6 +47875,7 @@ void main(){
             onKeep() {
               ctx2.inventory.add("crowbar");
               ctx2.objective("obj_reach_door");
+              ctx2.compass.set(new Vector3(0, 0, DOOR_Z), 1);
             },
             onBack() {
               trunkBar.visible = true;
@@ -47869,11 +47898,11 @@ void main(){
       const p = inCar(-1.7, 0, 0.2);
       player2.set(p.x, p.z, 0);
       player2.eye = 1.65;
-      ctx2.compass.set(new Vector3(0, 0, DOOR_Z), 1);
+      ctx2.compass.set(armed() ? new Vector3(0, 0, DOOR_Z) : inCar(0, 0.9, 1.6), armed() ? 1 : 2);
       cabin.intensity = 0;
       rain.mesh.visible = true;
       ctx2.status("bct_listening");
-      ctx2.objective("obj_reach_door");
+      ctx2.objective(armed() ? "obj_reach_door" : "obj_trunk");
       if (!reload) ctx2.checkpoint("outside");
     }
     return {
@@ -47892,7 +47921,7 @@ void main(){
         if (opening) return null;
         const drag = (id, key, item) => [id + item.drag.progress, player2.pos.distanceTo(item.pos) < 2.6 ? [key, ctx2.interact.key(item)] : key];
         if (armed()) return shed.cut ? drag("pry", "hint_pry", pryItem) : shed.hint(drag);
-        return trunk.done ? ["crowbar", "hint_crowbar"] : drag("trunk", "hint_trunk", trunkItem);
+        return trunk.done ? ["crowbar", "hint_crowbar"] : [...drag("trunk", "hint_trunk", trunkItem), 20];
       },
       debugSkip: () => shed.debugSkip(),
       splash(p) {
@@ -54942,6 +54971,7 @@ void main(){
     $("o-gore").textContent = t(settings.reduceGore ? "on" : "off");
     $("o-sub").textContent = settings.subSize;
     $("o-howto").textContent = t(settings.howto ? "on" : "off");
+    $("o-invy").textContent = t(settings.invertY ? "on" : "off");
     $("o-hold").textContent = t(settings.holdE ? "on" : "off");
     $("o-drag").textContent = t("drag_" + settings.dragMode);
     $("o-bright").value = settings.brightness;
@@ -55009,6 +55039,11 @@ void main(){
     saveSettings();
     refreshOptions();
   };
+  $("o-invy").onclick = () => {
+    settings.invertY = !settings.invertY;
+    saveSettings();
+    refreshOptions();
+  };
   $("o-hold").onclick = () => {
     settings.holdE = !settings.holdE;
     saveSettings();
@@ -55068,7 +55103,7 @@ void main(){
       hintFor = 0;
       return;
     }
-    if (ctx.tipUp || (hintFor += dt) < STUCK) return;
+    if (ctx.tipUp || (hintFor += dt) < (h[2] ?? STUCK)) return;
     hintFor = 0;
     const first = (k) => [].concat(k ?? [])[0], key = first(h[1]);
     ctx.tutorial(h[1], 0, false, () => first(area.hint?.()?.[1]) !== key);

@@ -10,6 +10,7 @@ export class Player {
     this.camera = camera;
     this.pos = new THREE.Vector3();
     this.yaw = 0; this.pitch = 0; this.roll = 0;
+    this.pdx = 0; this.pdy = 0;   // mouse movement waiting to be applied
     this.eye = 1.65; this.crouching = false; this.running = false;
     this.radius = 0.32;
     this.colliders = [];
@@ -43,13 +44,18 @@ export class Player {
   }
 
   set(x, z, yaw = 0, pitch = 0) {
-    this.pos.set(x, 0, z); this.yaw = yaw; this.pitch = pitch;
+    this.pos.set(x, 0, z); this.yaw = yaw; this.pitch = pitch; this.pdx = this.pdy = 0;
     this.crouching = false; this.eye = 1.65; this.noise = 0; this.height = null;
   }
 
-  onMouse(dx, dy) {
+  // Mouse deltas are collected here and turned into view movement in lookStep (very short smoothing, no deltas lost).
+  onMouse(dx, dy) { this.pdx += dx; this.pdy += dy; }
+
+  lookStep(dt) {
+    const k = 1 - Math.exp(-dt / 0.022);
+    const dx = this.pdx * k, dy = this.pdy * k; this.pdx -= dx; this.pdy -= dy;
     const s = 0.0022 * settings.sens * (1 - this.zoom * 0.65);
-    this.yaw -= dx * s; this.pitch -= dy * s;
+    this.yaw -= dx * s; this.pitch -= dy * s * settings.sensY * (settings.invertY ? -1 : 1);
     if (this.lookLimit) {
       const L = this.lookLimit;
       this.yaw = Math.max(L.yaw0 - L.yaw, Math.min(L.yaw0 + L.yaw, this.yaw));
@@ -61,6 +67,7 @@ export class Player {
   toggleFlash() { this.flashOn = !this.flashOn; }
 
   update(dt, keys, time) {
+    this.lookStep(dt);
     let mx = 0, mz = 0;
     if (!this.frozen) {
       if (keys.KeyW) mz -= 1; if (keys.KeyS) mz += 1;

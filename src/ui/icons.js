@@ -39,7 +39,7 @@ export class Icons {
     for (const it of list) {
       if (!it.icon || !it.pos || (it.enabled && !it.enabled())) continue;
       const reach = it.radius ?? 2.2, d = v.copy(it.pos).distanceTo(this.camera.position);
-      const alpha = Math.min(1, (reach + 3 - d) / 3);   // full inside reach, gone 3 m further out
+      const fade = it.far ?? 3, alpha = Math.min(1, (reach + fade - d) / fade);   // full inside reach, gone `far` (3 m) further out
       v.project(this.camera);
       if (alpha <= 0 || v.z > 1 || Math.abs(v.x) > 1 || Math.abs(v.y) > 1) continue;
       g.save(); g.translate((v.x + 1) / 2 * W, (1 - v.y) / 2 * H);
