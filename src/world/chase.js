@@ -13,13 +13,13 @@ import { makeLoop } from '../entities/lureLoop.js';
 const ARRIVE = 3, H = 3.6;
 const rnd = (a, b) => a + (b - a) * Math.random();
 const v = new THREE.Vector3();
-export const MIRRORS = [[-2.8, -0.14], [2.8, 0.14]];   // [x, yaw] on the north wall, by the blast door
+export const MIRRORS = [[-3.9, -0.14], [3.9, 0.14]];   // [x, yaw] on the north wall, by the blast door
 export const MIRROR_Y = 1.3, MIRROR_Z = -7.69;
 
 export function buildChase(ctx, { group, screens, sheets, pane, lamp, deadMat, onBlast, onEscape, room }) {
   const { player, ripples, shake, fx } = ctx;
   const brain = makeWailer(), wailer = createWailer(), loop = makeLoop(brain);
-  const bar = document.getElementById('lurebar');   // the countdown on the BCT
+  const bar = document.getElementById('lurebar'), big = document.getElementById('lurebig');   // the countdown: a line on the BCT and a paper strip at the top
   group.add(wailer.object);
 
   // everything the blast needs is made now, so nothing stutters at the first one
@@ -54,7 +54,7 @@ export function buildChase(ctx, { group, screens, sheets, pane, lamp, deadMat, o
   let state, clock, ripIn, snowIn, slow, overload, dieIn, waveT, step, dark, taught, toldThrow, lungeDir, blareT, blaring;
 
   function reset() {
-    brain.reset(); loop.clear(); bar.classList.add('hidden'); wailer.object.visible = false; wailer.lunging = false; blareT = 0; blaring = null;
+    brain.reset(); loop.clear(); bar.classList.add('hidden'); big.classList.add('hidden'); wailer.object.visible = false; wailer.lunging = false; blareT = 0; blaring = null;
     state = 'idle'; clock = 0; ripIn = snowIn = 0; slow = 0; overload = 0; dieIn = 0; waveT = -1; step = -1; dark = 0; toldThrow = false;
     ctx.keypad.reset();
     wave.visible = false; pane.position.x = 9.02; pane.material.opacity = 0.09;
@@ -154,7 +154,8 @@ export function buildChase(ctx, { group, screens, sheets, pane, lamp, deadMat, o
   const calm = () => state === 'play' && inRoom(player.pos.x, player.pos.z) && ['watch', 'roam', 'bang'].includes(loop.phase);   // nothing can reach her
 
   function save() {   // the checkpoint inside the camera room, with what she has done so far
-    for (const f of [...ctx.flags]) if (f.startsWith('lure_') || f === 'code_in') ctx.flags.delete(f);
+    for (const f of [...ctx.flags]) if (f.startsWith('lure_') || f.startsWith('wheel_') || f === 'code_in') ctx.flags.delete(f);
+    if (loop.wheel > 0.05) ctx.flags.add('wheel_' + Math.floor(loop.wheel * 10));   // kept to the nearest tenth
     for (const id of loop.used) ctx.flags.add('lure_' + id);
     if (loop.code) ctx.flags.add('code_in');
     ctx.checkpoint('chase');
@@ -265,6 +266,7 @@ export function buildChase(ctx, { group, screens, sheets, pane, lamp, deadMat, o
       player.set(-5.8, -1.5, Math.PI / 2);
       dark = 1;
       loop.restore({ used: ['west', 'east', 'store'].filter(id => ctx.flags.has('lure_' + id)), code: ctx.flags.has('code_in') });
+      const wk = [...ctx.flags].find(f => f.startsWith('wheel_')); if (wk) loop.wheel = wk.slice(6) / 10;
       wailer.object.visible = true; wailer.animate(0.001, ctx.time, brain);
     },
     loop, press, calm, save,
@@ -325,15 +327,18 @@ export function buildChase(ctx, { group, screens, sheets, pane, lamp, deadMat, o
       sparks.update(dt); snow.update(dt); lift.update(dt); fall(dt);
       ctx.keypad.update(dt);
       const counting = state === 'play' && loop.phase === 'lure';
-      bar.classList.toggle('hidden', !counting);
+      bar.classList.toggle('hidden', !counting); big.classList.toggle('hidden', !counting);
       if (counting) {
         bar.querySelector('b').textContent = Math.ceil(loop.count);
         bar.querySelector('u').style.width = (100 * loop.count / loop.total) + '%';
         bar.classList.toggle('low', loop.count < 3);
+        big.querySelector('b').textContent = Math.ceil(loop.count);
+        big.querySelector('u').style.width = (100 * loop.count / loop.total) + '%';
+        big.classList.toggle('low', loop.count < 3);
       }
     },
     // leaving the room: free the mirrors' video memory (they are made again if it is entered again)
-    dispose() { bar.classList.add('hidden'); for (const m of mirrors) m.glass.getRenderTarget().dispose(); },
+    dispose() { bar.classList.add('hidden'); big.classList.add('hidden'); for (const m of mirrors) m.glass.getRenderTarget().dispose(); },
     setQuality(high) {
       sharp = high;
       for (const m of mirrors) m.glass.getRenderTarget().setSize(high ? 256 : 128, high ? 192 : 96);

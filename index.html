@@ -124,6 +124,14 @@ body[data-lang="th"] #location, body[data-lang="lo"] #location { letter-spacing:
 #bct .head { display:flex; justify-content:space-between; gap:6px; font-size:9px; letter-spacing:.06em; color:#c9a35c; }
 #bct canvas { width:100%; height:38px; background:#031012; border:1px solid #1d3b40; display:block; margin:4px 0; }
 #bct .status { font-size:11px; letter-spacing:.12em; color:var(--cyan); font-weight:700; }
+#lurebig { position:fixed; z-index:17; top:8px; left:50%; transform:translateX(-50%); width:min(420px,80vw); padding:4px 18px 8px; text-align:center; pointer-events:none;
+  background:#d9d2bd; color:#17130f; font-weight:700; font-size:clamp(17px,2.1vw,25px); box-shadow:0 6px 22px #000; border-top:6px solid #c9bf9a; }
+#lurebig b { font-size:1.35em; margin-left:.2em; }
+#lurebig i { display:block; height:11px; margin-top:4px; background:#1b1410; border:2px solid #17130f; }
+#lurebig u { display:block; height:100%; width:100%; background:#3a3126; }
+#lurebig.low { color:#7a0a0e; }
+#lurebig.low u { background:#c4141c; }
+body[data-lang="th"] #lurebig, body[data-lang="lo"] #lurebig { line-height:1.6; }
 #lurebar { margin-top:5px; font-size:10px; letter-spacing:.08em; color:#ffb02e; font-weight:700; }
 #lurebar i { display:block; height:7px; background:#1b1410; border:1px solid #6b5326; margin-top:3px; }
 #lurebar u { display:block; height:100%; width:100%; background:#ffb02e; }
@@ -256,7 +264,8 @@ body[data-lang="th"] #card .lines, body[data-lang="lo"] #card .lines { line-heig
   <div id="subs" class="hidden"><canvas id="hands" width="120" height="90"></canvas><div class="box"><span class="speaker"></span><span class="line"></span></div></div>
   <div id="skip" class="hidden"><span data-t="skip_hold"></span><div class="bar"></div></div>
   <div id="toast"></div>
-  <div id="bct"><div class="head"><span>BCT · PROTO-3</span><span data-t="hud_noise"></span></div><canvas id="scope" width="210" height="56"></canvas><div class="status">—</div><div id="lurebar" class="hidden"><span data-t="lure_bar"></span> <b></b><i><u></u></i></div><div id="compass"><span class="arrow">▲</span><span data-t="hud_signal"></span><span class="bars"><i></i><i></i><i></i><i></i></span></div></div>
+  <div id="lurebig" class="hidden"><div><span data-t="lure_big"></span> <b></b></div><i><u></u></i></div>
+<div id="bct"><div class="head"><span>BCT · PROTO-3</span><span data-t="hud_noise"></span></div><canvas id="scope" width="210" height="56"></canvas><div class="status">—</div><div id="lurebar" class="hidden"><span data-t="lure_bar"></span> <b></b><i><u></u></i></div><div id="compass"><span class="arrow">▲</span><span data-t="hud_signal"></span><span class="bars"><i></i><i></i><i></i><i></i></span></div></div>
 </div>
 
 <div id="phone" class="hidden">

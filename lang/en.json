@@ -488,7 +488,7 @@
   "obj_watch": "Watch the cameras. Where is he?",
   "obj_lure": "Press a button on the desk to lure him away",
   "obj_door": "Run to the blast door. Code 8-7-9-1",
-  "obj_wheel": "Turn the wheel on the blast door",
+  "obj_wheel": "Turn the wheel left of the door",
   "obj_back": "Back to the camera room!",
   "tut_back": "He's coming back. Get to the camera room!",
   "p_lure": "E: Press the button",
@@ -504,9 +504,10 @@
   "lure_alarm": "ALARM",
   "lure_bar": "HE COMES BACK IN",
   "hint_lure": "Press a button on the desk (E). A speaker far away will make noise.",
-  "hint_wheel": "The wheel is on the blast door (hold left mouse and move in circles).",
+  "hint_wheel": "The wheel is on the wall left of the blast door (hold left mouse and move in circles).",
   "card_lure_title": "Lure and run",
   "card_lure_1": "The camera room is safe: shut the door (E) and he can only bang on it.",
   "card_lure_2": "Press a button on the desk. A speaker far away makes noise (you see it as ripples) and he goes there.",
-  "card_lure_3": "Run to the blast door: code 8-7-9-1, then turn the wheel. When the bar runs out, go back and shut the door."
+  "card_lure_3": "Run to the blast door: code 8-7-9-1, then turn the wheel left of the door. When the bar runs out, go back and shut the door.",
+  "lure_big": "He comes back in"
 }

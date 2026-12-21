@@ -190,7 +190,8 @@ function drawLure(g) {   // monitor, the button, the speaker's ripples, a run to
   box(g, 336, 40, 50, 92, 3, 'rgba(255,255,255,.35)'); line(g, [[348, 132], [348, 50]], 1.8); g.fillStyle = INK; g.beginPath(); g.arc(376, 88, 2.4, 0, Math.PI * 2); g.fill();   // the blast door
   g.strokeStyle = INK; g.lineWidth = 2.6; g.beginPath(); g.arc(262, 98, 6, 0, Math.PI * 2); g.stroke();   // Maya, running
   line(g, [[262, 104], [270, 122]], 3); line(g, [[270, 122], [258, 140]], 3); line(g, [[270, 122], [284, 134]], 3); line(g, [[264, 110], [280, 106]], 2.6);
-  arrow(g, 290, 112, 330, 100, RED, [5, 6]);
+  arrow(g, 290, 112, 318, 104, RED, [5, 6]);
+  g.strokeStyle = INK; g.lineWidth = 2.2; g.beginPath(); g.arc(314, 76, 9, 0, Math.PI * 2); g.stroke(); line(g, [[305, 76], [323, 76]], 2); line(g, [[314, 67], [314, 85]], 2);   // the wheel, left of the door
 }
 
 function drawCrawl(g) {   // a duct seen from inside: the floor grate, something under it

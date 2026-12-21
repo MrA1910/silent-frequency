@@ -853,7 +853,7 @@
   "_review_obj_lure": true,
   "obj_door": "ແລ່ນໄປປະຕູກັນລະເບີດ ລະຫັດ 8-7-9-1",
   "_review_obj_door": true,
-  "obj_wheel": "ໝຸນວົງລໍ້ທີ່ປະຕູກັນລະເບີດ",
+  "obj_wheel": "ໝຸນວົງລໍ້ທາງຊ້າຍຂອງປະຕູ",
   "_review_obj_wheel": true,
   "obj_back": "ກັບໄປຫ້ອງກ້ອງ!",
   "_review_obj_back": true,
@@ -885,7 +885,7 @@
   "_review_lure_bar": true,
   "hint_lure": "ກົດປຸ່ມເທິງໂຕະ (E) ລຳໂພງທີ່ຢູ່ໄກຈະສົ່ງສຽງ",
   "_review_hint_lure": true,
-  "hint_wheel": "ວົງລໍ້ຢູ່ທີ່ປະຕູກັນລະເບີດ (ກົດຊ້າຍຄ້າງແລ້ວລາກເປັນວົງມົນ)",
+  "hint_wheel": "ວົງລໍ້ຢູ່ເທິງຝາທາງຊ້າຍຂອງປະຕູກັນລະເບີດ (ກົດຊ້າຍຄ້າງແລ້ວລາກເປັນວົງມົນ)",
   "_review_hint_wheel": true,
   "card_lure_title": "ລໍ້ແລ້ວແລ່ນ",
   "_review_card_lure_title": true,
@@ -893,6 +893,8 @@
   "_review_card_lure_1": true,
   "card_lure_2": "ກົດປຸ່ມເທິງໂຕະ ລຳໂພງທີ່ຢູ່ໄກຈະສົ່ງສຽງ (ເຈົ້າເຫັນເປັນຄື້ນ) ແລ້ວລາວຈະໄປບ່ອນນັ້ນ",
   "_review_card_lure_2": true,
-  "card_lure_3": "ແລ່ນໄປປະຕູກັນລະເບີດ: ລະຫັດ 8-7-9-1 ແລ້ວໝຸນວົງລໍ້ ເມື່ອແຖບໝົດໃຫ້ກັບມາປິດປະຕູ",
-  "_review_card_lure_3": true
+  "card_lure_3": "ແລ່ນໄປປະຕູກັນລະເບີດ: ລະຫັດ 8-7-9-1 ແລ້ວໝຸນວົງລໍ້ທາງຊ້າຍຂອງປະຕູ ເມື່ອແຖບໝົດໃຫ້ກັບມາປິດປະຕູ",
+  "_review_card_lure_3": true,
+  "lure_big": "ລາວຈະກັບມາໃນ",
+  "_review_lure_big": true
 }

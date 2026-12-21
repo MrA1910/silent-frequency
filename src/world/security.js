@@ -78,7 +78,9 @@ export function buildSecurity(ctx) {
   slab(0, 2.34, 7.93, 1.72, 0.22, 0.2, trim);
   slab(0.45, 1.05, 7.88, 0.08, 0.3, 0.08, dark);
   // blast door and keypad
-  const blastDoor = makeBlastDoor(); blastDoor.group.position.z = -7.93; group.add(blastDoor.group);
+  // the door hangs on a hinge at its right edge and swings open (away from her) when the wheel is fully turned
+  const doorPivot = new THREE.Group(); doorPivot.position.set(1.35, 0, -7.93); group.add(doorPivot);
+  const blastDoor = makeBlastDoor(); blastDoor.group.position.x = -1.35; doorPivot.add(blastDoor.group);
   const beyond = new THREE.Mesh(new THREE.BoxGeometry(2.7, 2.7, 1.8), new THREE.MeshBasicMaterial({ color: 0x010102, side: THREE.BackSide, fog: false }));
   beyond.position.set(0, 1.35, -8.9); group.add(beyond);   // the dark behind it
   for (const x of [-1.55, 1.55]) slab(x, 1.45, -7.86, 0.4, 2.9, 0.3, trim);
@@ -451,12 +453,21 @@ export function buildSecurity(ctx) {
   const speakerPos = id => new THREE.Vector3(...ALL.find(x => x.id === id).mount);
 
   // the wheel on the blast door: 3 turns, the door lifts a little as it turns
-  const wheelMesh = new THREE.Group(); wheelMesh.position.set(0, 1.3, -7.75); group.add(wheelMesh);
+  const WX = -2.3;   // the wheel hangs on the wall left of the door, chest high, on a pipe housing
+  const wheelMesh = new THREE.Group(); wheelMesh.position.set(WX, 1.3, -7.6); wheelMesh.scale.setScalar(0.9); group.add(wheelMesh);
+  mesh(cyl(0.11, 0.13, 0.42, 14), dark, WX, 1.3, -7.8).rotation.x = Math.PI / 2;
+  mesh(cyl(0.035, 0.035, 0.75, 8), metal, WX + 0.45, 1.3, -7.8).rotation.z = Math.PI / 2;   // the rod from the wheel into the door frame
+  for (const x of [WX + 0.2, WX + 0.45]) mesh(cyl(0.06, 0.06, 0.05, 10), dark, x, 1.3, -7.8).rotation.z = Math.PI / 2;
+  // three heavy steel bolts across the door's left edge: turning the wheel pulls them back out of the door
+  const bolts = [0.55, 1.35, 2.15].map(y => {
+    const g = mesh(cyl(0.05, 0.05, 0.7, 12), metal, -1.4, y, -7.68); g.rotation.z = Math.PI / 2;
+    mesh(rbox(0.12, 0.2, 0.08, 0.01), dark, -1.75, y, -7.68); return g;
+  });
   const wheelMat = new THREE.MeshStandardMaterial({ color: 0x8a2a1c, roughness: 0.5, metalness: 0.5 });
   mesh(new THREE.TorusGeometry(0.4, 0.045, 10, 36), wheelMat, 0, 0, 0, wheelMesh);
   for (let i = 0; i < 3; i++) mesh(cyl(0.025, 0.025, 0.8, 8), wheelMat, 0, 0, 0, wheelMesh).rotation.z = i * Math.PI / 3;
   mesh(cyl(0.09, 0.09, 0.12, 14), dark, 0, 0, 0, wheelMesh).rotation.x = Math.PI / 2;
-  const wheel = makeWheel({ pixels: 420, onChange: v => { wheelMesh.rotation.z = -v * 6 * Math.PI; blastDoor.group.scale.y = 1 - 0.3 * v; chase.loop.wheel = v; } });
+  const wheel = makeWheel({ pixels: 420, onChange: v => { wheelMesh.rotation.z = -v * 6 * Math.PI; bolts.forEach((b, i) => { b.position.x = -1.4 - 0.55 * Math.max(0, Math.min(1, (v - i * 0.15) / 0.55)); }); chase.loop.wheel = v; } });
   const turning = () => ctx.interact.current === wheelItem && (ctx.interact.dragging || (settings.holdE && ctx.keys.KeyE));
   const room = {
     shut: () => shutWant, turning, bang() { knock = 1; },
@@ -468,7 +479,7 @@ export function buildSecurity(ctx) {
   /* ---------- the Wailer ---------- */
   let cctv;   // made below, once the Wailer exists
   const chase = buildChase(ctx, { group, screens, sheets, pane, lamp: keyLamp, deadMat, room, onBlast: (x, z, n) => cctv.blast(x, z, n), onEscape() {
-    out = 0; outScale = blastDoor.group.scale.y; outFrom.copy(player.pos); outYaw = Math.atan2(Math.sin(player.yaw), Math.cos(player.yaw)); outPitch = player.pitch;
+    out = 0; outFrom.copy(player.pos); outYaw = Math.atan2(Math.sin(player.yaw), Math.cos(player.yaw)); outPitch = player.pitch;
     player.frozen = true; shake.add(0.35);
     ripples.emit({ pos: BLAST.clone(), color: COLORS.silver, strength: 1.1, life: 1.4, jag: 0.3 });
   } });
@@ -476,7 +487,7 @@ export function buildSecurity(ctx) {
   cctv = makeCctv(ctx, { group, box, brain: chase.brain, wailer: chase.wailer, hunting: () => chase.state === 'play', hide: [dust, ...chase.particles] });
 
   /* ---------- the way out: the door lifts, her hands go first ---------- */
-  let out = -1, outYaw = 0, outPitch = 0, outScale = 1;
+  let out = -1, outYaw = 0, outPitch = 0;
   const outFrom = new THREE.Vector3();
   const ease = k => { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); };
   // the heavy door, the lamps on the desk, the horns shaking while they blare
@@ -498,7 +509,7 @@ export function buildSecurity(ctx) {
   function updateOut(dt) {
     if (out < 0) return;
     out += dt;
-    blastDoor.group.scale.y = outScale - (outScale - 0.04) * ease(out / 1.6);
+    doorPivot.rotation.y = -1.7 * ease(out / 1.6);
     const a = ease(out / 1.4), b = ease((out - 1.5) / 1.5);
     player.pos.x = outFrom.x * (1 - a);
     player.pos.z = outFrom.z + (-6.7 - outFrom.z) * a - 1.8 * b;
@@ -531,7 +542,7 @@ export function buildSecurity(ctx) {
   const leverItems = pulls.map((p, i) => drag(p, 'p_lever', () => cover.done && !p.done && pulls.slice(0, i).every(q => q.done)));
   const thing = (pos, key, enabled, use, o = {}) => ({ pos, radius: 2.4, cone: 40, icon: 'hand', promptKey: key, enabled, use, ...o });
   const brainInRoom = () => chase.state === 'play' && inRoom(chase.brain.x, chase.brain.z);
-  const wheelItem = { pos: new THREE.Vector3(0, 1.3, -7.6), radius: 2.6, cone: 60, icon: 'drag', promptKey: 'p_wheel', holdKey: 'p_wheel_hold', drag: wheel, ownTip: false,
+  const wheelItem = { pos: new THREE.Vector3(WX, 1.3, -7.5), radius: 2.6, cone: 60, icon: 'drag', promptKey: 'p_wheel', holdKey: 'p_wheel_hold', drag: wheel, ownTip: false,
     enabled: () => chase.state === 'play' && chase.loop.code && !wheel.done };
   const doorItems = [
     thing(doorPos, 'p_door_shut', () => !shutWant && !inDoorway() && !brainInRoom(), () => { setDoor(true); ctx.hands.play('press', 0.7); ctx.tutorial(null); }, { cone: 60 }),
@@ -663,11 +674,11 @@ export function buildSecurity(ctx) {
       ctx.compass.set(BLAST);
       paintedFor = ''; repaint();
       chase.reset(); chase.subscribe(); cctv.reset(); cctv.setPower(done);
-      out = -1; blastDoor.group.scale.y = 1;
+      out = -1; doorPivot.rotation.y = 0; bolts.forEach(b => { b.position.x = -1.4; });
       setDoor(false); doorK = 0; knock = 0; wheel.reset();
       for (const h of Object.values(horns)) { h.blare = h.broken = false; h.shell.material = brassM; h.body.rotation.z = 0; h.body.position.y = 0; }
       if (!done) ctx.location('loc_sec', 4);
-      if (at === 'chase') chase.resume();
+      if (at === 'chase') { chase.resume(); wheel.set(chase.loop.wheel); }
       else if (done) chase.soon();
       else if (!at) { chase.newRun(); ctx.checkpoint('security'); }
     },

@@ -3,8 +3,8 @@
 import { W, DOOR_FRONT, DOOR_IN, ROAM } from './wailerBrain.js';
 
 export const L = {
-  first: 11,   // seconds after the first button before he comes back (it teaches the loop)
-  retry: 9,    // and after every later one
+  first: 14,   // seconds after the first button before he comes back (it teaches the loop)
+  retry: 11,   // and after every later one
   bang: 5,     // how long he bangs on the shut door before he wanders off
   beat: 1.1,   // seconds between two bangs
   away: 2.5,   // standing outside the room this long while he is idle makes him hunt her again

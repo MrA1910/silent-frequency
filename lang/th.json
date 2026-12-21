@@ -853,7 +853,7 @@
   "_review_obj_lure": true,
   "obj_door": "วิ่งไปที่ประตูกันระเบิด รหัส 8-7-9-1",
   "_review_obj_door": true,
-  "obj_wheel": "หมุนวงล้อที่ประตูกันระเบิด",
+  "obj_wheel": "หมุนวงล้อทางซ้ายของประตู",
   "_review_obj_wheel": true,
   "obj_back": "กลับไปห้องกล้อง!",
   "_review_obj_back": true,
@@ -885,7 +885,7 @@
   "_review_lure_bar": true,
   "hint_lure": "กดปุ่มบนโต๊ะ (E) ลำโพงที่ไกลออกไปจะส่งเสียง",
   "_review_hint_lure": true,
-  "hint_wheel": "วงล้ออยู่ที่ประตูกันระเบิด (กดซ้ายค้างแล้วลากเป็นวงกลม)",
+  "hint_wheel": "วงล้ออยู่บนผนังทางซ้ายของประตูกันระเบิด (กดซ้ายค้างแล้วลากเป็นวงกลม)",
   "_review_hint_wheel": true,
   "card_lure_title": "ล่อแล้ววิ่ง",
   "_review_card_lure_title": true,
@@ -893,6 +893,8 @@
   "_review_card_lure_1": true,
   "card_lure_2": "กดปุ่มบนโต๊ะ ลำโพงที่ไกลออกไปจะส่งเสียง (คุณเห็นเป็นระลอกคลื่น) และเขาจะไปที่นั่น",
   "_review_card_lure_2": true,
-  "card_lure_3": "วิ่งไปที่ประตูกันระเบิด: รหัส 8-7-9-1 แล้วหมุนวงล้อ เมื่อแถบหมดให้กลับมาปิดประตู",
-  "_review_card_lure_3": true
+  "card_lure_3": "วิ่งไปที่ประตูกันระเบิด: รหัส 8-7-9-1 แล้วหมุนวงล้อทางซ้ายของประตู เมื่อแถบหมดให้กลับมาปิดประตู",
+  "_review_card_lure_3": true,
+  "lure_big": "เขาจะกลับมาใน",
+  "_review_lure_big": true
 }

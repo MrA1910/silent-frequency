@@ -52,6 +52,7 @@ export function makeWheel({ pixels = 170, speed = 0.35, onChange, onDone } = {})
     get value() { return v; }, get done() { return done; }, get progress() { return v; },
     reset() { v = target = 0; done = false; this.limit = 1; onChange?.(0); },
     restore() { v = target = 1; done = true; onChange?.(1); },
+    set(x) { v = target = Math.min(0.99, x); onChange?.(v); },   // a saved partial turn
     move(dx, dy) { if (!done) target = Math.min(this.limit, target + Math.hypot(dx, dy) / pixels); },
     auto(dt) { if (!done) target = Math.min(this.limit, target + dt * speed); },
     finish() { if (done) return; v = target = 1; done = true; onChange?.(1); onDone?.(); },

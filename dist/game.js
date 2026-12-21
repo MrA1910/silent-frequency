@@ -38170,7 +38170,7 @@ void main() {
     obj_watch: "Watch the cameras. Where is he?",
     obj_lure: "Press a button on the desk to lure him away",
     obj_door: "Run to the blast door. Code 8-7-9-1",
-    obj_wheel: "Turn the wheel on the blast door",
+    obj_wheel: "Turn the wheel left of the door",
     obj_back: "Back to the camera room!",
     tut_back: "He's coming back. Get to the camera room!",
     p_lure: "E: Press the button",
@@ -38186,11 +38186,12 @@ void main() {
     lure_alarm: "ALARM",
     lure_bar: "HE COMES BACK IN",
     hint_lure: "Press a button on the desk (E). A speaker far away will make noise.",
-    hint_wheel: "The wheel is on the blast door (hold left mouse and move in circles).",
+    hint_wheel: "The wheel is on the wall left of the blast door (hold left mouse and move in circles).",
     card_lure_title: "Lure and run",
     card_lure_1: "The camera room is safe: shut the door (E) and he can only bang on it.",
     card_lure_2: "Press a button on the desk. A speaker far away makes noise (you see it as ripples) and he goes there.",
-    card_lure_3: "Run to the blast door: code 8-7-9-1, then turn the wheel. When the bar runs out, go back and shut the door."
+    card_lure_3: "Run to the blast door: code 8-7-9-1, then turn the wheel left of the door. When the bar runs out, go back and shut the door.",
+    lure_big: "He comes back in"
   };
 
   // lang/th.json
@@ -39049,7 +39050,7 @@ void main() {
     _review_obj_lure: true,
     obj_door: "\u0E27\u0E34\u0E48\u0E07\u0E44\u0E1B\u0E17\u0E35\u0E48\u0E1B\u0E23\u0E30\u0E15\u0E39\u0E01\u0E31\u0E19\u0E23\u0E30\u0E40\u0E1A\u0E34\u0E14 \u0E23\u0E2B\u0E31\u0E2A 8-7-9-1",
     _review_obj_door: true,
-    obj_wheel: "\u0E2B\u0E21\u0E38\u0E19\u0E27\u0E07\u0E25\u0E49\u0E2D\u0E17\u0E35\u0E48\u0E1B\u0E23\u0E30\u0E15\u0E39\u0E01\u0E31\u0E19\u0E23\u0E30\u0E40\u0E1A\u0E34\u0E14",
+    obj_wheel: "\u0E2B\u0E21\u0E38\u0E19\u0E27\u0E07\u0E25\u0E49\u0E2D\u0E17\u0E32\u0E07\u0E0B\u0E49\u0E32\u0E22\u0E02\u0E2D\u0E07\u0E1B\u0E23\u0E30\u0E15\u0E39",
     _review_obj_wheel: true,
     obj_back: "\u0E01\u0E25\u0E31\u0E1A\u0E44\u0E1B\u0E2B\u0E49\u0E2D\u0E07\u0E01\u0E25\u0E49\u0E2D\u0E07!",
     _review_obj_back: true,
@@ -39081,7 +39082,7 @@ void main() {
     _review_lure_bar: true,
     hint_lure: "\u0E01\u0E14\u0E1B\u0E38\u0E48\u0E21\u0E1A\u0E19\u0E42\u0E15\u0E4A\u0E30 (E) \u0E25\u0E33\u0E42\u0E1E\u0E07\u0E17\u0E35\u0E48\u0E44\u0E01\u0E25\u0E2D\u0E2D\u0E01\u0E44\u0E1B\u0E08\u0E30\u0E2A\u0E48\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07",
     _review_hint_lure: true,
-    hint_wheel: "\u0E27\u0E07\u0E25\u0E49\u0E2D\u0E2D\u0E22\u0E39\u0E48\u0E17\u0E35\u0E48\u0E1B\u0E23\u0E30\u0E15\u0E39\u0E01\u0E31\u0E19\u0E23\u0E30\u0E40\u0E1A\u0E34\u0E14 (\u0E01\u0E14\u0E0B\u0E49\u0E32\u0E22\u0E04\u0E49\u0E32\u0E07\u0E41\u0E25\u0E49\u0E27\u0E25\u0E32\u0E01\u0E40\u0E1B\u0E47\u0E19\u0E27\u0E07\u0E01\u0E25\u0E21)",
+    hint_wheel: "\u0E27\u0E07\u0E25\u0E49\u0E2D\u0E2D\u0E22\u0E39\u0E48\u0E1A\u0E19\u0E1C\u0E19\u0E31\u0E07\u0E17\u0E32\u0E07\u0E0B\u0E49\u0E32\u0E22\u0E02\u0E2D\u0E07\u0E1B\u0E23\u0E30\u0E15\u0E39\u0E01\u0E31\u0E19\u0E23\u0E30\u0E40\u0E1A\u0E34\u0E14 (\u0E01\u0E14\u0E0B\u0E49\u0E32\u0E22\u0E04\u0E49\u0E32\u0E07\u0E41\u0E25\u0E49\u0E27\u0E25\u0E32\u0E01\u0E40\u0E1B\u0E47\u0E19\u0E27\u0E07\u0E01\u0E25\u0E21)",
     _review_hint_wheel: true,
     card_lure_title: "\u0E25\u0E48\u0E2D\u0E41\u0E25\u0E49\u0E27\u0E27\u0E34\u0E48\u0E07",
     _review_card_lure_title: true,
@@ -39089,8 +39090,10 @@ void main() {
     _review_card_lure_1: true,
     card_lure_2: "\u0E01\u0E14\u0E1B\u0E38\u0E48\u0E21\u0E1A\u0E19\u0E42\u0E15\u0E4A\u0E30 \u0E25\u0E33\u0E42\u0E1E\u0E07\u0E17\u0E35\u0E48\u0E44\u0E01\u0E25\u0E2D\u0E2D\u0E01\u0E44\u0E1B\u0E08\u0E30\u0E2A\u0E48\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07 (\u0E04\u0E38\u0E13\u0E40\u0E2B\u0E47\u0E19\u0E40\u0E1B\u0E47\u0E19\u0E23\u0E30\u0E25\u0E2D\u0E01\u0E04\u0E25\u0E37\u0E48\u0E19) \u0E41\u0E25\u0E30\u0E40\u0E02\u0E32\u0E08\u0E30\u0E44\u0E1B\u0E17\u0E35\u0E48\u0E19\u0E31\u0E48\u0E19",
     _review_card_lure_2: true,
-    card_lure_3: "\u0E27\u0E34\u0E48\u0E07\u0E44\u0E1B\u0E17\u0E35\u0E48\u0E1B\u0E23\u0E30\u0E15\u0E39\u0E01\u0E31\u0E19\u0E23\u0E30\u0E40\u0E1A\u0E34\u0E14: \u0E23\u0E2B\u0E31\u0E2A 8-7-9-1 \u0E41\u0E25\u0E49\u0E27\u0E2B\u0E21\u0E38\u0E19\u0E27\u0E07\u0E25\u0E49\u0E2D \u0E40\u0E21\u0E37\u0E48\u0E2D\u0E41\u0E16\u0E1A\u0E2B\u0E21\u0E14\u0E43\u0E2B\u0E49\u0E01\u0E25\u0E31\u0E1A\u0E21\u0E32\u0E1B\u0E34\u0E14\u0E1B\u0E23\u0E30\u0E15\u0E39",
-    _review_card_lure_3: true
+    card_lure_3: "\u0E27\u0E34\u0E48\u0E07\u0E44\u0E1B\u0E17\u0E35\u0E48\u0E1B\u0E23\u0E30\u0E15\u0E39\u0E01\u0E31\u0E19\u0E23\u0E30\u0E40\u0E1A\u0E34\u0E14: \u0E23\u0E2B\u0E31\u0E2A 8-7-9-1 \u0E41\u0E25\u0E49\u0E27\u0E2B\u0E21\u0E38\u0E19\u0E27\u0E07\u0E25\u0E49\u0E2D\u0E17\u0E32\u0E07\u0E0B\u0E49\u0E32\u0E22\u0E02\u0E2D\u0E07\u0E1B\u0E23\u0E30\u0E15\u0E39 \u0E40\u0E21\u0E37\u0E48\u0E2D\u0E41\u0E16\u0E1A\u0E2B\u0E21\u0E14\u0E43\u0E2B\u0E49\u0E01\u0E25\u0E31\u0E1A\u0E21\u0E32\u0E1B\u0E34\u0E14\u0E1B\u0E23\u0E30\u0E15\u0E39",
+    _review_card_lure_3: true,
+    lure_big: "\u0E40\u0E02\u0E32\u0E08\u0E30\u0E01\u0E25\u0E31\u0E1A\u0E21\u0E32\u0E43\u0E19",
+    _review_lure_big: true
   };
 
   // lang/lo.json
@@ -39949,7 +39952,7 @@ void main() {
     _review_obj_lure: true,
     obj_door: "\u0EC1\u0EA5\u0EC8\u0E99\u0EC4\u0E9B\u0E9B\u0EB0\u0E95\u0EB9\u0E81\u0EB1\u0E99\u0EA5\u0EB0\u0EC0\u0E9A\u0EB5\u0E94 \u0EA5\u0EB0\u0EAB\u0EB1\u0E94 8-7-9-1",
     _review_obj_door: true,
-    obj_wheel: "\u0EDD\u0EB8\u0E99\u0EA7\u0EBB\u0E87\u0EA5\u0ECD\u0EC9\u0E97\u0EB5\u0EC8\u0E9B\u0EB0\u0E95\u0EB9\u0E81\u0EB1\u0E99\u0EA5\u0EB0\u0EC0\u0E9A\u0EB5\u0E94",
+    obj_wheel: "\u0EDD\u0EB8\u0E99\u0EA7\u0EBB\u0E87\u0EA5\u0ECD\u0EC9\u0E97\u0EB2\u0E87\u0E8A\u0EC9\u0EB2\u0E8D\u0E82\u0EAD\u0E87\u0E9B\u0EB0\u0E95\u0EB9",
     _review_obj_wheel: true,
     obj_back: "\u0E81\u0EB1\u0E9A\u0EC4\u0E9B\u0EAB\u0EC9\u0EAD\u0E87\u0E81\u0EC9\u0EAD\u0E87!",
     _review_obj_back: true,
@@ -39981,7 +39984,7 @@ void main() {
     _review_lure_bar: true,
     hint_lure: "\u0E81\u0EBB\u0E94\u0E9B\u0EB8\u0EC8\u0EA1\u0EC0\u0E97\u0EB4\u0E87\u0EC2\u0E95\u0EB0 (E) \u0EA5\u0EB3\u0EC2\u0E9E\u0E87\u0E97\u0EB5\u0EC8\u0EA2\u0EB9\u0EC8\u0EC4\u0E81\u0E88\u0EB0\u0EAA\u0EBB\u0EC8\u0E87\u0EAA\u0EBD\u0E87",
     _review_hint_lure: true,
-    hint_wheel: "\u0EA7\u0EBB\u0E87\u0EA5\u0ECD\u0EC9\u0EA2\u0EB9\u0EC8\u0E97\u0EB5\u0EC8\u0E9B\u0EB0\u0E95\u0EB9\u0E81\u0EB1\u0E99\u0EA5\u0EB0\u0EC0\u0E9A\u0EB5\u0E94 (\u0E81\u0EBB\u0E94\u0E8A\u0EC9\u0EB2\u0E8D\u0E84\u0EC9\u0EB2\u0E87\u0EC1\u0EA5\u0EC9\u0EA7\u0EA5\u0EB2\u0E81\u0EC0\u0E9B\u0EB1\u0E99\u0EA7\u0EBB\u0E87\u0EA1\u0EBB\u0E99)",
+    hint_wheel: "\u0EA7\u0EBB\u0E87\u0EA5\u0ECD\u0EC9\u0EA2\u0EB9\u0EC8\u0EC0\u0E97\u0EB4\u0E87\u0E9D\u0EB2\u0E97\u0EB2\u0E87\u0E8A\u0EC9\u0EB2\u0E8D\u0E82\u0EAD\u0E87\u0E9B\u0EB0\u0E95\u0EB9\u0E81\u0EB1\u0E99\u0EA5\u0EB0\u0EC0\u0E9A\u0EB5\u0E94 (\u0E81\u0EBB\u0E94\u0E8A\u0EC9\u0EB2\u0E8D\u0E84\u0EC9\u0EB2\u0E87\u0EC1\u0EA5\u0EC9\u0EA7\u0EA5\u0EB2\u0E81\u0EC0\u0E9B\u0EB1\u0E99\u0EA7\u0EBB\u0E87\u0EA1\u0EBB\u0E99)",
     _review_hint_wheel: true,
     card_lure_title: "\u0EA5\u0ECD\u0EC9\u0EC1\u0EA5\u0EC9\u0EA7\u0EC1\u0EA5\u0EC8\u0E99",
     _review_card_lure_title: true,
@@ -39989,8 +39992,10 @@ void main() {
     _review_card_lure_1: true,
     card_lure_2: "\u0E81\u0EBB\u0E94\u0E9B\u0EB8\u0EC8\u0EA1\u0EC0\u0E97\u0EB4\u0E87\u0EC2\u0E95\u0EB0 \u0EA5\u0EB3\u0EC2\u0E9E\u0E87\u0E97\u0EB5\u0EC8\u0EA2\u0EB9\u0EC8\u0EC4\u0E81\u0E88\u0EB0\u0EAA\u0EBB\u0EC8\u0E87\u0EAA\u0EBD\u0E87 (\u0EC0\u0E88\u0EBB\u0EC9\u0EB2\u0EC0\u0EAB\u0EB1\u0E99\u0EC0\u0E9B\u0EB1\u0E99\u0E84\u0EB7\u0EC9\u0E99) \u0EC1\u0EA5\u0EC9\u0EA7\u0EA5\u0EB2\u0EA7\u0E88\u0EB0\u0EC4\u0E9B\u0E9A\u0EC8\u0EAD\u0E99\u0E99\u0EB1\u0EC9\u0E99",
     _review_card_lure_2: true,
-    card_lure_3: "\u0EC1\u0EA5\u0EC8\u0E99\u0EC4\u0E9B\u0E9B\u0EB0\u0E95\u0EB9\u0E81\u0EB1\u0E99\u0EA5\u0EB0\u0EC0\u0E9A\u0EB5\u0E94: \u0EA5\u0EB0\u0EAB\u0EB1\u0E94 8-7-9-1 \u0EC1\u0EA5\u0EC9\u0EA7\u0EDD\u0EB8\u0E99\u0EA7\u0EBB\u0E87\u0EA5\u0ECD\u0EC9 \u0EC0\u0EA1\u0EB7\u0EC8\u0EAD\u0EC1\u0E96\u0E9A\u0EDD\u0EBB\u0E94\u0EC3\u0EAB\u0EC9\u0E81\u0EB1\u0E9A\u0EA1\u0EB2\u0E9B\u0EB4\u0E94\u0E9B\u0EB0\u0E95\u0EB9",
-    _review_card_lure_3: true
+    card_lure_3: "\u0EC1\u0EA5\u0EC8\u0E99\u0EC4\u0E9B\u0E9B\u0EB0\u0E95\u0EB9\u0E81\u0EB1\u0E99\u0EA5\u0EB0\u0EC0\u0E9A\u0EB5\u0E94: \u0EA5\u0EB0\u0EAB\u0EB1\u0E94 8-7-9-1 \u0EC1\u0EA5\u0EC9\u0EA7\u0EDD\u0EB8\u0E99\u0EA7\u0EBB\u0E87\u0EA5\u0ECD\u0EC9\u0E97\u0EB2\u0E87\u0E8A\u0EC9\u0EB2\u0E8D\u0E82\u0EAD\u0E87\u0E9B\u0EB0\u0E95\u0EB9 \u0EC0\u0EA1\u0EB7\u0EC8\u0EAD\u0EC1\u0E96\u0E9A\u0EDD\u0EBB\u0E94\u0EC3\u0EAB\u0EC9\u0E81\u0EB1\u0E9A\u0EA1\u0EB2\u0E9B\u0EB4\u0E94\u0E9B\u0EB0\u0E95\u0EB9",
+    _review_card_lure_3: true,
+    lure_big: "\u0EA5\u0EB2\u0EA7\u0E88\u0EB0\u0E81\u0EB1\u0E9A\u0EA1\u0EB2\u0EC3\u0E99",
+    _review_lure_big: true
   };
 
   // src/i18n.js
@@ -45343,7 +45348,14 @@ void main() {
     line(g, [[270, 122], [258, 140]], 3);
     line(g, [[270, 122], [284, 134]], 3);
     line(g, [[264, 110], [280, 106]], 2.6);
-    arrow(g, 290, 112, 330, 100, RED, [5, 6]);
+    arrow(g, 290, 112, 318, 104, RED, [5, 6]);
+    g.strokeStyle = INK;
+    g.lineWidth = 2.2;
+    g.beginPath();
+    g.arc(314, 76, 9, 0, Math.PI * 2);
+    g.stroke();
+    line(g, [[305, 76], [323, 76]], 2);
+    line(g, [[314, 67], [314, 85]], 2);
   }
   function drawCrawl(g) {
     box(g, 70, 14, 260, 124, 6, "rgba(255,255,255,.22)");
@@ -45993,6 +46005,11 @@ void main() {
         done2 = true;
         onChange?.(1);
       },
+      set(x) {
+        v5 = target = Math.min(0.99, x);
+        onChange?.(v5);
+      },
+      // a saved partial turn
       move(dx, dy) {
         if (!done2) target = Math.min(this.limit, target + Math.hypot(dx, dy) / pixels);
       },
@@ -50810,9 +50827,9 @@ void main(){
 
   // src/entities/lureLoop.js
   var L = {
-    first: 11,
+    first: 14,
     // seconds after the first button before he comes back (it teaches the loop)
-    retry: 9,
+    retry: 11,
     // and after every later one
     bang: 5,
     // how long he bangs on the shut door before he wanders off
@@ -50956,13 +50973,13 @@ void main(){
   var H5 = 3.6;
   var rnd = (a, b) => a + (b - a) * Math.random();
   var v4 = new Vector3();
-  var MIRRORS = [[-2.8, -0.14], [2.8, 0.14]];
+  var MIRRORS = [[-3.9, -0.14], [3.9, 0.14]];
   var MIRROR_Y = 1.3;
   var MIRROR_Z = -7.69;
   function buildChase(ctx2, { group, screens: screens2, sheets, pane, lamp: lamp2, deadMat, onBlast, onEscape, room }) {
     const { player: player2, ripples: ripples2, shake: shake2, fx: fx2 } = ctx2;
     const brain = makeWailer(), wailer = createWailer(), loop = makeLoop(brain);
-    const bar = document.getElementById("lurebar");
+    const bar = document.getElementById("lurebar"), big = document.getElementById("lurebig");
     group.add(wailer.object);
     const cracked = new MeshBasicMaterial({ map: TEX.cracked, color: 10132122 });
     const soft = softDotTexture();
@@ -51014,6 +51031,7 @@ void main(){
       brain.reset();
       loop.clear();
       bar.classList.add("hidden");
+      big.classList.add("hidden");
       wailer.object.visible = false;
       wailer.lunging = false;
       blareT = 0;
@@ -51150,7 +51168,8 @@ void main(){
     const env = () => ({ inRoom: inRoom(player2.pos.x, player2.pos.z), shut: room.shut(), working: ctx2.keypad.isOpen || room.turning(), player: { x: player2.pos.x, y: player2.eye, z: player2.pos.z } });
     const calm = () => state2 === "play" && inRoom(player2.pos.x, player2.pos.z) && ["watch", "roam", "bang"].includes(loop.phase);
     function save() {
-      for (const f of [...ctx2.flags]) if (f.startsWith("lure_") || f === "code_in") ctx2.flags.delete(f);
+      for (const f of [...ctx2.flags]) if (f.startsWith("lure_") || f.startsWith("wheel_") || f === "code_in") ctx2.flags.delete(f);
+      if (loop.wheel > 0.05) ctx2.flags.add("wheel_" + Math.floor(loop.wheel * 10));
       for (const id of loop.used) ctx2.flags.add("lure_" + id);
       if (loop.code) ctx2.flags.add("code_in");
       ctx2.checkpoint("chase");
@@ -51293,6 +51312,8 @@ void main(){
         player2.set(-5.8, -1.5, Math.PI / 2);
         dark = 1;
         loop.restore({ used: ["west", "east", "store"].filter((id) => ctx2.flags.has("lure_" + id)), code: ctx2.flags.has("code_in") });
+        const wk = [...ctx2.flags].find((f) => f.startsWith("wheel_"));
+        if (wk) loop.wheel = wk.slice(6) / 10;
         wailer.object.visible = true;
         wailer.animate(1e-3, ctx2.time, brain);
       },
@@ -51391,15 +51412,20 @@ void main(){
         ctx2.keypad.update(dt);
         const counting = state2 === "play" && loop.phase === "lure";
         bar.classList.toggle("hidden", !counting);
+        big.classList.toggle("hidden", !counting);
         if (counting) {
           bar.querySelector("b").textContent = Math.ceil(loop.count);
           bar.querySelector("u").style.width = 100 * loop.count / loop.total + "%";
           bar.classList.toggle("low", loop.count < 3);
+          big.querySelector("b").textContent = Math.ceil(loop.count);
+          big.querySelector("u").style.width = 100 * loop.count / loop.total + "%";
+          big.classList.toggle("low", loop.count < 3);
         }
       },
       // leaving the room: free the mirrors' video memory (they are made again if it is entered again)
       dispose() {
         bar.classList.add("hidden");
+        big.classList.add("hidden");
         for (const m of mirrors) m.glass.getRenderTarget().dispose();
       },
       setQuality(high) {
@@ -52560,9 +52586,12 @@ void main(){
     for (const x of [-0.76, 0.76]) slab(x, 1.17, 7.93, 0.2, 2.35, 0.2, trim);
     slab(0, 2.34, 7.93, 1.72, 0.22, 0.2, trim);
     slab(0.45, 1.05, 7.88, 0.08, 0.3, 0.08, dark);
+    const doorPivot = new Group();
+    doorPivot.position.set(1.35, 0, -7.93);
+    group.add(doorPivot);
     const blastDoor = makeBlastDoor();
-    blastDoor.group.position.z = -7.93;
-    group.add(blastDoor.group);
+    blastDoor.group.position.x = -1.35;
+    doorPivot.add(blastDoor.group);
     const beyond = new Mesh(new BoxGeometry(2.7, 2.7, 1.8), new MeshBasicMaterial({ color: 65794, side: BackSide, fog: false }));
     beyond.position.set(0, 1.35, -8.9);
     group.add(beyond);
@@ -53106,16 +53135,29 @@ void main(){
       return [sp.id, { g, body: body2, shell, blare: false, broken: false }];
     }));
     const speakerPos = (id) => new Vector3(...ALL.find((x) => x.id === id).mount);
+    const WX = -2.3;
     const wheelMesh = new Group();
-    wheelMesh.position.set(0, 1.3, -7.75);
+    wheelMesh.position.set(WX, 1.3, -7.6);
+    wheelMesh.scale.setScalar(0.9);
     group.add(wheelMesh);
+    mesh(cyl(0.11, 0.13, 0.42, 14), dark, WX, 1.3, -7.8).rotation.x = Math.PI / 2;
+    mesh(cyl(0.035, 0.035, 0.75, 8), metal, WX + 0.45, 1.3, -7.8).rotation.z = Math.PI / 2;
+    for (const x of [WX + 0.2, WX + 0.45]) mesh(cyl(0.06, 0.06, 0.05, 10), dark, x, 1.3, -7.8).rotation.z = Math.PI / 2;
+    const bolts = [0.55, 1.35, 2.15].map((y) => {
+      const g = mesh(cyl(0.05, 0.05, 0.7, 12), metal, -1.4, y, -7.68);
+      g.rotation.z = Math.PI / 2;
+      mesh(rbox(0.12, 0.2, 0.08, 0.01), dark, -1.75, y, -7.68);
+      return g;
+    });
     const wheelMat = new MeshStandardMaterial({ color: 9054748, roughness: 0.5, metalness: 0.5 });
     mesh(new TorusGeometry(0.4, 0.045, 10, 36), wheelMat, 0, 0, 0, wheelMesh);
     for (let i = 0; i < 3; i++) mesh(cyl(0.025, 0.025, 0.8, 8), wheelMat, 0, 0, 0, wheelMesh).rotation.z = i * Math.PI / 3;
     mesh(cyl(0.09, 0.09, 0.12, 14), dark, 0, 0, 0, wheelMesh).rotation.x = Math.PI / 2;
     const wheel = makeWheel({ pixels: 420, onChange: (v5) => {
       wheelMesh.rotation.z = -v5 * 6 * Math.PI;
-      blastDoor.group.scale.y = 1 - 0.3 * v5;
+      bolts.forEach((b2, i) => {
+        b2.position.x = -1.4 - 0.55 * Math.max(0, Math.min(1, (v5 - i * 0.15) / 0.55));
+      });
       chase.loop.wheel = v5;
     } });
     const turning = () => ctx2.interact.current === wheelItem && (ctx2.interact.dragging || settings.holdE && ctx2.keys.KeyE);
@@ -53143,7 +53185,6 @@ void main(){
     let cctv;
     const chase = buildChase(ctx2, { group, screens: screens2, sheets, pane, lamp: keyLamp, deadMat, room, onBlast: (x, z, n2) => cctv.blast(x, z, n2), onEscape() {
       out = 0;
-      outScale = blastDoor.group.scale.y;
       outFrom.copy(player2.pos);
       outYaw = Math.atan2(Math.sin(player2.yaw), Math.cos(player2.yaw));
       outPitch = player2.pitch;
@@ -53152,7 +53193,7 @@ void main(){
       ripples2.emit({ pos: BLAST.clone(), color: COLORS.silver, strength: 1.1, life: 1.4, jag: 0.3 });
     } });
     cctv = makeCctv(ctx2, { group, box: box2, brain: chase.brain, wailer: chase.wailer, hunting: () => chase.state === "play", hide: [dust, ...chase.particles] });
-    let out = -1, outYaw = 0, outPitch = 0, outScale = 1;
+    let out = -1, outYaw = 0, outPitch = 0;
     const outFrom = new Vector3();
     const ease = (k) => {
       k = Math.max(0, Math.min(1, k));
@@ -53177,7 +53218,7 @@ void main(){
     function updateOut(dt) {
       if (out < 0) return;
       out += dt;
-      blastDoor.group.scale.y = outScale - (outScale - 0.04) * ease(out / 1.6);
+      doorPivot.rotation.y = -1.7 * ease(out / 1.6);
       const a = ease(out / 1.4), b2 = ease((out - 1.5) / 1.5);
       player2.pos.x = outFrom.x * (1 - a);
       player2.pos.z = outFrom.z + (-6.7 - outFrom.z) * a - 1.8 * b2;
@@ -53229,7 +53270,7 @@ void main(){
     const thing = (pos, key, enabled, use, o = {}) => ({ pos, radius: 2.4, cone: 40, icon: "hand", promptKey: key, enabled, use, ...o });
     const brainInRoom = () => chase.state === "play" && inRoom(chase.brain.x, chase.brain.z);
     const wheelItem = {
-      pos: new Vector3(0, 1.3, -7.6),
+      pos: new Vector3(WX, 1.3, -7.5),
       radius: 2.6,
       cone: 60,
       icon: "drag",
@@ -53446,7 +53487,10 @@ void main(){
         cctv.reset();
         cctv.setPower(done2);
         out = -1;
-        blastDoor.group.scale.y = 1;
+        doorPivot.rotation.y = 0;
+        bolts.forEach((b2) => {
+          b2.position.x = -1.4;
+        });
         setDoor(false);
         doorK = 0;
         knock = 0;
@@ -53458,8 +53502,10 @@ void main(){
           h.body.position.y = 0;
         }
         if (!done2) ctx2.location("loc_sec", 4);
-        if (at2 === "chase") chase.resume();
-        else if (done2) chase.soon();
+        if (at2 === "chase") {
+          chase.resume();
+          wheel.set(chase.loop.wheel);
+        } else if (done2) chase.soon();
         else if (!at2) {
           chase.newRun();
           ctx2.checkpoint("security");
