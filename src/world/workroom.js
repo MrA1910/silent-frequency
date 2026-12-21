@@ -297,7 +297,7 @@ export function buildWorkroom(ctx) {
       else if (clock < 0 && !seen() && !ctx.inspect.isOpen && !ctx.journal.isOpen) {   // she has been looking at the screen from close by
         const near = player.camera.position.distanceTo(laptop.position) > 0.9 && player.camera.position.distanceTo(laptop.position) < 2.6 && player.forward(fwd).dot(to.subVectors(laptop.position, player.camera.position).normalize()) > 0.906;   // looking at the screen: within 25° of the middle of the view
         camLook = near ? camLook + dt : 0;
-        if (camLook > 1.6 && ctx.once('webcam')) { cam = settings.reduceFlashing ? 0.9 : 0.09; screenArt.paint(); shake.add(0.12); }
+        if (camLook > 1.6 && ctx.once('webcam')) { cam = settings.reduceFlashing ? 1.0 : 0.4; screenArt.paint(); shake.add(0.12); }
       }
       if (clock < 0 || ctx.inspect.isOpen) return;
       clock += dt;

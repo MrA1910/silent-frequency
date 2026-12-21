@@ -273,7 +273,7 @@ export function makeWater(rain = 0) {
       }
       void main(){
         vec2 p = vW.xz; float a = 0.0;
-        for (int i = 0; i < 24; i++) { vec4 d = uDrops[i]; a += ring(distance(p, d.xy), uTime - d.z, 0.75) * d.w; }
+        for (int i = 0; i < 24; i++) { vec4 d = uDrops[i]; a += ring(distance(p, d.xy), uTime - d.z, d.w < 0.0 ? 0.16 : 0.75) * abs(d.w); }   // a negative strength = a small slow ring (a finger dent)
         if (uRain > 0.0) {
           vec2 q = p * 1.4; vec2 c = floor(q);
           for (int x = -1; x <= 1; x++) for (int y = -1; y <= 1; y++) {

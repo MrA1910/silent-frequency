@@ -83,6 +83,7 @@ input[type=range] { width:200px; accent-color:var(--blood); }
   box-shadow:inset 0 0 22px rgba(80,55,20,.5); font-size:max(15px, calc(var(--sub-size) * .76)); line-height:1.4; transition:opacity .6s; }
 body[data-lang="th"] :is(#objective, #prompt, #tutorial), body[data-lang="lo"] :is(#objective, #prompt, #tutorial) { font-size:max(15px, calc(var(--sub-size) * .72)); line-height:1.65; font-weight:700; }
 #objective.faded, #tutorial.faded { opacity:0; }
+#tutorial.dup { visibility:hidden; }
 body[data-lang="th"] #bct :is(.head, .status, #compass), body[data-lang="lo"] #bct :is(.head, .status, #compass) { font-size:12px; }
 body[data-lang="th"] #bct .head, body[data-lang="lo"] #bct .head { flex-direction:column; gap:0; line-height:1.5; }
 body[data-lang="th"] #hud div, body[data-lang="lo"] #hud div { font-family:'NotoThai', 'NotoLao', 'NotoSans', sans-serif; }

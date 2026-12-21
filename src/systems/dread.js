@@ -61,14 +61,16 @@ export function gazeAt(player, pos, deg = 25, dmin = 1.2, dmax = 9) {
 export function handTexture(kind) {
   const c = document.createElement('canvas'); c.width = c.height = 256;
   const g = c.getContext('2d');
-  if (kind === 'glass') {
-    g.translate(128, 112);
-    g.fillStyle = 'rgba(170,185,195,0.5)'; g.save(); g.scale(1.14, 1.12); handShape(g); g.restore();   // the wet patch round it
-    g.fillStyle = 'rgba(170,185,195,0.3)'; g.fillRect(-36, 40, 72, 78);                               // the wrist, dragged down
-    const grad = g.createLinearGradient(0, -80, 0, 110); grad.addColorStop(0, 'rgba(2,3,4,1)'); grad.addColorStop(1, 'rgba(2,3,4,0.9)');
-    g.fillStyle = grad; handShape(g);
-    g.fillStyle = 'rgba(2,3,4,0.85)'; g.beginPath(); g.moveTo(-30, 60); g.lineTo(30, 60); g.lineTo(22, 118); g.lineTo(-24, 122); g.closePath(); g.fill();   // the smear
-    g.strokeStyle = 'rgba(170,185,195,0.5)'; g.lineWidth = 1.5; for (let i = 0; i < 6; i++) { g.beginPath(); g.moveTo(-26 + i * 10, 62); g.lineTo(-24 + i * 10, 112); g.stroke(); }   // streaks in it
+  if (kind === 'glass') {   // a wet, dark brown-red palm print on the inside of the glass, fingers dragged down, a few thin runs (no pale rim, no outline)
+    g.translate(128, 100);
+    for (let k = 5; k >= 0; k--) {   // the drag: the same hand again and again, a little lower and fainter
+      g.globalAlpha = k ? 0.1 + 0.05 * (5 - k) : 0.72; g.fillStyle = k ? '#3b120d' : '#2c0e0b';
+      g.save(); g.translate(k * 0.6, k * 5.5); handShape(g); g.restore();
+    }
+    g.globalAlpha = 0.5; g.fillStyle = '#4a1a12'; g.save(); g.translate(2, 16); g.scale(0.7, 0.6); handShape(g); g.restore();   // the heavier palm
+    g.globalAlpha = 0.55; g.strokeStyle = '#34100c'; g.lineCap = 'round';
+    for (const [x, y0, len, w] of [[-30, 70, 60, 2.4], [-6, 76, 90, 2], [18, 72, 70, 2.6], [36, 52, 40, 1.8]]) { g.lineWidth = w; g.beginPath(); g.moveTo(x, y0); g.lineTo(x + (x % 3) * 0.6, y0 + len); g.stroke(); }
+    g.globalAlpha = 1;
   } else {
     const t = document.createElement('canvas'); t.width = t.height = 256; const h = t.getContext('2d');
     for (let k = 0; k < 3; k++) {
@@ -82,7 +84,7 @@ export function handTexture(kind) {
     g.globalAlpha = 0.28; g.fillStyle = '#fff'; g.save(); g.translate(128, 130); handShape(g); g.restore();
   }
   if (kind === 'glass') {   // smudge it: a wet hand is never sharp (where ctx.filter exists)
-    const c2 = document.createElement('canvas'); c2.width = c2.height = 256; const g2 = c2.getContext('2d'); g2.filter = 'blur(2.2px)'; g2.drawImage(c, 0, 0);
+    const c2 = document.createElement('canvas'); c2.width = c2.height = 256; const g2 = c2.getContext('2d'); g2.filter = 'blur(1.6px)'; g2.drawImage(c, 0, 0);
     const t2 = new THREE.CanvasTexture(c2); t2.colorSpace = THREE.SRGBColorSpace; return t2;
   }
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
@@ -95,7 +97,7 @@ export const refresh = obj => obj.traverse(o => { if (o.material) o.material.nee
 export function makeHandPrint(kind, size, color = 0xffffff) {
   const map = handTexture(kind);
   const mat = kind === 'glass'
-    ? new THREE.MeshStandardMaterial({ map, color, roughness: 1, metalness: 0, envMapIntensity: 0, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3 })
+    ? new THREE.MeshBasicMaterial({ map, color, fog: false, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3 })
     : new THREE.MeshBasicMaterial({ map, color, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, fog: false, polygonOffset: true, polygonOffsetFactor: -3 });
   const m = new THREE.Mesh(new THREE.PlaneGeometry(size, size), mat);
   m.visible = false; m.userData.noAO = true; m.renderOrder = 2;
@@ -106,11 +108,12 @@ export function makeHandPrint(kind, size, color = 0xffffff) {
 // Origin = the bar it grips (the bar runs along z); the arm hangs below. group.userData.light is a red PointLight to fade with the hand.
 export function makeGripHand() {
   const c = document.createElement('canvas'); c.width = c.height = 64;
-  const x = c.getContext('2d'); x.fillStyle = '#6d6f69'; x.fillRect(0, 0, 64, 64);
-  for (let i = 0; i < 140; i++) { x.fillStyle = `rgba(${i % 3 ? '30,26,22' : '170,172,165'},${0.05 + (i % 5) * 0.04})`; x.fillRect(Math.random() * 64, Math.random() * 64, 1 + i % 4, 2 + i % 12); }
+  const x = c.getContext('2d'); x.fillStyle = '#4a4a46'; x.fillRect(0, 0, 64, 64);
+  for (let i = 0; i < 140; i++) { x.fillStyle = `rgba(${i % 3 ? '30,26,22' : '110,112,106'},${0.05 + (i % 5) * 0.04})`; x.fillRect(Math.random() * 64, Math.random() * 64, 1 + i % 4, 2 + i % 12); }
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-  const skin = new THREE.MeshStandardMaterial({ map: tex, color: 0x3a3a37, roughness: 0.9, emissive: 0x120204, emissiveIntensity: 0.4 });
-  const nail = new THREE.MeshStandardMaterial({ color: 0x3a342c, roughness: 0.6 });
+  // unlit on purpose: a lit grey hand came out cream-coloured in the torch and the red light (the dread mood must stay dark)
+  const skin = new THREE.MeshBasicMaterial({ map: tex, color: 0xa09490, fog: false });
+  const nail = new THREE.MeshBasicMaterial({ color: 0x120f0c, fog: false });
   const g = new THREE.Group(), Y = new THREE.Vector3(0, 1, 0), a = new THREE.Vector3(), d = new THREE.Vector3();
   const limb = (p, q, r0, r1, mat = skin) => {   // a tapered rod from p to q
     a.set(...p); d.set(...q).sub(a);

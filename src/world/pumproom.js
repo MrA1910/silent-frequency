@@ -11,7 +11,6 @@ import { makeWheel } from '../systems/drag.js';
 import { makeHallBrain, HALL, BEAT } from '../entities/figureBrain.js';
 import { createShadowFigure } from '../entities/shadowFigure.js';
 import { createHaunt } from '../entities/figureFx.js';
-import { makeHandPrint } from '../systems/dread.js';
 import { placeIndoor } from './indoor.js';
 
 const W = 9.2, EDGE = -24.2, END = -34, H = 5, DEEP = -2.2;
@@ -190,8 +189,10 @@ export function buildPumproom(ctx) {
   }
   const ring = (x, z, s) => (z > EDGE ? shallowMat : basinMat).userData.addDrop(x, z, s, ctx.time);
   // the scripted scare (once per run): a hand drawn in rings on the water beside her, which spreads out and is gone
-  const handRing = makeHandPrint('water', 1.7, 0xd6e6f2); handRing.rotation.order = 'YXZ'; group.add(handRing);
-  let handT = -1, handLook = 0, handForce = false;   // -1 waiting, 0.. showing, -2 done
+  // the scripted scare is made of the water's own ripple rings (lit by the torch like all the water): a palm ring and five finger dents
+  const handAt = new THREE.Vector3(), handDir = new THREE.Vector3();
+  let handT = -1, handLook = 0, handForce = false, handStep = 0;   // -1 waiting, 0.. showing, -2 done
+  const FINGERS = [[-0.3, 0.1], [-0.16, 0.34], [-0.04, 0.42], [0.09, 0.38], [0.2, 0.28]];   // [right, forward] from the palm, metres: thumb, then four fingers
 
   /* ---------- lights ---------- */
   group.add(new THREE.HemisphereLight(0x6d84a8, 0x1c1712, 1.7));
@@ -369,16 +370,19 @@ export function buildPumproom(ctx) {
       handLook = dist > 2 && dist < 6 ? handLook + dt : 0;
       if (handLook > 0.5 && ctx.once('pumphand')) {
         const r = player.yaw, x = c.x + f.x * dist + Math.cos(r) * 0.55, z = c.z + f.z * dist - Math.sin(r) * 0.55;
-        handT = 0; handRing.position.set(x, (z > EDGE ? shallow : basin).position.y + 0.03, z); handRing.rotation.set(-Math.PI / 2, r + 0.3, 0);
-        ring(x, z, 2.2); ripples.emit({ pos: handRing.position.clone(), color: COLORS.silver, strength: 0.5, life: 1.2 });
+        handT = 0; handStep = 0; handAt.set(x, wy, z); handDir.set(f.x, 0, f.z).normalize();
+        ripples.emit({ pos: handAt.clone(), color: COLORS.silver, strength: 0.3, life: 1.2 });
       }
     }
     if (handT < 0) return;
     handT += dt;
-    if (handT > 0.45 && handT - dt <= 0.45) ring(handRing.position.x, handRing.position.z, 1.6);
-    handRing.visible = handT < 3.4;
-    handRing.material.opacity = 0.95 * Math.min(1, handT / 0.25) * Math.max(0, 1 - Math.max(0, handT - 2.2) / 1.2);
-    handRing.scale.setScalar(0.9 + handT * 0.08);
+    // beats: the palm and the five finger dents, then the palm and the fingers again, fainter
+    const beats = [[0, 0.7, 0.6], [0.8, 0.5, 0.45], [1.7, 0.35, 0.3]];
+    while (handStep < beats.length && handT >= beats[handStep][0]) {
+      const [, ps, fs] = beats[handStep++], rx = -handDir.z, rz = handDir.x;   // right = forward turned a quarter
+      ring(handAt.x, handAt.z, -ps);
+      for (const [a, b] of FINGERS) ring(handAt.x + rx * a * 1.3 + handDir.x * b * 1.3, handAt.z + rz * a * 1.3 + handDir.z * b * 1.3, -fs);
+    }
     if (handT >= 3.4) handT = -2;
   }
 
@@ -425,7 +429,7 @@ export function buildPumproom(ctx) {
       for (const w of wheels) { w.reset(); if (done) w.restore(); }
       for (const it of valveItems) it.last = done ? 1 : 0;
       wheels[1].limit = done ? 1 : 0.34;
-      handT = -1; handLook = 0; handForce = false; handRing.visible = false;
+      handT = -1; handLook = 0; handForce = false; handStep = 0;
       stage = done ? 3 : 0; kicked = done; clock = 0; surging = false; creak = pulse = 0; beat = -1; status = null;
       told = { mask: done, kick: done, throw: done }; deepTold = -99;
       down = done ? 1 : 0;

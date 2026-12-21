@@ -95,7 +95,7 @@ export function buildDorm(ctx) {
   {
     const [s, z] = BUNKS[2]; lump.position.set(s * 4.45, 0.57, z);
     // a person curled on their side under the blanket, head to the wall: head, a high shoulder, the back, the hip, knees drawn up (x along the bunk, toward the wall = +; z across it)
-    const body = new THREE.MeshStandardMaterial({ color: 0x40452f, roughness: 0.97 });
+    const body = new THREE.MeshStandardMaterial({ color: 0x14120f, roughness: 1, metalness: 0 });
     const part = (rx, ry, rz, x, y, z = 0, ry2 = 0) => { const m = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 12), body); m.scale.set(rx, ry, rz); m.position.set(s * x, y, z); m.rotation.y = ry2; lump.add(m); };
     part(0.13, 0.13, 0.12, 0.84, 0.13, 0.06);               // the head, on the pillow
     part(0.14, 0.19, 0.3, 0.58, 0.16, -0.02);               // the shoulders (the high one)

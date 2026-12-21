@@ -43489,7 +43489,7 @@ void main() {
       }
       void main(){
         vec2 p = vW.xz; float a = 0.0;
-        for (int i = 0; i < 24; i++) { vec4 d = uDrops[i]; a += ring(distance(p, d.xy), uTime - d.z, 0.75) * d.w; }
+        for (int i = 0; i < 24; i++) { vec4 d = uDrops[i]; a += ring(distance(p, d.xy), uTime - d.z, d.w < 0.0 ? 0.16 : 0.75) * abs(d.w); }   // a negative strength = a small slow ring (a finger dent)
         if (uRain > 0.0) {
           vec2 q = p * 1.4; vec2 c = floor(q);
           for (int x = -1; x <= 1; x++) for (int y = -1; y <= 1; y++) {
@@ -46441,35 +46441,33 @@ void main(){
     c.width = c.height = 256;
     const g = c.getContext("2d");
     if (kind === "glass") {
-      g.translate(128, 112);
-      g.fillStyle = "rgba(170,185,195,0.5)";
+      g.translate(128, 100);
+      for (let k = 5; k >= 0; k--) {
+        g.globalAlpha = k ? 0.1 + 0.05 * (5 - k) : 0.72;
+        g.fillStyle = k ? "#3b120d" : "#2c0e0b";
+        g.save();
+        g.translate(k * 0.6, k * 5.5);
+        handShape(g);
+        g.restore();
+      }
+      g.globalAlpha = 0.5;
+      g.fillStyle = "#4a1a12";
       g.save();
-      g.scale(1.14, 1.12);
+      g.translate(2, 16);
+      g.scale(0.7, 0.6);
       handShape(g);
       g.restore();
-      g.fillStyle = "rgba(170,185,195,0.3)";
-      g.fillRect(-36, 40, 72, 78);
-      const grad = g.createLinearGradient(0, -80, 0, 110);
-      grad.addColorStop(0, "rgba(2,3,4,1)");
-      grad.addColorStop(1, "rgba(2,3,4,0.9)");
-      g.fillStyle = grad;
-      handShape(g);
-      g.fillStyle = "rgba(2,3,4,0.85)";
-      g.beginPath();
-      g.moveTo(-30, 60);
-      g.lineTo(30, 60);
-      g.lineTo(22, 118);
-      g.lineTo(-24, 122);
-      g.closePath();
-      g.fill();
-      g.strokeStyle = "rgba(170,185,195,0.5)";
-      g.lineWidth = 1.5;
-      for (let i = 0; i < 6; i++) {
+      g.globalAlpha = 0.55;
+      g.strokeStyle = "#34100c";
+      g.lineCap = "round";
+      for (const [x, y0, len, w] of [[-30, 70, 60, 2.4], [-6, 76, 90, 2], [18, 72, 70, 2.6], [36, 52, 40, 1.8]]) {
+        g.lineWidth = w;
         g.beginPath();
-        g.moveTo(-26 + i * 10, 62);
-        g.lineTo(-24 + i * 10, 112);
+        g.moveTo(x, y0);
+        g.lineTo(x + x % 3 * 0.6, y0 + len);
         g.stroke();
       }
+      g.globalAlpha = 1;
     } else {
       const t2 = document.createElement("canvas");
       t2.width = t2.height = 256;
@@ -46504,7 +46502,7 @@ void main(){
       const c2 = document.createElement("canvas");
       c2.width = c2.height = 256;
       const g2 = c2.getContext("2d");
-      g2.filter = "blur(2.2px)";
+      g2.filter = "blur(1.6px)";
       g2.drawImage(c, 0, 0);
       const t2 = new CanvasTexture(c2);
       t2.colorSpace = SRGBColorSpace;
@@ -46519,7 +46517,7 @@ void main(){
   });
   function makeHandPrint(kind, size, color = 16777215) {
     const map = handTexture(kind);
-    const mat = kind === "glass" ? new MeshStandardMaterial({ map, color, roughness: 1, metalness: 0, envMapIntensity: 0, transparent: true, opacity: 0, depthWrite: false, side: DoubleSide, polygonOffset: true, polygonOffsetFactor: -3 }) : new MeshBasicMaterial({ map, color, transparent: true, opacity: 0, depthWrite: false, side: DoubleSide, fog: false, polygonOffset: true, polygonOffsetFactor: -3 });
+    const mat = kind === "glass" ? new MeshBasicMaterial({ map, color, fog: false, transparent: true, opacity: 0, depthWrite: false, side: DoubleSide, polygonOffset: true, polygonOffsetFactor: -3 }) : new MeshBasicMaterial({ map, color, transparent: true, opacity: 0, depthWrite: false, side: DoubleSide, fog: false, polygonOffset: true, polygonOffsetFactor: -3 });
     const m = new Mesh(new PlaneGeometry(size, size), mat);
     m.visible = false;
     m.userData.noAO = true;
@@ -46530,17 +46528,17 @@ void main(){
     const c = document.createElement("canvas");
     c.width = c.height = 64;
     const x = c.getContext("2d");
-    x.fillStyle = "#6d6f69";
+    x.fillStyle = "#4a4a46";
     x.fillRect(0, 0, 64, 64);
     for (let i = 0; i < 140; i++) {
-      x.fillStyle = `rgba(${i % 3 ? "30,26,22" : "170,172,165"},${0.05 + i % 5 * 0.04})`;
+      x.fillStyle = `rgba(${i % 3 ? "30,26,22" : "110,112,106"},${0.05 + i % 5 * 0.04})`;
       x.fillRect(Math.random() * 64, Math.random() * 64, 1 + i % 4, 2 + i % 12);
     }
     const tex2 = new CanvasTexture(c);
     tex2.colorSpace = SRGBColorSpace;
     tex2.wrapS = tex2.wrapT = RepeatWrapping;
-    const skin = new MeshStandardMaterial({ map: tex2, color: 3815991, roughness: 0.9, emissive: 1180164, emissiveIntensity: 0.4 });
-    const nail = new MeshStandardMaterial({ color: 3814444, roughness: 0.6 });
+    const skin = new MeshBasicMaterial({ map: tex2, color: 10523792, fog: false });
+    const nail = new MeshBasicMaterial({ color: 1183500, fog: false });
     const g = new Group(), Y2 = new Vector3(0, 1, 0), a = new Vector3(), d = new Vector3();
     const limb = (p, q2, r0, r1, mat = skin) => {
       a.set(...p);
@@ -46882,12 +46880,12 @@ void main(){
     spill.rotation.x = -Math.PI / 2;
     spill.position.set(x0 + 1.9, 0.05, -15.5);
     group.add(spill);
-    const handPrint = makeHandPrint("glass", 0.72);
+    const handPrint = makeHandPrint("glass", 0.72, 7105128);
     handPrint.position.set(x0 + 0.05, 1.7, -15.5);
     handPrint.rotation.y = Math.PI / 2;
     group.add(handPrint);
     const drips = [[-0.07, 0.2, 0], [-0.01, 0.34, 3], [0.05, 0.26, 6], [0.1, 0.16, 2]].map(([x, len, lag]) => {
-      const m = new Mesh(new PlaneGeometry(0.012, 1).translate(0, -0.5, 0), new MeshBasicMaterial({ color: 329738, transparent: true, opacity: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 }));
+      const m = new Mesh(new PlaneGeometry(0.012, 1).translate(0, -0.5, 0), new MeshBasicMaterial({ color: 2755336, transparent: true, opacity: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 }));
       m.position.set(x, -0.2, 2e-3);
       m.scale.y = 1e-3;
       m.userData = { len, lag };
@@ -47236,7 +47234,7 @@ void main(){
         handPrint.visible = ctx2.flags.has("fear_shedhand");
         handPrint.material.opacity = 0.95 * Math.min(1, printT / 2);
         for (const d of drips) {
-          d.material.opacity = handPrint.material.opacity * 0.85;
+          d.material.opacity = handPrint.material.opacity * 0.6;
           d.scale.y = d.userData.len * Math.min(1, Math.max(0, printT - d.userData.lag * 0.4) / 18);
         }
       }
@@ -48678,7 +48676,7 @@ void main(){
           if (k2 >= 1) {
             carScare = -2;
             carShade.hide();
-          } else carShade.show(inCar(0.75 - 1.5 * k2, 0.2, 0.5), 1.5, 0.97 * Math.min(1, Math.sin(k2 * Math.PI) * 2.2));
+          } else carShade.show(inCar(0.75 - 1.5 * k2, 0.5, 0.35), 1.45, 0.97 * Math.min(1, Math.sin(k2 * Math.PI) * 2.2));
         }
         glassWait += dt;
         if (seated && glassWait > 0.05) {
@@ -49645,10 +49643,9 @@ void main(){
       m.uniforms.uLightCol.value[1].set(16761466);
     }
     const ring = (x, z, s) => (z > EDGE ? shallowMat : basinMat).userData.addDrop(x, z, s, ctx2.time);
-    const handRing = makeHandPrint("water", 1.7, 14083826);
-    handRing.rotation.order = "YXZ";
-    group.add(handRing);
-    let handT = -1, handLook = 0, handForce = false;
+    const handAt = new Vector3(), handDir = new Vector3();
+    let handT = -1, handLook = 0, handForce = false, handStep = 0;
+    const FINGERS = [[-0.3, 0.1], [-0.16, 0.34], [-0.04, 0.42], [0.09, 0.38], [0.2, 0.28]];
     group.add(new HemisphereLight(7177384, 1840914, 1.7));
     const lamps = [-8, -19].map((z) => {
       const l = new PointLight(16761466, 16, 17, 1.5);
@@ -49900,18 +49897,20 @@ void main(){
         if (handLook > 0.5 && ctx2.once("pumphand")) {
           const r = player2.yaw, x = c.x + f.x * dist2 + Math.cos(r) * 0.55, z = c.z + f.z * dist2 - Math.sin(r) * 0.55;
           handT = 0;
-          handRing.position.set(x, (z > EDGE ? shallow : basin).position.y + 0.03, z);
-          handRing.rotation.set(-Math.PI / 2, r + 0.3, 0);
-          ring(x, z, 2.2);
-          ripples2.emit({ pos: handRing.position.clone(), color: COLORS.silver, strength: 0.5, life: 1.2 });
+          handStep = 0;
+          handAt.set(x, wy, z);
+          handDir.set(f.x, 0, f.z).normalize();
+          ripples2.emit({ pos: handAt.clone(), color: COLORS.silver, strength: 0.3, life: 1.2 });
         }
       }
       if (handT < 0) return;
       handT += dt;
-      if (handT > 0.45 && handT - dt <= 0.45) ring(handRing.position.x, handRing.position.z, 1.6);
-      handRing.visible = handT < 3.4;
-      handRing.material.opacity = 0.95 * Math.min(1, handT / 0.25) * Math.max(0, 1 - Math.max(0, handT - 2.2) / 1.2);
-      handRing.scale.setScalar(0.9 + handT * 0.08);
+      const beats = [[0, 0.7, 0.6], [0.8, 0.5, 0.45], [1.7, 0.35, 0.3]];
+      while (handStep < beats.length && handT >= beats[handStep][0]) {
+        const [, ps, fs] = beats[handStep++], rx = -handDir.z, rz = handDir.x;
+        ring(handAt.x, handAt.z, -ps);
+        for (const [a, b2] of FINGERS) ring(handAt.x + rx * a * 1.3 + handDir.x * b2 * 1.3, handAt.z + rz * a * 1.3 + handDir.z * b2 * 1.3, -fs);
+      }
       if (handT >= 3.4) handT = -2;
     }
     function updateFigure(dt) {
@@ -49993,7 +49992,7 @@ void main(){
         handT = -1;
         handLook = 0;
         handForce = false;
-        handRing.visible = false;
+        handStep = 0;
         stage = done2 ? 3 : 0;
         kicked = done2;
         clock = 0;
@@ -50161,7 +50160,7 @@ void main(){
     {
       const [s, z] = BUNKS[2];
       lump.position.set(s * 4.45, 0.57, z);
-      const body2 = new MeshStandardMaterial({ color: 4212015, roughness: 0.97 });
+      const body2 = new MeshStandardMaterial({ color: 1315343, roughness: 1, metalness: 0 });
       const part2 = (rx, ry, rz, x, y, z2 = 0, ry2 = 0) => {
         const m = new Mesh(new SphereGeometry(1, 16, 12), body2);
         m.scale.set(rx, ry, rz);
@@ -54615,7 +54614,7 @@ void main(){
           const near = player2.camera.position.distanceTo(laptop.position) > 0.9 && player2.camera.position.distanceTo(laptop.position) < 2.6 && player2.forward(fwd3).dot(to2.subVectors(laptop.position, player2.camera.position).normalize()) > 0.906;
           camLook = near ? camLook + dt : 0;
           if (camLook > 1.6 && ctx2.once("webcam")) {
-            cam2 = settings.reduceFlashing ? 0.9 : 0.09;
+            cam2 = settings.reduceFlashing ? 1 : 0.4;
             screenArt.paint();
             shake2.add(0.12);
           }
@@ -55112,7 +55111,7 @@ void main(){
     grip.position.set(-8.745, -0.02, -21.45);
     group.add(grip, grip.userData.light);
     const gripSpot = new Vector3(-8.745, 0.05, -21.45);
-    grip.scale.setScalar(1.7);
+    grip.scale.setScalar(2.4);
     const S_GRIP = UPLEN + CHUTE + along(LOW, -8.745, -21.45).s;
     let gripT = -1, gripOut = 0, gripLook = 0;
     let leaving = false;
@@ -55476,8 +55475,8 @@ void main(){
         }
         if (gripT >= 0) {
           gripT += dt;
-          if (!gripOut && (s > S_GRIP + 0.7 || gripT > 6)) gripOut = gripT;
-          const e = Math.min(1, gripT / 0.22) * (gripOut ? 1 - Math.min(1, (gripT - gripOut) / 0.3) : 1);
+          if (!gripOut && gripT > 1.6) gripOut = gripT;
+          const e = Math.min(1, gripT / 0.22) * (gripOut ? 1 - Math.min(1, (gripT - gripOut) / 0.9) : 1);
           grip.position.set(-8.745 + (gripOut ? 0 : 4e-3 * Math.sin(gripT * 70)), -0.02 - (1 - e) * 1.2, -21.45);
           grip.visible = e > 0.01;
           grip.userData.light.intensity = 2 * e;
@@ -55713,6 +55712,14 @@ void main(){
     };
   }
 
+  // src/ui/tips.js
+  var norm = (s) => String(s || "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  function redundant(tip, prompt) {
+    const a = norm(tip), b = norm(prompt);
+    return !!a && !!b && (a === b || b.includes(a));
+  }
+  var keepLines = (lines, prompt) => lines.filter((l) => !redundant(l, prompt));
+
   // src/world/testroom.js
   function buildTestroom(ctx2) {
     const { player: player2, ripples: ripples2, shake: shake2, fx: fx2 } = ctx2;
@@ -55866,6 +55873,19 @@ void main(){
   var tipDone = null;
   var lastTip = null;
   var heldSay = null;
+  function dedupeTip() {
+    const el3 = $("tutorial");
+    if (el3.classList.contains("hidden")) return;
+    const p = interact.el.classList.contains("hidden") ? "" : interact.text.textContent;
+    const spans = [...el3.querySelectorAll(":scope > span")];
+    if (spans.length) {
+      const kept = keepLines(spans.map((s) => s.textContent), p);
+      spans.forEach((s) => {
+        s.style.display = kept.includes(s.textContent) ? "" : "none";
+      });
+      el3.classList.toggle("dup", !kept.length);
+    } else el3.classList.toggle("dup", !keepLines([el3.textContent], p).length);
+  }
   var phone = new Phone($("phone"));
   var vibes = new VibrationBus();
   var inspect = new Inspect(hands, dimPass, $("inspect"));
@@ -56535,6 +56555,7 @@ void main(){
         tipDone = null;
         $("tutorial").classList.add("faded");
       }
+      dedupeTip();
       stuckHint(dt);
       ctx.thrower.update(dt, area, free && !player.seated && !area.memory && !!(keys.KeyG || keys.RMB));
       phone.update(dt);

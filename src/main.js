@@ -40,6 +40,7 @@ import { makeCheckpoints, AREA_OF, ITEM_AREA } from './systems/checkpoint.js';
 import { noteOpen, closeNote } from './ui/notes.js';
 import { makeCards } from './ui/cards.js';
 import { makeDread } from './systems/dread.js';
+import { keepLines } from './ui/tips.js';
 import { buildTestroom } from './world/testroom.js';
 
 loadSettings();
@@ -135,6 +136,18 @@ function after(sec, fn) { timers.push({ left: sec, fn }); }
 function setText(el, key) { el.dataset.t = key; el.textContent = t(key); }
 const seq = { tutorial: 0, objective: 0, location: 0, caption: 0 };
 let tipDone = null, lastTip = null, heldSay = null;   // set while a must-act tip is up: returns true once the player has done it
+// a tip never repeats the prompt tag beside the crosshair: lines it already says are hidden, and a tip with nothing left is hidden (ui/tips.js)
+function dedupeTip() {
+  const el = $('tutorial');
+  if (el.classList.contains('hidden')) return;
+  const p = interact.el.classList.contains('hidden') ? '' : interact.text.textContent;
+  const spans = [...el.querySelectorAll(':scope > span')];
+  if (spans.length) {
+    const kept = keepLines(spans.map(s => s.textContent), p);
+    spans.forEach(s => { s.style.display = kept.includes(s.textContent) ? '' : 'none'; });
+    el.classList.toggle('dup', !kept.length);
+  } else el.classList.toggle('dup', !keepLines([el.textContent], p).length);
+}
 
 const phone = new Phone($('phone'));
 const vibes = new VibrationBus();
@@ -554,6 +567,7 @@ function frame(now) {
     dread.update(dt);
     $('tutorial').classList.toggle('lowered', ctx.enemyOn);
     if (tipDone?.()) { tipDone = null; $('tutorial').classList.add('faded'); }
+    dedupeTip();
     stuckHint(dt);
     ctx.thrower.update(dt, area, free && !player.seated && !area.memory && !!(keys.KeyG || keys.RMB));
     phone.update(dt);

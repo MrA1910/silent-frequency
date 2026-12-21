@@ -79,9 +79,9 @@ export function buildShed(ctx, { group, colliders, doorPoint, noise, outside, ar
   back.material.fog = false; back.position.set(x0 - 2.4, 1.9, -15.5); back.rotation.y = Math.PI / 2; group.add(back);
   const spill = glow(2.6, 2.2, 0x8fa3bd, 0.07); spill.rotation.x = -Math.PI / 2; spill.position.set(x0 + 1.9, 0.05, -15.5); group.add(spill);
   // the scripted scare (once per run): after the figure has passed, a wet handprint is on the INSIDE of the glass (dark water and a pale rim, no blood)
-  const handPrint = makeHandPrint('glass', 0.72); handPrint.position.set(x0 + 0.05, 1.7, -15.5); handPrint.rotation.y = Math.PI / 2; group.add(handPrint);
+  const handPrint = makeHandPrint('glass', 0.72, 0x6c6a68); handPrint.position.set(x0 + 0.05, 1.7, -15.5); handPrint.rotation.y = Math.PI / 2; group.add(handPrint);
   const drips = [[-0.07, 0.2, 0], [-0.01, 0.34, 3], [0.05, 0.26, 6], [0.1, 0.16, 2]].map(([x, len, lag]) => {   // water running down from it: they grow slowly
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(0.012, 1).translate(0, -0.5, 0), new THREE.MeshBasicMaterial({ color: 0x05080a, transparent: true, opacity: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 }));
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(0.012, 1).translate(0, -0.5, 0), new THREE.MeshBasicMaterial({ color: 0x2a0b08, transparent: true, opacity: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 }));
     m.position.set(x, -0.2, 0.002); m.scale.y = 0.001; m.userData = { len, lag }; handPrint.add(m); return m;
   });
   let printT = 9, printWait = false, printLook = 0;   // printWait: the figure has passed; the print comes when she looks at the glass
@@ -268,7 +268,7 @@ export function buildShed(ctx, { group, colliders, doorPoint, noise, outside, ar
         if (printLook > 0.5 && ctx.once('shedhand')) { printT = 0; printWait = false; refresh(handPrint); }
       }
       printT += dt; handPrint.visible = ctx.flags.has('fear_shedhand'); handPrint.material.opacity = 0.95 * Math.min(1, printT / 2);
-      for (const d of drips) { d.material.opacity = handPrint.material.opacity * 0.85; d.scale.y = d.userData.len * Math.min(1, Math.max(0, printT - d.userData.lag * 0.4) / 18); }
+      for (const d of drips) { d.material.opacity = handPrint.material.opacity * 0.6; d.scale.y = d.userData.len * Math.min(1, Math.max(0, printT - d.userData.lag * 0.4) / 18); }
     },
   };
 }

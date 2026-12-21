@@ -808,7 +808,7 @@ export function buildPrologue(ctx) {
       if (carScare >= 0) {
         const k = (carScare += dt) / 2.0;
         if (k >= 1) { carScare = -2; carShade.hide(); }
-        else carShade.show(inCar(0.75 - 1.5 * k, 0.2, 0.5), 1.5, 0.97 * Math.min(1, Math.sin(k * Math.PI) * 2.2));
+        else carShade.show(inCar(0.75 - 1.5 * k, 0.5, 0.35), 1.45, 0.97 * Math.min(1, Math.sin(k * Math.PI) * 2.2));
       }
       glassWait += dt;
       if (seated && glassWait > 0.05) {
