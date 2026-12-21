@@ -595,6 +595,7 @@ ready.then(() => {   // pictures must be decoded before any area paints them ont
   enter('prologue');   // backdrop behind the menus
   setFade(0.6);
   requestAnimationFrame(frame);
+  window.sfStarted = true;   // the start check in index.html stops watching for errors
 });
 
 addEventListener('resize', () => {

@@ -35,7 +35,8 @@ const assets = {
 };
 
 const options = {
-  absWorkingDir: root, entryPoints: ['src/main.js'], bundle: true, format: 'iife', outfile: 'dist/game.js',
+  absWorkingDir: root, entryPoints: ['src/main.js'], bundle: true, format: 'iife', target: ['chrome100', 'edge100', 'firefox100', 'safari15'],   // old school browsers: no Uint8Array.fromBase64 etc.
+  outfile: 'dist/game.js',
   loader: { '.json': 'json', '.jpg': 'dataurl', '.jpeg': 'dataurl', '.png': 'dataurl', '.glb': 'binary' },
   plugins: [assets], logLevel: 'info',
 };
