@@ -896,5 +896,13 @@
   "card_lure_3": "ແລ່ນໄປປະຕູກັນລະເບີດ: ລະຫັດ 8-7-9-1 ແລ້ວໝຸນວົງລໍ້ທາງຊ້າຍຂອງປະຕູ ເມື່ອແຖບໝົດໃຫ້ກັບມາປິດປະຕູ",
   "_review_card_lure_3": true,
   "lure_big": "ລາວຈະກັບມາໃນ",
-  "_review_lure_big": true
+  "_review_lure_big": true,
+  "ch1_name": "ບົດທີ 1: ຝົນເທິງຄອນກຣີດ",
+  "_review_ch1_name": true,
+  "ch2_name": "ບົດທີ 2: ເຂົາວົງກົດໄຮ້ສຽງສະທ້ອນ",
+  "_review_ch2_name": true,
+  "ch_locked": "ຖືກລັອກ ຫຼິ້ນບົດທີ 1 ໃຫ້ຈົບກ່ອນຈຶ່ງຈະເປີດ",
+  "_review_ch_locked": true,
+  "ch2_soon": "ບົດທີ 2 ຍັງເຮັດບໍ່ແລ້ວ",
+  "_review_ch2_soon": true
 }

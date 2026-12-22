@@ -13,7 +13,7 @@ import { settings, loadSettings, saveSettings, SUB_SIZES } from './settings.js';
 import { t, applyLangToDOM } from './i18n.js';
 import { Ripples, Shake, PostShader, COLORS, waterMaterials } from './fx.js';
 import { buildTextures } from './textures.js';
-import { ready, url } from './assets.js';
+import { ready, url, addAssets } from './assets.js';
 import { showDeath, isDead } from './ui/death.js';
 import { Player } from './player/player.js';
 import { Interact } from './systems/interact.js';
@@ -25,23 +25,13 @@ import { Icons } from './ui/icons.js';
 import { Compass } from './ui/compass.js';
 import { Journal } from './ui/journal.js';
 import { drawCaptionHands } from './ui/signHands.js';
-import { buildFlashback } from './world/flashback.js';
-import { buildPrologue } from './world/prologue.js';
-import { buildSublevel1 } from './world/sublevel1.js';
-import { buildPumproom } from './world/pumproom.js';
-import { buildDorm } from './world/dorm.js';
-import { buildSecurity } from './world/security.js';
-import { buildWorkroom } from './world/workroom.js';
-import { buildHospital } from './world/hospital.js';
-import { buildExit } from './world/exit.js';
-import { buildVent } from './world/vent.js';
 import { makeKeypad } from './ui/keypad.js';
-import { makeCheckpoints, AREA_OF, ITEM_AREA } from './systems/checkpoint.js';
+import { makeCheckpoints, areaOf, ITEM_AREA } from './systems/checkpoint.js';
+import { disposeTree } from './systems/dispose.js';
 import { noteOpen, closeNote } from './ui/notes.js';
 import { makeCards } from './ui/cards.js';
 import { makeDread } from './systems/dread.js';
 import { keepLines } from './ui/tips.js';
-import { buildTestroom } from './world/testroom.js';
 
 loadSettings();
 const $ = id => document.getElementById(id);
@@ -124,7 +114,9 @@ const shake = new Shake();
 // An area: {group, colliders, fog, background?, interactables, onEnter(), update(dt)}. Built once, cached.
 const player = new Player(camera, scene);
 const interact = new Interact(camera, $('prompt'));
-const builders = { flashback: buildFlashback, prologue: buildPrologue, sl1: buildSublevel1, pump: buildPumproom, dorm: buildDorm, workroom: buildWorkroom, hospital: buildHospital, security: buildSecurity, exit: buildExit, vent: buildVent, testroom: buildTestroom };
+const builders = {};   // area name -> build function, filled when a chapter bundle is loaded (loadChapter)
+// a plain empty room: behind the title screen while a chapter has no backdrop (or is still loading)
+const blank = { group: new THREE.Group(), colliders: [], fog: new THREE.FogExp2(0x050607, 0.07), interactables: [], update() {}, onEnter() {}, danger: () => false };
 const areas = {};
 const fx = { fish: 0, chroma: 0, red: 0, haze: new THREE.Vector3() };   // haze: screen x, y, radius
 let area = null, timers = [], busy = false, visiting = null, signed = null;
@@ -227,6 +219,7 @@ const ctx = {
   end() {
     state = 'menu';   // first, or losing the pointer would open the pause menu
     checkpoints.clear();   // the chapter is finished
+    if (chapter === 1) store.set(OPEN_KEY, '1');   // and Chapter 2 opens on the title screen
     document.exitPointerLock?.();
     $('hud').classList.add('hidden'); quiet(); setFade(1); show('scr-end');
   },
@@ -293,7 +286,7 @@ ctx.addViewer = (id, make, thought, before, after) => {
 ctx.canView = id => !!ctx.viewers[id] || id in ITEM_AREA;
 ctx.viewer = id => {
   const name = ITEM_AREA[id];
-  if (!ctx.viewers[id] && name && !areas[name]) { areas[name] = builders[name](ctx); scene.add(areas[name].group); areas[name].group.visible = false; }
+  if (!ctx.viewers[id] && name && !areas[name]) { areas[name] = builders[name](ctx); scene.add(areas[name].group); areas[name].group.visible = false; areas[name].temp = true; }   // temp: freed at the next area change
   return ctx.viewers[id];
 };
 interact.onDragTip = it => { ctx.dragTip([interact.key(it)], () => it.drag.done); cards.queue('drag'); };
@@ -322,7 +315,48 @@ function activate(a) {
 }
 
 ctx.thrower = new Thrower(ctx, scene, camera);
-const checkpoints = makeCheckpoints(ctx.inventory, ctx.found, ctx.cardsSeen, ctx.flags);
+/* ---------- chapters: dist/ch1.js, dist/ch2.js are loaded with a <script> tag when needed (works from file://) ---------- */
+const CH_KEY = 'silent_frequency_chapter_v1', OPEN_KEY = 'silent_frequency_ch2_open_v1';   // chosen chapter; Chapter 2 opened (Chapter 1 finished, or a teacher's Shift+click)
+const store = {
+  get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* no storage: nothing is remembered */ } },
+};
+const chapter2Open = () => store.get(OPEN_KEY) === '1';
+let chapter = store.get(CH_KEY) === '2' && chapter2Open() ? 2 : 1;
+const chapters = {}, loading = {}, gone = {};   // loaded manifests (src/chapters/chN.js), load promises, area -> areas freed when it is entered
+let checkpoints = makeCheckpoints(ctx.inventory, ctx.found, ctx.cardsSeen, ctx.flags, chapter);   // one save per chapter
+function loadChapter(n) {
+  return loading[n] ||= new Promise((resolve, reject) => {
+    const el = document.createElement('script');
+    el.src = `dist/ch${n}.js`;
+    el.onload = () => {
+      try {
+        const c = chapters[n] = window.SF.chapters['ch' + n];
+        Object.assign(builders, c.builders); Object.assign(gone, c.gone);
+        addAssets(c.images, c.models).then(() => resolve(c), reject);
+      } catch (e) { reject(e); }
+    };
+    el.onerror = () => reject(new Error(`dist/ch${n}.js could not be loaded`));
+    document.head.appendChild(el);
+  }).catch(e => { delete loading[n]; window.sfFail?.(e); throw e; });
+}
+// Free an area the player has left for good. Safe if something shared is still used: three.js uploads it again when drawn.
+function disposeArea(name) {
+  const a = areas[name];
+  if (!a || a === area || visiting?.area === a) return;
+  scene.remove(a.group); disposeTree(a.group);
+  a.group.traverse(o => { for (const m of [].concat(o.material || [])) { const i = waterMaterials.indexOf(m); if (i >= 0) waterMaterials.splice(i, 1); } });
+  delete areas[name];
+  for (const id in ITEM_AREA) if (ITEM_AREA[id] === name) delete ctx.viewers[id];   // the journal rebuilds the area when one is looked at again
+}
+// The scene behind the title screen: the chapter's backdrop area (or an empty room). Everything else is freed.
+function showBackdrop(force) {
+  if (state !== 'menu') return;
+  const name = chapters[chapter]?.backdrop || 'blank';
+  if (curName === name && !force) return;
+  enter(name); setFade(0.6);
+  for (const n of Object.keys(areas)) if (n !== name && n !== 'blank') disposeArea(n);
+}
 // How-to-play cards: queued by cardWatch() or by name, shown at the next safe moment (never near an enemy), and the game waits while one is open.
 const cards = ctx.cards = makeCards($('card'), { t, seen: ctx.cardsSeen, enabled: () => settings.howto, safe: () =>
   state === 'playing' && !busy && !isDead() && !ctx.scaring && !area.memory && !phone.isOpen && !noteOpen() && !ctx.enemyOn && !area.brain?.active && !area.danger?.() });
@@ -348,10 +382,10 @@ function cardWatch() { for (const id in TRIGGER) if (!ctx.cardsSeen.has(id) && T
 let toastTimer;
 function respawn() {
   if (area === areas.testroom) return enter('testroom');
-  const id = checkpoints.load();
-  if (!id || id === 'car') return newGame();
+  const id = checkpoints.load(), name = id && areaOf(chapter)[id];
+  if (!name || id === 'car') return newGame();
   setFade(1);
-  enter(AREA_OF[id], id);
+  enter(name, id);
   $('fade').style.opacity = 0;
 }
 const journal = ctx.journal = new Journal($('journal'), ctx);
@@ -361,6 +395,8 @@ function enter(name, at) {
   if (!areas[name]) { areas[name] = builders[name](ctx); scene.add(areas[name].group); }
   area?.onLeave?.(); visiting = null; curName = name;
   activate(areas[name]);
+  areas[name].temp = false;
+  for (const n of [...(gone[name] || []), ...Object.keys(areas).filter(k => areas[k].temp)]) disposeArea(n);   // areas behind the player, and viewer areas built hidden
   timers = []; busy = false; zLatch = false;
   ctx.objective(null);   // so a reload of the same objective shows it again
   ctx.scare(false);
@@ -378,9 +414,10 @@ function setFade(opacity) {   // instant, no CSS transition
 }
 
 function newGame() {
+  if (!chapters[chapter]?.start) return;   // Chapter 2 has no first area yet
   ctx.touchTipShown = false; interact.tipped.clear();   // a new player gets the tips again
   ctx.inventory.clear(); ctx.found.clear(); ctx.flags.clear(); cards.reset();
-  enter('prologue'); setFade(1);
+  enter(chapters[chapter].start); setFade(1);
   checkpoints.save('car');
   busy = true;
   area.intro();
@@ -476,7 +513,7 @@ const screens = ['scr-warning', 'scr-bright', 'scr-title', 'scr-pause', 'scr-opt
 let optionsReturn = 'scr-title';
 function hideScreens() { screens.forEach(s => $(s).classList.add('hidden')); }
 function show(id) {
-  if (id === 'scr-title') $('btn-continue').classList.toggle('hidden', !checkpoints.canContinue);
+  if (id === 'scr-title') refreshTitle();
   hideScreens(); $(id).classList.remove('hidden');
 }
 
@@ -504,13 +541,38 @@ $('btn-warn-ok').onclick = () => show('scr-bright');
 $('btn-check-ok').onclick = () => show('scr-title');
 $('o-gfx').onclick = () => { settings.graphics = settings.graphics === 'high' ? 'low' : 'high'; saveSettings(); refreshOptions(); };
 $('o-check').oninput = e => { settings.brightness = parseFloat(e.target.value); saveSettings(); refreshOptions(); };
-$('btn-new').onclick = () => ready.then(() => { newGame(); lock(); });
-$('btn-continue').onclick = () => ready.then(() => { respawn(); lock(); });
+// the chosen chapter's bundle is loaded first, then the game starts (a chapter with no first area yet only shows its note)
+const begin = go => ready.then(() => loadChapter(chapter)).then(c => { if (c.start) { go(); lock(); } else refreshTitle(); });
+$('btn-new').onclick = () => begin(newGame);
+$('btn-continue').onclick = () => begin(respawn);
+let titleNote = null;
+function refreshTitle() {
+  const soon = chapter === 2 && chapters[2] && !chapters[2].start, note = titleNote || (soon ? 'ch2_soon' : null);
+  $('btn-ch1').classList.toggle('sel', chapter === 1); $('btn-ch2').classList.toggle('sel', chapter === 2);
+  $('btn-ch2').classList.toggle('locked', !chapter2Open());
+  $('btn-continue').classList.toggle('hidden', !checkpoints.canContinue || soon);
+  $('btn-new').classList.toggle('hidden', !!soon);
+  $('ch-note').classList.toggle('hidden', !note);
+  if (note) setText($('ch-note'), note);
+}
+function selectChapter(n) {
+  chapter = n; store.set(CH_KEY, String(n)); titleNote = null;
+  checkpoints = makeCheckpoints(ctx.inventory, ctx.found, ctx.cardsSeen, ctx.flags, n);
+  refreshTitle();
+  loadChapter(n).then(() => { refreshTitle(); showBackdrop(); });
+}
+for (const n of [1, 2]) $('btn-ch' + n).onclick = e => {
+  if (n === 2 && !chapter2Open()) {
+    if (!e.shiftKey) { titleNote = 'ch_locked'; return refreshTitle(); }   // a teacher can open it: Shift + click
+    store.set(OPEN_KEY, '1');
+  }
+  selectChapter(n);
+};
 $('btn-opt').onclick = () => { optionsReturn = 'scr-title'; show('scr-options'); };
 $('btn-opt2').onclick = () => { optionsReturn = 'scr-pause'; show('scr-options'); };
 $('btn-opt-back').onclick = () => show(optionsReturn);
 $('btn-resume').onclick = lock;
-$('btn-quit').onclick = () => { state = 'menu'; $('hud').classList.add('hidden'); enter('prologue'); setFade(0.6); show('scr-title'); };
+$('btn-quit').onclick = () => { state = 'menu'; $('hud').classList.add('hidden'); showBackdrop(true); show('scr-title'); };
 $('btn-end').onclick = $('btn-quit').onclick;
 $('o-flash').onclick = () => { settings.reduceFlashing = !settings.reduceFlashing; saveSettings(); refreshOptions(); };
 $('o-gore').onclick = () => { settings.reduceGore = !settings.reduceGore; saveSettings(); refreshOptions(); };
@@ -622,13 +684,14 @@ function frame(now) {
   composer.render();
 }
 // Testing only: lets a test script start areas and read the state from the console.
-if (DEBUG) window.dbg = { dread, ctx, areas, composer, scene, camera, enter, newGame, renderer, settings, refreshOptions, play: () => { state = 'playing'; hideScreens(); $('hud').classList.remove('hidden'); } };
+if (DEBUG) window.dbg = { dread, ctx, areas, chapters, loadChapter, composer, scene, camera, enter, newGame, renderer, settings, refreshOptions, play: () => { state = 'playing'; hideScreens(); $('hud').classList.remove('hidden'); } };
 
 ready.then(() => {   // pictures must be decoded before any area paints them onto a canvas
-  enter('prologue');   // backdrop behind the menus
-  setFade(0.6);
+  builders.blank = () => blank;
+  enter('blank'); setFade(0.6);   // until the chosen chapter's backdrop has loaded
   requestAnimationFrame(frame);
   window.sfStarted = true;   // the start check in index.html stops watching for errors
+  loadChapter(chapter).then(() => { refreshTitle(); showBackdrop(); }, () => {});
 });
 
 addEventListener('resize', () => {

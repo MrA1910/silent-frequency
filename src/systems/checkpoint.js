@@ -5,14 +5,18 @@ export const AREA_OF = { car: 'prologue', outside: 'prologue', shed: 'prologue',
 export const ITEM_AREA = { badge: 'prologue', crowbar: 'prologue', cutters: 'prologue', okafor: 'sl1', memo: 'sl1', pumpmemo: 'pump', hardhat: 'pump',
   teamphoto: 'dorm', roster: 'dorm', keycard: 'workroom', glasses: 'security', logbook: 'security', wrapper: 'security', printout: 'security' };
 
-const KEY = 'silent_frequency_save_v1';
+// Chapter 2's checkpoints are added here with its areas (CLAUDE.md §21). Each chapter keeps its own save.
+export const AREA_OF_2 = {};
+const CHAPTER = { 1: { areaOf: AREA_OF, key: 'silent_frequency_save_v1' }, 2: { areaOf: AREA_OF_2, key: 'silent_frequency_save_ch2_v1' } };
+export const areaOf = chapter => CHAPTER[chapter].areaOf;
 
 // The last checkpoint also goes to localStorage, so "Continue" works after the browser is closed.
-export function makeCheckpoints(inventory, found, cards = new Set(), flags = new Set()) {
+export function makeCheckpoints(inventory, found, cards = new Set(), flags = new Set(), chapter = 1) {
+  const KEY = CHAPTER[chapter].key, AREAS = CHAPTER[chapter].areaOf;
   let at = null, seen = [], kept = [], cardIds = [], flagIds = [];
   try {
     const s = JSON.parse(localStorage.getItem(KEY));
-    if (s && Object.hasOwn(AREA_OF, s.at)) {
+    if (s && Object.hasOwn(AREAS, s.at)) {
       seen = [...s.found]; kept = [...s.inventory]; cardIds = s.cards || []; flagIds = s.flags || []; at = s.at;
     }
   } catch (e) { /* no storage, or a broken save: start without one */ }

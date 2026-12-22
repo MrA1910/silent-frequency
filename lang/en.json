@@ -509,5 +509,9 @@
   "card_lure_1": "The camera room is safe: shut the door (E) and he can only bang on it.",
   "card_lure_2": "Press a button on the desk. A speaker far away makes noise (you see it as ripples) and he goes there.",
   "card_lure_3": "Run to the blast door: code 8-7-9-1, then turn the wheel left of the door. When the bar runs out, go back and shut the door.",
-  "lure_big": "He comes back in"
+  "lure_big": "He comes back in",
+  "ch1_name": "Chapter 1: Rain on Concrete",
+  "ch2_name": "Chapter 2: The Anechoic Maze",
+  "ch_locked": "Locked. Finish Chapter 1 to open it.",
+  "ch2_soon": "Chapter 2 is still being made."
 }

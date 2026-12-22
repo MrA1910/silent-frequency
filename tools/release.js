@@ -4,7 +4,7 @@ const out = 'release/silent-frequency';
 fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(out + '/dist', { recursive: true });
 fs.cpSync('fonts', out + '/fonts', { recursive: true });
-for (const f of ['index.html', 'dist/game.js']) fs.copyFileSync(f, `${out}/${f}`);
+for (const f of ['index.html', 'dist/game.js', 'dist/ch1.js', 'dist/ch2.js']) fs.copyFileSync(f, `${out}/${f}`);
 fs.copyFileSync('node_modules/three/LICENSE', out + '/LICENSE-three.js.txt');
 
 // the teacher guide as plain text: BOM and CRLF so that old Notepad shows it properly

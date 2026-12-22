@@ -896,5 +896,13 @@
   "card_lure_3": "วิ่งไปที่ประตูกันระเบิด: รหัส 8-7-9-1 แล้วหมุนวงล้อทางซ้ายของประตู เมื่อแถบหมดให้กลับมาปิดประตู",
   "_review_card_lure_3": true,
   "lure_big": "เขาจะกลับมาใน",
-  "_review_lure_big": true
+  "_review_lure_big": true,
+  "ch1_name": "บทที่ 1: ฝนบนคอนกรีต",
+  "_review_ch1_name": true,
+  "ch2_name": "บทที่ 2: เขาวงกตไร้เสียงก้อง",
+  "_review_ch2_name": true,
+  "ch_locked": "ล็อกอยู่ เล่นบทที่ 1 ให้จบก่อนจึงจะเปิด",
+  "_review_ch_locked": true,
+  "ch2_soon": "บทที่ 2 ยังสร้างไม่เสร็จ",
+  "_review_ch2_soon": true
 }

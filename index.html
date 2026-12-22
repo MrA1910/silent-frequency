@@ -54,6 +54,11 @@ button:hover::after, button:focus-visible::after { opacity:1; }
 button:focus { outline:none; }
 .lang-row button { min-width:92px; font-family:'NotoSans', 'NotoThai', 'NotoLao', sans-serif; }
 .lang-row button.active { color:var(--blood); text-decoration:underline 3px; }
+.chapters { margin:0 0 10px; }
+.chapters button { min-width:290px; margin:5px 6px; font-size:17px; }
+.chapters button.sel::after { opacity:1; }   /* the chosen chapter keeps its red ink circle */
+.chapters button.locked { opacity:.55; background-image:repeating-linear-gradient(135deg, transparent 0 7px, rgba(40,30,20,.14) 7px 9px); }
+#ch-note { color:var(--blood); font-size:15px; margin:6px 0 0; }
 .opt-row { display:flex; justify-content:space-between; align-items:center; padding:1px 0; border-bottom:1px solid rgba(40,30,20,.28); gap:16px; }
 .opt-row label { text-align:left; }
 .opt-row button { min-width:110px; margin:6px 4px; padding:5px 14px; }
@@ -314,6 +319,11 @@ body[data-lang="th"] #card .lines, body[data-lang="lo"] #card .lines { line-heig
   <div class="panel narrow">
     <h1 class="logo" data-t="game_title"></h1>
     <div class="subtitle-line" data-t="title_sub"></div>
+    <div class="chapters">
+      <button id="btn-ch1" data-t="ch1_name"></button><br>
+      <button id="btn-ch2" data-t="ch2_name"></button>
+      <div id="ch-note" class="hidden"></div>
+    </div>
     <button id="btn-continue" class="hidden" data-t="btn_continue"></button><br>
     <button id="btn-new" data-t="btn_new"></button><br>
     <button id="btn-opt" data-t="btn_options"></button>

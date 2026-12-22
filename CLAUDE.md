@@ -29,7 +29,8 @@ A code knowledge graph made by graphify is in `graphify-out/` (`GRAPH_REPORT.md`
 ```
 silent-frequency/
   index.html              ← open this to play (all menus/HUD/overlay HTML + CSS live here)
-  dist/game.js            ← built bundle — rebuild with `npm run build` after every change
+  dist/game.js            ← the core bundle (engine, systems, UI, player, arms, shared pictures); index.html loads it, rebuild with `npm run build` after every change
+  dist/ch1.js ch2.js      ← one bundle per chapter, loaded by the core with a <script> tag when chosen (§22)
   package.json            ← scripts: build, watch (tools/build.js: esbuild → IIFE, so file:// works)
   art/concepts/           concept sheets (source art, not shipped)
   assets/images/ models/  pictures and .glb models bundled into game.js (§16)
@@ -43,6 +44,7 @@ silent-frequency/
     player/               ✅ player.js (FPS controller: WASD, run, crouch, collision vs Box3, flashlight, noise 0–10, zoom), hands.js (§14: arms from maya_arms.glb, a modelled BCT whose glass shows the HUD scope canvas, open hands code-built with a knit glove, code arms if the file is missing)
     textures.js           ✅ procedural canvas textures (concrete, floor, rust, metal, mud, coat, tiles, cracked screen) + blood/paint decals
     look.js               ✅ §13 toolkit: surface() maps, rbox/Batch, sky, lightCone, glow, ground fog, act grade
+    chapters/             ✅ ch1.js, ch2.js: each chapter's entry (builders, backdrop, start area, `gone` map), see §22
     world/                ✅ prologue.js, shed.js (step 9, part of the prologue area), flashback.js, sublevel1.js, pumproom.js (step 10), dorm.js (step 11), workroom.js + hospital.js (step 12), testroom.js (F9 debug), security.js, tape.js (the 1978 CCTV tape: 3D mini-scene → 160×120 target), chase.js (the Wailer chase), exit.js (blast door + ending)
     entities/             ✅ shadowFigure.js (look), figureBrain.js (hearing, path, both encounters; no Three.js), figureFx.js (flashlight failure + catch, shared by both)  ✅ wailer.js (look: wailer.glb clips Idle/Walk/Telegraph/Blast/Lunge, ghost shader, code-built fallback), wailerBrain.js (blast cycle, line of sight, tuning `W`, furniture boxes; no Three.js)
     ui/                   ✅ notebook.js (menu paper art, brightness symbol), phone.js, videoCall.js, signHands.js, journal.js, icons.js, inspect.js, compass.js  ✅ death.js (jump scare visual; checkpoint load in step 7)  ✅ notes.js, subtitles.js (lip reading), keypad.js (blast door)
@@ -51,6 +53,8 @@ silent-frequency/
   test/figure.mjs         `node test/figure.mjs` checks the Shadow Figure's hearing and the checkpoints
   test/wailer.mjs         `node test/wailer.mjs` checks line of sight, the camera room walls, lure and go modes (run it after changing `W`)
   test/lure.mjs           `node test/lure.mjs` plays the lure-and-run loop (keyboard, touchpad, too slow, standing still in the room)
+  test/chapters.mjs       `node test/chapters.mjs` checks the split (after `npm run build`)
+  test/dispose.mjs        `node test/dispose.mjs` checks that disposeTree frees geometry, materials and textures
   test/cards.mjs          `node test/cards.mjs` checks that every how-to-play card has en/th/lo strings
   test/vent.mjs           `node test/vent.mjs` checks the vent duct path is clear and its beats (`world/ventPath.js`) can fire
   test/items.mjs          `node test/items.mjs` checks every kept item has a journal viewer (ITEM_AREA) and the save keeps flags
@@ -557,3 +561,51 @@ implosion. Grade: frost white with copper.
 
 **New work before starting:** dispose finished areas to free memory,
 models for the Listeners and the Conductor, and Chapter 1 fixes from the first class test.
+
+## 21. Chapter 2 plan: Act II, "The Anechoic Maze" (docs/story.txt, about 20 min)
+
+**Not built yet.** Step 15 only prepared the ground (§22). Grade: near-black with UV purple (`ACT2` in `look.js`). Rules of §13 and §14 apply.
+
+**The key design rule.** With the BCT off there are **no ripples and no compass**. Every danger must be visible another way, and the player must learn each cue before it can hurt them:
+- dust puffs where a Listener steps (a small powder cloud on the floor, lit by the beam or a faint pale glow);
+- ceiling drips (a visible drop and a ring on the floor; steps made on the drip are masked, so the rhythm is the timing tool);
+- shaking objects (hanging wedges, a lantern's light, mercury trays shiver) near a Listener or the tuning forks;
+- the UV marks: Julian's arrows and signs glow on the walls and floor, and show the safe route and where a Listener has been.
+No cue may depend on colour alone (shape and motion carry it too), and **Reduce flashing** slows or steadies every pulse. Tips are small visible text, never audio.
+
+**Areas, in order** (checkpoint ids go into `AREA_OF_2` in `systems/checkpoint.js`; each chapter has its own save):
+1. **Freight elevator** (`lift`, ~2 min): the cage descends; concrete turns into foam wedges. Calm. A how-to card for the dark.
+2. **Anechoic Chamber, BCT shutdown** (`maze`, ~3 min): the doors open, the BCT flashes red `NO AMBIENT RESONANCE DETECTED`, ripples and compass vanish (`ctx.compass.set(null)`, ripples muted). Checkpoint `chamber`.
+3. **UV flashlight and Julian's marks** (same area, ~3 min): the UV torch reveals arrows and ASL signs. Marks lead through the maze; some are warnings.
+4. **Julian's camp and signed video diary** (`camp`, ~3 min): sleeping bag, ration cans, cracked phone against a lantern; the diary uses `ui/videoCall.js` and `ctx.caption` with signed hands (text in story.txt). Checkpoint `camp`.
+5. **The Listeners** (`maze` far end, ~5 min): blind husks that hunt floor vibration (hearing like `figureBrain`, fed by the vibration bus: crouch 1, walk 3, run 8, water x2). Two or three on patrol; the player times steps to the drips. Stalking, not a chase. Checkpoint `listeners`.
+6. **Cymatics puzzle** (`forks`, ~3 min): three steel tuning forks, a rubber mallet, shallow mercury trays; strike a fork, read the pattern on the mercury, match the three frequencies. Visual only. Releases the vault locks. Checkpoint `vault`.
+7. **Vault door** (~1 min): the magnetic locks open one by one, the door grinds open (shake, dust).
+8. **End card** (`ctx.end()` for Chapter 2; "To be continued", teaser of the Resonance Core).
+
+**Listeners (look and gore).** Pale, twisted researchers; oversized swollen ears stitched shut with copper wire, empty eye sockets. The pictures `listener_full` and `listener_head` are already carried by `dist/ch2.js`. **Reduce gore:** the stitching and sockets become **bandaged** (white wraps over ears and eyes), same silhouette and same behaviour. Jump scare and death follow §8 and §16 (`ctx.scare`, `ctx.death`).
+
+**Checkpoints:** `lift`, `chamber`, `camp`, `listeners`, `vault`.
+
+**Build steps 17 to 21.** The table of steps 17 to 21 that the Step 15 request said would follow did not arrive, so this is a proposal; replace it with that table:
+
+| Step | Content |
+|---|---|
+| 17 | `ACT2` grade, BCT shutdown, `lift` and `maze` shell with foam walls; checkpoints `lift`, `chamber` |
+| 18 | UV flashlight, Julian's marks and guidance |
+| 19 | Julian's camp and the signed video diary; checkpoint `camp` |
+| 20 | The Listeners (model, brain, dust puffs, drips); checkpoint `listeners` |
+| 21 | Cymatics puzzle, vault door, end card; checkpoint `vault` |
+
+Chapter 2 needs: a `listener` model (docs/MODELS.md), `src/world/*` files for its areas (add them to the `ch2` `private` list in `tools/build.js`), entries in `src/chapters/ch2.js` (`builders`, `start`, `backdrop`, `gone`), strings in en/th/lo (Thai/Lao `_review`), and a test per mechanic. Chapter 2 opens on the title screen once `ctx.end()` of Chapter 1 has run.
+
+## 22. Chapters, bundles and memory (step 15)
+
+- **Bundles** (`tools/build.js`, `npm run build`): `dist/game.js` is the core, `dist/ch1.js` and `dist/ch2.js` are chapters. All are classic IIFE scripts (old-browser target kept). `index.html` loads only the core; `loadChapter(n)` in `main.js` appends `<script src="dist/chN.js">` (no fetch, so file:// works). The start check in `index.html` is unchanged.
+- **A chapter's own files:** the `private` regexes in `CHAPTERS` (`tools/build.js`): `src/world/*`, the chapter entry, and the Chapter 1 creatures (`shadowFigure, figureFx, wailer, wailerBrain, lureLoop`). **Everything else in `src/` is shared.** The build stops with an error if a shared file imports a private one.
+- **Sharing:** the core puts three.js and every shared file on `window.SF.mods`; a chapter bundle reads them from there (one copy of three.js, one `fx.js`, one set of settings). A new shared file needs nothing; a new chapter-only file must be added to that chapter's `private` list.
+- **Pictures and models:** the `images` / `models` lists in `CHAPTERS` say which chapter carries a file; anything not listed is in the core. A picture used by a core file (menus, journal, hands, `dread.js`, `videoCall.js`) must not be in a chapter list. A chapter adds its files with `addAssets()` (`assets.js`) when it loads.
+- **Chapter manifest** (`window.SF.chapters.chN`, from `src/chapters/chN.js`): `builders`, `start` (first area, or null), `backdrop` (area behind the title), `gone` (entering the key frees the listed areas), `images`, `models`.
+- **Saves:** one per chapter (`silent_frequency_save_v1` for Chapter 1 as before, `silent_frequency_save_ch2_v1`); the chosen chapter is `silent_frequency_chapter_v1`; Chapter 2 is open when `silent_frequency_ch2_open_v1` is `1` (set by `ctx.end()` of Chapter 1, or by Shift + click on the title screen).
+- **Memory:** `enter()` calls `disposeArea` for the areas in `gone[name]` and for viewer areas built hidden (`temp`). `systems/dispose.js` frees geometry, materials, textures and shadow maps; three.js uploads a shared one again if it is drawn later. Journal viewers of a freed area are dropped and the journal rebuilds the area on demand (`ITEM_AREA`). Quit to title frees everything but the backdrop.
+- **Scripted browser tests:** the Playwright browser blocks file://, so serve the folder with a tiny local http server (same scripts, no fetch); stop it afterwards. The release zip still gets a double-click test.

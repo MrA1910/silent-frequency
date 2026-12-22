@@ -66,6 +66,10 @@ open the game again and press **Continue** on the title screen. **New Game** sta
 The save stays on that PC and browser, so a student must use the same PC, and two students who share a PC
 share one save.
 
+**Chapters.** The title screen lists Chapter 1 and Chapter 2. Each chapter has its own save. Chapter 2 opens by itself when a student finishes Chapter 1.
+To open it earlier (for example to show the class), hold **Shift** and click Chapter 2. The game remembers this on that PC and browser.
+The folder must keep all files in `dist` together (`game.js`, `ch1.js`, `ch2.js`).
+
 ## Help for a stuck student
 
 The game shows a tip after about 12 seconds on the same step.

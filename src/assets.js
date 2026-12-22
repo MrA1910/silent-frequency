@@ -3,16 +3,24 @@
 import { AnimationMixer, Box3, Vector3, Group } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js';
-import { images, models } from 'virtual:assets';
+import { images as coreImages, models as coreModels } from 'virtual:assets';
 
+// The core's own files; a chapter bundle adds its pictures and models with addAssets() when it is loaded.
+const images = { ...coreImages }, models = { ...coreModels };
 const loaded = {};
 export const url = name => images[name];   // data URL, for CSS and <img>
 export const img = name => loaded[name];   // decoded <img>, for canvases (use after `ready`)
-export const ready = Promise.all(Object.entries(images).map(([name, src]) => {
+const decode = names => Promise.all(names.map(name => {
   const i = loaded[name] = new Image();
-  i.src = src;
+  i.src = images[name];
   return i.decode().catch(() => console.warn('image could not be read: ' + name));
 }));
+export const ready = decode(Object.keys(images));
+// Resolves once the chapter's pictures are decoded (models are parsed when first asked for).
+export function addAssets(imgs = {}, mods = {}) {
+  Object.assign(images, imgs); Object.assign(models, mods);
+  return decode(Object.keys(imgs));
+}
 
 // Target height in metres (docs/MODELS.md). null = keep the file's own size and origin.
 const HEIGHT = { maya_arms: null, julian: 1.8, julian_corrupted: 1.8, wailer: 2.1, listener: 1.7, conductor: 3.5, shadow_figure: 2.4 };
