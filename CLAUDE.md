@@ -58,6 +58,7 @@ silent-frequency/
   test/cards.mjs          `node test/cards.mjs` checks that every how-to-play card has en/th/lo strings
   test/vent.mjs           `node test/vent.mjs` checks the vent duct path is clear and its beats (`world/ventPath.js`) can fire
   test/items.mjs          `node test/items.mjs` checks every kept item has a journal viewer (ITEM_AREA) and the save keeps flags
+  test/listeners.mjs      `node test/listeners.mjs` plays the Listener brain (hearing, warning before a lunge, stopping short, the drip) and checks the halls are passable
   test/diary.mjs          `node test/diary.mjs` checks the diary and camp strings (en/th/lo) and the fork data (§24)
   test/subtitles.mjs      `node test/subtitles.mjs` checks the lip-read reveal and that en/th/lo have the same keys
   lang/ en.json th.json lo.json   ✅ all UI + story strings (Thai/Lao drafted, marked "_review")
@@ -628,3 +629,14 @@ Chapter 2 needs: a `listener` model (docs/MODELS.md), `src/world/*` files for it
 - **Diary** (`ui/diary.js`, `ctx.diary.play(entries, done(completed))`): stills through `drawCall` (the webcam look), a large caption each (`diary_1..4`), end in static. Never moves on by itself; Space / E / Enter / click go on only `LOCK` = 1.5 s after an entry appears; Q closes early. The game is paused while it is open. Finishing the first time keeps the item `julianphone` (journal Kept tab replays it, `ITEM_AREA`) and saves the checkpoint. Entry 4 teaches what step 19 will have: crouch, move slowly, never run, throw to lure, dust where they step (no drip rhythm).
 - **Pictures:** only existing ones (`julian_call_2/3/4`, `listener_head`, `picture2` for Reduce gore). What better pictures must show: `docs/diary_pictures.md`. Players never see placeholder text.
 - **Signs in the maze:** only `ily` is a real ASL sign. The two `palm` marks were removed (not a real sign). `x` is a warning and `jarrow` is Julian's J + arrow: neither is called ASL. Screenshots: `docs/screens/ch2/20-24`.
+
+## 25. Step 19 (done): the Listeners
+
+- **Camp props** redone in `world/camp.js`: quilted blue-grey sleeping bag, rusty cans, a real lantern (frame, glass, handle), a black cracked phone. The light sits higher so nothing is blown out.
+- **Area `listeners`** (`world/listeners.js`, data in `world/listenersData.js`, look `entities/listener.js`, brain `entities/listenerBrain.js` = pure, `node test/listeners.mjs`). The camp's door goes here; the vault door at the far end is a PLACEHOLDER that calls `ctx.end()` (step 20). Checkpoints `listeners` (stage 1), `listeners_b`, `listeners_c` (saved only when nothing is alerted). Gear = torch + dead BCT.
+- **Stages:** A, one Listener caged behind a fence (it lunges at the bars, never catches; cans pass through the fence, `area.throwColliders`); B, one with a rack and a clear route; C, two, passable by crouching alone. Every gap is at least 4 m (test checks it with a 0.9 m radius).
+- **Hearing:** standing and crouching are never heard; walking only within 2.5 m; running and throws within 12 m. A thrown can pulls it over. Every threat goes through ALERT first (1.6 s; 2.4 s after 3 deaths at that stage, plus a hint). Noise in the last 0.4 s of the alert is a lunge (so she has 1.2 s, or 2.0 s, to stop); earlier noise is forgiven. A silent alert makes it investigate but stop 2.5 m short, listen 3.2 s, then turn away. Speeds: patrol 0.38, investigate 0.9, lunge 4 m/s.
+- **Drip:** a leak with a visible bead, drop, ring and pale pool every 2.4 s; a walking or crouching step within +-0.35 s of the impact and 3.2 m of the puddle is not heard (running still is). A bonus only.
+- **Cues with the BCT off:** dust where hands land, hanging wedges that sway when one is near, a steady tremble, and on notice a freeze with the Alert clip, an ear icon that fills and a ring on the floor (no flashing). Reduce gore shows ListenerBandage, otherwise ListenerStitches.
+- **Card `listeners`** (blind: only noise matters, no word about hiding) shown at the start; tips per stage; the throw key stays up while she holds a can; cans that land in the cage or far away return home.
+

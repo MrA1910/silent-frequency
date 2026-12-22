@@ -18,6 +18,7 @@ export const CARDS = [
   { id: 'lure', lines: 3, draw: drawLure },
   { id: 'crawl', lines: 3, draw: drawCrawl },
   { id: 'dark', lines: 3, draw: drawDark },
+  { id: 'listeners', lines: 3, draw: drawListeners },
 ];
 export const cardKeys = c => [`card_${c.id}_title`, ...Array.from({ length: c.lines }, (_, i) => `card_${c.id}_${i + 1}`)];
 
@@ -244,4 +245,17 @@ function drawDark(g) {
   arrow(g, 290, 112, 360, 112, RED);
   line(g, [[330, 40], [392, 40]], 3, RED); line(g, [[372, 24], [394, 40], [372, 56]], 3, RED);   // a glowing arrow on a wall
   line(g, [[326, 70], [398, 70]], 2.2, RED, [6, 6]);
+}
+
+// the Listeners (step 19): blind, they hear the floor. A crawling one with an ear, dust under its hands, crouch, a thrown can.
+function drawListeners(g) {
+  line(g, [[16, 140], [384, 140]], 1.8, INK, [2, 7]);   // the floor
+  g.strokeStyle = INK; g.lineWidth = 3; g.beginPath(); g.ellipse(86, 110, 46, 15, -0.1, 0, Math.PI * 2); g.stroke();   // its low body
+  g.beginPath(); g.arc(142, 96, 13, 0, Math.PI * 2); g.stroke();   // the head
+  line(g, [[134, 90], [128, 80], [134, 72], [141, 78]], 2.6);   // a big ear
+  line(g, [[60, 122], [54, 140]], 3); line(g, [[112, 120], [118, 140]], 3);
+  for (const [x, y, r] of [[50, 136, 4], [40, 128, 3], [122, 136, 4], [132, 128, 3]]) { g.fillStyle = INK; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill(); }   // dust puffs where it steps
+  cap(g, 214, 28, 'C', 40, true); line(g, [[262, 48], [300, 48]], 3, RED); line(g, [[290, 38], [302, 48], [290, 58]], 3, RED);   // crouch: slow and quiet
+  cap(g, 214, 84, 'G', 36); g.setLineDash([2, 8]); g.strokeStyle = INK; g.lineWidth = 2.6; g.beginPath(); g.moveTo(262, 120); g.quadraticCurveTo(310, 40, 366, 118); g.stroke(); g.setLineDash([]);   // a thrown can
+  g.fillStyle = INK; g.beginPath(); g.arc(366, 122, 6, 0, Math.PI * 2); g.fill();
 }

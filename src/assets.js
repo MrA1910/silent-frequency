@@ -23,7 +23,7 @@ export function addAssets(imgs = {}, mods = {}) {
 }
 
 // Target height in metres (docs/MODELS.md). null = keep the file's own size and origin.
-const HEIGHT = { maya_arms: null, julian: 1.8, julian_corrupted: 1.8, wailer: 2.1, listener: 1.7, conductor: 3.5, shadow_figure: 2.4 };
+const HEIGHT = { maya_arms: null, julian: 1.8, julian_corrupted: 1.8, wailer: 2.1, listener: 1.8, conductor: 3.5, shadow_figure: 2.4 };
 const parsed = {};
 
 function parse(name) {

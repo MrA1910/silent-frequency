@@ -47065,7 +47065,7 @@ void main() {
     Object.assign(models2, mods);
     return decode(Object.keys(imgs));
   }
-  var HEIGHT = { maya_arms: null, julian: 1.8, julian_corrupted: 1.8, wailer: 2.1, listener: 1.7, conductor: 3.5, shadow_figure: 2.4 };
+  var HEIGHT = { maya_arms: null, julian: 1.8, julian_corrupted: 1.8, wailer: 2.1, listener: 1.8, conductor: 3.5, shadow_figure: 2.4 };
   var parsed = {};
   function parse(name) {
     const b = models2[name];
@@ -48448,11 +48448,29 @@ void main() {
     diary_1: "Maya, if you find this, turn back.\nPlease.\nI was stupid.\nI tuned the old 1978 array to Mom's voice.\nI wanted to record it into your BCT.\nSo you could finally hear her.",
     diary_2: "I switched it on three nights ago.\nShe answered me, Maya.\nShe called my name from inside the horn.\nIt sounded just like her.\nBut when I opened the chamber...\nit was not Mom.",
     diary_3: "There are people down here.\nThey were researchers.\nNow they are pale and twisted.\nThey tore out their own eyes.\nTheir swollen ears are stitched shut with copper wire.\nI call them the Listeners.",
-    diary_4: "The Listeners hunt by the floor.\nThey feel every step.\nSo crouch. Move slowly. Never run.\nThrow something to pull them away.\nWatch the floor. Dust rises where they step.",
+    diary_4: "The Listeners hunt by the floor.\nThey feel every step.\nSo crouch. Move slowly. Never run.\nThrow something to pull them away.\nWatch the floor. Dust rises where they step.\nStep when a drop hits. It hides you.",
     diary_head: "JULIAN \xB7 VIDEO DIARY",
     diary_next: "Space or click: next",
     diary_last: "Space or click: end",
     diary_q: "Q: close",
+    card_listeners_title: "The Listeners",
+    card_listeners_1: "Listeners are blind. They hear the floor. Light and hiding do not matter.",
+    card_listeners_2: "Running is loud. Crouch (C) and move slowly. Standing still is silent.",
+    card_listeners_3: "Throw a can (G) to pull them away. Dust shows where they step. An ear sign means it heard you: stop.",
+    tut_listen_a: "Watch the dust. It rises where it steps.",
+    tut_listen_b: "Crouch (C) and go slowly. Running is loud.",
+    tut_listen_c: "Throw a can (G) to pull them away.",
+    tut_listen_drip: "A drop hides your steps. Step as it lands.",
+    tut_listen_freeze: "It heard you. Stop. Stand still or crouch.",
+    tut_listen_hard: "Stuck? Crouch (C). Throw a can. You now have more time to stop.",
+    obj_listen_a: "Watch the Listener behind the fence. Then go on.",
+    obj_listen_b: "Get past the Listener. Crouch.",
+    obj_listen_c: "Get past both Listeners.",
+    obj_listen_door: "Reach the vault door.",
+    hint_listen_a: "Pick up a can (E). Throw it (G) at the cage.",
+    hint_listen_b: "Crouch (C) along the wall. Throw a can to pull it away.",
+    hint_listen_c: "Crouch (C) through the gap. Throw a can to pull them away.",
+    p_vault_door: "Look at the vault door",
     item_julianphone: "Julian's phone",
     found_julianphone: "His video diary. It says how the Listeners hunt.",
     item_forksketch: "Julian's fork drawings",
@@ -49430,7 +49448,7 @@ void main() {
     _review_diary_2: true,
     diary_3: "\u0E21\u0E35\u0E04\u0E19\u0E2D\u0E22\u0E39\u0E48\u0E17\u0E35\u0E48\u0E19\u0E35\u0E48\n\u0E1E\u0E27\u0E01\u0E40\u0E02\u0E32\u0E40\u0E04\u0E22\u0E40\u0E1B\u0E47\u0E19\u0E19\u0E31\u0E01\u0E27\u0E34\u0E08\u0E31\u0E22\n\u0E15\u0E2D\u0E19\u0E19\u0E35\u0E49\u0E15\u0E31\u0E27\u0E0B\u0E35\u0E14\u0E41\u0E25\u0E30\u0E1A\u0E34\u0E14\u0E40\u0E1A\u0E35\u0E49\u0E22\u0E27\n\u0E1E\u0E27\u0E01\u0E40\u0E02\u0E32\u0E04\u0E27\u0E31\u0E01\u0E15\u0E32\u0E15\u0E31\u0E27\u0E40\u0E2D\u0E07\u0E2D\u0E2D\u0E01\n\u0E2B\u0E39\u0E17\u0E35\u0E48\u0E1A\u0E27\u0E21\u0E40\u0E1B\u0E48\u0E07\u0E16\u0E39\u0E01\u0E40\u0E22\u0E47\u0E1A\u0E1B\u0E34\u0E14\u0E14\u0E49\u0E27\u0E22\u0E25\u0E27\u0E14\u0E17\u0E2D\u0E07\u0E41\u0E14\u0E07\n\u0E1E\u0E35\u0E48\u0E40\u0E23\u0E35\u0E22\u0E01\u0E1E\u0E27\u0E01\u0E40\u0E02\u0E32\u0E27\u0E48\u0E32 \u0E1C\u0E39\u0E49\u0E1F\u0E31\u0E07",
     _review_diary_3: true,
-    diary_4: "\u0E1C\u0E39\u0E49\u0E1F\u0E31\u0E07\u0E25\u0E48\u0E32\u0E14\u0E49\u0E27\u0E22\u0E41\u0E23\u0E07\u0E2A\u0E31\u0E48\u0E19\u0E02\u0E2D\u0E07\u0E1E\u0E37\u0E49\u0E19\n\u0E1E\u0E27\u0E01\u0E40\u0E02\u0E32\u0E23\u0E39\u0E49\u0E2A\u0E36\u0E01\u0E17\u0E38\u0E01\u0E01\u0E49\u0E32\u0E27\n\u0E14\u0E31\u0E07\u0E19\u0E31\u0E49\u0E19\u0E43\u0E2B\u0E49\u0E22\u0E48\u0E2D\u0E15\u0E31\u0E27 \u0E40\u0E14\u0E34\u0E19\u0E0A\u0E49\u0E32 \u0E46 \u0E2D\u0E22\u0E48\u0E32\u0E27\u0E34\u0E48\u0E07\n\u0E42\u0E22\u0E19\u0E02\u0E2D\u0E07\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E14\u0E36\u0E07\u0E1E\u0E27\u0E01\u0E40\u0E02\u0E32\u0E2D\u0E2D\u0E01\u0E44\u0E1B\n\u0E14\u0E39\u0E17\u0E35\u0E48\u0E1E\u0E37\u0E49\u0E19 \u0E1D\u0E38\u0E48\u0E19\u0E08\u0E30\u0E25\u0E2D\u0E22\u0E02\u0E36\u0E49\u0E19\u0E15\u0E23\u0E07\u0E17\u0E35\u0E48\u0E1E\u0E27\u0E01\u0E40\u0E02\u0E32\u0E40\u0E2B\u0E22\u0E35\u0E22\u0E1A",
+    diary_4: "\u0E1C\u0E39\u0E49\u0E1F\u0E31\u0E07\u0E25\u0E48\u0E32\u0E14\u0E49\u0E27\u0E22\u0E41\u0E23\u0E07\u0E2A\u0E31\u0E48\u0E19\u0E02\u0E2D\u0E07\u0E1E\u0E37\u0E49\u0E19\n\u0E1E\u0E27\u0E01\u0E40\u0E02\u0E32\u0E23\u0E39\u0E49\u0E2A\u0E36\u0E01\u0E17\u0E38\u0E01\u0E01\u0E49\u0E32\u0E27\n\u0E14\u0E31\u0E07\u0E19\u0E31\u0E49\u0E19\u0E43\u0E2B\u0E49\u0E22\u0E48\u0E2D\u0E15\u0E31\u0E27 \u0E40\u0E14\u0E34\u0E19\u0E0A\u0E49\u0E32 \u0E46 \u0E2D\u0E22\u0E48\u0E32\u0E27\u0E34\u0E48\u0E07\n\u0E42\u0E22\u0E19\u0E02\u0E2D\u0E07\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E14\u0E36\u0E07\u0E1E\u0E27\u0E01\u0E40\u0E02\u0E32\u0E2D\u0E2D\u0E01\u0E44\u0E1B\n\u0E14\u0E39\u0E17\u0E35\u0E48\u0E1E\u0E37\u0E49\u0E19 \u0E1D\u0E38\u0E48\u0E19\u0E08\u0E30\u0E25\u0E2D\u0E22\u0E02\u0E36\u0E49\u0E19\u0E15\u0E23\u0E07\u0E17\u0E35\u0E48\u0E1E\u0E27\u0E01\u0E40\u0E02\u0E32\u0E40\u0E2B\u0E22\u0E35\u0E22\u0E1A\n\u0E01\u0E49\u0E32\u0E27\u0E15\u0E2D\u0E19\u0E2B\u0E22\u0E14\u0E19\u0E49\u0E33\u0E15\u0E01\u0E1E\u0E37\u0E49\u0E19 \u0E21\u0E31\u0E19\u0E0A\u0E48\u0E27\u0E22\u0E01\u0E25\u0E1A\u0E40\u0E2A\u0E35\u0E22\u0E07",
     _review_diary_4: true,
     diary_head: "\u0E08\u0E39\u0E40\u0E25\u0E35\u0E22\u0E19 \xB7 \u0E44\u0E14\u0E2D\u0E32\u0E23\u0E35\u0E48\u0E27\u0E34\u0E14\u0E35\u0E42\u0E2D",
     _review_diary_head: true,
@@ -49440,6 +49458,42 @@ void main() {
     _review_diary_last: true,
     diary_q: "Q: \u0E1B\u0E34\u0E14",
     _review_diary_q: true,
+    card_listeners_title: "\u0E1C\u0E39\u0E49\u0E1F\u0E31\u0E07",
+    _review_card_listeners_title: true,
+    card_listeners_1: "\u0E1C\u0E39\u0E49\u0E1F\u0E31\u0E07\u0E21\u0E2D\u0E07\u0E44\u0E21\u0E48\u0E40\u0E2B\u0E47\u0E19 \u0E1E\u0E27\u0E01\u0E40\u0E02\u0E32\u0E44\u0E14\u0E49\u0E22\u0E34\u0E19\u0E1E\u0E37\u0E49\u0E19\u0E2A\u0E31\u0E48\u0E19 \u0E41\u0E2A\u0E07\u0E41\u0E25\u0E30\u0E01\u0E32\u0E23\u0E0B\u0E48\u0E2D\u0E19\u0E15\u0E31\u0E27\u0E44\u0E21\u0E48\u0E0A\u0E48\u0E27\u0E22",
+    _review_card_listeners_1: true,
+    card_listeners_2: "\u0E01\u0E32\u0E23\u0E27\u0E34\u0E48\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E14\u0E31\u0E07 \u0E43\u0E2B\u0E49\u0E22\u0E48\u0E2D (C) \u0E41\u0E25\u0E30\u0E40\u0E14\u0E34\u0E19\u0E0A\u0E49\u0E32 \u0E46 \u0E01\u0E32\u0E23\u0E22\u0E37\u0E19\u0E19\u0E34\u0E48\u0E07\u0E44\u0E21\u0E48\u0E21\u0E35\u0E40\u0E2A\u0E35\u0E22\u0E07",
+    _review_card_listeners_2: true,
+    card_listeners_3: "\u0E42\u0E22\u0E19\u0E01\u0E23\u0E30\u0E1B\u0E4B\u0E2D\u0E07 (G) \u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E14\u0E36\u0E07\u0E1E\u0E27\u0E01\u0E40\u0E02\u0E32\u0E44\u0E1B \u0E1D\u0E38\u0E48\u0E19\u0E1A\u0E2D\u0E01\u0E27\u0E48\u0E32\u0E1E\u0E27\u0E01\u0E40\u0E02\u0E32\u0E40\u0E2B\u0E22\u0E35\u0E22\u0E1A\u0E15\u0E23\u0E07\u0E44\u0E2B\u0E19 \u0E2A\u0E31\u0E0D\u0E25\u0E31\u0E01\u0E29\u0E13\u0E4C\u0E2B\u0E39\u0E41\u0E1B\u0E25\u0E27\u0E48\u0E32\u0E44\u0E14\u0E49\u0E22\u0E34\u0E19\u0E41\u0E25\u0E49\u0E27: \u0E2B\u0E22\u0E38\u0E14",
+    _review_card_listeners_3: true,
+    tut_listen_a: "\u0E14\u0E39\u0E1D\u0E38\u0E48\u0E19 \u0E21\u0E31\u0E19\u0E25\u0E2D\u0E22\u0E02\u0E36\u0E49\u0E19\u0E15\u0E23\u0E07\u0E17\u0E35\u0E48\u0E1E\u0E27\u0E01\u0E40\u0E02\u0E32\u0E40\u0E2B\u0E22\u0E35\u0E22\u0E1A",
+    _review_tut_listen_a: true,
+    tut_listen_b: "\u0E22\u0E48\u0E2D (C) \u0E41\u0E25\u0E49\u0E27\u0E44\u0E1B\u0E0A\u0E49\u0E32 \u0E46 \u0E01\u0E32\u0E23\u0E27\u0E34\u0E48\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E14\u0E31\u0E07",
+    _review_tut_listen_b: true,
+    tut_listen_c: "\u0E42\u0E22\u0E19\u0E01\u0E23\u0E30\u0E1B\u0E4B\u0E2D\u0E07 (G) \u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E14\u0E36\u0E07\u0E1E\u0E27\u0E01\u0E40\u0E02\u0E32\u0E2D\u0E2D\u0E01\u0E44\u0E1B",
+    _review_tut_listen_c: true,
+    tut_listen_drip: "\u0E2B\u0E22\u0E14\u0E19\u0E49\u0E33\u0E0A\u0E48\u0E27\u0E22\u0E01\u0E25\u0E1A\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E01\u0E49\u0E32\u0E27 \u0E01\u0E49\u0E32\u0E27\u0E15\u0E2D\u0E19\u0E2B\u0E22\u0E14\u0E15\u0E01\u0E1E\u0E37\u0E49\u0E19",
+    _review_tut_listen_drip: true,
+    tut_listen_freeze: "\u0E21\u0E31\u0E19\u0E44\u0E14\u0E49\u0E22\u0E34\u0E19\u0E41\u0E25\u0E49\u0E27 \u0E2B\u0E22\u0E38\u0E14 \u0E22\u0E37\u0E19\u0E19\u0E34\u0E48\u0E07\u0E2B\u0E23\u0E37\u0E2D\u0E22\u0E48\u0E2D\u0E15\u0E31\u0E27",
+    _review_tut_listen_freeze: true,
+    tut_listen_hard: "\u0E15\u0E34\u0E14\u0E2D\u0E22\u0E39\u0E48? \u0E22\u0E48\u0E2D (C) \u0E42\u0E22\u0E19\u0E01\u0E23\u0E30\u0E1B\u0E4B\u0E2D\u0E07 \u0E15\u0E2D\u0E19\u0E19\u0E35\u0E49\u0E21\u0E35\u0E40\u0E27\u0E25\u0E32\u0E2B\u0E22\u0E38\u0E14\u0E21\u0E32\u0E01\u0E02\u0E36\u0E49\u0E19",
+    _review_tut_listen_hard: true,
+    obj_listen_a: "\u0E14\u0E39\u0E1C\u0E39\u0E49\u0E1F\u0E31\u0E07\u0E2B\u0E25\u0E31\u0E07\u0E23\u0E31\u0E49\u0E27 \u0E41\u0E25\u0E49\u0E27\u0E44\u0E1B\u0E15\u0E48\u0E2D",
+    _review_obj_listen_a: true,
+    obj_listen_b: "\u0E1C\u0E48\u0E32\u0E19\u0E1C\u0E39\u0E49\u0E1F\u0E31\u0E07\u0E44\u0E1B\u0E43\u0E2B\u0E49\u0E44\u0E14\u0E49 \u0E22\u0E48\u0E2D\u0E15\u0E31\u0E27",
+    _review_obj_listen_b: true,
+    obj_listen_c: "\u0E1C\u0E48\u0E32\u0E19\u0E1C\u0E39\u0E49\u0E1F\u0E31\u0E07\u0E17\u0E31\u0E49\u0E07\u0E2A\u0E2D\u0E07\u0E15\u0E31\u0E27",
+    _review_obj_listen_c: true,
+    obj_listen_door: "\u0E44\u0E1B\u0E17\u0E35\u0E48\u0E1B\u0E23\u0E30\u0E15\u0E39\u0E2B\u0E49\u0E2D\u0E07\u0E19\u0E34\u0E23\u0E20\u0E31\u0E22",
+    _review_obj_listen_door: true,
+    hint_listen_a: "\u0E2B\u0E22\u0E34\u0E1A\u0E01\u0E23\u0E30\u0E1B\u0E4B\u0E2D\u0E07 (E) \u0E41\u0E25\u0E49\u0E27\u0E42\u0E22\u0E19 (G) \u0E44\u0E1B\u0E17\u0E35\u0E48\u0E01\u0E23\u0E07",
+    _review_hint_listen_a: true,
+    hint_listen_b: "\u0E22\u0E48\u0E2D (C) \u0E44\u0E1B\u0E15\u0E32\u0E21\u0E1C\u0E19\u0E31\u0E07 \u0E42\u0E22\u0E19\u0E01\u0E23\u0E30\u0E1B\u0E4B\u0E2D\u0E07\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E14\u0E36\u0E07\u0E21\u0E31\u0E19\u0E2D\u0E2D\u0E01\u0E44\u0E1B",
+    _review_hint_listen_b: true,
+    hint_listen_c: "\u0E22\u0E48\u0E2D (C) \u0E1C\u0E48\u0E32\u0E19\u0E0A\u0E48\u0E2D\u0E07 \u0E42\u0E22\u0E19\u0E01\u0E23\u0E30\u0E1B\u0E4B\u0E2D\u0E07\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E14\u0E36\u0E07\u0E1E\u0E27\u0E01\u0E21\u0E31\u0E19\u0E2D\u0E2D\u0E01\u0E44\u0E1B",
+    _review_hint_listen_c: true,
+    p_vault_door: "\u0E14\u0E39\u0E1B\u0E23\u0E30\u0E15\u0E39\u0E2B\u0E49\u0E2D\u0E07\u0E19\u0E34\u0E23\u0E20\u0E31\u0E22",
+    _review_p_vault_door: true,
     item_julianphone: "\u0E42\u0E17\u0E23\u0E28\u0E31\u0E1E\u0E17\u0E4C\u0E02\u0E2D\u0E07\u0E08\u0E39\u0E40\u0E25\u0E35\u0E22\u0E19",
     _review_item_julianphone: true,
     found_julianphone: "\u0E44\u0E14\u0E2D\u0E32\u0E23\u0E35\u0E48\u0E27\u0E34\u0E14\u0E35\u0E42\u0E2D\u0E02\u0E2D\u0E07\u0E40\u0E02\u0E32 \u0E1A\u0E2D\u0E01\u0E27\u0E48\u0E32\u0E1C\u0E39\u0E49\u0E1F\u0E31\u0E07\u0E25\u0E48\u0E32\u0E2D\u0E22\u0E48\u0E32\u0E07\u0E44\u0E23",
@@ -50436,7 +50490,7 @@ void main() {
     _review_diary_2: true,
     diary_3: "\u0EA1\u0EB5\u0E84\u0EBB\u0E99\u0EA2\u0EB9\u0EC8\u0E97\u0EB5\u0EC8\u0E99\u0EB5\u0EC9\n\u0E9E\u0EA7\u0E81\u0EC0\u0E82\u0EBB\u0EB2\u0EC0\u0E84\u0EB5\u0E8D\u0EC0\u0E9B\u0EB1\u0E99\u0E99\u0EB1\u0E81\u0E84\u0EBB\u0EC9\u0E99\u0E84\u0EA7\u0EC9\u0EB2\n\u0E94\u0EBD\u0EA7\u0E99\u0EB5\u0EC9\u0E95\u0EBB\u0EA7\u0E8A\u0EB5\u0E94\u0EC1\u0EA5\u0EB0\u0E9A\u0EB4\u0E94\u0EC0\u0E9A\u0EB7\u0EC9\u0EAD\u0E99\n\u0E9E\u0EA7\u0E81\u0EC0\u0E82\u0EBB\u0EB2\u0E84\u0EA7\u0EB1\u0E81\u0E95\u0EB2\u0E95\u0EBB\u0EA7\u0EC0\u0EAD\u0E87\u0EAD\u0EAD\u0E81\n\u0EAB\u0EB9\u0E97\u0EB5\u0EC8\u0E9A\u0EA7\u0EA1\u0E96\u0EB7\u0E81\u0EAB\u0E8D\u0EB4\u0E9A\u0E9B\u0EB4\u0E94\u0E94\u0EC9\u0EA7\u0E8D\u0EAA\u0EB2\u0E8D\u0E97\u0EAD\u0E87\u0EC1\u0E94\u0E87\n\u0EAD\u0EC9\u0EB2\u0E8D\u0EC0\u0EAD\u0EB5\u0EC9\u0E99\u0E9E\u0EA7\u0E81\u0EC0\u0E82\u0EBB\u0EB2\u0EA7\u0EC8\u0EB2 \u0E9C\u0EB9\u0EC9\u0E9F\u0EB1\u0E87",
     _review_diary_3: true,
-    diary_4: "\u0E9C\u0EB9\u0EC9\u0E9F\u0EB1\u0E87\u0EA5\u0EC8\u0EB2\u0E94\u0EC9\u0EA7\u0E8D\u0E81\u0EB2\u0E99\u0EAA\u0EB1\u0EC8\u0E99\u0E82\u0EAD\u0E87\u0E9E\u0EB7\u0EC9\u0E99\n\u0E9E\u0EA7\u0E81\u0EC0\u0E82\u0EBB\u0EB2\u0EAE\u0EB9\u0EC9\u0EAA\u0EB6\u0E81\u0E97\u0EB8\u0E81\u0E9A\u0EB2\u0E94\u0E81\u0EC9\u0EB2\u0EA7\n\u0EAA\u0EB0\u0E99\u0EB1\u0EC9\u0E99\u0EC3\u0EAB\u0EC9\u0E8D\u0EAD\u0E87 \u0E8D\u0EC8\u0EB2\u0E87\u0E8A\u0EC9\u0EB2\u0EC6 \u0EA2\u0EC8\u0EB2\u0EC1\u0EA5\u0EC8\u0E99\n\u0EC2\u0E8D\u0E99\u0E82\u0EAD\u0E87\u0EC0\u0E9E\u0EB7\u0EC8\u0EAD\u0E94\u0EB6\u0E87\u0E9E\u0EA7\u0E81\u0EC0\u0E82\u0EBB\u0EB2\u0EAD\u0EAD\u0E81\u0EC4\u0E9B\n\u0EC0\u0E9A\u0EB4\u0EC8\u0E87\u0E97\u0EB5\u0EC8\u0E9E\u0EB7\u0EC9\u0E99 \u0E9D\u0EB8\u0EC8\u0E99\u0E88\u0EB0\u0EA5\u0EAD\u0E8D\u0E82\u0EB6\u0EC9\u0E99\u0E9A\u0EC8\u0EAD\u0E99\u0E97\u0EB5\u0EC8\u0E9E\u0EA7\u0E81\u0EC0\u0E82\u0EBB\u0EB2\u0EA2\u0EBD\u0E9A",
+    diary_4: "\u0E9C\u0EB9\u0EC9\u0E9F\u0EB1\u0E87\u0EA5\u0EC8\u0EB2\u0E94\u0EC9\u0EA7\u0E8D\u0E81\u0EB2\u0E99\u0EAA\u0EB1\u0EC8\u0E99\u0E82\u0EAD\u0E87\u0E9E\u0EB7\u0EC9\u0E99\n\u0E9E\u0EA7\u0E81\u0EC0\u0E82\u0EBB\u0EB2\u0EAE\u0EB9\u0EC9\u0EAA\u0EB6\u0E81\u0E97\u0EB8\u0E81\u0E9A\u0EB2\u0E94\u0E81\u0EC9\u0EB2\u0EA7\n\u0EAA\u0EB0\u0E99\u0EB1\u0EC9\u0E99\u0EC3\u0EAB\u0EC9\u0E8D\u0EAD\u0E87 \u0E8D\u0EC8\u0EB2\u0E87\u0E8A\u0EC9\u0EB2\u0EC6 \u0EA2\u0EC8\u0EB2\u0EC1\u0EA5\u0EC8\u0E99\n\u0EC2\u0E8D\u0E99\u0E82\u0EAD\u0E87\u0EC0\u0E9E\u0EB7\u0EC8\u0EAD\u0E94\u0EB6\u0E87\u0E9E\u0EA7\u0E81\u0EC0\u0E82\u0EBB\u0EB2\u0EAD\u0EAD\u0E81\u0EC4\u0E9B\n\u0EC0\u0E9A\u0EB4\u0EC8\u0E87\u0E97\u0EB5\u0EC8\u0E9E\u0EB7\u0EC9\u0E99 \u0E9D\u0EB8\u0EC8\u0E99\u0E88\u0EB0\u0EA5\u0EAD\u0E8D\u0E82\u0EB6\u0EC9\u0E99\u0E9A\u0EC8\u0EAD\u0E99\u0E97\u0EB5\u0EC8\u0E9E\u0EA7\u0E81\u0EC0\u0E82\u0EBB\u0EB2\u0EA2\u0EBD\u0E9A\n\u0E81\u0EC9\u0EB2\u0EA7\u0E95\u0EAD\u0E99\u0EA2\u0EAD\u0E94\u0E99\u0EC9\u0EB3\u0E95\u0EBB\u0E81\u0E9E\u0EB7\u0EC9\u0E99 \u0EA1\u0EB1\u0E99\u0E8A\u0EC8\u0EA7\u0E8D\u0E81\u0EBB\u0E9A\u0EAA\u0EBD\u0E87",
     _review_diary_4: true,
     diary_head: "\u0E88\u0EB9\u0EC0\u0EA5\u0E8D\u0E99 \xB7 \u0EC4\u0E94\u0EAD\u0EB2\u0EA3\u0EB5\u0EA7\u0EB4\u0E94\u0EB5\u0EC2\u0EAD",
     _review_diary_head: true,
@@ -50446,6 +50500,42 @@ void main() {
     _review_diary_last: true,
     diary_q: "Q: \u0E9B\u0EB4\u0E94",
     _review_diary_q: true,
+    card_listeners_title: "\u0E9C\u0EB9\u0EC9\u0E9F\u0EB1\u0E87",
+    _review_card_listeners_title: true,
+    card_listeners_1: "\u0E9C\u0EB9\u0EC9\u0E9F\u0EB1\u0E87\u0EC0\u0E9A\u0EB4\u0EC8\u0E87\u0E9A\u0ECD\u0EC8\u0EC0\u0EAB\u0EB1\u0E99 \u0E9E\u0EA7\u0E81\u0EC0\u0E82\u0EBB\u0EB2\u0EC4\u0E94\u0EC9\u0E8D\u0EB4\u0E99\u0E9E\u0EB7\u0EC9\u0E99\u0EAA\u0EB1\u0EC8\u0E99 \u0EC1\u0EAA\u0E87\u0EC1\u0EA5\u0EB0\u0E81\u0EB2\u0E99\u0EA5\u0EB5\u0EC9\u0E9A\u0ECD\u0EC8\u0E8A\u0EC8\u0EA7\u0E8D",
+    _review_card_listeners_1: true,
+    card_listeners_2: "\u0E81\u0EB2\u0E99\u0EC1\u0EA5\u0EC8\u0E99\u0EAA\u0EBD\u0E87\u0E94\u0EB1\u0E87 \u0EC3\u0EAB\u0EC9\u0E8D\u0EAD\u0E87 (C) \u0EC1\u0EA5\u0EB0\u0E8D\u0EC8\u0EB2\u0E87\u0E8A\u0EC9\u0EB2\u0EC6 \u0E81\u0EB2\u0E99\u0EA2\u0EB7\u0E99\u0E99\u0EB4\u0EC8\u0E87\u0E9A\u0ECD\u0EC8\u0EA1\u0EB5\u0EAA\u0EBD\u0E87",
+    _review_card_listeners_2: true,
+    card_listeners_3: "\u0EC2\u0E8D\u0E99\u0E81\u0EB0\u0E9B\u0ECB\u0EAD\u0E87 (G) \u0EC0\u0E9E\u0EB7\u0EC8\u0EAD\u0E94\u0EB6\u0E87\u0E9E\u0EA7\u0E81\u0EC0\u0E82\u0EBB\u0EB2\u0EC4\u0E9B \u0E9D\u0EB8\u0EC8\u0E99\u0E9A\u0EAD\u0E81\u0EA7\u0EC8\u0EB2\u0E9E\u0EA7\u0E81\u0EC0\u0E82\u0EBB\u0EB2\u0EA2\u0EBD\u0E9A\u0E9A\u0EC8\u0EAD\u0E99\u0EC3\u0E94 \u0EAA\u0EB1\u0E99\u0E8D\u0EB2\u0EA5\u0EB1\u0E81\u0EAB\u0EB9\u0EC1\u0E9B\u0EA7\u0EC8\u0EB2\u0EC4\u0E94\u0EC9\u0E8D\u0EB4\u0E99\u0EC1\u0EA5\u0EC9\u0EA7: \u0EA2\u0EB8\u0E94",
+    _review_card_listeners_3: true,
+    tut_listen_a: "\u0EC0\u0E9A\u0EB4\u0EC8\u0E87\u0E9D\u0EB8\u0EC8\u0E99 \u0EA1\u0EB1\u0E99\u0EA5\u0EAD\u0E8D\u0E82\u0EB6\u0EC9\u0E99\u0E9A\u0EC8\u0EAD\u0E99\u0E97\u0EB5\u0EC8\u0E9E\u0EA7\u0E81\u0EC0\u0E82\u0EBB\u0EB2\u0EA2\u0EBD\u0E9A",
+    _review_tut_listen_a: true,
+    tut_listen_b: "\u0E8D\u0EAD\u0E87 (C) \u0EC1\u0EA5\u0EC9\u0EA7\u0EC4\u0E9B\u0E8A\u0EC9\u0EB2\u0EC6 \u0E81\u0EB2\u0E99\u0EC1\u0EA5\u0EC8\u0E99\u0EAA\u0EBD\u0E87\u0E94\u0EB1\u0E87",
+    _review_tut_listen_b: true,
+    tut_listen_c: "\u0EC2\u0E8D\u0E99\u0E81\u0EB0\u0E9B\u0ECB\u0EAD\u0E87 (G) \u0EC0\u0E9E\u0EB7\u0EC8\u0EAD\u0E94\u0EB6\u0E87\u0E9E\u0EA7\u0E81\u0EC0\u0E82\u0EBB\u0EB2\u0EAD\u0EAD\u0E81\u0EC4\u0E9B",
+    _review_tut_listen_c: true,
+    tut_listen_drip: "\u0EA2\u0EAD\u0E94\u0E99\u0EC9\u0EB3\u0E8A\u0EC8\u0EA7\u0E8D\u0E81\u0EBB\u0E9A\u0EAA\u0EBD\u0E87\u0E81\u0EC9\u0EB2\u0EA7 \u0E81\u0EC9\u0EB2\u0EA7\u0E95\u0EAD\u0E99\u0EA2\u0EAD\u0E94\u0E95\u0EBB\u0E81\u0E9E\u0EB7\u0EC9\u0E99",
+    _review_tut_listen_drip: true,
+    tut_listen_freeze: "\u0EA1\u0EB1\u0E99\u0EC4\u0E94\u0EC9\u0E8D\u0EB4\u0E99\u0EC1\u0EA5\u0EC9\u0EA7 \u0EA2\u0EB8\u0E94 \u0EA2\u0EB7\u0E99\u0E99\u0EB4\u0EC8\u0E87 \u0EAB\u0EBC\u0EB7 \u0E8D\u0EAD\u0E87",
+    _review_tut_listen_freeze: true,
+    tut_listen_hard: "\u0E95\u0EB4\u0E94\u0E9A\u0ECD? \u0E8D\u0EAD\u0E87 (C) \u0EC2\u0E8D\u0E99\u0E81\u0EB0\u0E9B\u0ECB\u0EAD\u0E87 \u0E94\u0EBD\u0EA7\u0E99\u0EB5\u0EC9\u0EA1\u0EB5\u0EC0\u0EA7\u0EA5\u0EB2\u0EA2\u0EB8\u0E94\u0EAB\u0EBC\u0EB2\u0E8D\u0E82\u0EB6\u0EC9\u0E99",
+    _review_tut_listen_hard: true,
+    obj_listen_a: "\u0EC0\u0E9A\u0EB4\u0EC8\u0E87\u0E9C\u0EB9\u0EC9\u0E9F\u0EB1\u0E87\u0EAB\u0EBC\u0EB1\u0E87\u0EAE\u0EBB\u0EC9\u0EA7 \u0EC1\u0EA5\u0EC9\u0EA7\u0EC4\u0E9B\u0E95\u0ECD\u0EC8",
+    _review_obj_listen_a: true,
+    obj_listen_b: "\u0E9C\u0EC8\u0EB2\u0E99\u0E9C\u0EB9\u0EC9\u0E9F\u0EB1\u0E87\u0EC4\u0E9B\u0EC3\u0EAB\u0EC9\u0EC4\u0E94\u0EC9 \u0E8D\u0EAD\u0E87\u0E95\u0EBB\u0EA7",
+    _review_obj_listen_b: true,
+    obj_listen_c: "\u0E9C\u0EC8\u0EB2\u0E99\u0E9C\u0EB9\u0EC9\u0E9F\u0EB1\u0E87\u0E97\u0EB1\u0E87\u0EAA\u0EAD\u0E87\u0E95\u0EBB\u0EA7",
+    _review_obj_listen_c: true,
+    obj_listen_door: "\u0EC4\u0E9B\u0E97\u0EB5\u0EC8\u0E9B\u0EB0\u0E95\u0EB9\u0EAB\u0EC9\u0EAD\u0E87\u0E99\u0EB4\u0EA5\u0EB0\u0E9E\u0EB1\u0E8D",
+    _review_obj_listen_door: true,
+    hint_listen_a: "\u0E88\u0EB1\u0E9A\u0E81\u0EB0\u0E9B\u0ECB\u0EAD\u0E87 (E) \u0EC1\u0EA5\u0EC9\u0EA7\u0EC2\u0E8D\u0E99 (G) \u0EC4\u0E9B\u0E97\u0EB5\u0EC8\u0E81\u0EBB\u0E87",
+    _review_hint_listen_a: true,
+    hint_listen_b: "\u0E8D\u0EAD\u0E87 (C) \u0EC4\u0E9B\u0E95\u0EB2\u0EA1\u0E9D\u0EB2 \u0EC2\u0E8D\u0E99\u0E81\u0EB0\u0E9B\u0ECB\u0EAD\u0E87\u0EC0\u0E9E\u0EB7\u0EC8\u0EAD\u0E94\u0EB6\u0E87\u0EA1\u0EB1\u0E99\u0EAD\u0EAD\u0E81\u0EC4\u0E9B",
+    _review_hint_listen_b: true,
+    hint_listen_c: "\u0E8D\u0EAD\u0E87 (C) \u0E9C\u0EC8\u0EB2\u0E99\u0E8A\u0EC8\u0EAD\u0E87 \u0EC2\u0E8D\u0E99\u0E81\u0EB0\u0E9B\u0ECB\u0EAD\u0E87\u0EC0\u0E9E\u0EB7\u0EC8\u0EAD\u0E94\u0EB6\u0E87\u0E9E\u0EA7\u0E81\u0EA1\u0EB1\u0E99\u0EAD\u0EAD\u0E81\u0EC4\u0E9B",
+    _review_hint_listen_c: true,
+    p_vault_door: "\u0EC0\u0E9A\u0EB4\u0EC8\u0E87\u0E9B\u0EB0\u0E95\u0EB9\u0EAB\u0EC9\u0EAD\u0E87\u0E99\u0EB4\u0EA5\u0EB0\u0E9E\u0EB1\u0E8D",
+    _review_p_vault_door: true,
     item_julianphone: "\u0EC2\u0E97\u0EA5\u0EB0\u0EAA\u0EB1\u0E9A\u0E82\u0EAD\u0E87\u0E88\u0EB9\u0EC0\u0EA5\u0E8D\u0E99",
     _review_item_julianphone: true,
     found_julianphone: "\u0EC4\u0E94\u0EAD\u0EB2\u0EA3\u0EB5\u0EA7\u0EB4\u0E94\u0EB5\u0EC2\u0EAD\u0E82\u0EAD\u0E87\u0EA5\u0EB2\u0EA7 \u0E9A\u0EAD\u0E81\u0EA7\u0EC8\u0EB2\u0E9C\u0EB9\u0EC9\u0E9F\u0EB1\u0E87\u0EA5\u0EC8\u0EB2\u0EC1\u0E99\u0EA7\u0EC3\u0E94",
@@ -51709,7 +51799,7 @@ void main() {
     nextMode: () => nextMode
   });
   var NONE = Object.freeze({ uv: false, bctOff: false });
-  var AREA_GEAR = { maze: { uv: true, bctOff: true }, camp: { uv: true, bctOff: true } };
+  var AREA_GEAR = { maze: { uv: true, bctOff: true }, camp: { uv: true, bctOff: true }, listeners: { uv: true, bctOff: true } };
   var nextMode = (mode, hasUV) => hasUV ? { off: "white", white: "uv", uv: "off" }[mode] : mode === "off" ? "white" : "off";
   function makeGear({ player: player2, ripples: ripples2, compass: compass2, status, later, view = () => {
   } }) {
@@ -51939,7 +52029,7 @@ void main() {
     printout: "security",
     julianphone: "camp"
   };
-  var AREA_OF_2 = { lift: "lift", chamber: "maze", maze_mid: "maze", camp: "camp" };
+  var AREA_OF_2 = { lift: "lift", chamber: "maze", maze_mid: "maze", camp: "camp", listeners: "listeners", listeners_b: "listeners", listeners_c: "listeners" };
   var CHAPTER = { 1: { areaOf: AREA_OF, key: "silent_frequency_save_v1" }, 2: { areaOf: AREA_OF_2, key: "silent_frequency_save_ch2_v1" } };
   var areaOf = (chapter2) => CHAPTER[chapter2].areaOf;
   function makeCheckpoints(inventory, found, cards2 = /* @__PURE__ */ new Set(), flags = /* @__PURE__ */ new Set(), chapter2 = 1) {
@@ -52938,7 +53028,7 @@ void main() {
       return true;
     }
     update(dt, area3, holdingG) {
-      const colliders = area3.colliders;
+      const colliders = area3.throwColliders?.() || area3.colliders;
       if (this.carried && holdingG) {
         this.aiming = true;
         this.arc.visible = this.marker.visible = true;
@@ -53026,7 +53116,8 @@ void main() {
     { id: "cameras", lines: 3, draw: drawCameras },
     { id: "lure", lines: 3, draw: drawLure },
     { id: "crawl", lines: 3, draw: drawCrawl },
-    { id: "dark", lines: 3, draw: drawDark }
+    { id: "dark", lines: 3, draw: drawDark },
+    { id: "listeners", lines: 3, draw: drawListeners }
   ];
   var cardKeys = (c) => [`card_${c.id}_title`, ...Array.from({ length: c.lines }, (_, i) => `card_${c.id}_${i + 1}`)];
   var INK = "#17130f";
@@ -53506,6 +53597,42 @@ void main() {
     line(g, [[330, 40], [392, 40]], 3, RED);
     line(g, [[372, 24], [394, 40], [372, 56]], 3, RED);
     line(g, [[326, 70], [398, 70]], 2.2, RED, [6, 6]);
+  }
+  function drawListeners(g) {
+    line(g, [[16, 140], [384, 140]], 1.8, INK, [2, 7]);
+    g.strokeStyle = INK;
+    g.lineWidth = 3;
+    g.beginPath();
+    g.ellipse(86, 110, 46, 15, -0.1, 0, Math.PI * 2);
+    g.stroke();
+    g.beginPath();
+    g.arc(142, 96, 13, 0, Math.PI * 2);
+    g.stroke();
+    line(g, [[134, 90], [128, 80], [134, 72], [141, 78]], 2.6);
+    line(g, [[60, 122], [54, 140]], 3);
+    line(g, [[112, 120], [118, 140]], 3);
+    for (const [x, y, r] of [[50, 136, 4], [40, 128, 3], [122, 136, 4], [132, 128, 3]]) {
+      g.fillStyle = INK;
+      g.beginPath();
+      g.arc(x, y, r, 0, Math.PI * 2);
+      g.fill();
+    }
+    cap(g, 214, 28, "C", 40, true);
+    line(g, [[262, 48], [300, 48]], 3, RED);
+    line(g, [[290, 38], [302, 48], [290, 58]], 3, RED);
+    cap(g, 214, 84, "G", 36);
+    g.setLineDash([2, 8]);
+    g.strokeStyle = INK;
+    g.lineWidth = 2.6;
+    g.beginPath();
+    g.moveTo(262, 120);
+    g.quadraticCurveTo(310, 40, 366, 118);
+    g.stroke();
+    g.setLineDash([]);
+    g.fillStyle = INK;
+    g.beginPath();
+    g.arc(366, 122, 6, 0, Math.PI * 2);
+    g.fill();
   }
 
   // src/ui/compass.js
@@ -57602,6 +57729,8 @@ void main() {
     keypad: () => curName === "security",
     // in the Security Wing, before the chase
     crawl: () => curName === "vent",
+    listeners: () => curName === "listeners",
+    // stage one: the Listener is behind a fence
     dark: () => curName === "maze" && gear.state.bctOff,
     // the BCT is dead: what to watch instead
     cameras: () => curName === "security" && !!area2.cardReady?.(),

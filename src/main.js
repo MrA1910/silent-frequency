@@ -383,6 +383,7 @@ const TRIGGER = {
   journal: () => ctx.found.size > 0,
   keypad: () => curName === 'security',   // in the Security Wing, before the chase
   crawl: () => curName === 'vent',
+  listeners: () => curName === 'listeners',   // stage one: the Listener is behind a fence
   dark: () => curName === 'maze' && gear.state.bctOff,   // the BCT is dead: what to watch instead
   cameras: () => curName === 'security' && !!area.cardReady?.(),   // power is back, the Wailer has not come
   lure: () => curName === 'security' && !!area.lureReady?.(),   // in the camera room, nothing can reach her

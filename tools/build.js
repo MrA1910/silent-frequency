@@ -24,7 +24,7 @@ const CHAPTERS = {
   },
   ch2: {
     entry: 'src/chapters/ch2.js',
-    private: [/^src\/chapters\/ch2\.js$/, /^src\/world\/(lift|maze|mazeData|wedges|camp|forkData)\.js$/],
+    private: [/^src\/chapters\/ch2\.js$/, /^src\/entities\/listener(Brain)?\.js$/, /^src\/world\/(lift|maze|mazeData|wedges|camp|forkData|listeners|listenersData)\.js$/],
     images: ['conductor_full', 'listener_full', 'listener_head', 'julian_corrupted_face'],
     models: f => f === 'listener.glb',   // made in step 16 (Tripo, rigged in Blender); used from step 19
   },

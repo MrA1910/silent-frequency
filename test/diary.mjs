@@ -15,9 +15,10 @@ for (const k of keys) for (const l of ['en', 'th', 'lo']) { assert.ok(L[l][k], `
 for (let n = 1; n <= 4; n++) { const lines = L.en['diary_' + n].split('\n'); assert.ok(lines.length <= 6, `diary_${n}: lines`); for (const s of lines) assert.ok(s.split(' ').length <= 10, `diary_${n}: "${s}" is too long`); }
 // the listeners are described only as the story does (docs/story.txt): eyes torn out, ears stitched shut with copper wire, hunt by the floor. No claim about torn-out ears.
 assert.ok(!/tore out (their )?(own )?ears|ears? (were )?torn/i.test(L.en.diary_3));
-// step 19 teaches: crouch, slow, no running, throw to lure, dust where they step. Not the drip.
+// step 19 teaches: crouch, slow, no running, throw to lure, dust where they step, the drip.
 for (const w of ['crouch', 'slowly', 'run', 'Throw', 'Dust']) assert.ok(L.en.diary_4.includes(w), 'diary_4 teaches: ' + w);
-assert.ok(!/drip/i.test(L.en.diary_4));
+assert.ok(/drop/i.test(L.en.diary_4), 'diary_4 teaches the drip (step 19 has it)');
+for (const l of ['th', 'lo']) assert.ok(L[l].diary_4.split('\n').length === L.en.diary_4.split('\n').length, l + ': diary_4 has the same lines');
 // mercury forks: three distinct patterns, bigger fork = lower note = fewer bumps; the curves are closed and fit the circle
 assert.equal(FORKS.length, 3);
 assert.equal(new Set(FORKS.map(f => f.lobes + ':' + f.rings)).size, 3, 'patterns differ');

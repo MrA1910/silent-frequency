@@ -26,7 +26,7 @@ The game works with no models at all. When a file is present it replaces the bui
 | `julian.glb` | 1.80 m | Idle, Walk, Sign | Act II |
 | `julian_corrupted.glb` | 1.80 m | Idle, Struggle, Sign, Scream | Act III |
 | `wailer.glb` | 2.10 m (hunched in its pose) | Idle, Walk, Telegraph, Blast, Scream, Lunge | step 7 |
-| `listener.glb` | 1.70 m (body length; it crawls) | Idle, Crawl, Climb, Scream | Act II |
+| `listener.glb` | 1.80 m (standing; it crawls, so it is lower in play) | Idle, Crawl, Listen, Alert (once), Lunge (once); nodes ListenerMesh, ListenerBandage, ListenerStitches | Act II |
 | `conductor.glb` | 3.50 m | Idle, Attack, Scream, Die | Act III |
 | `shadow_figure.glb` | 2.40 m | Idle, Walk (with the limp), Listen | step 5 |
 
@@ -35,8 +35,7 @@ The game works with no models at all. When a file is present it replaces the bui
 and `bctL` on the left sleeve for the wrist device. The clips `Open_*`, `Fist_*`, `Point_*` are single poses: `rigArm()` (`player/hands.js`) reads their finger
 rotations and blends them by curl each frame, so nothing is played. The game loads the file twice and hides the other arm in each copy.
 
-For the crawling Listener the height setting is used on the model's vertical size. If it is exported on all
-fours, change `listener` in `HEIGHT` in `src/assets.js` to its real height (about 0.8).
+The Listener's height setting (1.8) is its standing size. Its Crawl clip has no forward motion; `entities/listener.js` measures a hand's travel and sets the clip speed so the hands match the 0.38 m/s the brain moves it.
 
 ## Mixamo and Blender
 

@@ -3,7 +3,6 @@
 // Leaving ends Chapter 2 for now ("to be continued"). Checkpoint `camp`. The BCT stays dead and the UV torch stays (AREA_GEAR).
 import * as THREE from 'three';
 import { ACT2, surface, rbox, Batch, glow, card, FONT } from '../look.js';
-import { lamp } from '../systems/guide.js';
 import { wedgeMesh, panel } from './wedges.js';
 import { FORKS, patternRings } from './forkData.js';
 
@@ -44,30 +43,59 @@ export function buildCamp(ctx) {
   const doorMesh = new THREE.Mesh(rbox(2.2, 2.4, 0.14, 0.03), surface('metal', { color: 0x6a7279 })); doorMesh.position.set(0, 1.2, -2.42); group.add(doorMesh);
 
   /* ---------- bed, cans, table with the lantern and the phone ---------- */
-  const bag = new THREE.MeshStandardMaterial({ color: 0x3d4a3a, roughness: 1 }), pillow = new THREE.MeshStandardMaterial({ color: 0x8a8f94, roughness: 1 });
+  // each prop has its own texture or shape so it reads at a glance (the first version was all one flat colour under a glaring light)
+  const quilt = card(256, 512, g => {   // a quilted sleeping bag: faded blue, diamond seams, a darker hood end
+    g.fillStyle = '#56707f'; g.fillRect(0, 0, 256, 512);
+    g.strokeStyle = '#2b3a44'; g.lineWidth = 4;
+    for (let i = -8; i < 20; i++) { g.beginPath(); g.moveTo(i * 32, 0); g.lineTo(i * 32 + 512, 512); g.stroke(); g.beginPath(); g.moveTo(i * 32 + 512, 0); g.lineTo(i * 32, 512); g.stroke(); }
+    g.fillStyle = 'rgba(20,30,36,.45)'; g.fillRect(0, 0, 256, 90);
+    g.strokeStyle = '#c9ccc4'; g.lineWidth = 5; g.beginPath(); g.moveTo(128, 90); g.lineTo(128, 512); g.stroke();   // the zip
+    for (let i = 0; i < 200; i++) { g.fillStyle = `rgba(${i % 2 ? '0,0,0' : '255,255,255'},.05)`; g.fillRect(Math.random() * 256, Math.random() * 512, 10, 3); }
+  });
+  quilt.paint();
+  const bag = new THREE.MeshStandardMaterial({ map: quilt.tex, roughness: 0.95 }), pillow = new THREE.MeshStandardMaterial({ color: 0xc9c5b8, roughness: 1 }), mat = new THREE.MeshStandardMaterial({ color: 0x3a3d38, roughness: 1 });
   const pb = new Batch();
-  pb.add(rbox(0.85, 0.18, 1.95, 0.08), bag, -1.45, 0.09, -0.4, { ry: 0.12, ao: 0 });
-  pb.add(rbox(0.5, 0.1, 0.34, 0.04), pillow, -1.42, 0.22, -1.25, { ry: 0.12, ao: 0 });
+  pb.add(rbox(1.15, 0.03, 2.25, 0.01), mat, -1.45, 0.015, -0.4, { ry: 0.12, ao: 0 });   // the mat under it
+  pb.add(rbox(0.52, 0.12, 0.36, 0.05), pillow, -1.42, 0.28, -1.28, { ry: 0.12, ao: 0 });
   pb.add(rbox(1.0, 0.7, 0.7, 0.02), crate, 1.5, 0.35, -1.0, { ry: 0.05 });
   pb.add(rbox(0.4, 0.3, 0.4, 0.02), crate, 1.75, 0.15, 0.2, { ry: 0.5 });
   pb.build(group);
-  const can = new THREE.MeshStandardMaterial({ color: 0x8c8f93, metalness: 0.6, roughness: 0.5 }), canGeo = new THREE.CylinderGeometry(0.04, 0.04, 0.11, 12);
-  for (const [x, y, z, rz] of [[-0.5, 0.04, 0.5, Math.PI / 2], [-0.8, 0.055, 0.9, 0], [0.4, 0.04, 1.0, Math.PI / 2], [1.1, 0.755, -1.2, 0], [1.9, 0.355, 0.1, 0], [-0.2, 0.04, -0.9, Math.PI / 2]]) {
-    const m = new THREE.Mesh(canGeo, can); m.position.set(x, y, z); m.rotation.z = rz; m.rotation.y = x * 2; group.add(m);
+  const bagTop = new THREE.Mesh(rbox(0.86, 0.19, 1.91, 0.09), bag); bagTop.position.set(-1.45, 0.135, -0.4); bagTop.rotation.y = 0.12; group.add(bagTop);
+  // rusty tin cans: ridged, with a torn paper label
+  const rustTex = surface('rust', { color: 0xa0603a });
+  const canGeo = new THREE.CylinderGeometry(0.042, 0.042, 0.11, 14), ringGeo = new THREE.TorusGeometry(0.043, 0.004, 6, 14), labelGeo = new THREE.CylinderGeometry(0.0435, 0.0435, 0.06, 14, 1, true, 0, 4.4);
+  const labelMat = new THREE.MeshStandardMaterial({ color: 0xc9b98f, roughness: 1, side: THREE.DoubleSide });
+  for (const [x, y, z, rz] of [[-0.5, 0.045, 0.5, Math.PI / 2], [-0.8, 0.06, 0.9, 0], [0.4, 0.045, 1.0, Math.PI / 2], [1.1, 0.76, -1.2, 0], [1.9, 0.31, 0.1, 0], [-0.2, 0.045, -0.9, Math.PI / 2]]) {
+    const c = new THREE.Group(), body = new THREE.Mesh(canGeo, rustTex), lab = new THREE.Mesh(labelGeo, labelMat);
+    c.add(body, lab);
+    for (const dy of [-0.05, 0.05]) { const r = new THREE.Mesh(ringGeo, rustTex); r.rotation.x = Math.PI / 2; r.position.y = dy; c.add(r); }
+    c.position.set(x, y, z); c.rotation.z = rz; c.rotation.y = x * 2; group.add(c);
   }
-  lamp(group, 1.35, 0.7, -1.0, 0xffa24a);
-  const light = new THREE.PointLight(0xffa24a, 6, 9, 1.5); light.position.set(1.3, 1.15, -0.9); group.add(light);
+  // the lantern: dark frame, amber glass with ribs, a wire handle, a cap
+  const lantern = new THREE.Group(); lantern.position.set(1.32, 0.7, -1.0); group.add(lantern);
+  const frame = new THREE.MeshStandardMaterial({ color: 0x1d1f22, metalness: 0.8, roughness: 0.45 });
+  const glass = new THREE.MeshStandardMaterial({ color: 0xffb04a, emissive: 0xff9a2e, emissiveIntensity: 0.9, roughness: 0.3 });
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.095, 0.05, 16), frame), cap = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.09, 0.06, 16), frame), tube = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.2, 16, 1, true), glass);
+  glass.side = THREE.DoubleSide;
+  base.position.y = 0.025; tube.position.y = 0.15; cap.position.y = 0.28; lantern.add(base, tube, cap);
+  for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2, rib = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.22, 5), frame); rib.position.set(Math.cos(a) * 0.072, 0.15, Math.sin(a) * 0.072); lantern.add(rib); }
+  const handle = new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.006, 6, 18, Math.PI), frame); handle.position.y = 0.31; lantern.add(handle);
+  const lanternGlow = glow(1.2, 1.2, 0xffa24a, 0.28); lanternGlow.position.y = 0.16; lanternGlow.onBeforeRender = (r, sc, cam) => lanternGlow.lookAt(cam.position); lantern.add(lanternGlow);
+  const pool = glow(2.4, 2.4, 0xffa24a, 0.18); pool.rotation.x = -Math.PI / 2; pool.position.set(1.32, 0.71, -1.0); group.add(pool);
+  const light = new THREE.PointLight(0xffa24a, 3, 8, 1.6); light.position.set(1.0, 1.9, -0.3); group.add(light);   // up and back, so nothing close to it burns out
 
-  const phoneArt = card(128, 256, g => {   // a dark screen, cracked, with a faint glow
-    g.fillStyle = '#0b1114'; g.fillRect(0, 0, 128, 256);
-    g.fillStyle = 'rgba(150,205,225,.55)'; g.fillRect(8, 8, 112, 240);
-    g.strokeStyle = 'rgba(220,235,240,.8)'; g.lineWidth = 1.5;
-    for (const pts of [[[78, 0], [60, 70], [30, 120], [0, 150]], [[60, 70], [100, 110], [128, 140]], [[60, 70], [70, 150], [58, 256]], [[30, 120], [50, 190]]]) { g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke(); }
+  const phoneArt = card(128, 256, g => {   // a dark screen with a big spider-web crack and a faint cold glow in one corner
+    g.fillStyle = '#05080a'; g.fillRect(0, 0, 128, 256);
+    const gr = g.createRadialGradient(100, 40, 4, 100, 40, 120); gr.addColorStop(0, 'rgba(110,170,200,.55)'); gr.addColorStop(1, 'rgba(110,170,200,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 256);
+    g.strokeStyle = 'rgba(235,245,250,.95)'; g.lineCap = 'round'; g.lineWidth = 2.5;
+    const hub = [70, 80];
+    for (const [x, y] of [[0, 20], [40, 0], [128, 10], [128, 120], [110, 256], [30, 256], [0, 190], [0, 90]]) { g.beginPath(); g.moveTo(hub[0], hub[1]); g.lineTo((hub[0] + x) / 2 + 6, (hub[1] + y) / 2 - 4); g.lineTo(x, y); g.stroke(); }
+    g.lineWidth = 1.6; for (const r of [18, 34, 52]) { g.beginPath(); g.ellipse(hub[0], hub[1], r, r * 1.2, 0, 0.3, 5.4); g.stroke(); }
   });
   const phone = new THREE.Group(); phone.position.set(1.6, 0.83, -0.98); phone.rotation.set(-0.3, -0.25, 0); group.add(phone);
-  phone.add(new THREE.Mesh(rbox(0.11, 0.22, 0.014, 0.005), new THREE.MeshStandardMaterial({ color: 0x15171a, roughness: 0.5 })));
+  phone.add(new THREE.Mesh(rbox(0.11, 0.22, 0.014, 0.005), new THREE.MeshStandardMaterial({ color: 0x15171a, roughness: 0.4, metalness: 0.4 })));
   const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.095, 0.2), new THREE.MeshBasicMaterial({ map: phoneArt.tex })); scr.position.z = 0.0075; phone.add(scr);
-  const phoneGlow = glow(0.5, 0.5, 0x8fd0e8, 0.45); phoneGlow.position.z = 0.02; phone.add(phoneGlow);
+  const phoneGlow = glow(0.3, 0.3, 0x8fd0e8, 0.18); phoneGlow.position.set(0.02, 0.05, 0.02); phone.add(phoneGlow);
 
   /* ---------- Julian's drawings: three forks, three patterns (data: forkData.js) ---------- */
   const sketchArt = card(768, 288, g => {
@@ -107,7 +135,7 @@ export function buildCamp(ctx) {
   const sketchItem = { pos: sketchPos, radius: 2.8, cone: 30, icon: 'eye', promptKey: 'p_camp_sketch', enabled: () => true,
     use() { ctx.say('camp_sketch_thought', 5); ctx.found.add('forksketch'); } };
   const doorItem = { pos: V3(0, 1.3, -1.9), radius: 3, cone: 55, icon: 'hand', promptKey: 'p_camp_leave', enabled: () => true,
-    use() { if (!seen()) return ctx.say('camp_phone_first', 4); ctx.end(); } };
+    use() { if (!seen()) return ctx.say('camp_phone_first', 4); ctx.goto('listeners'); } };
 
   return {
     group, colliders, interactables: [phoneItem, sketchItem, doorItem], envIntensity: 0.1, grade: ACT2,
@@ -115,13 +143,13 @@ export function buildCamp(ctx) {
     danger: () => false,
     hint: () => seen() ? ['leave', 'hint_camp_leave'] : ['phone', 'hint_camp_phone'],
     onEnter(at) {
-      phoneArt.paint(); sketchArt.paint();
+      phoneArt.paint(); sketchArt.paint(); quilt.paint();
       player.set(0, 1.8, 0, 0);
       ctx.compass.set(null);
       objective();
       if (!at) ctx.after(1.2, () => ctx.checkpoint('camp'));
     },
-    debugSkip() { if (!seen()) { ctx.flags.add('diary_seen'); ctx.inventory.add('julianphone'); ctx.found.add('julianphone'); objective(); } else ctx.end(); },
+    debugSkip() { if (!seen()) { ctx.flags.add('diary_seen'); ctx.inventory.add('julianphone'); ctx.found.add('julianphone'); objective(); } else ctx.goto('listeners'); },
     update() { ctx.hands.set('idle'); phoneGlow.material.opacity = 0.3 + 0.08 * Math.sin(ctx.time * 2); },
   };
 }

@@ -73,7 +73,7 @@ export class Thrower {
   }
 
   update(dt, area, holdingG) {
-    const colliders = area.colliders;
+    const colliders = area.throwColliders?.() || area.colliders;   // an area may let thrown objects through its fence
     if (this.carried && holdingG) {
       this.aiming = true; this.arc.visible = this.marker.visible = true;
       this.launch(area, v, this.carried.vel);
