@@ -587,15 +587,16 @@ No cue may depend on colour alone (shape and motion carry it too), and **Reduce 
 
 **Checkpoints:** `lift`, `chamber`, `camp`, `listeners`, `vault`.
 
-**Build steps 17 to 21.** The table of steps 17 to 21 that the Step 15 request said would follow did not arrive, so this is a proposal; replace it with that table:
+**Build steps 16 to 21** (set by the project owner):
 
 | Step | Content |
 |---|---|
-| 17 | `ACT2` grade, BCT shutdown, `lift` and `maze` shell with foam walls; checkpoints `lift`, `chamber` |
-| 18 | UV flashlight, Julian's marks and guidance |
-| 19 | Julian's camp and the signed video diary; checkpoint `camp` |
-| 20 | The Listeners (model, brain, dust puffs, drips); checkpoint `listeners` |
-| 21 | Cymatics puzzle, vault door, end card; checkpoint `vault` |
+| 16 | Listener model (made by the owner in Tripo, then rigged and animated in Blender; Claude does not build it) |
+| 17 | Freight elevator, anechoic maze, BCT shutdown, UV flashlight; checkpoints `lift`, `chamber` |
+| 18 | Julian's camp and signed video diary; checkpoint `camp` |
+| 19 | The Listeners (stealth, dust puffs, drips); checkpoint `listeners` |
+| 20 | Cymatics puzzle, vault door, end card; checkpoint `vault` |
+| 21 | Fear pass + class test |
 
 Chapter 2 needs: a `listener` model (docs/MODELS.md), `src/world/*` files for its areas (add them to the `ch2` `private` list in `tools/build.js`), entries in `src/chapters/ch2.js` (`builders`, `start`, `backdrop`, `gone`), strings in en/th/lo (Thai/Lao `_review`), and a test per mechanic. Chapter 2 opens on the title screen once `ctx.end()` of Chapter 1 has run.
 
