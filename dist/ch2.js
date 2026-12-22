@@ -235,9 +235,9 @@
       b.add((0, import_look.rbox)(0.3, 0.22, 4, 0.02), rust, -1.95, SEG - 0.15, 0, { ao: 0 });
       b.add((0, import_look.rbox)(0.3, 0.22, 4, 0.02), rust, 1.95, SEG - 0.15, 0, { ao: 0 });
       b.build(plain, false);
-      const lamp3 = new THREE2.Mesh(new THREE2.BoxGeometry(0.1, 0.12, 0.22), new THREE2.MeshBasicMaterial({ color: 16767400 }));
-      lamp3.position.set(-1.92, 2, 0.6);
-      plain.add(lamp3);
+      const lamp4 = new THREE2.Mesh(new THREE2.BoxGeometry(0.1, 0.12, 0.22), new THREE2.MeshBasicMaterial({ color: 16767400 }));
+      lamp4.position.set(-1.92, 2, 0.6);
+      plain.add(lamp4);
       const h = (0, import_look.glow)(1.7, 1.7, 16757355, 0.32);
       h.rotation.y = Math.PI / 2;
       h.position.set(-1.9, 2, 0.6);
@@ -340,9 +340,9 @@
     }
     landing.visible = false;
     const hemi = new THREE2.HemisphereLight(4868714, 657420, 0.18);
-    const lamp2 = new THREE2.PointLight(16766624, 7, 9, 1.5);
-    lamp2.position.set(0, 2.45, 0);
-    group.add(hemi, lamp2);
+    const lamp3 = new THREE2.PointLight(16766624, 7, 9, 1.5);
+    lamp3.position.set(0, 2.45, 0);
+    group.add(hemi, lamp3);
     const dust = new import_fx.Particles(group, 200, { color: 13223094, size: 0.03, map: (0, import_fx.softDotTexture)(), opacity: 0.8, gravity: -1.2, drag: 0.8 });
     const fixed = [
       new THREE2.Box3(new THREE2.Vector3(-1.62, 0, -1.6), new THREE2.Vector3(-1.4, 3, 1.62)),
@@ -422,7 +422,7 @@
         cage.group.visible = true;
         shaft.visible = true;
         landing.visible = false;
-        lamp2.intensity = 7;
+        lamp3.intensity = 7;
         segs.forEach((g) => {
           g.userData.w.visible = false;
           g.userData.y = 99;
@@ -450,7 +450,7 @@
           place(clock / RIDE > 0.38);
           const rumble = Math.min(1, speed / V) * (import_settings.settings.reduceFlashing ? 0.05 : 0.09);
           shake.add(rumble * dt * 4);
-          lamp2.intensity = 7 + (import_settings.settings.reduceFlashing ? 0 : Math.sin(clock * 23) * 0.8 * Math.min(1, speed / V));
+          lamp3.intensity = 7 + (import_settings.settings.reduceFlashing ? 0 : Math.sin(clock * 23) * 0.8 * Math.min(1, speed / V));
           if (!killed && clock / RIDE > 0.8) {
             killed = true;
             shake.add(0.5);
@@ -466,7 +466,7 @@
           }
         } else if (phase === "stop") {
           stopT += dt;
-          lamp2.intensity = import_settings.settings.reduceFlashing ? 4 : stopT < 0.5 ? 1 + 3 * (Math.sin(stopT * 40) > 0 ? 1 : 0) : 7;
+          lamp3.intensity = import_settings.settings.reduceFlashing ? 4 : stopT < 0.5 ? 1 + 3 * (Math.sin(stopT * 40) > 0 ? 1 : 0) : 7;
           if (stopT > 0.7 && shaft.visible) {
             shaft.visible = false;
             landing.visible = true;
@@ -607,8 +607,6 @@
       const n = neighbours(...e.at)[0], back = n.dir, wall = OPP[back];
       add(e.at, wall, "x", wall, false);
     }
-    add([5, 8], "W", "palm", "S", false);
-    add([9, 10], "E", "palm", "N", false);
     return marks;
   }
   var MARKS = makeMarks();
@@ -699,19 +697,11 @@
       g.beginPath();
       g.roundRect(82, 120, 94, 88, 26);
       g.fill();
-      if (kind === "palm") {
-        cap(96, 124, -0.15, 70, 22);
-        cap(120, 118, -0.04, 88, 22);
-        cap(144, 118, 0.04, 88, 22);
-        cap(166, 126, 0.16, 72, 22);
-        cap(80, 170, -1.2, 52, 24);
-      } else {
-        cap(100, 124, 0, 80, 22);
-        cap(166, 128, 0.2, 66, 22);
-        cap(80, 170, -1.1, 54, 24);
-        cap(124, 122, 0, 18, 22);
-        cap(144, 122, 0, 18, 22);
-      }
+      cap(100, 124, 0, 80, 22);
+      cap(166, 128, 0.2, 66, 22);
+      cap(80, 170, -1.1, 54, 24);
+      cap(124, 122, 0, 18, 22);
+      cap(144, 122, 0, 18, 22);
     }
     const tex = new THREE3.CanvasTexture(c);
     tex.colorSpace = THREE3.SRGBColorSpace;
@@ -834,7 +824,7 @@
     door.position.set(doorC.x, 1.25, doorC.z - CELL / 2 + 0.1);
     group.add(door);
     const doorItem = { pos: V3(doorC.x, 1.3, doorC.z - 1.2), radius: 3.2, cone: 60, icon: "hand", promptKey: "p_maze_door", enabled: () => progress >= PATH.length - 3, use() {
-      ctx.end();
+      ctx.goto("camp");
     } };
     const dust = new import_fx2.Particles(group, 260, { color: 13223094, size: 0.03, map: (0, import_fx2.softDotTexture)(), opacity: 0.75, gravity: -1.1, drag: 0.9 });
     const dustC = centre(...SCARES.dust);
@@ -1007,12 +997,230 @@
     };
   }
 
+  // src/world/camp.js
+  var THREE4 = __toESM(require_three());
+  var import_look3 = __toESM(require_look());
+  var import_guide2 = __toESM(require_guide());
+
+  // src/world/forkData.js
+  var FORKS = [
+    { id: "big", tag: "A", hz: 128, lobes: 4, rings: 1 },
+    { id: "mid", tag: "B", hz: 256, lobes: 6, rings: 2 },
+    { id: "small", tag: "C", hz: 512, lobes: 8, rings: 3 }
+  ];
+  function patternRings(p, steps = 96) {
+    const out = [];
+    for (let k = 0; k < p.rings; k++) {
+      const r0 = (k + 1) / (p.rings + 0.4), ring = [];
+      for (let i = 0; i <= steps; i++) {
+        const a = i / steps * Math.PI * 2, r = r0 * (1 + 0.13 * Math.cos(p.lobes * a));
+        ring.push([Math.cos(a) * r * 0.92, Math.sin(a) * r * 0.92]);
+      }
+      out.push(ring);
+    }
+    return out;
+  }
+
+  // src/world/camp.js
+  var V32 = (x, y, z) => new THREE4.Vector3(x, y, z);
+  var ENTRIES = [
+    { picture: "julian_call_3", picture2: "julian_call_2", text: "diary_1" },
+    { picture: "julian_call_2", text: "diary_2" },
+    { picture: "listener_head", picture2: "julian_call_4", text: "diary_3" },
+    { picture: "julian_call_4", text: "diary_4" }
+  ];
+  function buildCamp(ctx) {
+    const { player } = ctx;
+    const group = new THREE4.Group();
+    const metal = (0, import_look3.surface)("metal", { color: 4869717 }), wall = (0, import_look3.surface)("concrete", { color: 2895669 }), ply = (0, import_look3.surface)("rust", { color: 8022614 }), crate = (0, import_look3.surface)("rust", { color: 6969928 });
+    const b = new import_look3.Batch();
+    b.add(new THREE4.BoxGeometry(6.4, 0.2, 5.4), metal, 0, -0.1, 0, { ao: 0 });
+    b.add(new THREE4.BoxGeometry(6.4, 0.2, 5.4), wall, 0, 3.1, 0, { ao: 0 });
+    for (const z of [-2.6, 2.6]) b.add(new THREE4.BoxGeometry(6.4, 3.2, 0.2), wall, 0, 1.5, z, { ao: 0 });
+    for (const x of [-3.1, 3.1]) b.add(new THREE4.BoxGeometry(0.2, 3.2, 5.4), wall, x, 1.5, 0, { ao: 0 });
+    b.build(group);
+    const list = [];
+    panel(list, V32(0, 1.5, 2.5), V32(0, 0, -1), V32(-1, 0, 0), 6, 3, null);
+    panel(list, V32(-3, 1.5, 0), V32(1, 0, 0), V32(0, 0, -1), 5, 3, null);
+    panel(list, V32(3, 1.5, 0), V32(-1, 0, 0), V32(0, 0, 1), 5, 3, null);
+    panel(list, V32(0, 3, 0), V32(0, -1, 0), V32(1, 0, 0), 6, 5, null);
+    group.add(wedgeMesh(list));
+    const colliders = [
+      new THREE4.Box3(V32(-3.3, 0, -3.2), V32(3.3, 3, -2.05)),
+      new THREE4.Box3(V32(-3.3, 0, 2.05), V32(3.3, 3, 3.2)),
+      new THREE4.Box3(V32(-3.2, 0, -3.2), V32(-2.05, 3, 3.2)),
+      new THREE4.Box3(V32(2.05, 0, -3.2), V32(3.2, 3, 3.2)),
+      new THREE4.Box3(V32(0.95, 0, -1.4), V32(2.05, 1, -0.6))
+      // the crate table
+    ];
+    const doorMesh = new THREE4.Mesh((0, import_look3.rbox)(2.2, 2.4, 0.14, 0.03), (0, import_look3.surface)("metal", { color: 6976121 }));
+    doorMesh.position.set(0, 1.2, -2.42);
+    group.add(doorMesh);
+    const bag = new THREE4.MeshStandardMaterial({ color: 4016698, roughness: 1 }), pillow = new THREE4.MeshStandardMaterial({ color: 9080724, roughness: 1 });
+    const pb = new import_look3.Batch();
+    pb.add((0, import_look3.rbox)(0.85, 0.18, 1.95, 0.08), bag, -1.45, 0.09, -0.4, { ry: 0.12, ao: 0 });
+    pb.add((0, import_look3.rbox)(0.5, 0.1, 0.34, 0.04), pillow, -1.42, 0.22, -1.25, { ry: 0.12, ao: 0 });
+    pb.add((0, import_look3.rbox)(1, 0.7, 0.7, 0.02), crate, 1.5, 0.35, -1, { ry: 0.05 });
+    pb.add((0, import_look3.rbox)(0.4, 0.3, 0.4, 0.02), crate, 1.75, 0.15, 0.2, { ry: 0.5 });
+    pb.build(group);
+    const can = new THREE4.MeshStandardMaterial({ color: 9211795, metalness: 0.6, roughness: 0.5 }), canGeo = new THREE4.CylinderGeometry(0.04, 0.04, 0.11, 12);
+    for (const [x, y, z, rz] of [[-0.5, 0.04, 0.5, Math.PI / 2], [-0.8, 0.055, 0.9, 0], [0.4, 0.04, 1, Math.PI / 2], [1.1, 0.755, -1.2, 0], [1.9, 0.355, 0.1, 0], [-0.2, 0.04, -0.9, Math.PI / 2]]) {
+      const m = new THREE4.Mesh(canGeo, can);
+      m.position.set(x, y, z);
+      m.rotation.z = rz;
+      m.rotation.y = x * 2;
+      group.add(m);
+    }
+    (0, import_guide2.lamp)(group, 1.35, 0.7, -1, 16753226);
+    const light = new THREE4.PointLight(16753226, 6, 9, 1.5);
+    light.position.set(1.3, 1.15, -0.9);
+    group.add(light);
+    const phoneArt = (0, import_look3.card)(128, 256, (g) => {
+      g.fillStyle = "#0b1114";
+      g.fillRect(0, 0, 128, 256);
+      g.fillStyle = "rgba(150,205,225,.55)";
+      g.fillRect(8, 8, 112, 240);
+      g.strokeStyle = "rgba(220,235,240,.8)";
+      g.lineWidth = 1.5;
+      for (const pts of [[[78, 0], [60, 70], [30, 120], [0, 150]], [[60, 70], [100, 110], [128, 140]], [[60, 70], [70, 150], [58, 256]], [[30, 120], [50, 190]]]) {
+        g.beginPath();
+        pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y));
+        g.stroke();
+      }
+    });
+    const phone = new THREE4.Group();
+    phone.position.set(1.6, 0.83, -0.98);
+    phone.rotation.set(-0.3, -0.25, 0);
+    group.add(phone);
+    phone.add(new THREE4.Mesh((0, import_look3.rbox)(0.11, 0.22, 0.014, 5e-3), new THREE4.MeshStandardMaterial({ color: 1382170, roughness: 0.5 })));
+    const scr = new THREE4.Mesh(new THREE4.PlaneGeometry(0.095, 0.2), new THREE4.MeshBasicMaterial({ map: phoneArt.tex }));
+    scr.position.z = 75e-4;
+    phone.add(scr);
+    const phoneGlow = (0, import_look3.glow)(0.5, 0.5, 9425128, 0.45);
+    phoneGlow.position.z = 0.02;
+    phone.add(phoneGlow);
+    const sketchArt = (0, import_look3.card)(768, 288, (g) => {
+      g.fillStyle = "#cfc2a0";
+      g.fillRect(0, 0, 768, 288);
+      g.strokeStyle = g.fillStyle = "#1d1a14";
+      g.lineCap = g.lineJoin = "round";
+      FORKS.forEach((f, i) => {
+        const cx = 128 + i * 256, s = [1, 0.78, 0.58][i];
+        g.font = "800 40px " + import_look3.FONT;
+        g.textAlign = "center";
+        g.fillText(f.tag, cx - 78, 52);
+        g.lineWidth = 6;
+        const top = 78, bot = 252, mid = top + (bot - top) * (1 - s) * 0.4;
+        g.beginPath();
+        g.moveTo(cx - 78 - 14, mid);
+        g.lineTo(cx - 78 - 14, top + 60 * s + mid - top);
+        g.quadraticCurveTo(cx - 78, top + 90 * s + mid - top, cx - 78 + 14, top + 60 * s + mid - top);
+        g.lineTo(cx - 78 + 14, mid);
+        g.stroke();
+        g.beginPath();
+        g.moveTo(cx - 78, top + 80 * s + mid - top);
+        g.lineTo(cx - 78, bot - 20);
+        g.stroke();
+        g.lineWidth = 4;
+        g.beginPath();
+        g.arc(cx + 38, 150, 80, 0, Math.PI * 2);
+        g.stroke();
+        patternRings(f, 96).forEach((ring) => {
+          g.beginPath();
+          ring.forEach(([x, y], k) => k ? g.lineTo(cx + 38 + x * 76, 150 + y * 76) : g.moveTo(cx + 38 + x * 76, 150 + y * 76));
+          g.stroke();
+        });
+      });
+    });
+    const sketchPos = V32(2.03, 1.5, 0.7);
+    const board = new THREE4.Mesh(new THREE4.BoxGeometry(1.7, 0.7, 0.04), ply);
+    board.position.copy(sketchPos);
+    board.rotation.y = -Math.PI / 2;
+    group.add(board);
+    const sketch = new THREE4.Mesh(new THREE4.PlaneGeometry(1.6, 0.6), new THREE4.MeshStandardMaterial({ map: sketchArt.tex, roughness: 0.9 }));
+    sketch.position.copy(sketchPos).add(V32(-0.025, 0, 0));
+    sketch.rotation.y = -Math.PI / 2;
+    group.add(sketch);
+    const hemi = new THREE4.HemisphereLight(3880288, 460299, 0.25);
+    group.add(hemi);
+    const seen = () => ctx.flags.has("diary_seen");
+    const objective = () => ctx.objective(seen() ? "obj_camp_leave" : "obj_camp_phone");
+    function watch(replay) {
+      ctx.diary.play(ENTRIES, (completed) => {
+        if (!completed || replay) return;
+        if (!seen()) {
+          ctx.flags.add("diary_seen");
+          ctx.inventory.add("julianphone");
+          ctx.found.add("julianphone");
+          ctx.checkpoint("camp");
+        }
+        objective();
+      });
+    }
+    ctx.viewers.julianphone = (done) => ctx.diary.play(ENTRIES, () => done?.());
+    const phoneItem = { pos: V32(1.58, 0.85, -0.96), radius: 2.6, cone: 28, icon: "eye", promptKey: "p_camp_phone", enabled: () => true, use: () => watch(false) };
+    const sketchItem = {
+      pos: sketchPos,
+      radius: 2.8,
+      cone: 30,
+      icon: "eye",
+      promptKey: "p_camp_sketch",
+      enabled: () => true,
+      use() {
+        ctx.say("camp_sketch_thought", 5);
+        ctx.found.add("forksketch");
+      }
+    };
+    const doorItem = {
+      pos: V32(0, 1.3, -1.9),
+      radius: 3,
+      cone: 55,
+      icon: "hand",
+      promptKey: "p_camp_leave",
+      enabled: () => true,
+      use() {
+        if (!seen()) return ctx.say("camp_phone_first", 4);
+        ctx.end();
+      }
+    };
+    return {
+      group,
+      colliders,
+      interactables: [phoneItem, sketchItem, doorItem],
+      envIntensity: 0.1,
+      grade: import_look3.ACT2,
+      fog: new THREE4.FogExp2(import_look3.ACT2.fog, 0.05),
+      danger: () => false,
+      hint: () => seen() ? ["leave", "hint_camp_leave"] : ["phone", "hint_camp_phone"],
+      onEnter(at) {
+        phoneArt.paint();
+        sketchArt.paint();
+        player.set(0, 1.8, 0, 0);
+        ctx.compass.set(null);
+        objective();
+        if (!at) ctx.after(1.2, () => ctx.checkpoint("camp"));
+      },
+      debugSkip() {
+        if (!seen()) {
+          ctx.flags.add("diary_seen");
+          ctx.inventory.add("julianphone");
+          ctx.found.add("julianphone");
+          objective();
+        } else ctx.end();
+      },
+      update() {
+        ctx.hands.set("idle");
+        phoneGlow.material.opacity = 0.3 + 0.08 * Math.sin(ctx.time * 2);
+      }
+    };
+  }
+
   // src/chapters/ch2.js
   window.SF.chapters.ch2 = {
     id: 2,
     images,
     models,
-    builders: { lift: buildLift, maze: buildMaze },
+    builders: { lift: buildLift, maze: buildMaze, camp: buildCamp },
     start: "lift",
     // the first area of a new game (its intro() runs)
     backdrop: null,

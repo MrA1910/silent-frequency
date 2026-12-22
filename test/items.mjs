@@ -1,10 +1,10 @@
 // node test/items.mjs : every keepable item can be looked at again from the journal, also after a reload + Continue.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { makeCheckpoints, AREA_OF, ITEM_AREA } from '../src/systems/checkpoint.js';
+import { makeCheckpoints, AREA_OF, AREA_OF_2, ITEM_AREA } from '../src/systems/checkpoint.js';
 
 const read = f => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8');
-const FILES = { prologue: ['world/prologue.js', 'world/shed.js'], sl1: ['world/sublevel1.js'], pump: ['world/pumproom.js'], dorm: ['world/dorm.js'], workroom: ['world/workroom.js'], security: ['world/security.js'] };
+const FILES = { prologue: ['world/prologue.js', 'world/shed.js'], sl1: ['world/sublevel1.js'], pump: ['world/pumproom.js'], dorm: ['world/dorm.js'], workroom: ['world/workroom.js'], security: ['world/security.js'], camp: ['world/camp.js'] };
 const en = JSON.parse(readFileSync(new URL('../lang/en.json', import.meta.url), 'utf8'));
 
 // every item an area can hand out has an entry, and that area really registers its viewer
@@ -17,7 +17,7 @@ for (const m of read('world/security.js').matchAll(/\['(\w+)', \w+, [^\]]*'\w+_t
 for (const id of given) assert.ok(id in ITEM_AREA, `${id} is kept somewhere but has no entry in ITEM_AREA`);
 for (const [id, area] of Object.entries(ITEM_AREA)) {
   assert.ok(FILES[area], `${id}: unknown area ${area}`);
-  assert.ok(Object.values(AREA_OF).includes(area), `${id}: ${area} is not a checkpoint area`);
+  assert.ok(Object.values(AREA_OF).includes(area) || Object.values(AREA_OF_2).includes(area), `${id}: ${area} is not a checkpoint area`);
   const src = FILES[area].map(read).join('\n');
   assert.ok(new RegExp(`addViewer\\('${id}'|viewers\\.${id}\\b|\\['${id}', \\w+, `).test(src), `${id}: ${area} does not register a viewer`);
   assert.ok(en['item_' + id], `item_${id} string`);

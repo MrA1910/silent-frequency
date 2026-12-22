@@ -16,7 +16,7 @@ function helpers(W, H) {
   g.putImageData(px, 0, 0);
 }
 
-export function drawCall(g, time, line) {
+export function drawCall(g, time, line, picture = null) {   // picture: a picture name; without it the call photo of that line
   const W = g.canvas.width, H = g.canvas.height, calm = settings.reduceFlashing;
   helpers(W, H);
   // the connection: about 12 pictures a second, some dropped, and every so often it freezes for a moment
@@ -28,7 +28,7 @@ export function drawCall(g, time, line) {
 
   let frame = FRAME_OF_LINE[Math.min(line, 5)];
   if (frame === 3 && settings.reduceGore) frame = 2;
-  const photo = img('julian_call_' + frame), t = n / 12;
+  const photo = img(picture || 'julian_call_' + frame), t = n / 12;
   // handheld: a slow drift and breathing zoom, never far enough to show an edge
   const z = 1.07 + 0.025 * Math.sin(t * 0.43);
   const dx = (Math.sin(t * 0.71) + 0.4 * Math.sin(t * 1.9)) * W * 0.014, dy = (Math.cos(t * 0.53) + 0.4 * Math.sin(t * 2.3)) * H * 0.009;

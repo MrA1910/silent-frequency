@@ -2,10 +2,11 @@
 import { images, models } from 'virtual:assets';
 import { buildLift } from '../world/lift.js';
 import { buildMaze } from '../world/maze.js';
+import { buildCamp } from '../world/camp.js';
 
 window.SF.chapters.ch2 = {
   id: 2, images, models,
-  builders: { lift: buildLift, maze: buildMaze },
+  builders: { lift: buildLift, maze: buildMaze, camp: buildCamp },
   start: 'lift',          // the first area of a new game (its intro() runs)
   backdrop: null,         // an empty room behind the title screen
   gone: { maze: ['lift'] },

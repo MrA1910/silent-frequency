@@ -51,7 +51,7 @@ export function deadEnds() {
   return out;
 }
 
-// Julian's paint. Each mark hangs on a wall of `cell` (the side `wall` must be closed), kind: arrow (points `dir`), x, palm, ily, jarrow.
+// Julian's paint. Each mark hangs on a wall of `cell` (the side `wall` must be closed), kind: arrow (points `dir`), x (a warning, not a sign), ily (the only ASL sign), jarrow (arrow + Julian's "J").
 // need = it is part of the way (the player cannot get on without finding it). i = index of the nearest path cell.
 export function makeMarks() {
   const marks = [], P = PATH, closed = (c, d) => !open(c[0] + DIRS[d][0], c[1] + DIRS[d][1]);
@@ -76,8 +76,6 @@ export function makeMarks() {
     const n = neighbours(...e.at)[0], back = n.dir, wall = OPP[back];
     add(e.at, wall, 'x', wall, false);
   }
-  // an open palm (ASL: wait / stop) where something happens
-  add([5, 8], 'W', 'palm', 'S', false); add([9, 10], 'E', 'palm', 'N', false);
   return marks;
 }
 export const MARKS = makeMarks();

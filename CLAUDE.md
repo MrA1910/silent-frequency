@@ -58,6 +58,7 @@ silent-frequency/
   test/cards.mjs          `node test/cards.mjs` checks that every how-to-play card has en/th/lo strings
   test/vent.mjs           `node test/vent.mjs` checks the vent duct path is clear and its beats (`world/ventPath.js`) can fire
   test/items.mjs          `node test/items.mjs` checks every kept item has a journal viewer (ITEM_AREA) and the save keeps flags
+  test/diary.mjs          `node test/diary.mjs` checks the diary and camp strings (en/th/lo) and the fork data (§24)
   test/subtitles.mjs      `node test/subtitles.mjs` checks the lip-read reveal and that en/th/lo have the same keys
   lang/ en.json th.json lo.json   ✅ all UI + story strings (Thai/Lao drafted, marked "_review")
   fonts/                  ✅ Noto Sans (Latin, Thai, Lao Looped) woff2, loaded with @font-face in index.html
@@ -619,3 +620,11 @@ Chapter 2 needs: a `listener` model (docs/MODELS.md), `src/world/*` files for it
 - **Maze** (`world/mazeData.js` = pure data, `world/maze.js` = 3D, `world/wedges.js` = instanced pyramids): 3 m cells, a snake of five corridors (68 cells, about 70 s of pure walking), a 3x3 room, 7 stubs of 1-2 cells. Checkpoints `chamber` (entry) and `maze_mid`. UV marks are plywood boards with paint that glows only in the UV beam (CPU cone test per mark, 3 s afterglow); an arrow on the wall ahead at every turn and one every 3-4 cells (`test/maze.mjs` checks the gaps). Landmarks in white light: lanterns, red cable, broken tube, racks, hazard tape, crates. The end door (`obj_maze_door`) is a PLACEHOLDER that calls `ctx.end()`; step 18 puts Julian's camp there.
 - **Scares** (visual only, once per run, saved flags): dust from the ceiling (`fear_dust`), a 2 m panel of wedges that slides out when looked at (`fear_wedge`), a hanging wedge that sways until looked at. Reduce flashing: slower, softer, no flicker.
 - Card `dark` (the BCT is dead, torch settings, UV paint). Screens: `docs/screens/ch2/`.
+
+## 24. Step 18 (done): Julian's camp and video diary
+
+- **Camp** (`world/camp.js`, area `camp`, checkpoint `camp`, gear = torch + dead BCT): the maze's end door now goes here (`ctx.goto('camp')`). A safe foam room: sleeping bag, cans, lantern, crate table with the cracked phone, and Julian's drawings of the three tuning forks. The far door shows the Chapter 2 end card ("to be continued", strings `end2_*`) once the diary was watched (flag `diary_seen`).
+- **Fork data** (`world/forkData.js`): the three forks and their mercury patterns (`FORKS`, `patternRings`). The sketches and the step 20 puzzle MUST both read it. `test/forks`-style checks are in `test/diary.mjs`.
+- **Diary** (`ui/diary.js`, `ctx.diary.play(entries, done(completed))`): stills through `drawCall` (the webcam look), a large caption each (`diary_1..4`), end in static. Never moves on by itself; Space / E / Enter / click go on only `LOCK` = 1.5 s after an entry appears; Q closes early. The game is paused while it is open. Finishing the first time keeps the item `julianphone` (journal Kept tab replays it, `ITEM_AREA`) and saves the checkpoint. Entry 4 teaches what step 19 will have: crouch, move slowly, never run, throw to lure, dust where they step (no drip rhythm).
+- **Pictures:** only existing ones (`julian_call_2/3/4`, `listener_head`, `picture2` for Reduce gore). What better pictures must show: `docs/diary_pictures.md`. Players never see placeholder text.
+- **Signs in the maze:** only `ily` is a real ASL sign. The two `palm` marks were removed (not a real sign). `x` is a warning and `jarrow` is Julian's J + arrow: neither is called ASL. Screenshots: `docs/screens/ch2/20-24`.

@@ -3,10 +3,11 @@ export const AREA_OF = { car: 'prologue', outside: 'prologue', shed: 'prologue',
 
 // Which area builds the viewer for each keepable item (the journal looks them up again after a reload). test/figure.mjs checks the list.
 export const ITEM_AREA = { badge: 'prologue', crowbar: 'prologue', cutters: 'prologue', okafor: 'sl1', memo: 'sl1', pumpmemo: 'pump', hardhat: 'pump',
-  teamphoto: 'dorm', roster: 'dorm', keycard: 'workroom', glasses: 'security', logbook: 'security', wrapper: 'security', printout: 'security' };
+  teamphoto: 'dorm', roster: 'dorm', keycard: 'workroom', glasses: 'security', logbook: 'security', wrapper: 'security', printout: 'security',
+  julianphone: 'camp' };   // camp: Chapter 2, see AREA_OF_2
 
 // Chapter 2's checkpoints are added here with its areas (CLAUDE.md §21). Each chapter keeps its own save.
-export const AREA_OF_2 = { lift: 'lift', chamber: 'maze', maze_mid: 'maze' };
+export const AREA_OF_2 = { lift: 'lift', chamber: 'maze', maze_mid: 'maze', camp: 'camp' };
 const CHAPTER = { 1: { areaOf: AREA_OF, key: 'silent_frequency_save_v1' }, 2: { areaOf: AREA_OF_2, key: 'silent_frequency_save_ch2_v1' } };
 export const areaOf = chapter => CHAPTER[chapter].areaOf;
 

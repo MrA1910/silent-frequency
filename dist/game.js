@@ -48445,6 +48445,29 @@ void main() {
     hint_uv: "Press F until the corner says UV, then sweep the walls.",
     hint_marks: "Sweep the walls with the UV beam. His arrows glow purple. An X means dead end.",
     hint_maze_door: "The door at the end (E).",
+    diary_1: "Maya, if you find this, turn back.\nPlease.\nI was stupid.\nI tuned the old 1978 array to Mom's voice.\nI wanted to record it into your BCT.\nSo you could finally hear her.",
+    diary_2: "I switched it on three nights ago.\nShe answered me, Maya.\nShe called my name from inside the horn.\nIt sounded just like her.\nBut when I opened the chamber...\nit was not Mom.",
+    diary_3: "There are people down here.\nThey were researchers.\nNow they are pale and twisted.\nThey tore out their own eyes.\nTheir swollen ears are stitched shut with copper wire.\nI call them the Listeners.",
+    diary_4: "The Listeners hunt by the floor.\nThey feel every step.\nSo crouch. Move slowly. Never run.\nThrow something to pull them away.\nWatch the floor. Dust rises where they step.",
+    diary_head: "JULIAN \xB7 VIDEO DIARY",
+    diary_next: "Space or click: next",
+    diary_last: "Space or click: end",
+    diary_q: "Q: close",
+    item_julianphone: "Julian's phone",
+    found_julianphone: "His video diary. It says how the Listeners hunt.",
+    item_forksketch: "Julian's fork drawings",
+    found_forksketch: "Three forks. Three patterns. He wants me to match them.",
+    p_camp_phone: "Look at the phone",
+    p_camp_sketch: "Look at the drawings",
+    p_camp_leave: "Leave the camp",
+    camp_phone_first: "I should watch the phone first.",
+    camp_sketch_thought: "Three forks. Three patterns. Julian drew them for a reason.",
+    obj_camp_phone: "Watch Julian's video on the phone.",
+    obj_camp_leave: "Leave the camp and go on.",
+    hint_camp_phone: "The phone by the lantern (E).",
+    hint_camp_leave: "The door at the far end (E).",
+    end2_thanks: "Thank you for playing. This is as far as Chapter 2 goes for now.",
+    end2_sub: "Act II: The Anechoic Maze",
     card_dark_title: "No BCT down here",
     card_dark_1: "The BCT is dead here: no ripples, no compass. Watch dust, drips and shaking things.",
     card_dark_2: "Press F: torch off, white, UV. The corner shows which.",
@@ -49401,6 +49424,52 @@ void main() {
     _review_hint_marks: true,
     hint_maze_door: "\u0E1B\u0E23\u0E30\u0E15\u0E39\u0E17\u0E35\u0E48\u0E1B\u0E25\u0E32\u0E22\u0E17\u0E32\u0E07 (E)",
     _review_hint_maze_door: true,
+    diary_1: "\u0E21\u0E32\u0E22\u0E32 \u0E16\u0E49\u0E32\u0E40\u0E18\u0E2D\u0E40\u0E08\u0E2D\u0E2A\u0E34\u0E48\u0E07\u0E19\u0E35\u0E49 \u0E43\u0E2B\u0E49\u0E01\u0E25\u0E31\u0E1A\u0E44\u0E1B\n\u0E02\u0E2D\u0E23\u0E49\u0E2D\u0E07\u0E25\u0E48\u0E30\n\u0E1E\u0E35\u0E48\u0E42\u0E07\u0E48\u0E40\u0E2D\u0E07\n\u0E1E\u0E35\u0E48\u0E1B\u0E23\u0E31\u0E1A\u0E40\u0E04\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E23\u0E31\u0E1A\u0E1B\u0E35 1978 \u0E43\u0E2B\u0E49\u0E15\u0E23\u0E07\u0E01\u0E31\u0E1A\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E02\u0E2D\u0E07\u0E41\u0E21\u0E48\n\u0E1E\u0E35\u0E48\u0E2D\u0E22\u0E32\u0E01\u0E1A\u0E31\u0E19\u0E17\u0E36\u0E01\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E19\u0E31\u0E49\u0E19\u0E25\u0E07\u0E43\u0E19 BCT \u0E02\u0E2D\u0E07\u0E40\u0E18\u0E2D\n\u0E40\u0E18\u0E2D\u0E08\u0E30\u0E44\u0E14\u0E49\u0E22\u0E34\u0E19\u0E41\u0E21\u0E48\u0E40\u0E2A\u0E35\u0E22\u0E17\u0E35",
+    _review_diary_1: true,
+    diary_2: "\u0E2A\u0E32\u0E21\u0E04\u0E37\u0E19\u0E01\u0E48\u0E2D\u0E19 \u0E1E\u0E35\u0E48\u0E40\u0E1B\u0E34\u0E14\u0E40\u0E04\u0E23\u0E37\u0E48\u0E2D\u0E07\n\u0E41\u0E21\u0E48\u0E15\u0E2D\u0E1A\u0E1E\u0E35\u0E48 \u0E21\u0E32\u0E22\u0E32\n\u0E41\u0E21\u0E48\u0E40\u0E23\u0E35\u0E22\u0E01\u0E0A\u0E37\u0E48\u0E2D\u0E1E\u0E35\u0E48\u0E08\u0E32\u0E01\u0E02\u0E49\u0E32\u0E07\u0E43\u0E19\u0E41\u0E15\u0E23\n\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E40\u0E2B\u0E21\u0E37\u0E2D\u0E19\u0E41\u0E21\u0E48\u0E21\u0E32\u0E01\n\u0E41\u0E15\u0E48\u0E1E\u0E2D\u0E1E\u0E35\u0E48\u0E40\u0E1B\u0E34\u0E14\u0E2B\u0E49\u0E2D\u0E07...\n\u0E21\u0E31\u0E19\u0E44\u0E21\u0E48\u0E43\u0E0A\u0E48\u0E41\u0E21\u0E48",
+    _review_diary_2: true,
+    diary_3: "\u0E21\u0E35\u0E04\u0E19\u0E2D\u0E22\u0E39\u0E48\u0E17\u0E35\u0E48\u0E19\u0E35\u0E48\n\u0E1E\u0E27\u0E01\u0E40\u0E02\u0E32\u0E40\u0E04\u0E22\u0E40\u0E1B\u0E47\u0E19\u0E19\u0E31\u0E01\u0E27\u0E34\u0E08\u0E31\u0E22\n\u0E15\u0E2D\u0E19\u0E19\u0E35\u0E49\u0E15\u0E31\u0E27\u0E0B\u0E35\u0E14\u0E41\u0E25\u0E30\u0E1A\u0E34\u0E14\u0E40\u0E1A\u0E35\u0E49\u0E22\u0E27\n\u0E1E\u0E27\u0E01\u0E40\u0E02\u0E32\u0E04\u0E27\u0E31\u0E01\u0E15\u0E32\u0E15\u0E31\u0E27\u0E40\u0E2D\u0E07\u0E2D\u0E2D\u0E01\n\u0E2B\u0E39\u0E17\u0E35\u0E48\u0E1A\u0E27\u0E21\u0E40\u0E1B\u0E48\u0E07\u0E16\u0E39\u0E01\u0E40\u0E22\u0E47\u0E1A\u0E1B\u0E34\u0E14\u0E14\u0E49\u0E27\u0E22\u0E25\u0E27\u0E14\u0E17\u0E2D\u0E07\u0E41\u0E14\u0E07\n\u0E1E\u0E35\u0E48\u0E40\u0E23\u0E35\u0E22\u0E01\u0E1E\u0E27\u0E01\u0E40\u0E02\u0E32\u0E27\u0E48\u0E32 \u0E1C\u0E39\u0E49\u0E1F\u0E31\u0E07",
+    _review_diary_3: true,
+    diary_4: "\u0E1C\u0E39\u0E49\u0E1F\u0E31\u0E07\u0E25\u0E48\u0E32\u0E14\u0E49\u0E27\u0E22\u0E41\u0E23\u0E07\u0E2A\u0E31\u0E48\u0E19\u0E02\u0E2D\u0E07\u0E1E\u0E37\u0E49\u0E19\n\u0E1E\u0E27\u0E01\u0E40\u0E02\u0E32\u0E23\u0E39\u0E49\u0E2A\u0E36\u0E01\u0E17\u0E38\u0E01\u0E01\u0E49\u0E32\u0E27\n\u0E14\u0E31\u0E07\u0E19\u0E31\u0E49\u0E19\u0E43\u0E2B\u0E49\u0E22\u0E48\u0E2D\u0E15\u0E31\u0E27 \u0E40\u0E14\u0E34\u0E19\u0E0A\u0E49\u0E32 \u0E46 \u0E2D\u0E22\u0E48\u0E32\u0E27\u0E34\u0E48\u0E07\n\u0E42\u0E22\u0E19\u0E02\u0E2D\u0E07\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E14\u0E36\u0E07\u0E1E\u0E27\u0E01\u0E40\u0E02\u0E32\u0E2D\u0E2D\u0E01\u0E44\u0E1B\n\u0E14\u0E39\u0E17\u0E35\u0E48\u0E1E\u0E37\u0E49\u0E19 \u0E1D\u0E38\u0E48\u0E19\u0E08\u0E30\u0E25\u0E2D\u0E22\u0E02\u0E36\u0E49\u0E19\u0E15\u0E23\u0E07\u0E17\u0E35\u0E48\u0E1E\u0E27\u0E01\u0E40\u0E02\u0E32\u0E40\u0E2B\u0E22\u0E35\u0E22\u0E1A",
+    _review_diary_4: true,
+    diary_head: "\u0E08\u0E39\u0E40\u0E25\u0E35\u0E22\u0E19 \xB7 \u0E44\u0E14\u0E2D\u0E32\u0E23\u0E35\u0E48\u0E27\u0E34\u0E14\u0E35\u0E42\u0E2D",
+    _review_diary_head: true,
+    diary_next: "Space \u0E2B\u0E23\u0E37\u0E2D\u0E04\u0E25\u0E34\u0E01: \u0E16\u0E31\u0E14\u0E44\u0E1B",
+    _review_diary_next: true,
+    diary_last: "Space \u0E2B\u0E23\u0E37\u0E2D\u0E04\u0E25\u0E34\u0E01: \u0E08\u0E1A",
+    _review_diary_last: true,
+    diary_q: "Q: \u0E1B\u0E34\u0E14",
+    _review_diary_q: true,
+    item_julianphone: "\u0E42\u0E17\u0E23\u0E28\u0E31\u0E1E\u0E17\u0E4C\u0E02\u0E2D\u0E07\u0E08\u0E39\u0E40\u0E25\u0E35\u0E22\u0E19",
+    _review_item_julianphone: true,
+    found_julianphone: "\u0E44\u0E14\u0E2D\u0E32\u0E23\u0E35\u0E48\u0E27\u0E34\u0E14\u0E35\u0E42\u0E2D\u0E02\u0E2D\u0E07\u0E40\u0E02\u0E32 \u0E1A\u0E2D\u0E01\u0E27\u0E48\u0E32\u0E1C\u0E39\u0E49\u0E1F\u0E31\u0E07\u0E25\u0E48\u0E32\u0E2D\u0E22\u0E48\u0E32\u0E07\u0E44\u0E23",
+    _review_found_julianphone: true,
+    item_forksketch: "\u0E20\u0E32\u0E1E\u0E27\u0E32\u0E14\u0E2A\u0E49\u0E2D\u0E21\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E02\u0E2D\u0E07\u0E08\u0E39\u0E40\u0E25\u0E35\u0E22\u0E19",
+    _review_item_forksketch: true,
+    found_forksketch: "\u0E2A\u0E49\u0E2D\u0E21\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E2A\u0E32\u0E21\u0E2D\u0E31\u0E19 \u0E25\u0E27\u0E14\u0E25\u0E32\u0E22\u0E2A\u0E32\u0E21\u0E41\u0E1A\u0E1A \u0E40\u0E02\u0E32\u0E2D\u0E22\u0E32\u0E01\u0E43\u0E2B\u0E49\u0E09\u0E31\u0E19\u0E08\u0E31\u0E1A\u0E04\u0E39\u0E48",
+    _review_found_forksketch: true,
+    p_camp_phone: "\u0E14\u0E39\u0E42\u0E17\u0E23\u0E28\u0E31\u0E1E\u0E17\u0E4C",
+    _review_p_camp_phone: true,
+    p_camp_sketch: "\u0E14\u0E39\u0E20\u0E32\u0E1E\u0E27\u0E32\u0E14",
+    _review_p_camp_sketch: true,
+    p_camp_leave: "\u0E2D\u0E2D\u0E01\u0E08\u0E32\u0E01\u0E04\u0E48\u0E32\u0E22",
+    _review_p_camp_leave: true,
+    camp_phone_first: "\u0E09\u0E31\u0E19\u0E04\u0E27\u0E23\u0E14\u0E39\u0E42\u0E17\u0E23\u0E28\u0E31\u0E1E\u0E17\u0E4C\u0E01\u0E48\u0E2D\u0E19",
+    _review_camp_phone_first: true,
+    camp_sketch_thought: "\u0E2A\u0E49\u0E2D\u0E21\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E2A\u0E32\u0E21\u0E2D\u0E31\u0E19 \u0E25\u0E27\u0E14\u0E25\u0E32\u0E22\u0E2A\u0E32\u0E21\u0E41\u0E1A\u0E1A \u0E08\u0E39\u0E40\u0E25\u0E35\u0E22\u0E19\u0E27\u0E32\u0E14\u0E44\u0E27\u0E49\u0E14\u0E49\u0E27\u0E22\u0E40\u0E2B\u0E15\u0E38\u0E1C\u0E25",
+    _review_camp_sketch_thought: true,
+    obj_camp_phone: "\u0E14\u0E39\u0E27\u0E34\u0E14\u0E35\u0E42\u0E2D\u0E02\u0E2D\u0E07\u0E08\u0E39\u0E40\u0E25\u0E35\u0E22\u0E19\u0E43\u0E19\u0E42\u0E17\u0E23\u0E28\u0E31\u0E1E\u0E17\u0E4C",
+    _review_obj_camp_phone: true,
+    obj_camp_leave: "\u0E2D\u0E2D\u0E01\u0E08\u0E32\u0E01\u0E04\u0E48\u0E32\u0E22\u0E41\u0E25\u0E49\u0E27\u0E44\u0E1B\u0E15\u0E48\u0E2D",
+    _review_obj_camp_leave: true,
+    hint_camp_phone: "\u0E42\u0E17\u0E23\u0E28\u0E31\u0E1E\u0E17\u0E4C\u0E02\u0E49\u0E32\u0E07\u0E15\u0E30\u0E40\u0E01\u0E35\u0E22\u0E07 (E)",
+    _review_hint_camp_phone: true,
+    hint_camp_leave: "\u0E1B\u0E23\u0E30\u0E15\u0E39\u0E17\u0E35\u0E48\u0E1B\u0E25\u0E32\u0E22\u0E2B\u0E49\u0E2D\u0E07 (E)",
+    _review_hint_camp_leave: true,
+    end2_thanks: "\u0E02\u0E2D\u0E1A\u0E04\u0E38\u0E13\u0E17\u0E35\u0E48\u0E40\u0E25\u0E48\u0E19 \u0E15\u0E2D\u0E19\u0E19\u0E35\u0E49\u0E1A\u0E17\u0E17\u0E35\u0E48 2 \u0E21\u0E32\u0E16\u0E36\u0E07\u0E15\u0E23\u0E07\u0E19\u0E35\u0E49\u0E40\u0E17\u0E48\u0E32\u0E19\u0E31\u0E49\u0E19",
+    _review_end2_thanks: true,
+    end2_sub: "\u0E2D\u0E07\u0E01\u0E4C\u0E17\u0E35\u0E48 2: \u0E40\u0E02\u0E32\u0E27\u0E07\u0E01\u0E15\u0E2B\u0E49\u0E2D\u0E07\u0E40\u0E01\u0E47\u0E1A\u0E40\u0E2A\u0E35\u0E22\u0E07",
+    _review_end2_sub: true,
     card_dark_title: "\u0E17\u0E35\u0E48\u0E19\u0E35\u0E48\u0E44\u0E21\u0E48\u0E21\u0E35 BCT",
     _review_card_dark_title: true,
     card_dark_1: "BCT \u0E43\u0E0A\u0E49\u0E44\u0E21\u0E48\u0E44\u0E14\u0E49\u0E17\u0E35\u0E48\u0E19\u0E35\u0E48 \u0E44\u0E21\u0E48\u0E21\u0E35\u0E04\u0E25\u0E37\u0E48\u0E19\u0E41\u0E25\u0E30\u0E40\u0E02\u0E47\u0E21\u0E17\u0E34\u0E28 \u0E43\u0E2B\u0E49\u0E14\u0E39\u0E1D\u0E38\u0E48\u0E19 \u0E2B\u0E22\u0E14\u0E19\u0E49\u0E33 \u0E41\u0E25\u0E30\u0E2A\u0E34\u0E48\u0E07\u0E17\u0E35\u0E48\u0E2A\u0E31\u0E48\u0E19",
@@ -50361,6 +50430,52 @@ void main() {
     _review_hint_marks: true,
     hint_maze_door: "\u0E9B\u0EB0\u0E95\u0EB9\u0E97\u0EB5\u0EC8\u0E9B\u0EB2\u0E8D\u0E97\u0EB2\u0E87 (E)",
     _review_hint_maze_door: true,
+    diary_1: "\u0EA1\u0EB2\u0EA2\u0EB2 \u0E96\u0EC9\u0EB2\u0EC0\u0E88\u0EBB\u0EC9\u0EB2\u0EC0\u0EAB\u0EB1\u0E99\u0EAD\u0EB1\u0E99\u0E99\u0EB5\u0EC9 \u0EC3\u0EAB\u0EC9\u0E81\u0EB1\u0E9A\u0E84\u0EB7\u0E99\u0EC4\u0E9B\n\u0E82\u0ECD\u0EAE\u0EC9\u0EAD\u0E87\n\u0EAD\u0EC9\u0EB2\u0E8D\u0EC2\u0E87\u0EC8\u0EC0\u0EAD\u0E87\n\u0EAD\u0EC9\u0EB2\u0E8D\u0E9B\u0EB1\u0E9A\u0EC0\u0E84\u0EB7\u0EC8\u0EAD\u0E87\u0EAE\u0EB1\u0E9A\u0E9B\u0EB5 1978 \u0EC3\u0EAB\u0EC9\u0E81\u0EBB\u0E87\u0E81\u0EB1\u0E9A\u0EAA\u0EBD\u0E87\u0E82\u0EAD\u0E87\u0EC1\u0EA1\u0EC8\n\u0EAD\u0EC9\u0EB2\u0E8D\u0EA2\u0EB2\u0E81\u0E9A\u0EB1\u0E99\u0E97\u0EB6\u0E81\u0EAA\u0EBD\u0E87\u0E99\u0EB1\u0EC9\u0E99\u0EC3\u0EAA\u0EC8 BCT \u0E82\u0EAD\u0E87\u0EC0\u0E88\u0EBB\u0EC9\u0EB2\n\u0EC3\u0E99\u0E97\u0EB5\u0EC8\u0EAA\u0EB8\u0E94\u0EC0\u0E88\u0EBB\u0EC9\u0EB2\u0E81\u0ECD\u0E88\u0EB0\u0EC4\u0E94\u0EC9\u0E8D\u0EB4\u0E99\u0EC1\u0EA1\u0EC8",
+    _review_diary_1: true,
+    diary_2: "\u0EAA\u0EB2\u0EA1\u0E84\u0EB7\u0E99\u0E81\u0EC8\u0EAD\u0E99 \u0EAD\u0EC9\u0EB2\u0E8D\u0EC0\u0E9B\u0EB5\u0E94\u0EC0\u0E84\u0EB7\u0EC8\u0EAD\u0E87\n\u0EC1\u0EA1\u0EC8\u0E95\u0EAD\u0E9A\u0EAD\u0EC9\u0EB2\u0E8D \u0EA1\u0EB2\u0EA2\u0EB2\n\u0EC1\u0EA1\u0EC8\u0EC0\u0EAD\u0EB5\u0EC9\u0E99\u0E8A\u0EB7\u0EC8\u0EAD\u0EC9\u0EB2\u0E8D\u0E88\u0EB2\u0E81\u0E9E\u0EB2\u0E8D\u0EC3\u0E99\u0EC1\u0E81\n\u0EAA\u0EBD\u0E87\u0E84\u0EB7\u0EC1\u0EA1\u0EC8\u0EC1\u0E97\u0EC9\u0EC6\n\u0EC1\u0E95\u0EC8\u0E95\u0EAD\u0E99\u0EAD\u0EC9\u0EB2\u0E8D\u0EC0\u0E9B\u0EB5\u0E94\u0EAB\u0EC9\u0EAD\u0E87...\n\u0EA1\u0EB1\u0E99\u0E9A\u0ECD\u0EC8\u0EC1\u0EA1\u0EC8\u0E99\u0EC1\u0EA1\u0EC8",
+    _review_diary_2: true,
+    diary_3: "\u0EA1\u0EB5\u0E84\u0EBB\u0E99\u0EA2\u0EB9\u0EC8\u0E97\u0EB5\u0EC8\u0E99\u0EB5\u0EC9\n\u0E9E\u0EA7\u0E81\u0EC0\u0E82\u0EBB\u0EB2\u0EC0\u0E84\u0EB5\u0E8D\u0EC0\u0E9B\u0EB1\u0E99\u0E99\u0EB1\u0E81\u0E84\u0EBB\u0EC9\u0E99\u0E84\u0EA7\u0EC9\u0EB2\n\u0E94\u0EBD\u0EA7\u0E99\u0EB5\u0EC9\u0E95\u0EBB\u0EA7\u0E8A\u0EB5\u0E94\u0EC1\u0EA5\u0EB0\u0E9A\u0EB4\u0E94\u0EC0\u0E9A\u0EB7\u0EC9\u0EAD\u0E99\n\u0E9E\u0EA7\u0E81\u0EC0\u0E82\u0EBB\u0EB2\u0E84\u0EA7\u0EB1\u0E81\u0E95\u0EB2\u0E95\u0EBB\u0EA7\u0EC0\u0EAD\u0E87\u0EAD\u0EAD\u0E81\n\u0EAB\u0EB9\u0E97\u0EB5\u0EC8\u0E9A\u0EA7\u0EA1\u0E96\u0EB7\u0E81\u0EAB\u0E8D\u0EB4\u0E9A\u0E9B\u0EB4\u0E94\u0E94\u0EC9\u0EA7\u0E8D\u0EAA\u0EB2\u0E8D\u0E97\u0EAD\u0E87\u0EC1\u0E94\u0E87\n\u0EAD\u0EC9\u0EB2\u0E8D\u0EC0\u0EAD\u0EB5\u0EC9\u0E99\u0E9E\u0EA7\u0E81\u0EC0\u0E82\u0EBB\u0EB2\u0EA7\u0EC8\u0EB2 \u0E9C\u0EB9\u0EC9\u0E9F\u0EB1\u0E87",
+    _review_diary_3: true,
+    diary_4: "\u0E9C\u0EB9\u0EC9\u0E9F\u0EB1\u0E87\u0EA5\u0EC8\u0EB2\u0E94\u0EC9\u0EA7\u0E8D\u0E81\u0EB2\u0E99\u0EAA\u0EB1\u0EC8\u0E99\u0E82\u0EAD\u0E87\u0E9E\u0EB7\u0EC9\u0E99\n\u0E9E\u0EA7\u0E81\u0EC0\u0E82\u0EBB\u0EB2\u0EAE\u0EB9\u0EC9\u0EAA\u0EB6\u0E81\u0E97\u0EB8\u0E81\u0E9A\u0EB2\u0E94\u0E81\u0EC9\u0EB2\u0EA7\n\u0EAA\u0EB0\u0E99\u0EB1\u0EC9\u0E99\u0EC3\u0EAB\u0EC9\u0E8D\u0EAD\u0E87 \u0E8D\u0EC8\u0EB2\u0E87\u0E8A\u0EC9\u0EB2\u0EC6 \u0EA2\u0EC8\u0EB2\u0EC1\u0EA5\u0EC8\u0E99\n\u0EC2\u0E8D\u0E99\u0E82\u0EAD\u0E87\u0EC0\u0E9E\u0EB7\u0EC8\u0EAD\u0E94\u0EB6\u0E87\u0E9E\u0EA7\u0E81\u0EC0\u0E82\u0EBB\u0EB2\u0EAD\u0EAD\u0E81\u0EC4\u0E9B\n\u0EC0\u0E9A\u0EB4\u0EC8\u0E87\u0E97\u0EB5\u0EC8\u0E9E\u0EB7\u0EC9\u0E99 \u0E9D\u0EB8\u0EC8\u0E99\u0E88\u0EB0\u0EA5\u0EAD\u0E8D\u0E82\u0EB6\u0EC9\u0E99\u0E9A\u0EC8\u0EAD\u0E99\u0E97\u0EB5\u0EC8\u0E9E\u0EA7\u0E81\u0EC0\u0E82\u0EBB\u0EB2\u0EA2\u0EBD\u0E9A",
+    _review_diary_4: true,
+    diary_head: "\u0E88\u0EB9\u0EC0\u0EA5\u0E8D\u0E99 \xB7 \u0EC4\u0E94\u0EAD\u0EB2\u0EA3\u0EB5\u0EA7\u0EB4\u0E94\u0EB5\u0EC2\u0EAD",
+    _review_diary_head: true,
+    diary_next: "Space \u0EAB\u0EBC\u0EB7 \u0E84\u0EA5\u0EB4\u0E81: \u0E95\u0ECD\u0EC8\u0EC4\u0E9B",
+    _review_diary_next: true,
+    diary_last: "Space \u0EAB\u0EBC\u0EB7 \u0E84\u0EA5\u0EB4\u0E81: \u0E88\u0EBB\u0E9A",
+    _review_diary_last: true,
+    diary_q: "Q: \u0E9B\u0EB4\u0E94",
+    _review_diary_q: true,
+    item_julianphone: "\u0EC2\u0E97\u0EA5\u0EB0\u0EAA\u0EB1\u0E9A\u0E82\u0EAD\u0E87\u0E88\u0EB9\u0EC0\u0EA5\u0E8D\u0E99",
+    _review_item_julianphone: true,
+    found_julianphone: "\u0EC4\u0E94\u0EAD\u0EB2\u0EA3\u0EB5\u0EA7\u0EB4\u0E94\u0EB5\u0EC2\u0EAD\u0E82\u0EAD\u0E87\u0EA5\u0EB2\u0EA7 \u0E9A\u0EAD\u0E81\u0EA7\u0EC8\u0EB2\u0E9C\u0EB9\u0EC9\u0E9F\u0EB1\u0E87\u0EA5\u0EC8\u0EB2\u0EC1\u0E99\u0EA7\u0EC3\u0E94",
+    _review_found_julianphone: true,
+    item_forksketch: "\u0EAE\u0EB9\u0E9A\u0EC1\u0E95\u0EC9\u0EA1\u0EAA\u0EC9\u0EAD\u0EA1\u0EAA\u0EBD\u0E87\u0E82\u0EAD\u0E87\u0E88\u0EB9\u0EC0\u0EA5\u0E8D\u0E99",
+    _review_item_forksketch: true,
+    found_forksketch: "\u0EAA\u0EC9\u0EAD\u0EA1\u0EAA\u0EBD\u0E87\u0EAA\u0EB2\u0EA1\u0EAD\u0EB1\u0E99 \u0EA5\u0EB2\u0E8D\u0EAA\u0EB2\u0EA1\u0EC1\u0E9A\u0E9A \u0EA5\u0EB2\u0EA7\u0EA2\u0EB2\u0E81\u0EC3\u0EAB\u0EC9\u0E82\u0EC9\u0EAD\u0E8D\u0E88\u0EB1\u0E9A\u0E84\u0EB9\u0EC8",
+    _review_found_forksketch: true,
+    p_camp_phone: "\u0EC0\u0E9A\u0EB4\u0EC8\u0E87\u0EC2\u0E97\u0EA5\u0EB0\u0EAA\u0EB1\u0E9A",
+    _review_p_camp_phone: true,
+    p_camp_sketch: "\u0EC0\u0E9A\u0EB4\u0EC8\u0E87\u0EAE\u0EB9\u0E9A\u0EC1\u0E95\u0EC9\u0EA1",
+    _review_p_camp_sketch: true,
+    p_camp_leave: "\u0EAD\u0EAD\u0E81\u0E88\u0EB2\u0E81\u0E84\u0EC9\u0EB2\u0E8D",
+    _review_p_camp_leave: true,
+    camp_phone_first: "\u0E82\u0EC9\u0EAD\u0E8D\u0E84\u0EA7\u0E99\u0EC0\u0E9A\u0EB4\u0EC8\u0E87\u0EC2\u0E97\u0EA5\u0EB0\u0EAA\u0EB1\u0E9A\u0E81\u0EC8\u0EAD\u0E99",
+    _review_camp_phone_first: true,
+    camp_sketch_thought: "\u0EAA\u0EC9\u0EAD\u0EA1\u0EAA\u0EBD\u0E87\u0EAA\u0EB2\u0EA1\u0EAD\u0EB1\u0E99 \u0EA5\u0EB2\u0E8D\u0EAA\u0EB2\u0EA1\u0EC1\u0E9A\u0E9A \u0E88\u0EB9\u0EC0\u0EA5\u0E8D\u0E99\u0EC1\u0E95\u0EC9\u0EA1\u0EC4\u0EA7\u0EC9\u0E94\u0EC9\u0EA7\u0E8D\u0EC0\u0EAB\u0E94\u0E9C\u0EBB\u0E99",
+    _review_camp_sketch_thought: true,
+    obj_camp_phone: "\u0EC0\u0E9A\u0EB4\u0EC8\u0E87\u0EA7\u0EB4\u0E94\u0EB5\u0EC2\u0EAD\u0E82\u0EAD\u0E87\u0E88\u0EB9\u0EC0\u0EA5\u0E8D\u0E99\u0EC3\u0E99\u0EC2\u0E97\u0EA5\u0EB0\u0EAA\u0EB1\u0E9A",
+    _review_obj_camp_phone: true,
+    obj_camp_leave: "\u0EAD\u0EAD\u0E81\u0E88\u0EB2\u0E81\u0E84\u0EC9\u0EB2\u0E8D\u0EC1\u0EA5\u0EC9\u0EA7\u0EC4\u0E9B\u0E95\u0ECD\u0EC8",
+    _review_obj_camp_leave: true,
+    hint_camp_phone: "\u0EC2\u0E97\u0EA5\u0EB0\u0EAA\u0EB1\u0E9A\u0E82\u0EC9\u0EB2\u0E87\u0EC2\u0E84\u0EA1\u0EC4\u0E9F (E)",
+    _review_hint_camp_phone: true,
+    hint_camp_leave: "\u0E9B\u0EB0\u0E95\u0EB9\u0E97\u0EB5\u0EC8\u0E9B\u0EB2\u0E8D\u0EAB\u0EC9\u0EAD\u0E87 (E)",
+    _review_hint_camp_leave: true,
+    end2_thanks: "\u0E82\u0EAD\u0E9A\u0EC3\u0E88\u0E97\u0EB5\u0EC8\u0EAB\u0EBC\u0EB4\u0EC9\u0E99 \u0E94\u0EBD\u0EA7\u0E99\u0EB5\u0EC9\u0E9A\u0EBB\u0E94\u0E97\u0EB5 2 \u0EA1\u0EB2\u0EAE\u0EAD\u0E94\u0E9E\u0EBD\u0E87\u0E99\u0EB5\u0EC9",
+    _review_end2_thanks: true,
+    end2_sub: "\u0EAD\u0EBB\u0E87\u0E97\u0EB5 2: \u0EC0\u0E82\u0EBB\u0EB2\u0EA7\u0EBB\u0E87\u0E81\u0EBB\u0E94\u0EAB\u0EC9\u0EAD\u0E87\u0E94\u0EB9\u0E94\u0EAA\u0EBD\u0E87",
+    _review_end2_sub: true,
     card_dark_title: "\u0EA2\u0EB9\u0EC8\u0E99\u0EB5\u0EC9\u0E9A\u0ECD\u0EC8\u0EA1\u0EB5 BCT",
     _review_card_dark_title: true,
     card_dark_1: "BCT \u0EC3\u0E8A\u0EC9\u0E9A\u0ECD\u0EC8\u0EC4\u0E94\u0EC9\u0EA2\u0EB9\u0EC8\u0E99\u0EB5\u0EC9 \u0E9A\u0ECD\u0EC8\u0EA1\u0EB5\u0E84\u0EB7\u0EC9\u0E99\u0EC1\u0EA5\u0EB0\u0EC0\u0E82\u0EB1\u0EA1\u0E97\u0EB4\u0E94 \u0EC3\u0EAB\u0EC9\u0EC0\u0E9A\u0EB4\u0EC8\u0E87\u0E9D\u0EB8\u0EC8\u0E99 \u0EA2\u0EAD\u0E94\u0E99\u0EC9\u0EB3 \u0EC1\u0EA5\u0EB0\u0EAA\u0EB4\u0EC8\u0E87\u0E97\u0EB5\u0EC8\u0EAA\u0EB1\u0EC8\u0E99",
@@ -51594,7 +51709,7 @@ void main() {
     nextMode: () => nextMode
   });
   var NONE = Object.freeze({ uv: false, bctOff: false });
-  var AREA_GEAR = { maze: { uv: true, bctOff: true } };
+  var AREA_GEAR = { maze: { uv: true, bctOff: true }, camp: { uv: true, bctOff: true } };
   var nextMode = (mode, hasUV) => hasUV ? { off: "white", white: "uv", uv: "off" }[mode] : mode === "off" ? "white" : "off";
   function makeGear({ player: player2, ripples: ripples2, compass: compass2, status, later, view = () => {
   } }) {
@@ -51821,9 +51936,10 @@ void main() {
     glasses: "security",
     logbook: "security",
     wrapper: "security",
-    printout: "security"
+    printout: "security",
+    julianphone: "camp"
   };
-  var AREA_OF_2 = { lift: "lift", chamber: "maze", maze_mid: "maze" };
+  var AREA_OF_2 = { lift: "lift", chamber: "maze", maze_mid: "maze", camp: "camp" };
   var CHAPTER = { 1: { areaOf: AREA_OF, key: "silent_frequency_save_v1" }, 2: { areaOf: AREA_OF_2, key: "silent_frequency_save_ch2_v1" } };
   var areaOf = (chapter2) => CHAPTER[chapter2].areaOf;
   function makeCheckpoints(inventory, found, cards2 = /* @__PURE__ */ new Set(), flags = /* @__PURE__ */ new Set(), chapter2 = 1) {
@@ -53451,6 +53567,181 @@ void main() {
     fn?.();
   }
 
+  // src/ui/diary.js
+  var diary_exports = {};
+  __export(diary_exports, {
+    Diary: () => Diary,
+    LOCK: () => LOCK,
+    TEAR: () => TEAR
+  });
+
+  // src/ui/videoCall.js
+  var videoCall_exports = {};
+  __export(videoCall_exports, {
+    drawCall: () => drawCall,
+    drawTear: () => drawTear
+  });
+  var FRAME_OF_LINE = [1, 1, 2, 3, 3, 4];
+  var hash = (n) => {
+    const x = Math.sin(n * 78.233) * 43758.5;
+    return x - Math.floor(x);
+  };
+  var lo = null;
+  var noise = null;
+  function helpers(W, H) {
+    if (lo) return;
+    lo = document.createElement("canvas");
+    lo.width = W / 8;
+    lo.height = Math.ceil(H / 8);
+    noise = document.createElement("canvas");
+    noise.width = W / 2 + 64;
+    noise.height = H / 2 + 64;
+    const g = noise.getContext("2d"), px2 = g.createImageData(noise.width, noise.height);
+    for (let i = 0; i < px2.data.length; i++) px2.data[i] = i % 4 === 3 ? 26 : Math.random() * 256;
+    g.putImageData(px2, 0, 0);
+  }
+  function drawCall(g, time, line2, picture = null) {
+    const W = g.canvas.width, H = g.canvas.height, calm = settings.reduceFlashing;
+    helpers(W, H);
+    const stall = time % 5.3 > 4.75 || line2 > 2 && time % 3.1 > 2.75;
+    if (stall && g.shown) return;
+    const n = Math.floor(time * 12);
+    if (g.shown && (n === g.shown || hash(n) < 0.12 + line2 * 0.03)) return;
+    g.shown = n;
+    let frame2 = FRAME_OF_LINE[Math.min(line2, 5)];
+    if (frame2 === 3 && settings.reduceGore) frame2 = 2;
+    const photo = img(picture || "julian_call_" + frame2), t2 = n / 12;
+    const z = 1.07 + 0.025 * Math.sin(t2 * 0.43);
+    const dx = (Math.sin(t2 * 0.71) + 0.4 * Math.sin(t2 * 1.9)) * W * 0.014, dy = (Math.cos(t2 * 0.53) + 0.4 * Math.sin(t2 * 2.3)) * H * 9e-3;
+    g.drawImage(photo, (W - W * z) / 2 + dx, (H - H * z) / 2 + dy, W * z, H * z);
+    const pump = (Math.sin(t2 * 1.3) + Math.sin(t2 * 3.7) * 0.6) * (calm ? 0.035 : 0.09);
+    g.fillStyle = pump > 0 ? `rgba(190,205,215,${pump})` : `rgba(0,0,0,${-pump * 1.4})`;
+    g.fillRect(0, 0, W, H);
+    const lg = lo.getContext("2d");
+    lg.drawImage(g.canvas, 0, 0, lo.width, lo.height);
+    g.imageSmoothingEnabled = false;
+    const burst = hash(n + 7) < 0.18 ? 3 : 1;
+    for (let i = 0; i < (7 + line2 * 3) * burst; i++) {
+      const r = (k) => hash(n * 3.1 + i * 17.7 + k);
+      const w = 2 + Math.floor(r(1) * 8), h = 1 + Math.floor(r(2) * 6);
+      const x = Math.floor(r(3) * (lo.width - w)), y = Math.floor(r(4) * (lo.height - h));
+      const slip = r(5) < 0.25 ? Math.round((r(6) - 0.5) * 4) * 8 : 0;
+      g.drawImage(lo, x, y, w, h, x * 8 + slip, y * 8, w * 8, h * 8);
+    }
+    g.imageSmoothingEnabled = true;
+    g.drawImage(noise, Math.floor(hash(n) * 60), Math.floor(hash(n + 3) * 60), W / 2, H / 2, 0, 0, W, H);
+  }
+  function drawTear(g, frozen, k, time) {
+    const W = g.canvas.width, H = g.canvas.height;
+    const step = Math.floor(time * (settings.reduceFlashing ? 4 : 18));
+    const rnd2 = (n) => hash(n + step);
+    g.clearRect(0, 0, W, H);
+    g.drawImage(frozen, 0, 0);
+    for (let i = 0; i < 4 + k * 14; i++) {
+      const y = rnd2(i) * H, h = 4 + rnd2(i + 40) * 30;
+      g.drawImage(frozen, 0, y, W, h, (rnd2(i + 80) - 0.5) * 90 * k, y, W, h);
+    }
+    const grey = settings.reduceFlashing ? 90 : 200;
+    for (let i = 0; i < 900 * k; i++) {
+      const v4 = rnd2(i + 200) * grey | 0;
+      g.fillStyle = `rgb(${v4},${v4},${v4})`;
+      g.fillRect(rnd2(i + 1300) * W, rnd2(i + 2400) * H, 6, 3);
+    }
+    if (k > 0.75) {
+      g.fillStyle = `rgba(0,0,0,${(k - 0.75) * 4})`;
+      g.fillRect(0, 0, W, H);
+    }
+  }
+
+  // src/ui/diary.js
+  var LOCK = 1.5;
+  var TEAR = 0.9;
+  var Diary = class {
+    constructor(el3) {
+      this.el = el3;
+      this.cap = el3.querySelector(".cap");
+      this.count = el3.querySelector(".count");
+      this.hint = el3.querySelector(".hint");
+      this.head = el3.querySelector(".head");
+      this.g = el3.querySelector("canvas").getContext("2d");
+      this.entries = null;
+      this.state = "idle";
+      this.i = 0;
+      this.t = 0;
+      this.time = 0;
+      this.done = null;
+    }
+    get isOpen() {
+      return !this.el.classList.contains("hidden");
+    }
+    get ready() {
+      return this.state === "run" && this.t >= LOCK;
+    }
+    play(entries, done2) {
+      this.entries = entries;
+      this.done = done2;
+      this.time = 0;
+      this.el.classList.remove("hidden");
+      this.head.textContent = t("diary_head");
+      this.show(0);
+    }
+    show(i) {
+      this.i = i;
+      this.t = 0;
+      this.state = "run";
+      this.g.shown = 0;
+      const e = this.entries[i];
+      this.cap.dataset.t = e.text;
+      this.cap.textContent = t(e.text);
+      this.count.textContent = i + 1 + " / " + this.entries.length;
+      this.hint.dataset.t = i + 1 < this.entries.length ? "diary_next" : "diary_last";
+      this.hint.textContent = t(this.hint.dataset.t);
+      this.el.classList.remove("ready");
+    }
+    next() {
+      if (!this.ready) return false;
+      if (this.i + 1 < this.entries.length) this.show(this.i + 1);
+      else {
+        this.state = "tear";
+        this.t = 0;
+        this.frozen = document.createElement("canvas");
+        this.frozen.width = this.g.canvas.width;
+        this.frozen.height = this.g.canvas.height;
+        this.frozen.getContext("2d").drawImage(this.g.canvas, 0, 0);
+        this.el.classList.remove("ready");
+      }
+      return true;
+    }
+    update(dt) {
+      if (!this.isOpen) return;
+      this.time += dt;
+      this.t += dt;
+      if (this.state === "run") {
+        const e = this.entries[this.i];
+        drawCall(this.g, this.time, 1, settings.reduceGore && e.picture2 ? e.picture2 : e.picture);
+        this.el.classList.toggle("ready", this.t >= LOCK);
+      } else if (this.state === "tear") {
+        drawTear(this.g, this.frozen, Math.min(1, this.t / TEAR), this.time);
+        if (this.t >= TEAR) this.finish(true);
+      }
+    }
+    close() {
+      this.finish(false);
+    }
+    // Q: leave early
+    cancel() {
+      this.state = "idle";
+      this.done = null;
+      this.el.classList.add("hidden");
+    }
+    // the game moved on (title, new area): no callback
+    finish(completed) {
+      const d = this.done;
+      this.cancel();
+      d?.(completed);
+    }
+  };
+
   // src/ui/icons.js
   var icons_exports = {};
   __export(icons_exports, {
@@ -54090,86 +54381,6 @@ void main() {
   __export(phone_exports, {
     Phone: () => Phone
   });
-
-  // src/ui/videoCall.js
-  var videoCall_exports = {};
-  __export(videoCall_exports, {
-    drawCall: () => drawCall,
-    drawTear: () => drawTear
-  });
-  var FRAME_OF_LINE = [1, 1, 2, 3, 3, 4];
-  var hash = (n) => {
-    const x = Math.sin(n * 78.233) * 43758.5;
-    return x - Math.floor(x);
-  };
-  var lo = null;
-  var noise = null;
-  function helpers(W, H) {
-    if (lo) return;
-    lo = document.createElement("canvas");
-    lo.width = W / 8;
-    lo.height = Math.ceil(H / 8);
-    noise = document.createElement("canvas");
-    noise.width = W / 2 + 64;
-    noise.height = H / 2 + 64;
-    const g = noise.getContext("2d"), px2 = g.createImageData(noise.width, noise.height);
-    for (let i = 0; i < px2.data.length; i++) px2.data[i] = i % 4 === 3 ? 26 : Math.random() * 256;
-    g.putImageData(px2, 0, 0);
-  }
-  function drawCall(g, time, line2) {
-    const W = g.canvas.width, H = g.canvas.height, calm = settings.reduceFlashing;
-    helpers(W, H);
-    const stall = time % 5.3 > 4.75 || line2 > 2 && time % 3.1 > 2.75;
-    if (stall && g.shown) return;
-    const n = Math.floor(time * 12);
-    if (g.shown && (n === g.shown || hash(n) < 0.12 + line2 * 0.03)) return;
-    g.shown = n;
-    let frame2 = FRAME_OF_LINE[Math.min(line2, 5)];
-    if (frame2 === 3 && settings.reduceGore) frame2 = 2;
-    const photo = img("julian_call_" + frame2), t2 = n / 12;
-    const z = 1.07 + 0.025 * Math.sin(t2 * 0.43);
-    const dx = (Math.sin(t2 * 0.71) + 0.4 * Math.sin(t2 * 1.9)) * W * 0.014, dy = (Math.cos(t2 * 0.53) + 0.4 * Math.sin(t2 * 2.3)) * H * 9e-3;
-    g.drawImage(photo, (W - W * z) / 2 + dx, (H - H * z) / 2 + dy, W * z, H * z);
-    const pump = (Math.sin(t2 * 1.3) + Math.sin(t2 * 3.7) * 0.6) * (calm ? 0.035 : 0.09);
-    g.fillStyle = pump > 0 ? `rgba(190,205,215,${pump})` : `rgba(0,0,0,${-pump * 1.4})`;
-    g.fillRect(0, 0, W, H);
-    const lg = lo.getContext("2d");
-    lg.drawImage(g.canvas, 0, 0, lo.width, lo.height);
-    g.imageSmoothingEnabled = false;
-    const burst = hash(n + 7) < 0.18 ? 3 : 1;
-    for (let i = 0; i < (7 + line2 * 3) * burst; i++) {
-      const r = (k) => hash(n * 3.1 + i * 17.7 + k);
-      const w = 2 + Math.floor(r(1) * 8), h = 1 + Math.floor(r(2) * 6);
-      const x = Math.floor(r(3) * (lo.width - w)), y = Math.floor(r(4) * (lo.height - h));
-      const slip = r(5) < 0.25 ? Math.round((r(6) - 0.5) * 4) * 8 : 0;
-      g.drawImage(lo, x, y, w, h, x * 8 + slip, y * 8, w * 8, h * 8);
-    }
-    g.imageSmoothingEnabled = true;
-    g.drawImage(noise, Math.floor(hash(n) * 60), Math.floor(hash(n + 3) * 60), W / 2, H / 2, 0, 0, W, H);
-  }
-  function drawTear(g, frozen, k, time) {
-    const W = g.canvas.width, H = g.canvas.height;
-    const step = Math.floor(time * (settings.reduceFlashing ? 4 : 18));
-    const rnd2 = (n) => hash(n + step);
-    g.clearRect(0, 0, W, H);
-    g.drawImage(frozen, 0, 0);
-    for (let i = 0; i < 4 + k * 14; i++) {
-      const y = rnd2(i) * H, h = 4 + rnd2(i + 40) * 30;
-      g.drawImage(frozen, 0, y, W, h, (rnd2(i + 80) - 0.5) * 90 * k, y, W, h);
-    }
-    const grey = settings.reduceFlashing ? 90 : 200;
-    for (let i = 0; i < 900 * k; i++) {
-      const v4 = rnd2(i + 200) * grey | 0;
-      g.fillStyle = `rgb(${v4},${v4},${v4})`;
-      g.fillRect(rnd2(i + 1300) * W, rnd2(i + 2400) * H, 6, 3);
-    }
-    if (k > 0.75) {
-      g.fillStyle = `rgba(0,0,0,${(k - 0.75) * 4})`;
-      g.fillRect(0, 0, W, H);
-    }
-  }
-
-  // src/ui/phone.js
   var LINE_SEC = 4.8;
   var LINES = 6;
   var CHAT = [
@@ -54394,7 +54605,7 @@ void main() {
   // virtual-shared:shared
   var SF = window.SF = window.SF || {};
   SF.chapters = SF.chapters || {};
-  SF.mods = { three: three_module_exports, "assets": assets_exports, "entities/figureBrain": figureBrain_exports, "fx": fx_exports, "i18n": i18n_exports, "look": look_exports, "player/hands": hands_exports, "player/player": player_exports, "settings": settings_exports, "systems/checkpoint": checkpoint_exports, "systems/dispose": dispose_exports, "systems/drag": drag_exports, "systems/dread": dread_exports, "systems/gear": gear_exports, "systems/guide": guide_exports, "systems/interact": interact_exports, "systems/throw": throw_exports, "systems/vibration": vibration_exports, "textures": textures_exports, "ui/cards": cards_exports, "ui/compass": compass_exports, "ui/death": death_exports, "ui/icons": icons_exports, "ui/inspect": inspect_exports, "ui/journal": journal_exports, "ui/keypad": keypad_exports, "ui/notebook": notebook_exports, "ui/notes": notes_exports, "ui/phone": phone_exports, "ui/signHands": signHands_exports, "ui/subtitles": subtitles_exports, "ui/tips": tips_exports, "ui/videoCall": videoCall_exports };
+  SF.mods = { three: three_module_exports, "assets": assets_exports, "entities/figureBrain": figureBrain_exports, "fx": fx_exports, "i18n": i18n_exports, "look": look_exports, "player/hands": hands_exports, "player/player": player_exports, "settings": settings_exports, "systems/checkpoint": checkpoint_exports, "systems/dispose": dispose_exports, "systems/drag": drag_exports, "systems/dread": dread_exports, "systems/gear": gear_exports, "systems/guide": guide_exports, "systems/interact": interact_exports, "systems/throw": throw_exports, "systems/vibration": vibration_exports, "textures": textures_exports, "ui/cards": cards_exports, "ui/compass": compass_exports, "ui/death": death_exports, "ui/diary": diary_exports, "ui/icons": icons_exports, "ui/inspect": inspect_exports, "ui/journal": journal_exports, "ui/keypad": keypad_exports, "ui/notebook": notebook_exports, "ui/notes": notes_exports, "ui/phone": phone_exports, "ui/signHands": signHands_exports, "ui/subtitles": subtitles_exports, "ui/tips": tips_exports, "ui/videoCall": videoCall_exports };
 
   // node_modules/three/examples/jsm/shaders/CopyShader.js
   var CopyShader = {
@@ -57022,6 +57233,7 @@ void main() {
     } else el3.classList.toggle("dup", !keepLines([el3.textContent], p).length);
   }
   var phone = new Phone($("phone"));
+  var diary = new Diary($("diary"));
   var vibes = new VibrationBus();
   var inspect = new Inspect(hands, dimPass, $("inspect"));
   var icons = new Icons($("icons"), camera);
@@ -57069,6 +57281,7 @@ void main() {
     after,
     time: 0,
     pressed: /* @__PURE__ */ new Set(),
+    diary,
     status: (key) => {
       hands.bct = key;
       setText($("bct").querySelector(".status"), key);
@@ -57145,6 +57358,8 @@ void main() {
       checkpoints.clear();
       if (chapter === 1) store.set(OPEN_KEY, "1");
       document.exitPointerLock?.();
+      setText($("scr-end").querySelector(".subtitle-line"), chapter === 2 ? "end2_sub" : "end_sub");
+      setText($("scr-end").querySelector("p"), chapter === 2 ? "end2_thanks" : "end_thanks");
       $("hud").classList.add("hidden");
       quiet();
       setFade(1);
@@ -57257,6 +57472,7 @@ void main() {
     cards.queue("drag");
   };
   function quiet() {
+    diary.cancel();
     heldSay = null;
     ripples.clear();
     interact.reset();
@@ -57366,7 +57582,7 @@ void main() {
     setFade(0.6);
     for (const n of Object.keys(areas)) if (n !== name && n !== "blank") disposeArea(n);
   }
-  var cards = ctx.cards = makeCards($("card"), { t, seen: ctx.cardsSeen, enabled: () => settings.howto, safe: () => state === "playing" && !busy && !isDead() && !ctx.scaring && !area2.memory && !phone.isOpen && !noteOpen() && !ctx.enemyOn && !area2.brain?.active && !area2.danger?.() });
+  var cards = ctx.cards = makeCards($("card"), { t, seen: ctx.cardsSeen, enabled: () => settings.howto, safe: () => state === "playing" && !busy && !isDead() && !ctx.scaring && !area2.memory && !phone.isOpen && !diary.isOpen && !noteOpen() && !ctx.enemyOn && !area2.brain?.active && !area2.danger?.() });
   var curName = "";
   var dread = makeDread(ctx, { name: () => curName, area: () => area2, busy: () => busy || cards.isOpen || isDead() || state !== "playing" });
   var enemyDist = 99;
@@ -57487,6 +57703,14 @@ void main() {
       if (!e.repeat && (e.code === "KeyE" || e.code === "Enter")) cards.close();
       return;
     }
+    if (diary.isOpen) {
+      if (e.code === "Space") e.preventDefault();
+      if (!e.repeat) {
+        if (e.code === "Space" || e.code === "KeyE" || e.code === "Enter") diary.next();
+        else if (e.code === "KeyQ") diary.close();
+      }
+      return;
+    }
     if (e.code === "KeyH" && !e.repeat) {
       toggleHoldE();
       return;
@@ -57561,7 +57785,7 @@ void main() {
   }
   addEventListener("mousemove", (e) => {
     if (state !== "playing") return;
-    if (noteOpen() || cards.isOpen) return;
+    if (noteOpen() || cards.isOpen || diary.isOpen) return;
     if (inspect.isOpen) inspect.mouse(e.movementX, e.movementY);
     else if (keypad.isOpen) keypad.move(e.movementX, e.movementY);
     else if (interact.dragging) interact.mouse(e.movementX, e.movementY);
@@ -57572,6 +57796,7 @@ void main() {
     if (e.button === 0) keys.LMB = interact.lmb = true;
     if (e.button === 0 && state === "playing") {
       if (cards.isOpen) cards.close();
+      else if (diary.isOpen) diary.next();
       else if (phone.isOpen) phone.next();
       else if (keypad.isOpen) keypad.click();
       else if (!inspect.isOpen && !noteOpen()) interact.click();
@@ -57784,7 +58009,7 @@ void main() {
   var hintId = null;
   var hintFor = 0;
   function stuckHint(dt) {
-    const h = busy || inspect.isOpen || phone.isOpen || journal.isOpen || noteOpen() ? null : area2.hint?.();
+    const h = busy || inspect.isOpen || phone.isOpen || diary.isOpen || journal.isOpen || noteOpen() ? null : area2.hint?.();
     if (!h || h[0] !== hintId) {
       hintId = h && h[0];
       hintFor = 0;
@@ -57800,7 +58025,8 @@ void main() {
     requestAnimationFrame(frame);
     const dt = Math.min(0.05, (now - last) / 1e3);
     last = now;
-    if (state === "playing" && !isDead() && !cards.isOpen) {
+    if (state === "playing" && diary.isOpen) diary.update(dt);
+    if (state === "playing" && !isDead() && !cards.isOpen && !diary.isOpen) {
       ctx.time += dt;
       const due = timers.filter((x) => (x.left -= dt) <= 0);
       timers = timers.filter((x) => x.left > 0);

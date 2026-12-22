@@ -30,6 +30,7 @@ import { makeCheckpoints, areaOf, ITEM_AREA } from './systems/checkpoint.js';
 import { disposeTree } from './systems/dispose.js';
 import { noteOpen, closeNote } from './ui/notes.js';
 import { makeCards } from './ui/cards.js';
+import { Diary } from './ui/diary.js';
 import { makeDread } from './systems/dread.js';
 import { keepLines } from './ui/tips.js';
 import { makeGear } from './systems/gear.js';
@@ -143,6 +144,7 @@ function dedupeTip() {
 }
 
 const phone = new Phone($('phone'));
+const diary = new Diary($('diary'));
 const vibes = new VibrationBus();
 const inspect = new Inspect(hands, dimPass, $('inspect'));
 const icons = new Icons($('icons'), camera);
@@ -168,7 +170,7 @@ const ctx = {
     const n = seq.caption;
     after(sec, () => { if (n === seq.caption) ctx.caption(null); });
   },
-  scene, player, ripples, shake, fx, after, time: 0, pressed: new Set(),
+  scene, player, ripples, shake, fx, after, time: 0, pressed: new Set(), diary,
   status: key => {
     hands.bct = key;
     setText($('bct').querySelector('.status'), key);
@@ -222,6 +224,8 @@ const ctx = {
     checkpoints.clear();   // the chapter is finished
     if (chapter === 1) store.set(OPEN_KEY, '1');   // and Chapter 2 opens on the title screen
     document.exitPointerLock?.();
+    setText($('scr-end').querySelector('.subtitle-line'), chapter === 2 ? 'end2_sub' : 'end_sub');
+    setText($('scr-end').querySelector('p'), chapter === 2 ? 'end2_thanks' : 'end_thanks');
     $('hud').classList.add('hidden'); quiet(); setFade(1); show('scr-end');
   },
   checkpoint(id) {
@@ -292,7 +296,7 @@ ctx.viewer = id => {
 };
 interact.onDragTip = it => { ctx.dragTip([interact.key(it)], () => it.drag.done); cards.queue('drag'); };
 
-function quiet() { heldSay = null; ripples.clear(); interact.reset(); ctx.tutorial(null); ctx.location(null); ctx.caption(null); }
+function quiet() { diary.cancel(); heldSay = null; ripples.clear(); interact.reset(); ctx.tutorial(null); ctx.location(null); ctx.caption(null); }
 
 // Make an area the visible one: its fog, sky, colour grade and colliders.
 function activate(a) {
@@ -363,7 +367,7 @@ function showBackdrop(force) {
 }
 // How-to-play cards: queued by cardWatch() or by name, shown at the next safe moment (never near an enemy), and the game waits while one is open.
 const cards = ctx.cards = makeCards($('card'), { t, seen: ctx.cardsSeen, enabled: () => settings.howto, safe: () =>
-  state === 'playing' && !busy && !isDead() && !ctx.scaring && !area.memory && !phone.isOpen && !noteOpen() && !ctx.enemyOn && !area.brain?.active && !area.danger?.() });
+  state === 'playing' && !busy && !isDead() && !ctx.scaring && !area.memory && !phone.isOpen && !diary.isOpen && !noteOpen() && !ctx.enemyOn && !area.brain?.active && !area.danger?.() });
 let curName = '';
 const dread = makeDread(ctx, { name: () => curName, area: () => area, busy: () => busy || cards.isOpen || isDead() || state !== 'playing' });
 let enemyDist = 99, vigBase = 0, beatT = 0;   // how near the closest creature is; the vignette and the heartbeat at the screen edge
@@ -444,6 +448,7 @@ addEventListener('keydown', e => {
   if (e.code === 'F9' && DEBUG) e.preventDefault();
   if (state !== 'playing') return;
   if (cards.isOpen) { if (!e.repeat && (e.code === 'KeyE' || e.code === 'Enter')) cards.close(); return; }
+  if (diary.isOpen) { if (e.code === 'Space') e.preventDefault(); if (!e.repeat) { if (e.code === 'Space' || e.code === 'KeyE' || e.code === 'Enter') diary.next(); else if (e.code === 'KeyQ') diary.close(); } return; }
   if (e.code === 'KeyH' && !e.repeat) { toggleHoldE(); return; }
   if (e.code === 'F8' && DEBUG) { e.preventDefault(); if (!e.repeat) debugSkip(); return; }
   if (ctx.scaring) return;
@@ -488,7 +493,7 @@ function debugSkip() {
 }
 addEventListener('mousemove', e => {
   if (state !== 'playing') return;
-  if (noteOpen() || cards.isOpen) return;
+  if (noteOpen() || cards.isOpen || diary.isOpen) return;
   if (inspect.isOpen) inspect.mouse(e.movementX, e.movementY);
   else if (keypad.isOpen) keypad.move(e.movementX, e.movementY);
   else if (interact.dragging) interact.mouse(e.movementX, e.movementY);
@@ -499,6 +504,7 @@ addEventListener('mousedown', e => {
   if (e.button === 0) keys.LMB = interact.lmb = true;   // at once, so the first movement already drags
   if (e.button === 0 && state === 'playing') {
     if (cards.isOpen) cards.close();
+    else if (diary.isOpen) diary.next();
     else if (phone.isOpen) phone.next();
     else if (keypad.isOpen) keypad.click();
     else if (!inspect.isOpen && !noteOpen()) interact.click();
@@ -611,7 +617,7 @@ function drawScope(time) {
 const STUCK = 12;
 let hintId = null, hintFor = 0;
 function stuckHint(dt) {
-  const h = busy || inspect.isOpen || phone.isOpen || journal.isOpen || noteOpen() ? null : area.hint?.();
+  const h = busy || inspect.isOpen || phone.isOpen || diary.isOpen || journal.isOpen || noteOpen() ? null : area.hint?.();
   if (!h || h[0] !== hintId) { hintId = h && h[0]; hintFor = 0; return; }
   if (ctx.tipUp || (hintFor += dt) < (h[2] ?? STUCK)) return;
   hintFor = 0;
@@ -624,7 +630,8 @@ let last = performance.now();
 function frame(now) {
   requestAnimationFrame(frame);
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
-  if (state === 'playing' && !isDead() && !cards.isOpen) {   // an open how-to-play card pauses everything
+  if (state === 'playing' && diary.isOpen) diary.update(dt);
+  if (state === 'playing' && !isDead() && !cards.isOpen && !diary.isOpen) {   // an open how-to-play card or the diary pauses everything
     ctx.time += dt;
     const due = timers.filter(x => (x.left -= dt) <= 0);
     timers = timers.filter(x => x.left > 0);

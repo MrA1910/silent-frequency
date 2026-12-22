@@ -29,11 +29,10 @@ function paint(kind, flip) {
     if (flip) { g.setTransform(1, 0, 0, 1, 0, 0); }
     g.font = '800 92px sans-serif'; g.textAlign = 'center'; g.lineWidth = 8; g.fillText('J', flip ? 200 : 56, 100);
   } else if (kind === 'x') { g.lineWidth = 26; g.beginPath(); g.moveTo(52, 52); g.lineTo(204, 204); g.moveTo(204, 52); g.lineTo(52, 204); g.stroke(); }
-  else {   // an open hand (palm) and the "I love you" hand: thumb, first and little finger up
+  else {   // the "I love you" hand: thumb, first and little finger up
     const cap = (x, y, a, len, w) => { g.save(); g.translate(x, y); g.rotate(a); g.lineWidth = w; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -len); g.stroke(); g.restore(); };
     g.lineWidth = 8; g.beginPath(); g.roundRect(82, 120, 94, 88, 26); g.fill();
-    if (kind === 'palm') { cap(96, 124, -0.15, 70, 22); cap(120, 118, -0.04, 88, 22); cap(144, 118, 0.04, 88, 22); cap(166, 126, 0.16, 72, 22); cap(80, 170, -1.2, 52, 24); }
-    else { cap(100, 124, 0, 80, 22); cap(166, 128, 0.2, 66, 22); cap(80, 170, -1.1, 54, 24); cap(124, 122, 0, 18, 22); cap(144, 122, 0, 18, 22); }
+    cap(100, 124, 0, 80, 22); cap(166, 128, 0.2, 66, 22); cap(80, 170, -1.1, 54, 24); cap(124, 122, 0, 18, 22); cap(144, 122, 0, 18, 22);
   }
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
@@ -140,7 +139,7 @@ export function buildMaze(ctx) {
   /* ---------- the end: the door and Julian's "I love you" over it ---------- */
   const doorC = centre(...EXIT), door = new THREE.Mesh(rbox(2.4, 2.5, 0.2, 0.03), surface('metal', { color: 0x6a7279 }));
   door.position.set(doorC.x, 1.25, doorC.z - CELL / 2 + 0.1); group.add(door);
-  const doorItem = { pos: V3(doorC.x, 1.3, doorC.z - 1.2), radius: 3.2, cone: 60, icon: 'hand', promptKey: 'p_maze_door', enabled: () => progress >= PATH.length - 3, use() { ctx.end(); } };
+  const doorItem = { pos: V3(doorC.x, 1.3, doorC.z - 1.2), radius: 3.2, cone: 60, icon: 'hand', promptKey: 'p_maze_door', enabled: () => progress >= PATH.length - 3, use() { ctx.goto('camp'); } };
 
   /* ---------- scares ---------- */
   const dust = new Particles(group, 260, { color: 0xc9c4b6, size: 0.03, map: softDotTexture(), opacity: 0.75, gravity: -1.1, drag: 0.9 });
