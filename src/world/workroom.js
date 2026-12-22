@@ -8,6 +8,7 @@ import { t } from '../i18n.js';
 import { ACT1, surface, rbox, Batch, lightCone, glow, card, wrap, FONT } from '../look.js';
 import { chalkArrow, lamp } from '../systems/guide.js';
 import { openNote } from '../ui/notes.js';
+import { img } from '../assets.js';
 
 const W = 4, END = -11, H = 3, DESK_X = -3.45, DESK_Z = -5.2, TOP = 0.79;
 // [time, caption] of the voicemail; at PLAY_END the memory takes over
@@ -113,27 +114,45 @@ export function buildWorkroom(ctx) {
   mesh(rbox(0.36, 0.004, 0.15, 0.002), new THREE.MeshStandardMaterial({ color: 0x0d0f11, roughness: 0.7 }), 0, 0.019, -0.04, laptop);
   const lid = new THREE.Group(); lid.position.set(0, 0.018, -0.145); lid.rotation.x = -0.28; laptop.add(lid);
   mesh(rbox(0.42, 0.28, 0.012, 0.005), shell, 0, 0.14, 0, lid);
-  let clock = -1, paintIn = 0, next = 0, rippleIn = 0, cam = 0, camLook = 0;
-  // the scripted scare (once per run): the webcam shows her at the desk and someone standing behind her. One frame (Reduce flashing: a steady 0.9 s).
-  function webcam(g) {
-    const s = document.createElement('canvas'); s.width = 128; s.height = 80;
-    const c = s.getContext('2d'), ell = (x, y, rx, ry, col) => { c.fillStyle = col; c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, 7); c.fill(); };
-    c.fillStyle = '#000'; c.fillRect(0, 0, 128, 80);   // placeholder: the real webcam picture comes later, until then the screen shows nothing
-    g.imageSmoothingEnabled = false; g.drawImage(s, 0, 0, 512, 320); return;
-    c.fillStyle = '#0d1612'; c.fillRect(0, 0, 128, 80);
-    c.fillStyle = '#16231d'; c.fillRect(0, 0, 128, 30);
-    c.fillStyle = '#060b09'; c.fillRect(66, 36, 38, 44); ell(85, 30, 16, 12, '#060b09');                       // the one behind: dark body, tilted head
-    ell(85, 22, 9.5, 12.5, '#cfdcd5'); ell(81, 21, 2.2, 3.4, '#030504'); ell(89, 21, 2.2, 3.4, '#030504'); ell(85, 29, 1.6, 3, '#030504');
-    ell(47, 88, 40, 24, '#15221b');                                                                          // her shoulders
-    ell(47, 48, 15, 19, '#7f9288'); ell(47, 38, 17, 13, '#050a08'); ell(41, 49, 1.8, 2.2, '#050a08'); ell(53, 49, 1.8, 2.2, '#050a08');   // her face, hair, eyes
-    for (let i = 0; i < 160; i++) { c.fillStyle = `rgba(190,230,200,${Math.random() * 0.25})`; c.fillRect(Math.random() * 128, Math.random() * 80, 2, 1); }
-    c.fillStyle = '#d4151f'; c.beginPath(); c.arc(116, 8, 3, 0, 7); c.fill();
-    g.imageSmoothingEnabled = false; g.drawImage(s, 0, 0, 512, 320);
-    g.fillStyle = 'rgba(40,90,60,0.22)'; g.fillRect(0, 0, 512, 320);
-    g.fillStyle = 'rgba(0,0,0,0.25)'; for (let y = 0; y < 320; y += 4) g.fillRect(0, y, 512, 1);
+  let clock = -1, paintIn = 0, next = 0, rippleIn = 0, camLook = 0;
+  // the scripted scare (once per run), only while she looks at the laptop: the screen shows the webcam (camera-on flicker, 0.8 s of her alone,
+  // then 0.4 s with a face behind her shoulder; 1.0 s and no flicker with Reduce flashing), then the normal screen. Phases are timed by camT.
+  const CAM_ON = 0.25, CAM_CLEAN = 0.8, camFig = () => settings.reduceFlashing ? 1.0 : 0.4;
+  let dbgHold = -1;   // testing only: freeze the webcam scare at this time
+  let camT = -1, camFrame = 0, camPrint = -1, camBack = new THREE.Vector3(), camSpot = new THREE.Vector3();
+  const blk = document.createElement('canvas'); blk.width = 4; blk.height = 3;
+  function webcam(g, which) {   // which: 'on' (dark grain only), 'clean', 'figure'. Cover-fit the 4:3 picture, then the webcam look in code.
+    const W = 512, Hh = 320;
+    g.fillStyle = '#050806'; g.fillRect(0, 0, W, Hh);
+    const jit = settings.reduceFlashing ? 1 : 3, jx = (Math.random() - 0.5) * jit, jy = (Math.random() - 0.5) * jit;
+    if (which !== 'on') {
+      const im = img(which === 'figure' ? 'webcam_figure' : 'webcam_clean');
+      if (im) {   // a zoom of 1.3 centred between her and the figure, so both stay big enough to read on the small screen
+        const sw = im.width / 1.3, sh = sw * Hh / W; g.filter = which === 'figure' ? 'brightness(1.8) contrast(1.15)' : 'brightness(1.3) contrast(1.1)';
+        g.drawImage(im, im.width * 0.52 - sw / 2, (im.height - sh) / 2, sw, sh, jx - 2, jy - 2, W + 4, Hh + 4); g.filter = 'none';
+      }
+      if (!settings.reduceFlashing) for (let k = 0; k < 5; k++) {   // a few compression blocks: smeared, coarse squares
+        const bw = 32 + Math.random() * 48, bh = 24 + Math.random() * 24, x = Math.random() * (W - bw), y = Math.random() * (Hh - bh);
+        blk.getContext('2d').drawImage(g.canvas, x, y, bw, bh, 0, 0, 4, 3); g.imageSmoothingEnabled = false; g.drawImage(blk, 0, 0, 4, 3, x, y, bw, bh);
+      }
+      g.fillStyle = 'rgba(60,92,74,0.22)'; g.fillRect(0, 0, W, Hh);   // green-grey tint
+    }
+    for (let i = 0; i < 420; i++) { const v = Math.random() * 255 | 0; g.fillStyle = `rgba(${v},${v},${v},${which === 'on' ? 0.5 : 0.16})`; g.fillRect(Math.random() * W, Math.random() * Hh, 2, 2); }   // grain
+    g.fillStyle = 'rgba(0,0,0,0.18)'; for (let y = 0; y < Hh; y += 4) g.fillRect(0, y, W, 1);
+    g.imageSmoothingEnabled = true;
   }
+  // a faint wet footprint (a bare foot, dark and glossy) on the floor where it stood
+  let printIn = 0;
+  const footprint = (() => {
+    const c = document.createElement('canvas'); c.width = 64; c.height = 128; const g = c.getContext('2d'); g.filter = 'blur(1.5px)'; g.fillStyle = '#0a0d0f';
+    g.beginPath(); g.ellipse(32, 84, 17, 32, 0, 0, 7); g.fill(); g.beginPath(); g.ellipse(32, 30, 14, 16, 0, 0, 7); g.fill();
+    for (const [x, y, r] of [[15, 14, 4.5], [24, 8, 4.5], [34, 6, 4.5], [44, 10, 4.5], [50, 19, 4]]) { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
+    const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(0.15, 0.3).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0, depthWrite: false, fog: false, polygonOffset: true, polygonOffsetFactor: -2 }));
+    m.visible = false; m.renderOrder = 2; m.userData.noAO = true; group.add(m); return m;
+  })();
   const screenArt = card(512, 320, g => {
-    if (cam > 0) return webcam(g);
+    if (camT >= 0) return webcam(g, camT < CAM_ON ? 'on' : camT < CAM_ON + CAM_CLEAN ? 'clean' : 'figure');
     const p = clock < 0 ? 0 : Math.min(1, clock / PLAY_END);
     g.fillStyle = '#0a1118'; g.fillRect(0, 0, 512, 320);
     g.fillStyle = '#15222e'; g.fillRect(0, 0, 512, 54);
@@ -274,7 +293,7 @@ export function buildWorkroom(ctx) {
     },
     setQuality(high) { dustGeo.setDrawRange(0, high ? dustN : 60); repaint(); },
     onEnter(id) {
-      clock = -1;
+      clock = -1; camT = -1; camPrint = -1; camLook = 0; footprint.visible = false; printIn = 0;
       keycard.visible = !has('keycard');
       readerMat.color.set(0xff3a2a); readerLight.color.set(0xff2a20);
       paintedFor = ''; repaint();
@@ -287,6 +306,7 @@ export function buildWorkroom(ctx) {
       ctx.found.add('voicemail'); ctx.checkpoint('workroom');
       objective(); ctx.say('work_after_thought', 6);
     },
+    ...(ctx.debug ? { camT: () => camT, hold: v => { dbgHold = v; } } : {}),   // testing: where the webcam scare is
     debugSkip() {
       clock = -1; ctx.caption(null); ctx.found.add('voicemail'); ctx.inventory.add('keycard'); ctx.found.add('keycard');
       keycard.visible = false; objective();
@@ -295,13 +315,24 @@ export function buildWorkroom(ctx) {
       repaint();
       ctx.compass.set(seen() && has('keycard') ? doorPos : deskPos, 2);
       deskLight.intensity = 6 * (settings.reduceFlashing ? 0.95 + 0.05 * Math.sin(ctx.time * 1.4) : Math.sin(ctx.time * 7) + Math.sin(ctx.time * 19) > 1.65 ? 0.6 : 1);
-      if (cam > 0) ctx.scareView = true;
-      if (cam > 0) { if ((cam -= dt) <= 0) { cam = 0; screenArt.paint(); } }
-      else if (clock < 0 && !seen() && !ctx.inspect.isOpen && !ctx.journal.isOpen) {   // she has been looking at the screen from close by
+      if (camT >= 0) {   // the webcam picture, redrawn at about 8 frames a second
+        ctx.scareView = true; camT = dbgHold >= 0 ? dbgHold : camT + dt; camFrame -= dt;
+        if (camT >= CAM_ON + CAM_CLEAN + camFig()) { camT = -1; screenArt.paint(); camPrint = 3; }
+        else if (camFrame <= 0) { camFrame = 0.125; screenArt.paint(); }
+      } else if (camPrint >= 0) {   // 3 s after it: if she turns around there is nothing, only a wet footprint where it stood
+        camPrint -= dt;
+        if (camPrint < 0) camPrint = -1;
+        else if (player.forward(fwd).dot(to.subVectors(laptop.position, player.camera.position).setY(0).normalize()) < -0.2 && ctx.once('webcamprint')) { footprint.position.copy(camSpot); footprint.visible = true; printIn = 0; camPrint = -1; }
+      } else if (clock < 0 && !seen() && !ctx.inspect.isOpen && !ctx.journal.isOpen) {   // she has been looking at the screen from close by
         const near = player.camera.position.distanceTo(laptop.position) > 0.9 && player.camera.position.distanceTo(laptop.position) < 2.6 && player.forward(fwd).dot(to.subVectors(laptop.position, player.camera.position).normalize()) > 0.906;   // looking at the screen: within 25° of the middle of the view
         camLook = near ? camLook + dt : 0;
-        if (camLook > 1.6 && ctx.once('webcam')) { cam = settings.reduceFlashing ? 1.0 : 0.4; screenArt.paint(); shake.add(0.12); }
+        if (camLook > 1.6 && ctx.once('webcam')) {
+          camT = 0; camFrame = 0; screenArt.paint(); shake.add(0.06);
+          camBack.set(player.pos.x - laptop.position.x, 0, player.pos.z - laptop.position.z).normalize();   // behind her = away from the laptop
+          camSpot.set(player.pos.x + camBack.x * 1.1 - camBack.z * 0.35, 0.012, player.pos.z + camBack.z * 1.1 + camBack.x * 0.35); footprint.rotation.y = Math.atan2(camBack.x, camBack.z);
+        }
       }
+      if (footprint.visible) { printIn = Math.min(1, printIn + dt / 1.5); footprint.material.opacity = 0.7 * printIn; }
       if (clock < 0 || ctx.inspect.isOpen) return;
       clock += dt;
       if (next < LINES.length && clock >= LINES[next][0]) ctx.caption(LINES[next++][1]);
