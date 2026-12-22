@@ -17,6 +17,7 @@ export const CARDS = [
   { id: 'cameras', lines: 3, draw: drawCameras },
   { id: 'lure', lines: 3, draw: drawLure },
   { id: 'crawl', lines: 3, draw: drawCrawl },
+  { id: 'dark', lines: 3, draw: drawDark },
 ];
 export const cardKeys = c => [`card_${c.id}_title`, ...Array.from({ length: c.lines }, (_, i) => `card_${c.id}_${i + 1}`)];
 
@@ -231,4 +232,16 @@ export function makeCards(el, o) {
     close() { el.classList.add('hidden'); cur = null; },
     reset() { q.length = 0; o.seen.clear(); this.close(); },
   };
+}
+
+// Chapter 2: the BCT is dead (crossed out, flat line), the torch has three settings (F), and UV paint glows.
+function drawDark(g) {
+  box(g, 28, 40, 120, 90, 10, 'rgba(255,255,255,.3)');
+  line(g, [[44, 85], [138, 85]], 3);   // a flat line on the BCT
+  line(g, [[34, 46], [142, 124]], 4, RED); line(g, [[142, 46], [34, 124]], 4, RED);
+  cap(g, 186, 52, 'F', 44, true);
+  for (let i = 0; i < 3; i++) { const x = 248 + i * 40; g.fillStyle = i === 2 ? RED : INK; g.beginPath(); g.arc(x, 74, i === 1 ? 7 : 9, 0, Math.PI * 2); i === 0 ? (g.lineWidth = 2.6, g.strokeStyle = INK, g.stroke()) : g.fill(); }
+  arrow(g, 290, 112, 360, 112, RED);
+  line(g, [[330, 40], [392, 40]], 3, RED); line(g, [[372, 24], [394, 40], [372, 56]], 3, RED);   // a glowing arrow on a wall
+  line(g, [[326, 70], [398, 70]], 2.2, RED, [6, 6]);
 }

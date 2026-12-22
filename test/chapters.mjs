@@ -15,7 +15,7 @@ assert.ok(!core.includes('buildSublevel1') && !core.includes('createWailer') && 
 assert.ok(ch1.includes('buildSublevel1') && ch1.includes('createWailer'), 'chapter 1 has its areas');
 const MB = f => statSync(dist(f)).size / 1048576;
 assert.ok(MB('game.js') < 6, `core is small (${MB('game.js').toFixed(1)} MB)`);
-assert.ok(MB('ch2.js') < 1, 'chapter 2 is still empty');
+assert.ok(MB('ch2.js') < 6 && ch2.includes('buildMaze') && ch2.includes('buildLift') && !core.includes('buildMaze'), 'chapter 2 has the lift and the maze, the core does not');
 // the rule from CLAUDE.md §1: no audio, no remote files
 for (const [n, s] of [['game', core], ['ch1', ch1], ['ch2', ch2]]) {
   assert.ok(!/new\s+(Audio|AudioContext)\b|<audio/.test(s), n + ': audio call');

@@ -7,6 +7,9 @@ import { settings } from './settings.js';
 
 export const ACT1 = { fog: 0x0b0e12, flash: 0xfff2dc, shadow: [0.0, 0.009, 0.024], high: [1.06, 1.0, 0.92], crush: 0.0 };
 
+// Act II: near-black with UV purple. The white torch stays the same warm white; the UV torch is purple (player.js).
+export const ACT2 = { fog: 0x07060c, flash: 0xfff2dc, uv: 0x8a4dff, shadow: [0.012, 0.0, 0.03], high: [1.0, 0.97, 1.06], crush: 0.02 };
+
 // Ground fog: every built-in material gets thicker fog near y = 0.
 THREE.ShaderChunk.fog_pars_vertex += '\n#ifdef USE_FOG\nvarying float vFogY;\n#endif';
 THREE.ShaderChunk.fog_vertex += '\n#ifdef USE_FOG\nvFogY = (inverse(viewMatrix) * mvPosition).y;\n#endif';

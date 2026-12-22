@@ -1,7 +1,8 @@
 // First-person controller: movement, crouch, run, collision, flashlight, noise output.
 import * as THREE from 'three';
 import { settings } from '../settings.js';
-import { ACT1, flashCookie, lightCone } from '../look.js';
+import { ACT1, ACT2, flashCookie, lightCone } from '../look.js';
+import { nextMode } from '../systems/gear.js';
 
 const FLASH_POWER = 42;
 
@@ -27,6 +28,7 @@ export class Player {
 
     // flashlight
     this.flashOn = true;
+    this.hasUV = false; this.uv = false;   // Chapter 2: Julian's UV torch (F cycles off, white, UV; systems/gear.js)
     this.flashMul = 1;   // 0..1: an area can make the flashlight die (the Shadow Figure)
     this.flash = new THREE.SpotLight(ACT1.flash, FLASH_POWER, 30, 0.46, 0.35, 1.15);
     this.flash.map = flashCookie();
@@ -64,7 +66,8 @@ export class Player {
     this.pitch = Math.max(-1.45, Math.min(1.45, this.pitch));
   }
 
-  toggleFlash() { this.flashOn = !this.flashOn; }
+  get mode() { return !this.flashOn ? 'off' : this.uv ? 'uv' : 'white'; }
+  toggleFlash() { const m = nextMode(this.mode, this.hasUV); this.flashOn = m !== 'off'; this.uv = m === 'uv'; }
 
   update(dt, keys, time) {
     this.lookStep(dt);
@@ -104,7 +107,9 @@ export class Player {
     const eyeT = this.height ?? (this.seated ? 1.18 : this.crouching ? 0.9 : 1.65);
     this.eye += (eyeT - this.eye) * Math.min(1, dt * 10);
 
-    this.flash.intensity += ((this.flashOn ? FLASH_POWER * this.flashMul : 0) - this.flash.intensity) * Math.min(1, dt * 20);
+    const uv = this.uv && this.hasUV;
+    this.flash.color.setHex(uv ? ACT2.uv : ACT1.flash); this.cone.material.uniforms.uCol.value.setHex(uv ? ACT2.uv : ACT1.flash);
+    this.flash.intensity += ((this.flashOn ? FLASH_POWER * this.flashMul * (uv ? 0.75 : 1) : 0) - this.flash.intensity) * Math.min(1, dt * 20);
     this.cone.visible = this.flashOn && this.flashMul > 0.08;
   }
 

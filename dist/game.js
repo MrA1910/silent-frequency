@@ -47474,6 +47474,7 @@ void main() {
       this.emitters.length = 0;
     }
     emit(e) {
+      if (!this.enabled) return;
       this.events.push({ strength: 1, life: 1.2, jag: 0, range: 25, ...e, t0: this.time });
     }
     addEmitter(e) {
@@ -48422,7 +48423,32 @@ void main() {
     ch1_name: "Chapter 1: Rain on Concrete",
     ch2_name: "Chapter 2: The Anechoic Maze",
     ch_locked: "Locked. Finish Chapter 1 to open it.",
-    ch2_soon: "Chapter 2 is still being made."
+    ch2_soon: "Chapter 2 is still being made.",
+    fm_off: "OFF",
+    fm_white: "WHITE",
+    fm_uv: "UV",
+    bct_nores: "NO AMBIENT RESONANCE DETECTED",
+    p_torch: "Take the UV torch",
+    p_lift: "Press the button",
+    p_maze_door: "Open the door",
+    obj_lift_torch: "Julian's torch is on the crate. Take it.",
+    obj_lift_go: "Press the lift button.",
+    obj_lift_out: "Step out of the lift.",
+    obj_maze_uv: "Julian's trail: press F until the torch says UV.",
+    obj_maze: "Follow Julian's glowing arrows.",
+    obj_maze_door: "The steel door at the end of the corridor.",
+    tut_uv_torch: "Julian's UV torch. F cycles it: off, white, UV.",
+    tut_uv_cycle: "F: switch the torch to UV (it shows in the corner).",
+    hint_lift_torch: "Take the torch from the crate (E).",
+    hint_lift_button: "Press the red button on the wall (E).",
+    hint_lift_out: "Walk out through the open gate.",
+    hint_uv: "Press F until the corner says UV, then sweep the walls.",
+    hint_marks: "Sweep the walls with the UV beam. His arrows glow purple. An X means dead end.",
+    hint_maze_door: "The door at the end (E).",
+    card_dark_title: "No BCT down here",
+    card_dark_1: "The BCT is dead here: no ripples, no compass. Watch dust, drips and shaking things.",
+    card_dark_2: "Press F: torch off, white, UV. The corner shows which.",
+    card_dark_3: "Under UV, Julian's paint glows. Arrows show the way. X is a dead end."
   };
 
   // lang/th.json
@@ -49332,7 +49358,57 @@ void main() {
     ch_locked: "\u0E25\u0E47\u0E2D\u0E01\u0E2D\u0E22\u0E39\u0E48 \u0E40\u0E25\u0E48\u0E19\u0E1A\u0E17\u0E17\u0E35\u0E48 1 \u0E43\u0E2B\u0E49\u0E08\u0E1A\u0E01\u0E48\u0E2D\u0E19\u0E08\u0E36\u0E07\u0E08\u0E30\u0E40\u0E1B\u0E34\u0E14",
     _review_ch_locked: true,
     ch2_soon: "\u0E1A\u0E17\u0E17\u0E35\u0E48 2 \u0E22\u0E31\u0E07\u0E2A\u0E23\u0E49\u0E32\u0E07\u0E44\u0E21\u0E48\u0E40\u0E2A\u0E23\u0E47\u0E08",
-    _review_ch2_soon: true
+    _review_ch2_soon: true,
+    fm_off: "\u0E1B\u0E34\u0E14",
+    _review_fm_off: true,
+    fm_white: "\u0E02\u0E32\u0E27",
+    _review_fm_white: true,
+    fm_uv: "UV",
+    _review_fm_uv: true,
+    bct_nores: "\u0E44\u0E21\u0E48\u0E1E\u0E1A\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E2A\u0E30\u0E17\u0E49\u0E2D\u0E19\u0E23\u0E2D\u0E1A\u0E15\u0E31\u0E27",
+    _review_bct_nores: true,
+    p_torch: "\u0E2B\u0E22\u0E34\u0E1A\u0E44\u0E1F\u0E09\u0E32\u0E22 UV",
+    _review_p_torch: true,
+    p_lift: "\u0E01\u0E14\u0E1B\u0E38\u0E48\u0E21",
+    _review_p_lift: true,
+    p_maze_door: "\u0E40\u0E1B\u0E34\u0E14\u0E1B\u0E23\u0E30\u0E15\u0E39",
+    _review_p_maze_door: true,
+    obj_lift_torch: "\u0E44\u0E1F\u0E09\u0E32\u0E22\u0E02\u0E2D\u0E07\u0E08\u0E39\u0E40\u0E25\u0E35\u0E22\u0E19\u0E2D\u0E22\u0E39\u0E48\u0E1A\u0E19\u0E25\u0E31\u0E07 \u0E2B\u0E22\u0E34\u0E1A\u0E21\u0E31\u0E19\u0E02\u0E36\u0E49\u0E19\u0E21\u0E32",
+    _review_obj_lift_torch: true,
+    obj_lift_go: "\u0E01\u0E14\u0E1B\u0E38\u0E48\u0E21\u0E25\u0E34\u0E1F\u0E15\u0E4C",
+    _review_obj_lift_go: true,
+    obj_lift_out: "\u0E01\u0E49\u0E32\u0E27\u0E2D\u0E2D\u0E01\u0E08\u0E32\u0E01\u0E25\u0E34\u0E1F\u0E15\u0E4C",
+    _review_obj_lift_out: true,
+    obj_maze_uv: "\u0E23\u0E48\u0E2D\u0E07\u0E23\u0E2D\u0E22\u0E02\u0E2D\u0E07\u0E08\u0E39\u0E40\u0E25\u0E35\u0E22\u0E19: \u0E01\u0E14 F \u0E08\u0E19\u0E44\u0E1F\u0E09\u0E32\u0E22\u0E02\u0E36\u0E49\u0E19\u0E27\u0E48\u0E32 UV",
+    _review_obj_maze_uv: true,
+    obj_maze: "\u0E15\u0E32\u0E21\u0E25\u0E39\u0E01\u0E28\u0E23\u0E40\u0E23\u0E37\u0E2D\u0E07\u0E41\u0E2A\u0E07\u0E02\u0E2D\u0E07\u0E08\u0E39\u0E40\u0E25\u0E35\u0E22\u0E19",
+    _review_obj_maze: true,
+    obj_maze_door: "\u0E1B\u0E23\u0E30\u0E15\u0E39\u0E40\u0E2B\u0E25\u0E47\u0E01\u0E17\u0E35\u0E48\u0E1B\u0E25\u0E32\u0E22\u0E17\u0E32\u0E07\u0E40\u0E14\u0E34\u0E19",
+    _review_obj_maze_door: true,
+    tut_uv_torch: "\u0E44\u0E1F\u0E09\u0E32\u0E22 UV \u0E02\u0E2D\u0E07\u0E08\u0E39\u0E40\u0E25\u0E35\u0E22\u0E19 \u0E01\u0E14 F \u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E2A\u0E25\u0E31\u0E1A: \u0E1B\u0E34\u0E14 \u0E02\u0E32\u0E27 UV",
+    _review_tut_uv_torch: true,
+    tut_uv_cycle: "F: \u0E40\u0E1B\u0E25\u0E35\u0E48\u0E22\u0E19\u0E44\u0E1F\u0E09\u0E32\u0E22\u0E40\u0E1B\u0E47\u0E19 UV (\u0E41\u0E2A\u0E14\u0E07\u0E17\u0E35\u0E48\u0E21\u0E38\u0E21\u0E08\u0E2D)",
+    _review_tut_uv_cycle: true,
+    hint_lift_torch: "\u0E2B\u0E22\u0E34\u0E1A\u0E44\u0E1F\u0E09\u0E32\u0E22\u0E08\u0E32\u0E01\u0E25\u0E31\u0E07 (E)",
+    _review_hint_lift_torch: true,
+    hint_lift_button: "\u0E01\u0E14\u0E1B\u0E38\u0E48\u0E21\u0E2A\u0E35\u0E41\u0E14\u0E07\u0E1A\u0E19\u0E1C\u0E19\u0E31\u0E07 (E)",
+    _review_hint_lift_button: true,
+    hint_lift_out: "\u0E40\u0E14\u0E34\u0E19\u0E2D\u0E2D\u0E01\u0E17\u0E32\u0E07\u0E1B\u0E23\u0E30\u0E15\u0E39\u0E17\u0E35\u0E48\u0E40\u0E1B\u0E34\u0E14\u0E2D\u0E22\u0E39\u0E48",
+    _review_hint_lift_out: true,
+    hint_uv: "\u0E01\u0E14 F \u0E08\u0E19\u0E21\u0E38\u0E21\u0E08\u0E2D\u0E02\u0E36\u0E49\u0E19\u0E27\u0E48\u0E32 UV \u0E41\u0E25\u0E49\u0E27\u0E2A\u0E48\u0E2D\u0E07\u0E44\u0E1B\u0E15\u0E32\u0E21\u0E1C\u0E19\u0E31\u0E07",
+    _review_hint_uv: true,
+    hint_marks: "\u0E2A\u0E48\u0E2D\u0E07\u0E25\u0E33\u0E41\u0E2A\u0E07 UV \u0E44\u0E1B\u0E15\u0E32\u0E21\u0E1C\u0E19\u0E31\u0E07 \u0E25\u0E39\u0E01\u0E28\u0E23\u0E02\u0E2D\u0E07\u0E40\u0E02\u0E32\u0E40\u0E23\u0E37\u0E2D\u0E07\u0E2A\u0E35\u0E21\u0E48\u0E27\u0E07 \u0E40\u0E04\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E2B\u0E21\u0E32\u0E22 X \u0E04\u0E37\u0E2D\u0E17\u0E32\u0E07\u0E15\u0E31\u0E19",
+    _review_hint_marks: true,
+    hint_maze_door: "\u0E1B\u0E23\u0E30\u0E15\u0E39\u0E17\u0E35\u0E48\u0E1B\u0E25\u0E32\u0E22\u0E17\u0E32\u0E07 (E)",
+    _review_hint_maze_door: true,
+    card_dark_title: "\u0E17\u0E35\u0E48\u0E19\u0E35\u0E48\u0E44\u0E21\u0E48\u0E21\u0E35 BCT",
+    _review_card_dark_title: true,
+    card_dark_1: "BCT \u0E43\u0E0A\u0E49\u0E44\u0E21\u0E48\u0E44\u0E14\u0E49\u0E17\u0E35\u0E48\u0E19\u0E35\u0E48 \u0E44\u0E21\u0E48\u0E21\u0E35\u0E04\u0E25\u0E37\u0E48\u0E19\u0E41\u0E25\u0E30\u0E40\u0E02\u0E47\u0E21\u0E17\u0E34\u0E28 \u0E43\u0E2B\u0E49\u0E14\u0E39\u0E1D\u0E38\u0E48\u0E19 \u0E2B\u0E22\u0E14\u0E19\u0E49\u0E33 \u0E41\u0E25\u0E30\u0E2A\u0E34\u0E48\u0E07\u0E17\u0E35\u0E48\u0E2A\u0E31\u0E48\u0E19",
+    _review_card_dark_1: true,
+    card_dark_2: "\u0E01\u0E14 F: \u0E44\u0E1F\u0E09\u0E32\u0E22\u0E1B\u0E34\u0E14 \u0E02\u0E32\u0E27 UV \u0E21\u0E38\u0E21\u0E08\u0E2D\u0E1A\u0E2D\u0E01\u0E42\u0E2B\u0E21\u0E14",
+    _review_card_dark_2: true,
+    card_dark_3: "\u0E43\u0E15\u0E49\u0E41\u0E2A\u0E07 UV \u0E2A\u0E35\u0E02\u0E2D\u0E07\u0E08\u0E39\u0E40\u0E25\u0E35\u0E22\u0E19\u0E40\u0E23\u0E37\u0E2D\u0E07\u0E41\u0E2A\u0E07 \u0E25\u0E39\u0E01\u0E28\u0E23\u0E1A\u0E2D\u0E01\u0E17\u0E32\u0E07 X \u0E04\u0E37\u0E2D\u0E17\u0E32\u0E07\u0E15\u0E31\u0E19",
+    _review_card_dark_3: true
   };
 
   // lang/lo.json
@@ -50242,7 +50318,57 @@ void main() {
     ch_locked: "\u0E96\u0EB7\u0E81\u0EA5\u0EB1\u0EAD\u0E81 \u0EAB\u0EBC\u0EB4\u0EC9\u0E99\u0E9A\u0EBB\u0E94\u0E97\u0EB5 1 \u0EC3\u0EAB\u0EC9\u0E88\u0EBB\u0E9A\u0E81\u0EC8\u0EAD\u0E99\u0E88\u0EB6\u0EC8\u0E87\u0E88\u0EB0\u0EC0\u0E9B\u0EB5\u0E94",
     _review_ch_locked: true,
     ch2_soon: "\u0E9A\u0EBB\u0E94\u0E97\u0EB5 2 \u0E8D\u0EB1\u0E87\u0EC0\u0EAE\u0EB1\u0E94\u0E9A\u0ECD\u0EC8\u0EC1\u0EA5\u0EC9\u0EA7",
-    _review_ch2_soon: true
+    _review_ch2_soon: true,
+    fm_off: "\u0E9B\u0EB4\u0E94",
+    _review_fm_off: true,
+    fm_white: "\u0E82\u0EB2\u0EA7",
+    _review_fm_white: true,
+    fm_uv: "UV",
+    _review_fm_uv: true,
+    bct_nores: "\u0E9A\u0ECD\u0EC8\u0E9E\u0EBB\u0E9A\u0EAA\u0EBD\u0E87\u0EAA\u0EB0\u0E97\u0EC9\u0EAD\u0E99\u0EAD\u0EC9\u0EAD\u0EA1\u0E95\u0EBB\u0EA7",
+    _review_bct_nores: true,
+    p_torch: "\u0EC0\u0E81\u0EB1\u0E9A\u0EC4\u0E9F\u0EAA\u0EB2\u0E8D UV",
+    _review_p_torch: true,
+    p_lift: "\u0E81\u0EBB\u0E94\u0E9B\u0EB8\u0EC8\u0EA1",
+    _review_p_lift: true,
+    p_maze_door: "\u0EC0\u0E9B\u0EB5\u0E94\u0E9B\u0EB0\u0E95\u0EB9",
+    _review_p_maze_door: true,
+    obj_lift_torch: "\u0EC4\u0E9F\u0EAA\u0EB2\u0E8D\u0E82\u0EAD\u0E87\u0E88\u0EB9\u0EC0\u0EA5\u0E8D\u0E99\u0EA2\u0EB9\u0EC8\u0EC0\u0E97\u0EB4\u0E87\u0EA5\u0EB1\u0E87 \u0EC0\u0E81\u0EB1\u0E9A\u0EA1\u0EB1\u0E99\u0E82\u0EB6\u0EC9\u0E99\u0EA1\u0EB2",
+    _review_obj_lift_torch: true,
+    obj_lift_go: "\u0E81\u0EBB\u0E94\u0E9B\u0EB8\u0EC8\u0EA1\u0EA5\u0EB4\u0E9A",
+    _review_obj_lift_go: true,
+    obj_lift_out: "\u0E81\u0EC9\u0EB2\u0EA7\u0EAD\u0EAD\u0E81\u0E88\u0EB2\u0E81\u0EA5\u0EB4\u0E9A",
+    _review_obj_lift_out: true,
+    obj_maze_uv: "\u0EAE\u0EC8\u0EAD\u0E87\u0EAE\u0EAD\u0E8D\u0E82\u0EAD\u0E87\u0E88\u0EB9\u0EC0\u0EA5\u0E8D\u0E99: \u0E81\u0EBB\u0E94 F \u0E88\u0EBB\u0E99\u0EC4\u0E9F\u0EAA\u0EB2\u0E8D\u0E82\u0EB6\u0EC9\u0E99\u0EA7\u0EC8\u0EB2 UV",
+    _review_obj_maze_uv: true,
+    obj_maze: "\u0E95\u0EB2\u0EA1\u0EA5\u0EB9\u0E81\u0EAA\u0EAD\u0E99\u0EC0\u0EAE\u0EB7\u0EAD\u0E87\u0EC1\u0EAA\u0E87\u0E82\u0EAD\u0E87\u0E88\u0EB9\u0EC0\u0EA5\u0E8D\u0E99",
+    _review_obj_maze: true,
+    obj_maze_door: "\u0E9B\u0EB0\u0E95\u0EB9\u0EC0\u0EAB\u0EBC\u0EB1\u0E81\u0E97\u0EB5\u0EC8\u0E9B\u0EB2\u0E8D\u0E97\u0EB2\u0E87\u0EA5\u0EBD\u0E99",
+    _review_obj_maze_door: true,
+    tut_uv_torch: "\u0EC4\u0E9F\u0EAA\u0EB2\u0E8D UV \u0E82\u0EAD\u0E87\u0E88\u0EB9\u0EC0\u0EA5\u0E8D\u0E99 \u0E81\u0EBB\u0E94 F \u0EC0\u0E9E\u0EB7\u0EC8\u0EAD\u0E9B\u0EC8\u0EBD\u0E99: \u0E9B\u0EB4\u0E94 \u0E82\u0EB2\u0EA7 UV",
+    _review_tut_uv_torch: true,
+    tut_uv_cycle: "F: \u0E9B\u0EC8\u0EBD\u0E99\u0EC4\u0E9F\u0EAA\u0EB2\u0E8D\u0EC0\u0E9B\u0EB1\u0E99 UV (\u0EAA\u0EB0\u0EC1\u0E94\u0E87\u0EA2\u0EB9\u0EC8\u0EA1\u0EB8\u0EA1\u0E88\u0ECD)",
+    _review_tut_uv_cycle: true,
+    hint_lift_torch: "\u0EC0\u0E81\u0EB1\u0E9A\u0EC4\u0E9F\u0EAA\u0EB2\u0E8D\u0E88\u0EB2\u0E81\u0EA5\u0EB1\u0E87 (E)",
+    _review_hint_lift_torch: true,
+    hint_lift_button: "\u0E81\u0EBB\u0E94\u0E9B\u0EB8\u0EC8\u0EA1\u0EAA\u0EB5\u0EC1\u0E94\u0E87\u0EC0\u0E97\u0EB4\u0E87\u0E9D\u0EB2 (E)",
+    _review_hint_lift_button: true,
+    hint_lift_out: "\u0E8D\u0EC8\u0EB2\u0E87\u0EAD\u0EAD\u0E81\u0E97\u0EB2\u0E87\u0E9B\u0EB0\u0E95\u0EB9\u0E97\u0EB5\u0EC8\u0EC0\u0E9B\u0EB5\u0E94\u0EA2\u0EB9\u0EC8",
+    _review_hint_lift_out: true,
+    hint_uv: "\u0E81\u0EBB\u0E94 F \u0E88\u0EBB\u0E99\u0EA1\u0EB8\u0EA1\u0E88\u0ECD\u0E82\u0EB6\u0EC9\u0E99\u0EA7\u0EC8\u0EB2 UV \u0EC1\u0EA5\u0EC9\u0EA7\u0EAA\u0EC8\u0EAD\u0E87\u0EC4\u0E9B\u0E95\u0EB2\u0EA1\u0E9D\u0EB2",
+    _review_hint_uv: true,
+    hint_marks: "\u0EAA\u0EC8\u0EAD\u0E87\u0EA5\u0EB3\u0EC1\u0EAA\u0E87 UV \u0EC4\u0E9B\u0E95\u0EB2\u0EA1\u0E9D\u0EB2 \u0EA5\u0EB9\u0E81\u0EAA\u0EAD\u0E99\u0E82\u0EAD\u0E87\u0EA5\u0EB2\u0EA7\u0EC0\u0EAE\u0EB7\u0EAD\u0E87\u0EAA\u0EB5\u0EA1\u0EC8\u0EA7\u0E87 \u0EC0\u0E84\u0EB7\u0EC8\u0EAD\u0E87\u0EDD\u0EB2\u0E8D X \u0EC1\u0EA1\u0EC8\u0E99\u0E97\u0EB2\u0E87\u0E95\u0EB1\u0E99",
+    _review_hint_marks: true,
+    hint_maze_door: "\u0E9B\u0EB0\u0E95\u0EB9\u0E97\u0EB5\u0EC8\u0E9B\u0EB2\u0E8D\u0E97\u0EB2\u0E87 (E)",
+    _review_hint_maze_door: true,
+    card_dark_title: "\u0EA2\u0EB9\u0EC8\u0E99\u0EB5\u0EC9\u0E9A\u0ECD\u0EC8\u0EA1\u0EB5 BCT",
+    _review_card_dark_title: true,
+    card_dark_1: "BCT \u0EC3\u0E8A\u0EC9\u0E9A\u0ECD\u0EC8\u0EC4\u0E94\u0EC9\u0EA2\u0EB9\u0EC8\u0E99\u0EB5\u0EC9 \u0E9A\u0ECD\u0EC8\u0EA1\u0EB5\u0E84\u0EB7\u0EC9\u0E99\u0EC1\u0EA5\u0EB0\u0EC0\u0E82\u0EB1\u0EA1\u0E97\u0EB4\u0E94 \u0EC3\u0EAB\u0EC9\u0EC0\u0E9A\u0EB4\u0EC8\u0E87\u0E9D\u0EB8\u0EC8\u0E99 \u0EA2\u0EAD\u0E94\u0E99\u0EC9\u0EB3 \u0EC1\u0EA5\u0EB0\u0EAA\u0EB4\u0EC8\u0E87\u0E97\u0EB5\u0EC8\u0EAA\u0EB1\u0EC8\u0E99",
+    _review_card_dark_1: true,
+    card_dark_2: "\u0E81\u0EBB\u0E94 F: \u0EC4\u0E9F\u0EAA\u0EB2\u0E8D\u0E9B\u0EB4\u0E94 \u0E82\u0EB2\u0EA7 UV \u0EA1\u0EB8\u0EA1\u0E88\u0ECD\u0E9A\u0EAD\u0E81\u0EC2\u0EDD\u0E94",
+    _review_card_dark_2: true,
+    card_dark_3: "\u0E9E\u0EB2\u0E8D\u0EC3\u0E95\u0EC9\u0EC1\u0EAA\u0E87 UV \u0EAA\u0EB5\u0E82\u0EAD\u0E87\u0E88\u0EB9\u0EC0\u0EA5\u0E8D\u0E99\u0EC0\u0EAE\u0EB7\u0EAD\u0E87\u0EC1\u0EAA\u0E87 \u0EA5\u0EB9\u0E81\u0EAA\u0EAD\u0E99\u0E9A\u0EAD\u0E81\u0E97\u0EB2\u0E87 X \u0EC1\u0EA1\u0EC8\u0E99\u0E97\u0EB2\u0E87\u0E95\u0EB1\u0E99",
+    _review_card_dark_3: true
   };
 
   // src/i18n.js
@@ -50266,6 +50392,7 @@ void main() {
   var look_exports = {};
   __export(look_exports, {
     ACT1: () => ACT1,
+    ACT2: () => ACT2,
     Batch: () => Batch,
     FONT: () => FONT,
     card: () => card,
@@ -50813,6 +50940,7 @@ void main() {
 
   // src/look.js
   var ACT1 = { fog: 724498, flash: 16773852, shadow: [0, 9e-3, 0.024], high: [1.06, 1, 0.92], crush: 0 };
+  var ACT2 = { fog: 460300, flash: 16773852, uv: 9063935, shadow: [0.012, 0, 0.03], high: [1, 0.97, 1.06], crush: 0.02 };
   ShaderChunk.fog_pars_vertex += "\n#ifdef USE_FOG\nvarying float vFogY;\n#endif";
   ShaderChunk.fog_vertex += "\n#ifdef USE_FOG\nvFogY = (inverse(viewMatrix) * mvPosition).y;\n#endif";
   ShaderChunk.fog_pars_fragment += "\n#ifdef USE_FOG\nvarying float vFogY;\n#endif";
@@ -51354,7 +51482,7 @@ void main() {
       for (const [name, pose] of Object.entries(MODEL_POSES)) this.poses[name] = { ...P[name], ...pose };
     }
     get red() {
-      return this.bct === "overload" || this.bct === "bct_warning";
+      return this.bct === "overload" || this.bct === "bct_warning" || this.bct === "bct_nores";
     }
     reset() {
       this.base = "idle";
@@ -51456,6 +51584,53 @@ void main() {
   __export(player_exports, {
     Player: () => Player
   });
+
+  // src/systems/gear.js
+  var gear_exports = {};
+  __export(gear_exports, {
+    AREA_GEAR: () => AREA_GEAR,
+    NONE: () => NONE,
+    makeGear: () => makeGear,
+    nextMode: () => nextMode
+  });
+  var NONE = Object.freeze({ uv: false, bctOff: false });
+  var AREA_GEAR = { maze: { uv: true, bctOff: true } };
+  var nextMode = (mode, hasUV) => hasUV ? { off: "white", white: "uv", uv: "off" }[mode] : mode === "off" ? "white" : "off";
+  function makeGear({ player: player2, ripples: ripples2, compass: compass2, status, later, view = () => {
+  } }) {
+    const state2 = { ...NONE };
+    let dead = false;
+    function apply(announce) {
+      player2.hasUV = state2.uv;
+      if (!state2.uv) player2.uv = false;
+      ripples2.enabled = !state2.bctOff;
+      compass2.locked = state2.bctOff;
+      if (state2.bctOff) compass2.set(null);
+      if (state2.bctOff) {
+        dead = true;
+        status(announce ? "bct_nores" : "bct_offline");
+        if (announce) later(5, () => state2.bctOff && status("bct_offline"));
+      } else if (dead) {
+        dead = false;
+        status("bct_listening");
+      }
+      view(state2);
+    }
+    return {
+      state: state2,
+      enter(name) {
+        Object.assign(state2, NONE, AREA_GEAR[name]);
+        apply(false);
+      },
+      set(p) {
+        const was = state2.bctOff;
+        Object.assign(state2, p);
+        apply(!was && state2.bctOff);
+      }
+    };
+  }
+
+  // src/player/player.js
   var FLASH_POWER = 42;
   var Player = class {
     constructor(camera2, scene2) {
@@ -51483,6 +51658,8 @@ void main() {
       this.zoom = 0;
       this.crawl = false;
       this.flashOn = true;
+      this.hasUV = false;
+      this.uv = false;
       this.flashMul = 1;
       this.flash = new SpotLight(ACT1.flash, FLASH_POWER, 30, 0.46, 0.35, 1.15);
       this.flash.map = flashCookie();
@@ -51530,8 +51707,13 @@ void main() {
       }
       this.pitch = Math.max(-1.45, Math.min(1.45, this.pitch));
     }
+    get mode() {
+      return !this.flashOn ? "off" : this.uv ? "uv" : "white";
+    }
     toggleFlash() {
-      this.flashOn = !this.flashOn;
+      const m = nextMode(this.mode, this.hasUV);
+      this.flashOn = m !== "off";
+      this.uv = m === "uv";
     }
     update(dt, keys2, time) {
       this.lookStep(dt);
@@ -51573,7 +51755,10 @@ void main() {
       this.noise += (target - this.noise) * Math.min(1, dt * 6);
       const eyeT = this.height ?? (this.seated ? 1.18 : this.crouching ? 0.9 : 1.65);
       this.eye += (eyeT - this.eye) * Math.min(1, dt * 10);
-      this.flash.intensity += ((this.flashOn ? FLASH_POWER * this.flashMul : 0) - this.flash.intensity) * Math.min(1, dt * 20);
+      const uv = this.uv && this.hasUV;
+      this.flash.color.setHex(uv ? ACT2.uv : ACT1.flash);
+      this.cone.material.uniforms.uCol.value.setHex(uv ? ACT2.uv : ACT1.flash);
+      this.flash.intensity += ((this.flashOn ? FLASH_POWER * this.flashMul * (uv ? 0.75 : 1) : 0) - this.flash.intensity) * Math.min(1, dt * 20);
       this.cone.visible = this.flashOn && this.flashMul > 0.08;
     }
     resolve() {
@@ -51638,7 +51823,7 @@ void main() {
     wrapper: "security",
     printout: "security"
   };
-  var AREA_OF_2 = {};
+  var AREA_OF_2 = { lift: "lift", chamber: "maze", maze_mid: "maze" };
   var CHAPTER = { 1: { areaOf: AREA_OF, key: "silent_frequency_save_v1" }, 2: { areaOf: AREA_OF_2, key: "silent_frequency_save_ch2_v1" } };
   var areaOf = (chapter2) => CHAPTER[chapter2].areaOf;
   function makeCheckpoints(inventory, found, cards2 = /* @__PURE__ */ new Set(), flags = /* @__PURE__ */ new Set(), chapter2 = 1) {
@@ -52724,7 +52909,8 @@ void main() {
     { id: "keypad", lines: 2, draw: drawKeypad },
     { id: "cameras", lines: 3, draw: drawCameras },
     { id: "lure", lines: 3, draw: drawLure },
-    { id: "crawl", lines: 3, draw: drawCrawl }
+    { id: "crawl", lines: 3, draw: drawCrawl },
+    { id: "dark", lines: 3, draw: drawDark }
   ];
   var cardKeys = (c) => [`card_${c.id}_title`, ...Array.from({ length: c.lines }, (_, i) => `card_${c.id}_${i + 1}`)];
   var INK = "#17130f";
@@ -53187,6 +53373,24 @@ void main() {
       }
     };
   }
+  function drawDark(g) {
+    box(g, 28, 40, 120, 90, 10, "rgba(255,255,255,.3)");
+    line(g, [[44, 85], [138, 85]], 3);
+    line(g, [[34, 46], [142, 124]], 4, RED);
+    line(g, [[142, 46], [34, 124]], 4, RED);
+    cap(g, 186, 52, "F", 44, true);
+    for (let i = 0; i < 3; i++) {
+      const x = 248 + i * 40;
+      g.fillStyle = i === 2 ? RED : INK;
+      g.beginPath();
+      g.arc(x, 74, i === 1 ? 7 : 9, 0, Math.PI * 2);
+      i === 0 ? (g.lineWidth = 2.6, g.strokeStyle = INK, g.stroke()) : g.fill();
+    }
+    arrow(g, 290, 112, 360, 112, RED);
+    line(g, [[330, 40], [392, 40]], 3, RED);
+    line(g, [[372, 24], [394, 40], [372, 56]], 3, RED);
+    line(g, [[326, 70], [398, 70]], 2.2, RED, [6, 6]);
+  }
 
   // src/ui/compass.js
   var compass_exports = {};
@@ -53203,6 +53407,7 @@ void main() {
     }
     // strength 0..4; leave undefined to get stronger as the player gets closer
     set(target, strength) {
+      if (this.locked) target = null;
       this.target = target;
       this.strength = strength;
       this.el.classList.toggle("off", !target);
@@ -54189,7 +54394,7 @@ void main() {
   // virtual-shared:shared
   var SF = window.SF = window.SF || {};
   SF.chapters = SF.chapters || {};
-  SF.mods = { three: three_module_exports, "assets": assets_exports, "entities/figureBrain": figureBrain_exports, "fx": fx_exports, "i18n": i18n_exports, "look": look_exports, "player/hands": hands_exports, "player/player": player_exports, "settings": settings_exports, "systems/checkpoint": checkpoint_exports, "systems/dispose": dispose_exports, "systems/drag": drag_exports, "systems/dread": dread_exports, "systems/guide": guide_exports, "systems/interact": interact_exports, "systems/throw": throw_exports, "systems/vibration": vibration_exports, "textures": textures_exports, "ui/cards": cards_exports, "ui/compass": compass_exports, "ui/death": death_exports, "ui/icons": icons_exports, "ui/inspect": inspect_exports, "ui/journal": journal_exports, "ui/keypad": keypad_exports, "ui/notebook": notebook_exports, "ui/notes": notes_exports, "ui/phone": phone_exports, "ui/signHands": signHands_exports, "ui/subtitles": subtitles_exports, "ui/tips": tips_exports, "ui/videoCall": videoCall_exports };
+  SF.mods = { three: three_module_exports, "assets": assets_exports, "entities/figureBrain": figureBrain_exports, "fx": fx_exports, "i18n": i18n_exports, "look": look_exports, "player/hands": hands_exports, "player/player": player_exports, "settings": settings_exports, "systems/checkpoint": checkpoint_exports, "systems/dispose": dispose_exports, "systems/drag": drag_exports, "systems/dread": dread_exports, "systems/gear": gear_exports, "systems/guide": guide_exports, "systems/interact": interact_exports, "systems/throw": throw_exports, "systems/vibration": vibration_exports, "textures": textures_exports, "ui/cards": cards_exports, "ui/compass": compass_exports, "ui/death": death_exports, "ui/icons": icons_exports, "ui/inspect": inspect_exports, "ui/journal": journal_exports, "ui/keypad": keypad_exports, "ui/notebook": notebook_exports, "ui/notes": notes_exports, "ui/phone": phone_exports, "ui/signHands": signHands_exports, "ui/subtitles": subtitles_exports, "ui/tips": tips_exports, "ui/videoCall": videoCall_exports };
 
   // node_modules/three/examples/jsm/shaders/CopyShader.js
   var CopyShader = {
@@ -56867,7 +57072,7 @@ void main() {
     status: (key) => {
       hands.bct = key;
       setText($("bct").querySelector(".status"), key);
-      $("bct").classList.toggle("overload", key === "bct_warning" || key === "overload");
+      $("bct").classList.toggle("overload", key === "bct_warning" || key === "overload" || key === "bct_nores");
     },
     // shown only when it changes, then it fades; the journal (Q) shows it any time
     objective(key) {
@@ -57082,6 +57287,17 @@ void main() {
     document.body.classList.toggle("memory", !!area2.memory);
     area2.setQuality?.(settings.graphics === "high");
   }
+  var gear = ctx.gear = makeGear({
+    player,
+    ripples,
+    compass,
+    status: ctx.status,
+    later: after,
+    view: (g) => {
+      $("bct").classList.toggle("dead", g.bctOff);
+      $("flashmode").classList.toggle("hidden", !g.uv);
+    }
+  });
   ctx.thrower = new Thrower(ctx, scene, camera);
   var CH_KEY = "silent_frequency_chapter_v1";
   var OPEN_KEY = "silent_frequency_ch2_open_v1";
@@ -57170,6 +57386,8 @@ void main() {
     keypad: () => curName === "security",
     // in the Security Wing, before the chase
     crawl: () => curName === "vent",
+    dark: () => curName === "maze" && gear.state.bctOff,
+    // the BCT is dead: what to watch instead
     cameras: () => curName === "security" && !!area2.cardReady?.(),
     // power is back, the Wailer has not come
     lure: () => curName === "security" && !!area2.lureReady?.()
@@ -57218,7 +57436,8 @@ void main() {
     quiet();
     phone.close();
     dread.reset();
-    Object.assign(player, { onStep: null, inWater: false, frozen: false, lookLimit: null, seated: false, flashOn: true, height: null, roll: 0, crawl: false, radius: 0.32 });
+    Object.assign(player, { onStep: null, inWater: false, frozen: false, lookLimit: null, seated: false, flashOn: true, uv: false, height: null, roll: 0, crawl: false, radius: 0.32 });
+    gear.enter(name);
     ctx.thrower.reset();
     area2.onEnter(at);
   }
@@ -57239,7 +57458,8 @@ void main() {
     cards.reset();
     enter(chapters[chapter].start);
     setFade(1);
-    checkpoints.save("car");
+    if (chapter === 1) checkpoints.save("car");
+    else checkpoints.clear();
     busy = true;
     area2.intro();
     after(area2.introLength, () => {
@@ -57541,6 +57761,15 @@ void main() {
     const W = 210, H = 56;
     scope.fillStyle = "rgba(3,16,18,0.5)";
     scope.fillRect(0, 0, W, H);
+    if (gear.state.bctOff) {
+      scope.strokeStyle = "#3a4a4d";
+      scope.lineWidth = 2;
+      scope.beginPath();
+      scope.moveTo(0, H / 2);
+      scope.lineTo(W, H / 2);
+      scope.stroke();
+      return;
+    }
     const tw = Math.min(1, dread.twitch), amp = 2 + player.noise * 2.6 + tw * 15;
     scope.strokeStyle = hands.red || tw > 0.3 ? COLORS.crimson : COLORS.cyan;
     scope.lineWidth = 2.5;
@@ -57617,6 +57846,13 @@ void main() {
       camera.fov = 70 - player.zoom * (46 + 11 * zMore);
       camera.updateProjectionMatrix();
       drawScope(ctx.time);
+      if (player.hasUV) {
+        const m = player.mode, el3 = $("flashmode");
+        if (el3.dataset.m !== m) {
+          el3.dataset.m = m;
+          setText(el3.querySelector(".m"), "fm_" + m);
+        }
+      }
       cardWatch();
       cards.update();
     }

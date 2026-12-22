@@ -21,7 +21,7 @@ export class Ripples {
     this.c.style.width = innerWidth + 'px'; this.c.style.height = innerHeight + 'px';
   }
   clear() { this.events.length = 0; this.emitters.length = 0; }
-  emit(e) { this.events.push({ strength: 1, life: 1.2, jag: 0, range: 25, ...e, t0: this.time }); }
+  emit(e) { if (!this.enabled) return; this.events.push({ strength: 1, life: 1.2, jag: 0, range: 25, ...e, t0: this.time }); }
   addEmitter(e) { this.emitters.push({ range: 25, jag: 0, active: () => true, ...e }); return e; }
   removeEmitter(e) { this.emitters = this.emitters.filter(x => x !== e); }
 

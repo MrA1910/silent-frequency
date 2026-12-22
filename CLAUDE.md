@@ -86,7 +86,7 @@ silent-frequency/
 | F8 | TESTING ONLY: finish the current puzzle (off unless `DEBUG = true` in `src/main.js`, see §17) |
 | G (hold, release) | Aim and throw a carried object |
 | Right mouse or Z (tap = on/off, hold) | Zoom / read lips |
-| F | Flashlight on/off |
+| F | Flashlight on/off. With Julian's UV torch (Chapter 2): off → white → UV → off, the mode is shown bottom left |
 | Q | Journal: tabs Kept / Found (A, D); put back an inspected item |
 | Esc | Pause menu (language, brightness, options) |
 
@@ -610,3 +610,12 @@ Chapter 2 needs: a `listener` model (docs/MODELS.md), `src/world/*` files for it
 - **Saves:** one per chapter (`silent_frequency_save_v1` for Chapter 1 as before, `silent_frequency_save_ch2_v1`); the chosen chapter is `silent_frequency_chapter_v1`; Chapter 2 is open when `silent_frequency_ch2_open_v1` is `1` (set by `ctx.end()` of Chapter 1, or by Shift + click on the title screen).
 - **Memory:** `enter()` calls `disposeArea` for the areas in `gone[name]` and for viewer areas built hidden (`temp`). `systems/dispose.js` frees geometry, materials, textures and shadow maps; three.js uploads a shared one again if it is drawn later. Journal viewers of a freed area are dropped and the journal rebuilds the area on demand (`ITEM_AREA`). Quit to title frees everything but the backdrop.
 - **Scripted browser tests:** the Playwright browser blocks file://, so serve the folder with a tiny local http server (same scripts, no fetch); stop it afterwards. The release zip still gets a double-click test.
+
+## 23. Step 17 (done): lift, anechoic maze, BCT shutdown, UV torch
+
+- **Gear** (`systems/gear.js`, `ctx.gear`): the core calls `gear.enter(areaName)` on EVERY area change (`enter()` in main.js), so every area starts from the normal BCT and a plain on/off torch unless `AREA_GEAR` lists it (`maze` = UV torch + dead BCT). `ctx.gear.set({uv, bctOff})` changes it while playing (the lift: torch pickup, then the BCT dies when the doors open: red `bct_nores`, 5 s later `bct_offline`). Dead BCT = `ripples.enabled = false`, `compass.locked`, flat scope, grey panel. Because it is derived from the area, loading `chamber` / `maze_mid` gives both without the pickup, and Chapter 1, New Game and the title backdrop always get everything back. `node test/gear.mjs` plays both cases.
+- **Torch:** `player.hasUV`, `player.uv`, `player.mode`; F = `nextMode`. HUD `#flashmode` (only with the torch). New areas of Chapter 2 that keep the torch must be added to `AREA_GEAR`.
+- **Lift** (`world/lift.js`, checkpoint `lift` after the torch): torch on a crate, red button, scripted 26 s ride (shaft segments slide past, foam after 38 %), landing; walking out goes to `maze`.
+- **Maze** (`world/mazeData.js` = pure data, `world/maze.js` = 3D, `world/wedges.js` = instanced pyramids): 3 m cells, a snake of five corridors (68 cells, about 70 s of pure walking), a 3x3 room, 7 stubs of 1-2 cells. Checkpoints `chamber` (entry) and `maze_mid`. UV marks are plywood boards with paint that glows only in the UV beam (CPU cone test per mark, 3 s afterglow); an arrow on the wall ahead at every turn and one every 3-4 cells (`test/maze.mjs` checks the gaps). Landmarks in white light: lanterns, red cable, broken tube, racks, hazard tape, crates. The end door (`obj_maze_door`) is a PLACEHOLDER that calls `ctx.end()`; step 18 puts Julian's camp there.
+- **Scares** (visual only, once per run, saved flags): dust from the ceiling (`fear_dust`), a 2 m panel of wedges that slides out when looked at (`fear_wedge`), a hanging wedge that sways until looked at. Reduce flashing: slower, softer, no flicker.
+- Card `dark` (the BCT is dead, torch settings, UV paint). Screens: `docs/screens/ch2/`.

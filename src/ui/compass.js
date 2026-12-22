@@ -6,7 +6,7 @@ export class Compass {
     this.set(null);
   }
   // strength 0..4; leave undefined to get stronger as the player gets closer
-  set(target, strength) { this.target = target; this.strength = strength; this.el.classList.toggle('off', !target); }
+  set(target, strength) { if (this.locked) target = null; this.target = target; this.strength = strength; this.el.classList.toggle('off', !target); }
   update(player) {
     if (!this.target) return;
     this.arrow.style.transform = `rotate(${this.ripples.angleTo(this.target, player)}rad)`;

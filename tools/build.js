@@ -24,9 +24,9 @@ const CHAPTERS = {
   },
   ch2: {
     entry: 'src/chapters/ch2.js',
-    private: [/^src\/chapters\/ch2\.js$/],
+    private: [/^src\/chapters\/ch2\.js$/, /^src\/world\/(lift|maze|mazeData|wedges)\.js$/],
     images: ['conductor_full', 'listener_full', 'listener_head', 'julian_corrupted_face'],
-    models: () => false,
+    models: f => f === 'listener.glb',   // made in step 16 (Tripo, rigged in Blender); used from step 19
   },
 };
 const isPrivate = rel => Object.values(CHAPTERS).some(c => c.private.some(re => re.test(rel)));

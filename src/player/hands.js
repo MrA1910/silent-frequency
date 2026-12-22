@@ -223,7 +223,7 @@ export class Hands {
     this.poses = { ...P };
     for (const [name, pose] of Object.entries(MODEL_POSES)) this.poses[name] = { ...P[name], ...pose };
   }
-  get red() { return this.bct === 'overload' || this.bct === 'bct_warning'; }
+  get red() { return this.bct === 'overload' || this.bct === 'bct_warning' || this.bct === 'bct_nores'; }
   reset() { this.base = 'idle'; this.gesture = null; this.left = 0; this.jolt = 0; this.offset = [0, 0]; this.holdTool(null); }
   set(name) { this.base = name; }
   play(name, sec = 0.8) { this.gesture = name; this.left = sec; }

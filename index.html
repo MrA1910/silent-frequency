@@ -146,6 +146,12 @@ body[data-lang="th"] #lurebig, body[data-lang="lo"] #lurebig { line-height:1.6; 
 #lurebar.low u { background:var(--crimson); }
 body[data-lang="th"] #lurebar, body[data-lang="lo"] #lurebar { font-size:12px; letter-spacing:normal; }
 #bct.overload { border-color:var(--crimson); }
+#bct.dead { border-color:#3a4144; } #bct.dead .status { color:#7b8588; }
+#flashmode { position:absolute; left:16px; bottom:16px; display:flex; align-items:center; gap:8px; padding:6px 10px; background:rgba(8,8,12,.62); border:1px solid #4b4560; border-radius:6px; font-size:13px; letter-spacing:.1em; color:#e8e4f4; font-weight:700; }
+#flashmode.hidden { display:none; }
+#flashmode kbd { display:inline-block; min-width:22px; text-align:center; padding:1px 5px; border:1.5px solid #bdb6d6; border-radius:4px; font:inherit; }
+#flashmode[data-m="uv"] { border-color:#8a4dff; color:#d9c4ff; } #flashmode[data-m="uv"] .m::before { content:"◆ "; }
+#flashmode[data-m="white"] .m::before { content:"● "; } #flashmode[data-m="off"] .m::before { content:"○ "; }
 #bct.overload .status { color:var(--crimson); }
 
 /* ---------- overlays ---------- */
@@ -271,6 +277,7 @@ body[data-lang="th"] #card .lines, body[data-lang="lo"] #card .lines { line-heig
   <div id="subs" class="hidden"><canvas id="hands" width="120" height="90"></canvas><div class="box"><span class="speaker"></span><span class="line"></span></div></div>
   <div id="skip" class="hidden"><span data-t="skip_hold"></span><div class="bar"></div></div>
   <div id="toast"></div>
+  <div id="flashmode" class="hidden" data-m="white"><kbd>F</kbd><span class="m"></span></div>
   <div id="lurebig" class="hidden"><div><span data-t="lure_big"></span> <b></b></div><i><u></u></i></div>
 <div id="bct"><div class="head"><span>BCT · PROTO-3</span><span data-t="hud_noise"></span></div><canvas id="scope" width="210" height="56"></canvas><div class="status">—</div><div id="lurebar" class="hidden"><span data-t="lure_bar"></span> <b></b><i><u></u></i></div><div id="compass"><span class="arrow">▲</span><span data-t="hud_signal"></span><span class="bars"><i></i><i></i><i></i><i></i></span></div></div>
 </div>

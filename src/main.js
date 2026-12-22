@@ -32,6 +32,7 @@ import { noteOpen, closeNote } from './ui/notes.js';
 import { makeCards } from './ui/cards.js';
 import { makeDread } from './systems/dread.js';
 import { keepLines } from './ui/tips.js';
+import { makeGear } from './systems/gear.js';
 
 loadSettings();
 const $ = id => document.getElementById(id);
@@ -171,7 +172,7 @@ const ctx = {
   status: key => {
     hands.bct = key;
     setText($('bct').querySelector('.status'), key);
-    $('bct').classList.toggle('overload', key === 'bct_warning' || key === 'overload');
+    $('bct').classList.toggle('overload', key === 'bct_warning' || key === 'overload' || key === 'bct_nores');
   },
   // shown only when it changes, then it fades; the journal (Q) shows it any time
   objective(key) {
@@ -314,6 +315,9 @@ function activate(a) {
   area.setQuality?.(settings.graphics === 'high');
 }
 
+// The BCT and the torch per area (systems/gear.js): the core resets it on every area change, Chapter 2's areas switch it on.
+const gear = ctx.gear = makeGear({ player, ripples, compass, status: ctx.status, later: after,
+  view: g => { $('bct').classList.toggle('dead', g.bctOff); $('flashmode').classList.toggle('hidden', !g.uv); } });
 ctx.thrower = new Thrower(ctx, scene, camera);
 /* ---------- chapters: dist/ch1.js, dist/ch2.js are loaded with a <script> tag when needed (works from file://) ---------- */
 const CH_KEY = 'silent_frequency_chapter_v1', OPEN_KEY = 'silent_frequency_ch2_open_v1';   // chosen chapter; Chapter 2 opened (Chapter 1 finished, or a teacher's Shift+click)
@@ -375,6 +379,7 @@ const TRIGGER = {
   journal: () => ctx.found.size > 0,
   keypad: () => curName === 'security',   // in the Security Wing, before the chase
   crawl: () => curName === 'vent',
+  dark: () => curName === 'maze' && gear.state.bctOff,   // the BCT is dead: what to watch instead
   cameras: () => curName === 'security' && !!area.cardReady?.(),   // power is back, the Wailer has not come
   lure: () => curName === 'security' && !!area.lureReady?.(),   // in the camera room, nothing can reach her
 };
@@ -403,7 +408,8 @@ function enter(name, at) {
   shake.trauma = 0; fx.fish = fx.chroma = fx.red = 0; fx.haze.set(0, 0, 0);
   vibes.clear(); inspect.close(); closeNote(false); journal.toggle(false); keypad.close(); hands.reset(); compass.set(null);
   quiet(); phone.close(); dread.reset();
-  Object.assign(player, { onStep: null, inWater: false, frozen: false, lookLimit: null, seated: false, flashOn: true, height: null, roll: 0, crawl: false, radius: 0.32 });
+  Object.assign(player, { onStep: null, inWater: false, frozen: false, lookLimit: null, seated: false, flashOn: true, uv: false, height: null, roll: 0, crawl: false, radius: 0.32 });
+  gear.enter(name);
   ctx.thrower.reset();
   area.onEnter(at);
 }
@@ -414,11 +420,11 @@ function setFade(opacity) {   // instant, no CSS transition
 }
 
 function newGame() {
-  if (!chapters[chapter]?.start) return;   // Chapter 2 has no first area yet
+  if (!chapters[chapter]?.start) return;   // a chapter with no first area
   ctx.touchTipShown = false; interact.tipped.clear();   // a new player gets the tips again
   ctx.inventory.clear(); ctx.found.clear(); ctx.flags.clear(); cards.reset();
   enter(chapters[chapter].start); setFade(1);
-  checkpoints.save('car');
+  if (chapter === 1) checkpoints.save('car'); else checkpoints.clear();   // Chapter 2 starts in the lift: nothing to continue yet
   busy = true;
   area.intro();
   after(area.introLength, () => { $('fade').style.opacity = 0; busy = false; });
@@ -592,6 +598,7 @@ document.documentElement.style.setProperty('--title-mask', `url(${url('porcelain
 const scope = $('scope').getContext('2d');
 function drawScope(time) {
   const W = 210, H = 56; scope.fillStyle = 'rgba(3,16,18,0.5)'; scope.fillRect(0, 0, W, H);
+  if (gear.state.bctOff) { scope.strokeStyle = '#3a4a4d'; scope.lineWidth = 2; scope.beginPath(); scope.moveTo(0, H / 2); scope.lineTo(W, H / 2); scope.stroke(); return; }   // a flat line
   const tw = Math.min(1, dread.twitch), amp = 2 + player.noise * 2.6 + tw * 15;   // tw: the needle twitches by itself
   scope.strokeStyle = hands.red || tw > 0.3 ? COLORS.crimson : COLORS.cyan; scope.lineWidth = 2.5; scope.beginPath();
   for (let x = 0; x < W; x++) {
@@ -653,6 +660,7 @@ function frame(now) {
     }
     camera.fov = 70 - player.zoom * (46 + 11 * zMore); camera.updateProjectionMatrix();
     drawScope(ctx.time);
+    if (player.hasUV) { const m = player.mode, el = $('flashmode'); if (el.dataset.m !== m) { el.dataset.m = m; setText(el.querySelector('.m'), 'fm_' + m); } }
     cardWatch(); cards.update();
   }
   shake.update(dt);
