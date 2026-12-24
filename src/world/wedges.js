@@ -4,7 +4,7 @@ import * as THREE from 'three';
 
 export const PITCH = 0.5, HEIGHT = 0.35;   // 0.5 m tiles, 0.35 m deep
 let geo, flat, mat;
-const FAR = 11, CELL = 6;   // metres: beyond FAR a chunk of CELL metres is drawn flat (frame time: the triangles are the cost, not the texture)
+const FAR = 16, CELL = 6;   // metres: beyond FAR a chunk of CELL metres is drawn flat (frame time: the triangles are the cost, not the texture)
 const BASE = 0.082, TOP = 0.022, LEN = 0.244;   // half widths of one wedge (foot, blunt crest) and half its length
 
 export function wedgeGeo() {
@@ -43,9 +43,9 @@ function flatGeo() {
 function pores() {
   const c = document.createElement('canvas'); c.width = c.height = 128;
   const g = c.getContext('2d'); g.fillStyle = '#d8d8d8'; g.fillRect(0, 0, 128, 128);
-  for (let i = 0; i < 900; i++) {
-    g.fillStyle = i % 3 ? 'rgba(60,60,70,.3)' : 'rgba(255,255,255,.35)';
-    g.beginPath(); g.arc(Math.random() * 128, Math.random() * 128, 0.6 + Math.random() * 1.6, 0, Math.PI * 2); g.fill();
+  for (let i = 0; i < 1600; i++) {
+    g.fillStyle = i % 3 ? 'rgba(70,70,84,.2)' : 'rgba(255,255,255,.2)';
+    g.beginPath(); g.arc(Math.random() * 128, Math.random() * 128, 0.4 + Math.random() * 0.7, 0, Math.PI * 2); g.fill();
   }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4;
   return t;
@@ -53,7 +53,7 @@ function pores() {
 
 export function wedgeMaterial() {
   if (mat) return mat;
-  mat = new THREE.MeshStandardMaterial({ color: 0x54648a, map: pores(), vertexColors: true, roughness: 1, metalness: 0 });
+  mat = new THREE.MeshStandardMaterial({ color: 0x485a82, map: pores(), vertexColors: true, roughness: 1, metalness: 0 });
   // no shimmer: far tiles lose their light/dark stripes (normals and valley shade flatten out with distance)
   mat.onBeforeCompile = s => {
     s.vertexShader = s.vertexShader
@@ -68,9 +68,13 @@ export function wedgeMaterial() {
   return mat;
 }
 
-// a loose foam baffle for the hanging scares: two tiles back to back, standing upright
-export function baffle(geometry, material) {
-  const g = new THREE.Group();
+// a loose foam baffle for the hanging scares: two tiles back to back on a board, standing upright. Lighter than the walls: it is a danger cue.
+let loose;
+export function baffle(geometry = wedgeGeo()) {
+  const material = loose ||= new THREE.MeshStandardMaterial({ color: 0x7d869e, map: wedgeMaterial().map, vertexColors: true, roughness: 1 });
+  const g = new THREE.Group(), board = new THREE.Mesh(new THREE.BoxGeometry(PITCH, PITCH, 0.04).toNonIndexed(), material);
+  board.geometry.setAttribute('color', new THREE.Float32BufferAttribute(new Array(board.geometry.attributes.position.count * 3).fill(0.6), 3));
+  g.add(board);
   for (const side of [1, -1]) { const m = new THREE.Mesh(geometry, material); m.rotation.x = side * Math.PI / 2; g.add(m); }
   return g;
 }

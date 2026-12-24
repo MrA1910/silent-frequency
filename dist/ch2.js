@@ -136,7 +136,7 @@
   var geo;
   var flat;
   var mat;
-  var FAR = 11;
+  var FAR = 16;
   var CELL = 6;
   var BASE = 0.082;
   var TOP = 0.022;
@@ -179,10 +179,10 @@
     const g = c.getContext("2d");
     g.fillStyle = "#d8d8d8";
     g.fillRect(0, 0, 128, 128);
-    for (let i = 0; i < 900; i++) {
-      g.fillStyle = i % 3 ? "rgba(60,60,70,.3)" : "rgba(255,255,255,.35)";
+    for (let i = 0; i < 1600; i++) {
+      g.fillStyle = i % 3 ? "rgba(70,70,84,.2)" : "rgba(255,255,255,.2)";
       g.beginPath();
-      g.arc(Math.random() * 128, Math.random() * 128, 0.6 + Math.random() * 1.6, 0, Math.PI * 2);
+      g.arc(Math.random() * 128, Math.random() * 128, 0.4 + Math.random() * 0.7, 0, Math.PI * 2);
       g.fill();
     }
     const t2 = new THREE.CanvasTexture(c);
@@ -193,7 +193,7 @@
   }
   function wedgeMaterial() {
     if (mat) return mat;
-    mat = new THREE.MeshStandardMaterial({ color: 5530762, map: pores(), vertexColors: true, roughness: 1, metalness: 0 });
+    mat = new THREE.MeshStandardMaterial({ color: 4741762, map: pores(), vertexColors: true, roughness: 1, metalness: 0 });
     mat.onBeforeCompile = (s) => {
       s.vertexShader = s.vertexShader.replace("#include <color_vertex>", `#include <color_vertex>
   float wFar = 0.0;
@@ -204,8 +204,12 @@
     };
     return mat;
   }
-  function baffle(geometry, material) {
-    const g = new THREE.Group();
+  var loose;
+  function baffle(geometry = wedgeGeo()) {
+    const material = loose ||= new THREE.MeshStandardMaterial({ color: 8226462, map: wedgeMaterial().map, vertexColors: true, roughness: 1 });
+    const g = new THREE.Group(), board = new THREE.Mesh(new THREE.BoxGeometry(PITCH, PITCH, 0.04).toNonIndexed(), material);
+    board.geometry.setAttribute("color", new THREE.Float32BufferAttribute(new Array(board.geometry.attributes.position.count * 3).fill(0.6), 3));
+    g.add(board);
     for (const side of [1, -1]) {
       const m = new THREE.Mesh(geometry, material);
       m.rotation.x = side * Math.PI / 2;
@@ -932,7 +936,7 @@
       group.add(hole);
     }
     let slabState = 0, slabT = 0, slabSeen = 0;
-    const swayC = centre(...SCARES.sway), sway = new THREE3.Group(), swayWedge = baffle(wedgeGeo(), new THREE3.MeshStandardMaterial({ color: 7107465, roughness: 1 }));
+    const swayC = centre(...SCARES.sway), sway = new THREE3.Group(), swayWedge = baffle();
     swayWedge.scale.setScalar(1.3);
     swayWedge.position.y = -0.1;
     const wire = new THREE3.Mesh(new THREE3.CylinderGeometry(8e-3, 8e-3, 1.4, 5), new THREE3.MeshBasicMaterial({ color: 2106154 }));
@@ -2093,9 +2097,9 @@
     });
     const swayers = [];
     {
-      const geo2 = wedgeGeo(), wm = new THREE7.MeshStandardMaterial({ color: 7107465, roughness: 1 }), wire = new THREE7.MeshBasicMaterial({ color: 2106154 });
+      const wire = new THREE7.MeshBasicMaterial({ color: 2106154 });
       for (const [x, z] of [[-3.5, -6], [3.8, -16], [-3.5, -30], [4, -40], [-3.8, -52], [3.6, -54], [-3.6, -66], [3.8, -67]]) {
-        const g = new THREE7.Group(), bob = new THREE7.Group(), wd = baffle(geo2, wm), wr = new THREE7.Mesh(new THREE7.CylinderGeometry(8e-3, 8e-3, 1.2, 5), wire);
+        const g = new THREE7.Group(), bob = new THREE7.Group(), wd = baffle(), wr = new THREE7.Mesh(new THREE7.CylinderGeometry(8e-3, 8e-3, 1.2, 5), wire);
         wd.scale.setScalar(1.3);
         wr.position.y = -0.6;
         bob.position.y = -0.9;
@@ -2106,7 +2110,7 @@
         swayers.push({ g, bob, x, z, ph: x * 3 + z });
       }
     }
-    const dust = new import_fx3.Particles(group, 500, { color: 9402976, size: 0.5, map: cloudTexture(), opacity: 0.5, gravity: -0.05, drag: 1.8, puff: true });
+    const dust = new import_fx3.Particles(group, 500, { color: 7826012, size: 0.5, map: cloudTexture(), opacity: 0.38, gravity: -0.05, drag: 1.8, puff: true });
     dust.mat.fog = false;
     const looks = LISTENERS.map(() => createListener({ dust }));
     looks.forEach((l) => group.add(l.object));
@@ -2272,7 +2276,10 @@
             }
           });
         }
-        brains.forEach((br, i) => looks[i].update(dt, br, clock));
+        brains.forEach((br, i) => {
+          looks[i].update(dt, br, clock);
+          looks[i].object.visible = Math.abs(br.z - pl.z) < 25;
+        });
         if (dying) {
           pinFace();
           ctx.scareView = true;

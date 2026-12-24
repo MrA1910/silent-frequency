@@ -7,7 +7,7 @@ import { settings } from '../settings.js';
 import { ACT2, surface, rbox, Batch, glow } from '../look.js';
 import { makeListener, L, DRIP, dripMasks, dripPhase } from '../entities/listenerBrain.js';
 import { createListener } from '../entities/listener.js';
-import { wedgeMesh, wedgeGeo, panel, baffle } from './wedges.js';
+import { wedgeMesh, panel, baffle } from './wedges.js';
 import { addProp } from './ch2Props.js';
 import { HALL, WALLS, FENCE, BLOCKS, LISTENERS, DRIPS, CANS, SPAWN, STAGE_OF, CHECK_Z, DOOR, solidAt } from './listenersData.js';
 
@@ -95,14 +95,14 @@ export function buildListeners(ctx) {
 
   /* ---------- hanging wedges and lamps that shake when one is near ---------- */
   const swayers = [];
-  { const geo = wedgeGeo(), wm = new THREE.MeshStandardMaterial({ color: 0x6c7389, roughness: 1 }), wire = new THREE.MeshBasicMaterial({ color: 0x20232a });
+  { const wire = new THREE.MeshBasicMaterial({ color: 0x20232a });
     for (const [x, z] of [[-3.5, -6], [3.8, -16], [-3.5, -30], [4, -40], [-3.8, -52], [3.6, -54], [-3.6, -66], [3.8, -67]]) {
-      const g = new THREE.Group(), bob = new THREE.Group(), wd = baffle(geo, wm), wr = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 1.2, 5), wire);
+      const g = new THREE.Group(), bob = new THREE.Group(), wd = baffle(), wr = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 1.2, 5), wire);
       wd.scale.setScalar(1.3); wr.position.y = -0.6; bob.position.y = -0.9; bob.add(wd); g.add(wr, bob); g.position.set(x, 3.0, z); group.add(g); swayers.push({ g, bob, x, z, ph: x * 3 + z });
     } }
 
   /* ---------- dust and cans ---------- */
-  const dust = new Particles(group, 500, { color: 0x8f7a60, size: 0.5, map: cloudTexture(), opacity: 0.5, gravity: -0.05, drag: 1.8, puff: true });
+  const dust = new Particles(group, 500, { color: 0x776a5c, size: 0.5, map: cloudTexture(), opacity: 0.38, gravity: -0.05, drag: 1.8, puff: true });
   dust.mat.fog = false;
   const looks = LISTENERS.map(() => createListener({ dust })); looks.forEach(l => group.add(l.object));
   let brains = [];
@@ -218,7 +218,7 @@ export function buildListeners(ctx) {
           }
         });
       }
-      brains.forEach((br, i) => looks[i].update(dt, br, clock));
+      brains.forEach((br, i) => { looks[i].update(dt, br, clock); looks[i].object.visible = Math.abs(br.z - pl.z) < 25; });   // skinned and never culled: skip the far halls
       if (dying) { pinFace(); ctx.scareView = true; }
       dust.update(dt); dripUpdate(); sway(dt); canTick(dt);
       // near a Listener the floor trembles a little (steady, no flash)

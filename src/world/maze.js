@@ -8,7 +8,7 @@ import { ACT2, surface, Batch, glow, rbox } from '../look.js';
 import { lamp } from '../systems/guide.js';
 import { gazeAt } from '../systems/dread.js';
 import { makeCage } from './lift.js';
-import { wedgeMesh, wedgeGeo, panel, baffle } from './wedges.js';
+import { wedgeMesh, panel, baffle } from './wedges.js';
 import { CELL, DIRS, PATH, MARKS, LANDMARKS, SCARES, START, MID, EXIT, LIFT, centre, cells, faces, pathIndex } from './mazeData.js';
 
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -158,7 +158,7 @@ export function buildMaze(ctx) {
   }
   let slabState = 0, slabT = 0, slabSeen = 0;   // 0 rest, 1 out, 2 held, 3 back
   // (3) a wedge hanging on a wire that sways until she looks at it
-  const swayC = centre(...SCARES.sway), sway = new THREE.Group(), swayWedge = baffle(wedgeGeo(), new THREE.MeshStandardMaterial({ color: 0x6c7389, roughness: 1 }));
+  const swayC = centre(...SCARES.sway), sway = new THREE.Group(), swayWedge = baffle();
   swayWedge.scale.setScalar(1.3); swayWedge.position.y = -0.1;
   const wire = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 1.4, 5), new THREE.MeshBasicMaterial({ color: 0x20232a })); wire.position.y = -0.7;
   const bob = new THREE.Group(); bob.position.y = -1.0; bob.add(swayWedge); sway.add(wire, bob); sway.position.set(swayC.x + 0.7, 3.0, swayC.z); group.add(sway);
