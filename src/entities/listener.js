@@ -34,11 +34,11 @@ function earIcon() {
 function rimLight(m, puff = 0) {   // puff: push the surface out (the ear stitches sit half inside the ears)
   if (!m.isMeshStandardMaterial || m.userData.rim) return;
   m.userData.rim = true;
-  m.emissive.set(m.map ? 0xffffff : m.color); m.emissiveMap = m.map; m.emissiveIntensity = 0.14;
+  m.emissive.set(m.map ? 0xffffff : m.color); m.emissiveMap = m.map; m.emissiveIntensity = 0.09;
   m.onBeforeCompile = s => {
     if (puff) s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\n transformed += normalize(objectNormal) * ${puff.toFixed(4)};`);
     s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>',
-      'outgoingLight += vec3(0.11, 0.14, 0.22) * pow(1.0 - abs(dot(normal, normalize(vViewPosition))), 2.5);\n#include <opaque_fragment>');
+      'outgoingLight += vec3(0.065, 0.08, 0.125) * pow(1.0 - abs(dot(normal, normalize(vViewPosition))), 2.5);\n#include <opaque_fragment>');
   };
   m.customProgramCacheKey = () => 'rim' + puff;
   m.needsUpdate = true;
@@ -121,7 +121,7 @@ export function createListener({ dust }) {
           ph -= 0.5; side ^= 1;
           const h = hands[side];
           if (h) { object.updateMatrixWorld(true); h.getWorldPosition(v); } else v.set(brain.x, 0, brain.z);
-          dust.burst({ x: v.x, y: 0.08, z: v.z }, s === 'lunge' ? 18 : 14, 0.3, 2.2, 0.3);
+          dust.burst({ x: v.x, y: 0.22, z: v.z }, s === 'lunge' ? 8 : 6, 0.3, 1.8, 0.2);
         }
       } else ph = 0;
       // "it heard me": the ear icon fills, a ring grows towards the distance it hears a step from

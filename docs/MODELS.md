@@ -50,6 +50,11 @@ Mixamo exports FBX, and every clip is called `mixamo.com`. To make the GLB:
 Clip names are not case sensitive, and a clip only has to *contain* the name (`Wailer_Scream` works for `Scream`).
 A missing clip falls back to `Idle`.
 
+## Chapter 2 props
+
+`assets/models/props/ch2_props.glb` (bundled into `ch2.js`, see `tools/build.js`). Root nodes side by side: Phone, Can, SleepingBag, TuningFork, MercuryTray,
+Vault (VaultFrame, VaultDoor with its origin on the left hinge, VaultWheel inside the door). `src/world/ch2Props.js` places them.
+
 ## Outdoor props (Poly Haven, CC0)
 
 `assets/models/props/` holds eleven CC0 files from Poly Haven (polyhaven.com), bundled like the other models (sub-folders are read by `tools/build.js`).

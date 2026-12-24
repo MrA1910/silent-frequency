@@ -2,18 +2,32 @@
 // Blind, they hunt by floor vibration only (entities/listenerBrain.js). With the BCT dead everything is read by eye: dust puffs, shaking lamps and wedges,
 // the ear sign when one has heard her. A leaking pipe hides quiet steps on the drop: a bonus, never the only way. Ends at a placeholder vault door (step 20).
 import * as THREE from 'three';
-import { Particles, softDotTexture } from '../fx.js';
+import { Particles } from '../fx.js';
 import { settings } from '../settings.js';
 import { ACT2, surface, rbox, Batch, glow } from '../look.js';
 import { makeListener, L, DRIP, dripMasks, dripPhase } from '../entities/listenerBrain.js';
 import { createListener } from '../entities/listener.js';
-import { wedgeMesh, wedgeGeo, panel } from './wedges.js';
+import { wedgeMesh, wedgeGeo, panel, baffle } from './wedges.js';
+import { addProp } from './ch2Props.js';
 import { HALL, WALLS, FENCE, BLOCKS, LISTENERS, DRIPS, CANS, SPAWN, STAGE_OF, CHECK_Z, DOOR, solidAt } from './listenersData.js';
 
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 const box = (w, pad) => new THREE.Box3(V3(w.x0 - pad, 0, w.z0 - pad), V3(w.x1 + pad, 3, w.z1 + pad));
 const stageOf = z => (z > -22 ? 1 : z > -46 ? 2 : 3);
 const inCage = (x, z) => x < FENCE.x0 && z < -2 && z > -22;
+
+// an uneven soft blob for the dust puffs: many faint dots, thin at the rim
+function cloudTexture() {
+  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const g = c.getContext('2d');
+  for (let i = 0; i < 28; i++) {
+    const a = Math.random() * Math.PI * 2, d = Math.random() * 17, x = 32 + Math.cos(a) * d, y = 32 + Math.sin(a) * d, r = 6 + Math.random() * 9;
+    const s = g.createRadialGradient(x, y, 0, x, y, r); s.addColorStop(0, 'rgba(255,255,255,.3)'); s.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = s; g.fillRect(x - r, y - r, r * 2, r * 2);
+  }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
 
 export function buildListeners(ctx) {
   const { player, shake } = ctx;
@@ -47,9 +61,10 @@ export function buildListeners(ctx) {
   const throwCols = colliders.slice();                 // the fence stops her but never a thrown can
   const fenceBox = box(FENCE, 0.3); colliders.push(fenceBox);
 
-  /* ---------- the way out: a steel door, step 20 opens it ---------- */
-  const door = new THREE.Mesh(rbox(3.2, 2.8, 0.3, 0.03), surface('metal', { color: 0x6a7279 })); door.position.set(DOOR.x, 1.4, DOOR.z - 0.1); group.add(door);
-  for (let i = 0; i < 3; i++) { const l = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.2, 14), new THREE.MeshStandardMaterial({ color: 0x2a2d31, metalness: 0.8, roughness: 0.4 })); l.rotation.x = Math.PI / 2; l.position.set(-0.9 + i * 0.9, 1.4, DOOR.z + 0.12); group.add(l); }
+  /* ---------- the way out: the vault door (step 20 opens it: VaultDoor turns on its left hinge, VaultWheel by itself) ---------- */
+  const slab = new THREE.Mesh(rbox(3.2, 2.8, 0.3, 0.03), surface('metal', { color: 0x6a7279 })); slab.position.set(0, 1.4, 0.15);   // only without the model
+  addProp(group, 'Vault', slab).position.set(DOOR.x, 0, HALL.z1 + 0.25);
+  colliders.push(new THREE.Box3(V3(DOOR.x - 1.5, 0, HALL.z1), V3(DOOR.x + 1.5, 3, HALL.z1 + 0.75))); throwCols.push(colliders[colliders.length - 1]);
 
   /* ---------- light: a dim warm lamp over each patrol, small wall lamps (fake: glow only) along the routes ---------- */
   group.add(new THREE.HemisphereLight(0x8078b8, 0x2a2636, 1.3));
@@ -80,14 +95,14 @@ export function buildListeners(ctx) {
 
   /* ---------- hanging wedges and lamps that shake when one is near ---------- */
   const swayers = [];
-  { const geo = wedgeGeo(), wm = new THREE.MeshStandardMaterial({ color: 0x9a9da6, roughness: 1 }), wire = new THREE.MeshBasicMaterial({ color: 0x20232a });
+  { const geo = wedgeGeo(), wm = new THREE.MeshStandardMaterial({ color: 0x6c7389, roughness: 1 }), wire = new THREE.MeshBasicMaterial({ color: 0x20232a });
     for (const [x, z] of [[-3.5, -6], [3.8, -16], [-3.5, -30], [4, -40], [-3.8, -52], [3.6, -54], [-3.6, -66], [3.8, -67]]) {
-      const g = new THREE.Group(), bob = new THREE.Group(), wd = new THREE.Mesh(geo, wm), wr = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 1.2, 5), wire);
-      wd.scale.setScalar(1.6); wd.rotation.x = Math.PI; wr.position.y = -0.6; bob.position.y = -0.9; bob.add(wd); g.add(wr, bob); g.position.set(x, 3.0, z); group.add(g); swayers.push({ g, bob, x, z, ph: x * 3 + z });
+      const g = new THREE.Group(), bob = new THREE.Group(), wd = baffle(geo, wm), wr = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 1.2, 5), wire);
+      wd.scale.setScalar(1.3); wr.position.y = -0.6; bob.position.y = -0.9; bob.add(wd); g.add(wr, bob); g.position.set(x, 3.0, z); group.add(g); swayers.push({ g, bob, x, z, ph: x * 3 + z });
     } }
 
   /* ---------- dust and cans ---------- */
-  const dust = new Particles(group, 900, { color: 0xfff1d8, size: 0.14, map: softDotTexture(), opacity: 0.85, gravity: -0.12, drag: 1.2 });
+  const dust = new Particles(group, 500, { color: 0x8f7a60, size: 0.5, map: cloudTexture(), opacity: 0.5, gravity: -0.05, drag: 1.8, puff: true });
   dust.mat.fog = false;
   const looks = LISTENERS.map(() => createListener({ dust })); looks.forEach(l => group.add(l.object));
   let brains = [];
@@ -196,7 +211,7 @@ export function buildListeners(ctx) {
         brains.forEach((br, i) => {
           const r = br.update(dt, pl);
           if (r === 'caught') die(br);
-          else if (r === 'caged') { shake.add(0.25); dust.burst({ x: FENCE.x0 - 0.2, y: 1, z: br.z }, 30, 0.8, 1.6, 0.2); }
+          else if (r === 'caged') { shake.add(0.25); dust.burst({ x: FENCE.x0 - 0.2, y: 1, z: br.z }, 12, 0.8, 1.6, 0.2); }
           if (br.alerts !== seenAlerts[i]) {   // it has just heard her: say so by eye
             seenAlerts[i] = br.alerts;
             if (!LISTENERS[i].caged) { shake.add(settings.reduceFlashing ? 0.06 : 0.12); ctx.tutorial('tut_listen_freeze', 3, true); }

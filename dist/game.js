@@ -47652,7 +47652,7 @@ void main() {
     }`
   };
   var Particles = class {
-    constructor(parent, max, { color = 16777215, size = 0.05, additive = false, opacity = 1, gravity = 0, drag = 0, map = null } = {}) {
+    constructor(parent, max, { color = 16777215, size = 0.05, additive = false, opacity = 1, gravity = 0, drag = 0, map = null, puff = false } = {}) {
       this.max = max;
       this.gravity = gravity;
       this.drag = drag;
@@ -47671,10 +47671,19 @@ void main() {
         blending: additive ? AdditiveBlending : NormalBlending,
         sizeAttenuation: true
       });
+      if (puff) {
+        this.age = new Float32Array(max);
+        this.full = new Float32Array(max);
+        this.geo.setAttribute("age", new BufferAttribute(this.age, 1));
+      }
       this.mat.onBeforeCompile = (sh) => {
         sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying float vNear;").replace("#include <fog_vertex>", "#include <fog_vertex>\nvNear = smoothstep(0.15, 0.55, -mvPosition.z);\ngl_PointSize *= mix(0.25, 1.0, vNear);");
         sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vNear;").replace("#include <opaque_fragment>", "diffuseColor.a *= vNear;\n#include <opaque_fragment>");
+        if (!puff) return;
+        sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute float age;\nvarying float vAge;").replace("#include <fog_vertex>", "#include <fog_vertex>\nvAge = age;\ngl_PointSize *= mix(0.45, 1.5, age);");
+        sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vAge;").replace("#include <opaque_fragment>", "diffuseColor.a *= smoothstep(0.0, 0.08, vAge) * (1.0 - vAge * vAge);\n#include <opaque_fragment>");
       };
+      this.mat.customProgramCacheKey = () => puff ? "puff" : "dot";
       this.points = new Points(this.geo, this.mat);
       this.points.frustumCulled = false;
       parent.add(this.points);
@@ -47690,6 +47699,10 @@ void main() {
       this.vel[i * 3 + 1] = vy;
       this.vel[i * 3 + 2] = vz;
       this.life[i] = life;
+      if (this.age) {
+        this.full[i] = life;
+        this.age[i] = 0;
+      }
     }
     burst(p, n, speed, life, up = 0) {
       for (let k = 0; k < n; k++) {
@@ -47712,6 +47725,7 @@ void main() {
           p[i * 3 + 1] = -9999;
           continue;
         }
+        if (this.age) this.age[i] = 1 - this.life[i] / this.full[i];
         v4[i * 3 + 1] += this.gravity * dt;
         const d = 1 - this.drag * dt;
         v4[i * 3] *= d;
@@ -47722,6 +47736,7 @@ void main() {
         p[i * 3 + 2] += v4[i * 3 + 2] * dt;
       }
       this.geo.attributes.position.needsUpdate = true;
+      if (this.age) this.geo.attributes.age.needsUpdate = true;
     }
   };
   function softDotTexture() {

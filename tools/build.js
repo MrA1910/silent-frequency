@@ -20,13 +20,13 @@ const CHAPTERS = {
     private: [/^src\/world\//, /^src\/chapters\/ch1\.js$/, /^src\/entities\/(shadowFigure|figureFx|wailer|wailerBrain|lureLoop)\.js$/],
     images: ['family_photo', 'julian_hospital', 'mom_body', 'mom_hand_l', 'mom_hand_r', 'mom_hospital_l', 'mom_hospital_r',
       'shadow_walk', 'shadow_wall', 'team_photo_1978', 'wailer_full', 'webcam_clean', 'webcam_figure'],
-    models: f => f === 'wailer.glb' || f.startsWith('props/'),
+    models: f => f === 'wailer.glb' || (f.startsWith('props/') && f !== 'props/ch2_props.glb'),
   },
   ch2: {
     entry: 'src/chapters/ch2.js',
-    private: [/^src\/chapters\/ch2\.js$/, /^src\/entities\/listener(Brain)?\.js$/, /^src\/world\/(lift|maze|mazeData|wedges|camp|forkData|listeners|listenersData)\.js$/],
+    private: [/^src\/chapters\/ch2\.js$/, /^src\/entities\/listener(Brain)?\.js$/, /^src\/world\/(lift|maze|mazeData|wedges|ch2Props|camp|forkData|listeners|listenersData)\.js$/],
     images: ['conductor_full', 'listener_full', 'listener_head', 'julian_corrupted_face'],
-    models: f => f === 'listener.glb',   // made in step 16 (Tripo, rigged in Blender); used from step 19
+    models: f => f === 'listener.glb' || f === 'props/ch2_props.glb',   // made in step 16 (Tripo, rigged in Blender); used from step 19
   },
 };
 const isPrivate = rel => Object.values(CHAPTERS).some(c => c.private.some(re => re.test(rel)));
