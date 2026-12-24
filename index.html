@@ -56,6 +56,7 @@ button:focus { outline:none; }
 .lang-row button.active { color:var(--blood); text-decoration:underline 3px; }
 .chapters { margin:0 0 10px; }
 .chapters button { min-width:290px; margin:5px 6px; font-size:17px; }
+.chapters button.done::before { content:'\2713  '; }
 .chapters button.sel::after { opacity:1; }   /* the chosen chapter keeps its red ink circle */
 .chapters button.locked { opacity:.55; background-image:repeating-linear-gradient(135deg, transparent 0 7px, rgba(40,30,20,.14) 7px 9px); }
 #ch-note { color:var(--blood); font-size:15px; margin:6px 0 0; }

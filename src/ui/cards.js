@@ -19,6 +19,7 @@ export const CARDS = [
   { id: 'crawl', lines: 3, draw: drawCrawl },
   { id: 'dark', lines: 3, draw: drawDark },
   { id: 'listeners', lines: 3, draw: drawListeners },
+  { id: 'forks', lines: 3, draw: drawForks },
 ];
 export const cardKeys = c => [`card_${c.id}_title`, ...Array.from({ length: c.lines }, (_, i) => `card_${c.id}_${i + 1}`)];
 
@@ -245,6 +246,17 @@ function drawDark(g) {
   arrow(g, 290, 112, 360, 112, RED);
   line(g, [[330, 40], [392, 40]], 3, RED); line(g, [[372, 24], [394, 40], [372, 56]], 3, RED);   // a glowing arrow on a wall
   line(g, [[326, 70], [398, 70]], 2.2, RED, [6, 6]);
+}
+
+// the vault (step 20): a struck fork, its pattern on the mercury, the same shape on the marked lock.
+function drawForks(g) {
+  line(g, [[46, 34], [46, 86], [62, 100], [78, 86], [78, 34]], 3.4); line(g, [[62, 100], [62, 140]], 3.4);   // the fork
+  cap(g, 96, 52, 'E', 36);
+  const bumps = (cx, cy, r, w) => { g.strokeStyle = INK; g.lineWidth = w; g.beginPath(); for (let i = 0; i <= 80; i++) { const a = i / 80 * Math.PI * 2, k = r * (1 + 0.2 * Math.cos(6 * a)); g[i ? 'lineTo' : 'moveTo'](cx + Math.cos(a) * k, cy + Math.sin(a) * k); } g.stroke(); };
+  bumps(190, 104, 34, 2.8); g.strokeStyle = INK; g.lineWidth = 2; g.beginPath(); g.ellipse(190, 104, 52, 46, 0, 0, Math.PI * 2); g.stroke();   // the tray
+  g.strokeStyle = INK; g.lineWidth = 4; g.strokeRect(286, 58, 90, 90); bumps(331, 103, 28, 2.8);   // the lock plate
+  line(g, [[331, 14], [331, 44]], 3.4, RED); line(g, [[320, 33], [331, 46], [342, 33]], 3.4, RED);   // the arrow: this lock now
+  line(g, [[250, 98], [276, 98]], 3); line(g, [[250, 110], [276, 110]], 3);   // "the same"
 }
 
 // the Listeners (step 19): blind, they hear the floor. A crawling one with an ear, dust under its hands, crouch, a thrown can.

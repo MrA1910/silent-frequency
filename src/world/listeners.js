@@ -8,7 +8,7 @@ import { ACT2, surface, rbox, Batch, glow } from '../look.js';
 import { makeListener, L, DRIP, dripMasks, dripPhase } from '../entities/listenerBrain.js';
 import { createListener } from '../entities/listener.js';
 import { wedgeMesh, panel, baffle } from './wedges.js';
-import { addProp } from './ch2Props.js';
+import { makeDoor } from './door.js';
 import { HALL, WALLS, FENCE, BLOCKS, LISTENERS, DRIPS, CANS, SPAWN, STAGE_OF, CHECK_Z, DOOR, solidAt } from './listenersData.js';
 
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -61,10 +61,8 @@ export function buildListeners(ctx) {
   const throwCols = colliders.slice();                 // the fence stops her but never a thrown can
   const fenceBox = box(FENCE, 0.3); colliders.push(fenceBox);
 
-  /* ---------- the way out: the vault door (step 20 opens it: VaultDoor turns on its left hinge, VaultWheel by itself) ---------- */
-  const slab = new THREE.Mesh(rbox(3.2, 2.8, 0.3, 0.03), surface('metal', { color: 0x6a7279 })); slab.position.set(0, 1.4, 0.15);   // only without the model
-  addProp(group, 'Vault', slab).position.set(DOOR.x, 0, HALL.z1 + 0.25);
-  colliders.push(new THREE.Box3(V3(DOOR.x - 1.5, 0, HALL.z1), V3(DOOR.x + 1.5, 3, HALL.z1 + 0.75))); throwCols.push(colliders[colliders.length - 1]);
+  /* ---------- the way out: a steel door to the vault room (world/forks.js) ---------- */
+  const door = makeDoor(group, DOOR.x, HALL.z1 + 0.01);
 
   /* ---------- light: a dim warm lamp over each patrol, small wall lamps (fake: glow only) along the routes ---------- */
   group.add(new THREE.HemisphereLight(0x8078b8, 0x2a2636, 1.3));
@@ -111,12 +109,12 @@ export function buildListeners(ctx) {
   for (const [, x, z] of CANS) interactables.push(ctx.thrower.rock(group, x, z, { y: 0.055, geo: canGeo, mat: canMat, promptKey: 'p_pick_can' }));
   const cans = ctx.thrower.rocks.slice(first);
 
-  const doorItem = { pos: V3(DOOR.x, 1.3, DOOR.z + 1.2), radius: 3.4, cone: 60, icon: 'hand', promptKey: 'p_vault_door', enabled: () => true, use() { ctx.end(); } };   // placeholder: step 20 opens the vault
+  const doorItem = { pos: V3(DOOR.x, 1.3, DOOR.z + 1.2), radius: 3.4, cone: 60, icon: 'hand', promptKey: 'p_maze_door', enabled: () => true, use() { leaving = true; door.open(); ctx.goto('forks'); } };   // the hall holds still during the fade
   interactables.push(doorItem);
 
   /* ---------- state ---------- */
   const fails = { 2: 0, 3: 0 };   // deaths per stage: three of them gives a longer warning and a hint
-  let seenAlerts = [], stage = 1, cp = { b: false, c: false }, dying = null, clock = 0, tipStage = 0, dripTip = false, pl = { x: 0, z: 0 };
+  let leaving = false, seenAlerts = [], stage = 1, cp = { b: false, c: false }, dying = null, clock = 0, tipStage = 0, dripTip = false, pl = { x: 0, z: 0 };
   const stageBrains = s => brains.filter((_, i) => LISTENERS[i].stage === s);
   const reset = at => {
     brains = LISTENERS.map(l => makeListener({ path: l.path, bounds: l.bounds || null, delay: 0, solid: (x, z) => solidAt(x, z, 0.35) }));
@@ -193,7 +191,7 @@ export function buildListeners(ctx) {
     danger: threat,
     hint: () => ['ls' + stage, ['hint_listen_a', 'hint_listen_b', 'hint_listen_c'][stage - 1]],
     onEnter(at) {
-      reset(at); dust.clear(); dying = null; faceLight.intensity = 0; clock = 0;
+      reset(at); dust.clear(); door.reset(); leaving = false; dying = null; faceLight.intensity = 0; clock = 0;
       const s = SPAWN[at || 'listeners'] || SPAWN.listeners; player.set(s[0], s[1], 0, 0);
       stage = STAGE_OF[at] || 1; tipStage = 0; dripTip = false;
       cp = { b: stage >= 2, c: stage >= 3 };
@@ -207,7 +205,8 @@ export function buildListeners(ctx) {
     update(dt) {
       clock += dt; pl = { x: player.pos.x, z: player.pos.z };
       ctx.hands.set('idle');
-      if (dying) { updateDying(dt); } else {
+      door.update(dt);
+      if (dying) { updateDying(dt); } else if (!leaving) {
         brains.forEach((br, i) => {
           const r = br.update(dt, pl);
           if (r === 'caught') die(br);

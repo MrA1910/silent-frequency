@@ -1,4 +1,4 @@
-// The three tuning forks and the pattern each one makes on the mercury (no three.js, no DOM: test/forks.mjs checks it).
+// The three tuning forks and the pattern each one makes on the mercury (no three.js, no DOM: test/forks.mjs checks it and the puzzle).
 // ONE source of truth: Julian's drawings in the camp (world/camp.js) and the cymatics puzzle (step 20) both read this file, so they always match.
 // A pattern is `rings` closed curves, each bent into `lobes` bumps (a Chladni-like figure). Bigger fork = lower note = fewer bumps.
 export const FORKS = [
@@ -13,7 +13,7 @@ export function patternRings(p, steps = 96) {
   for (let k = 0; k < p.rings; k++) {
     const r0 = (k + 1) / (p.rings + 0.4), ring = [];
     for (let i = 0; i <= steps; i++) {
-      const a = (i / steps) * Math.PI * 2, r = r0 * (1 + 0.13 * Math.cos(p.lobes * a));
+      const a = (i / steps) * Math.PI * 2, r = r0 * (1 + 0.2 * Math.cos(p.lobes * a));
       ring.push([Math.cos(a) * r * 0.92, Math.sin(a) * r * 0.92]);
     }
     out.push(ring);

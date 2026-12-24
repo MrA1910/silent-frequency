@@ -2,10 +2,11 @@
 // (the hint for step 20: the same data as the puzzle, forkData.js) and his cracked phone with the video diary (ui/diary.js, replayable from the journal).
 // Leaving ends Chapter 2 for now ("to be continued"). Checkpoint `camp`. The BCT stays dead and the UV torch stays (AREA_GEAR).
 import * as THREE from 'three';
-import { ACT2, surface, rbox, Batch, glow, card, FONT } from '../look.js';
+import { ACT2, surface, rbox, Batch, glow, card } from '../look.js';
 import { wedgeMesh, panel } from './wedges.js';
 import { addProp } from './ch2Props.js';
-import { FORKS, patternRings } from './forkData.js';
+import { drawSketch } from './forkArt.js';
+import { makeDoor } from './door.js';
 
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 // The diary: four stills. picture2 is used with "Reduce gore". Missing pictures (see docs/diary_pictures.md) use the closest existing one.
@@ -29,7 +30,8 @@ export function buildCamp(ctx) {
   for (const x of [-3.1, 3.1]) b.add(new THREE.BoxGeometry(0.2, 3.2, 5.4), wall, x, 1.5, 0, { ao: 0 });
   b.build(group);
   const list = [];
-  panel(list, V3(0, 1.5, 2.5), V3(0, 0, -1), V3(-1, 0, 0), 6, 3, null);
+  panel(list, V3(0, 1.5, 2.5), V3(0, 0, -1), V3(-1, 0, 0), 6, 3, (k, r) => k >= 4 && k <= 7 && r <= 4);   // the door she came in by
+  makeDoor(group, 0, 2.49, Math.PI);
   panel(list, V3(-3, 1.5, 0), V3(1, 0, 0), V3(0, 0, -1), 5, 3, null);
   panel(list, V3(3, 1.5, 0), V3(-1, 0, 0), V3(0, 0, 1), 5, 3, null);
   panel(list, V3(0, 3, 0), V3(0, -1, 0), V3(1, 0, 0), 6, 5, null);
@@ -41,7 +43,7 @@ export function buildCamp(ctx) {
   ];
 
   /* ---------- the way out: a plain steel door in the far wall ---------- */
-  const doorMesh = new THREE.Mesh(rbox(2.2, 2.4, 0.14, 0.03), surface('metal', { color: 0x6a7279 })); doorMesh.position.set(0, 1.2, -2.42); group.add(doorMesh);
+  const door = makeDoor(group, 0, -2.49);
 
   /* ---------- bed, cans, table with the lantern and the phone ---------- */
   // bag, cans and phone come from ch2_props.glb (ch2Props.js); the plain shapes are only for a build without the file
@@ -75,21 +77,7 @@ export function buildCamp(ctx) {
   phone.position.set(1.57, 0.81, -0.86); phone.rotation.set(1.2, -1.0, 0, 'YXZ'); phone.scale.setScalar(1.6);
 
   /* ---------- Julian's drawings: three forks, three patterns (data: forkData.js) ---------- */
-  const sketchArt = card(768, 288, g => {
-    g.fillStyle = '#cfc2a0'; g.fillRect(0, 0, 768, 288);
-    g.strokeStyle = g.fillStyle = '#1d1a14'; g.lineCap = g.lineJoin = 'round';
-    FORKS.forEach((f, i) => {
-      const cx = 128 + i * 256, s = [1, 0.78, 0.58][i];
-      g.font = '800 40px ' + FONT; g.textAlign = 'center'; g.fillText(f.tag, cx - 78, 52);
-      g.lineWidth = 6;   // the fork: two prongs on a stem
-      const top = 78, bot = 252, mid = top + (bot - top) * (1 - s) * 0.4;
-      g.beginPath(); g.moveTo(cx - 78 - 14, mid); g.lineTo(cx - 78 - 14, top + 60 * s + mid - top); g.quadraticCurveTo(cx - 78, top + 90 * s + mid - top, cx - 78 + 14, top + 60 * s + mid - top); g.lineTo(cx - 78 + 14, mid); g.stroke();
-      g.beginPath(); g.moveTo(cx - 78, top + 80 * s + mid - top); g.lineTo(cx - 78, bot - 20); g.stroke();
-      g.lineWidth = 4;   // its pattern on the mercury
-      g.beginPath(); g.arc(cx + 38, 150, 80, 0, Math.PI * 2); g.stroke();
-      patternRings(f, 96).forEach(ring => { g.beginPath(); ring.forEach(([x, y], k) => k ? g.lineTo(cx + 38 + x * 76, 150 + y * 76) : g.moveTo(cx + 38 + x * 76, 150 + y * 76)); g.stroke(); });
-    });
-  });
+  const sketchArt = card(768, 288, drawSketch);
   const sketchPos = V3(2.03, 1.5, 0.7);
   const board = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.7, 0.04), ply); board.position.copy(sketchPos); board.rotation.y = -Math.PI / 2; group.add(board);
   const sketch = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.6), new THREE.MeshStandardMaterial({ map: sketchArt.tex, roughness: 0.9 }));
@@ -112,7 +100,7 @@ export function buildCamp(ctx) {
   const sketchItem = { pos: sketchPos, radius: 2.8, cone: 30, icon: 'eye', promptKey: 'p_camp_sketch', enabled: () => true,
     use() { ctx.say('camp_sketch_thought', 5); ctx.found.add('forksketch'); } };
   const doorItem = { pos: V3(0, 1.3, -1.9), radius: 3, cone: 55, icon: 'hand', promptKey: 'p_camp_leave', enabled: () => true,
-    use() { if (!seen()) return ctx.say('camp_phone_first', 4); ctx.goto('listeners'); } };
+    use() { if (!seen()) return ctx.say('camp_phone_first', 4); door.open(); ctx.goto('listeners'); } };
 
   return {
     group, colliders, interactables: [phoneItem, sketchItem, doorItem], envIntensity: 0.1, grade: ACT2,
@@ -121,12 +109,12 @@ export function buildCamp(ctx) {
     hint: () => seen() ? ['leave', 'hint_camp_leave'] : ['phone', 'hint_camp_phone'],
     onEnter(at) {
       sketchArt.paint();
-      player.set(0, 1.8, 0, 0);
+      player.set(0, 1.8, 0, 0); door.reset();
       ctx.compass.set(null);
       objective();
       if (!at) ctx.after(1.2, () => ctx.checkpoint('camp'));
     },
     debugSkip() { if (!seen()) { ctx.flags.add('diary_seen'); ctx.inventory.add('julianphone'); ctx.found.add('julianphone'); objective(); } else ctx.goto('listeners'); },
-    update() { ctx.hands.set('idle'); },
+    update(dt) { ctx.hands.set('idle'); door.update(dt); },
   };
 }

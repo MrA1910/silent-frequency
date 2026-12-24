@@ -643,3 +643,11 @@ Chapter 2 needs: a `listener` model (docs/MODELS.md), `src/world/*` files for it
 - **Cues with the BCT off:** dust where hands land, hanging wedges that sway when one is near, a steady tremble, and on notice a freeze with the Alert clip, an ear icon that fills and a ring on the floor (no flashing). Reduce gore shows ListenerBandage, otherwise ListenerStitches.
 - **Card `listeners`** (blind: only noise matters, no word about hiding) shown at the start; tips per stage; the throw key stays up while she holds a can; cans that land in the cage or far away return home.
 
+
+## 26. Step 20 (done): the vault room, Chapter 2 end
+
+- **Area `forks`** (`world/forks.js`, checkpoint `vault`, gear = torch + dead BCT): a sealed foam room after the Listener hall (no Listener exists there). Three tuning forks and mercury trays on a bench, three lock plates above them, Julian's drawing again, the round vault door ahead. Maya holds the mallet; E strikes. The pattern stays 7 s; strike again any time.
+- **Rule** (`world/forksLogic.js`, `node test/forks.mjs`): locks want forks in `ORDER` (B, C, A). A first strike of a fork is free; a wrong fork only fails the current lock (no reset). After 2 mistakes: a text hint and a white arrow over the right fork. The current lock has an arrow, a thick border and a brighter plate; open locks have a tick. Locks are saved (flags `lock_1..3`), also when quitting mid-opening.
+- **Patterns** differ by ring and bump count (`world/forkData.js`, bumps 20% deep); `world/forkArt.js` draws them for the camp sketch, the vault room and the plates.
+- **Ending:** wheel turns, door swings (about 10 s), `ctx.end()`. `silent_frequency_ch2_done_v1` marks Chapter 2 complete on the title screen (tick + line).
+- **Doors** (`world/door.js`): one steel bulkhead with a lamp, used at the maze end, both camp doors and the hall end.

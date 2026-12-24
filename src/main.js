@@ -223,6 +223,7 @@ const ctx = {
     state = 'menu';   // first, or losing the pointer would open the pause menu
     checkpoints.clear();   // the chapter is finished
     if (chapter === 1) store.set(OPEN_KEY, '1');   // and Chapter 2 opens on the title screen
+    else store.set(DONE_KEY, '1');                  // marked complete there
     document.exitPointerLock?.();
     setText($('scr-end').querySelector('.subtitle-line'), chapter === 2 ? 'end2_sub' : 'end_sub');
     setText($('scr-end').querySelector('p'), chapter === 2 ? 'end2_thanks' : 'end_thanks');
@@ -324,7 +325,7 @@ const gear = ctx.gear = makeGear({ player, ripples, compass, status: ctx.status,
   view: g => { $('bct').classList.toggle('dead', g.bctOff); $('flashmode').classList.toggle('hidden', !g.uv); } });
 ctx.thrower = new Thrower(ctx, scene, camera);
 /* ---------- chapters: dist/ch1.js, dist/ch2.js are loaded with a <script> tag when needed (works from file://) ---------- */
-const CH_KEY = 'silent_frequency_chapter_v1', OPEN_KEY = 'silent_frequency_ch2_open_v1';   // chosen chapter; Chapter 2 opened (Chapter 1 finished, or a teacher's Shift+click)
+const DONE_KEY = 'silent_frequency_ch2_done_v1', CH_KEY = 'silent_frequency_chapter_v1', OPEN_KEY = 'silent_frequency_ch2_open_v1';   // chosen chapter; Chapter 2 opened (Chapter 1 finished, or a teacher's Shift+click)
 const store = {
   get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } },
   set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* no storage: nothing is remembered */ } },
@@ -386,6 +387,7 @@ const TRIGGER = {
   listeners: () => curName === 'listeners',   // stage one: the Listener is behind a fence
   dark: () => curName === 'maze' && gear.state.bctOff,   // the BCT is dead: what to watch instead
   cameras: () => curName === 'security' && !!area.cardReady?.(),   // power is back, the Wailer has not come
+  forks: () => curName === 'forks',
   lure: () => curName === 'security' && !!area.lureReady?.(),   // in the camera room, nothing can reach her
 };
 function cardWatch() { for (const id in TRIGGER) if (!ctx.cardsSeen.has(id) && TRIGGER[id]()) cards.queue(id); }
@@ -560,7 +562,8 @@ $('btn-new').onclick = () => begin(newGame);
 $('btn-continue').onclick = () => begin(respawn);
 let titleNote = null;
 function refreshTitle() {
-  const soon = chapter === 2 && chapters[2] && !chapters[2].start, note = titleNote || (soon ? 'ch2_soon' : null);
+  const soon = chapter === 2 && chapters[2] && !chapters[2].start, finished = store.get(DONE_KEY) === '1', note = titleNote || (soon ? 'ch2_soon' : chapter === 2 && finished ? 'ch2_done' : null);
+  $('btn-ch2').classList.toggle('done', finished);
   $('btn-ch1').classList.toggle('sel', chapter === 1); $('btn-ch2').classList.toggle('sel', chapter === 2);
   $('btn-ch2').classList.toggle('locked', !chapter2Open());
   $('btn-continue').classList.toggle('hidden', !checkpoints.canContinue || soon);

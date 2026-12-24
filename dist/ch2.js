@@ -445,7 +445,7 @@
     const landingWalls = [new THREE2.Box3(new THREE2.Vector3(-1.9, 0, -5), new THREE2.Vector3(-1.5, 3, -1.4)), new THREE2.Box3(new THREE2.Vector3(1.5, 0, -5), new THREE2.Vector3(1.9, 3, -1.4))];
     const colliders = [];
     let hasTorch = false, riding = false, clock = 0, gate = 0, phase = "wait", stopT = 0, killed = false, left = false;
-    const ease = (k) => {
+    const ease2 = (k) => {
       k = Math.max(0, Math.min(1, k));
       return k * k * (3 - 2 * k);
     };
@@ -569,7 +569,7 @@
           }
         } else if (phase === "open") {
           gate = Math.min(1, gate + dt / 1.8);
-          cage.setGate(ease(gate));
+          cage.setGate(ease2(gate));
           if (gate >= 1 && !colliders.includes(landingWalls[0])) {
             const i = colliders.indexOf(gateBox);
             if (i >= 0) colliders.splice(i, 1);
@@ -585,12 +585,72 @@
   }
 
   // src/world/maze.js
-  var THREE3 = __toESM(require_three());
+  var THREE4 = __toESM(require_three());
   var import_fx2 = __toESM(require_fx());
   var import_settings2 = __toESM(require_settings());
-  var import_look2 = __toESM(require_look());
+  var import_look3 = __toESM(require_look());
   var import_guide = __toESM(require_guide());
   var import_dread = __toESM(require_dread());
+
+  // src/world/door.js
+  var THREE3 = __toESM(require_three());
+  var import_look2 = __toESM(require_look());
+  function makeDoor(parent, x, z, ry = 0) {
+    const group = new THREE3.Group();
+    group.position.set(x, 0, z);
+    group.rotation.y = ry;
+    parent.add(group);
+    const steel = (0, import_look2.surface)("metal", { color: 6976121 }), dark = (0, import_look2.surface)("metal", { color: 3027768 }), rust = (0, import_look2.surface)("rust", { color: 9067066 });
+    const yellow = new THREE3.MeshStandardMaterial({ color: 13214247, roughness: 0.8 }), black = new THREE3.MeshBasicMaterial({ color: 65794 });
+    const f = new import_look2.Batch();
+    for (const sx of [-0.85, 0.85]) f.add((0, import_look2.rbox)(0.2, 2.45, 0.22, 0.03), dark, sx, 1.22, 0.11);
+    f.add((0, import_look2.rbox)(1.9, 0.2, 0.22, 0.03), dark, 0, 2.45, 0.11);
+    f.add((0, import_look2.rbox)(1.9, 0.06, 0.3, 0.02), dark, 0, 0.03, 0.15);
+    for (const y of [0.55, 1.85]) f.add(new THREE3.CylinderGeometry(0.035, 0.035, 0.24, 10), steel, -0.73, y, 0.2);
+    f.build(group);
+    const bulb = new THREE3.Mesh((0, import_look2.rbox)(0.3, 0.09, 0.09, 0.02), new THREE3.MeshBasicMaterial({ color: 16767392 }));
+    bulb.position.set(0, 2.45, 0.27);
+    group.add(bulb);
+    const wash = (0, import_look2.glow)(1.9, 1.9, 16753226, 0.16);
+    wash.position.set(0, 1.9, 0.26);
+    group.add(wash);
+    const hole = new THREE3.Mesh(new THREE3.PlaneGeometry(1.52, 2.32), black);
+    hole.position.set(0, 1.19, 0.012);
+    group.add(hole);
+    const leaf = new THREE3.Group();
+    leaf.position.set(-0.73, 0, 0.12);
+    group.add(leaf);
+    const b = new import_look2.Batch(), mx = 0.73;
+    b.add((0, import_look2.rbox)(1.46, 2.28, 0.09, 0.02), steel, mx, 1.19, 0);
+    for (const y of [0.34, 1.02, 1.55, 2.14]) b.add((0, import_look2.rbox)(1.34, 0.09, 0.04, 0.012), dark, mx, y, 0.055);
+    for (const y of [0.55, 1.85]) b.add((0, import_look2.rbox)(0.44, 0.1, 0.03, 8e-3), rust, 0.22, y, 0.085);
+    for (const y of [0.14, 0.7, 1.28, 2.24]) for (const sx of [0.1, 0.5, 0.96, 1.36]) b.add(new THREE3.SphereGeometry(0.022, 8, 6), dark, sx, y, 0.05, { ao: 0 });
+    b.add((0, import_look2.rbox)(0.46, 0.2, 0.02, 0.01), dark, mx, 1.8, 0.05);
+    b.add(new THREE3.BoxGeometry(0.38, 0.11, 0.02), black, mx, 1.8, 0.062, { ao: 0 });
+    b.add(new THREE3.TorusGeometry(0.15, 0.022, 8, 20), rust, 1.1, 1.16, 0.12);
+    for (const a of [0, Math.PI / 3, -Math.PI / 3]) b.add((0, import_look2.rbox)(0.3, 0.025, 0.025, 6e-3), rust, 1.1, 1.16, 0.12, { rz: a });
+    b.add(new THREE3.CylinderGeometry(0.035, 0.035, 0.09, 10), dark, 1.1, 1.16, 0.08, { rx: Math.PI / 2 });
+    for (let i = 0; i < 9; i++) b.add(new THREE3.BoxGeometry(0.07, 0.13, 8e-3), i % 2 ? dark : yellow, 0.17 + i * 0.14, 0.62, 0.05, { rz: -0.5, ao: 0 });
+    b.build(leaf);
+    let k = 0, going = false;
+    return {
+      group,
+      open() {
+        going = true;
+      },
+      reset() {
+        going = false;
+        k = 0;
+        leaf.rotation.y = 0;
+      },
+      update(dt) {
+        if (going && k < 1) {
+          k = Math.min(1, k + dt / 0.9);
+          leaf.rotation.y = k * k * 1.25;
+        }
+      }
+    };
+  }
 
   // src/world/mazeData.js
   var CELL2 = 3;
@@ -716,7 +776,7 @@
   var SCARES = { dust: [1, 6], wedge: { cell: [5, 8], wall: "E" }, sway: [9, 5] };
 
   // src/world/maze.js
-  var V3 = (x, y, z) => new THREE3.Vector3(x, y, z);
+  var V3 = (x, y, z) => new THREE4.Vector3(x, y, z);
   var nrm = (d) => V3(-DIRS[d][0], 0, -DIRS[d][1]);
   var tan = (d) => V3(-DIRS[d][1] || 0, 0, DIRS[d][0] || 0).normalize();
   var SPAWN = { chamber: START, maze_mid: MID };
@@ -794,26 +854,26 @@
       cap(124, 122, 0, 18, 22);
       cap(144, 122, 0, 18, 22);
     }
-    const tex = new THREE3.CanvasTexture(c);
-    tex.colorSpace = THREE3.SRGBColorSpace;
+    const tex = new THREE4.CanvasTexture(c);
+    tex.colorSpace = THREE4.SRGBColorSpace;
     return tex;
   }
   function buildMaze(ctx) {
     const { player, shake, fx } = ctx;
-    const group = new THREE3.Group();
+    const group = new THREE4.Group();
     const open2 = cells(), all = faces();
     const solid = all.filter((f) => !(f.cell[0] === LIFT[0] && f.cell[1] === LIFT[1]));
-    const floorMat = (0, import_look2.surface)("metal", { color: 4869717 }), wallMat = (0, import_look2.surface)("concrete", { color: 2895669 });
-    const b = new import_look2.Batch();
+    const floorMat = (0, import_look3.surface)("metal", { color: 4869717 }), wallMat = (0, import_look3.surface)("concrete", { color: 2895669 });
+    const b = new import_look3.Batch();
     for (const [x, y] of open2) {
       const c = centre(x, y);
       if (x === LIFT[0] && y === LIFT[1]) continue;
-      b.add(new THREE3.BoxGeometry(CELL2, 0.2, CELL2), floorMat, c.x, -0.1, c.z, { ao: 0 });
-      b.add(new THREE3.BoxGeometry(CELL2, 0.2, CELL2), wallMat, c.x, 3.1, c.z, { ao: 0 });
+      b.add(new THREE4.BoxGeometry(CELL2, 0.2, CELL2), floorMat, c.x, -0.1, c.z, { ao: 0 });
+      b.add(new THREE4.BoxGeometry(CELL2, 0.2, CELL2), wallMat, c.x, 3.1, c.z, { ao: 0 });
     }
     for (const f of all) {
       const c = centre(...f.cell), d = DIRS[f.dir];
-      b.add(new THREE3.BoxGeometry(d[0] ? 0.2 : CELL2, 3.2, d[1] ? 0.2 : CELL2), wallMat, c.x + d[0] * (CELL2 / 2 + 0.1), 1.5, c.z + d[1] * (CELL2 / 2 + 0.1), { ao: 0 });
+      b.add(new THREE4.BoxGeometry(d[0] ? 0.2 : CELL2, 3.2, d[1] ? 0.2 : CELL2), wallMat, c.x + d[0] * (CELL2 / 2 + 0.1), 1.5, c.z + d[1] * (CELL2 / 2 + 0.1), { ao: 0 });
     }
     b.build(group);
     const SW = SCARES.wedge, swKey = SW.cell.join(",") + SW.wall;
@@ -840,7 +900,7 @@
       const c = centre(...f.cell), d = DIRS[f.dir], e = CELL2 / 2, mid = V3(c.x + d[0] * e, 0, c.z + d[1] * e);
       const lo = V3(d[0] ? Math.min(mid.x - d[0] * COLL_IN, mid.x + d[0] * COLL_OUT) : c.x - e, 0, d[1] ? Math.min(mid.z - d[1] * COLL_IN, mid.z + d[1] * COLL_OUT) : c.z - e);
       const hi = V3(d[0] ? Math.max(mid.x - d[0] * COLL_IN, mid.x + d[0] * COLL_OUT) : c.x + e, 3, d[1] ? Math.max(mid.z - d[1] * COLL_IN, mid.z + d[1] * COLL_OUT) : c.z + e);
-      colliders.push(new THREE3.Box3(lo, hi));
+      colliders.push(new THREE4.Box3(lo, hi));
     }
     const cage = makeCage();
     {
@@ -852,18 +912,18 @@
     }
     const textures = {};
     const tex = (kind, flip) => textures[kind + flip] ||= paint(kind, flip);
-    const ply = (0, import_look2.surface)("rust", { color: 8022614 }), pb = new import_look2.Batch();
+    const ply = (0, import_look3.surface)("rust", { color: 8022614 }), pb = new import_look3.Batch();
     const marks = MARKS.map((m) => {
       const c = centre(...m.cell), d = DIRS[m.wall], n = nrm(m.wall), off = CELL2 / 2 - 0.47;
       const p = V3(c.x + d[0] * off, 1.45, c.z + d[1] * off), ry = Math.atan2(n.x, n.z);
-      pb.add(new THREE3.BoxGeometry(1, 1, 0.04), ply, p.x, p.y, p.z, { ry, ao: 0 });
+      pb.add(new THREE4.BoxGeometry(1, 1, 0.04), ply, p.x, p.y, p.z, { ry, ao: 0 });
       for (const sx of [-0.4, 0.4]) for (const sy of [-0.4, 0.4]) {
         const post = V3(p.x - n.x * 0.06 + Math.cos(ry) * sx, p.y + sy, p.z - n.z * 0.06 - Math.sin(ry) * sx);
-        pb.add(new THREE3.BoxGeometry(0.03, 0.03, 0.12), ply, post.x, post.y, post.z, { ry, ao: 0 });
+        pb.add(new THREE4.BoxGeometry(0.03, 0.03, 0.12), ply, post.x, post.y, post.z, { ry, ao: 0 });
       }
       const x = V3(Math.cos(ry), 0, -Math.sin(ry)), flip = (m.kind === "arrow" || m.kind === "jarrow") && DIRS[m.dir][0] * x.x + DIRS[m.dir][1] * x.z < 0;
-      const mat2 = new THREE3.MeshBasicMaterial({ map: tex(m.kind, !!flip), color: m.kind === "x" ? 16738984 : 13083647, transparent: true, opacity: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 });
-      const mesh = new THREE3.Mesh(new THREE3.PlaneGeometry(0.86, 0.86), mat2);
+      const mat2 = new THREE4.MeshBasicMaterial({ map: tex(m.kind, !!flip), color: m.kind === "x" ? 16738984 : 13083647, transparent: true, opacity: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 });
+      const mesh = new THREE4.Mesh(new THREE4.PlaneGeometry(0.86, 0.86), mat2);
       mesh.position.copy(p).addScaledVector(n, 0.03);
       mesh.rotation.y = ry;
       mesh.visible = false;
@@ -872,59 +932,58 @@
       return { m, mesh, mat: mat2, n, p, glow: 0 };
     });
     pb.build(group, false);
-    const lb = new import_look2.Batch(), red = new THREE3.MeshStandardMaterial({ color: 11018026, roughness: 0.7 }), steel = (0, import_look2.surface)("metal", { color: 5988970 }), crate = (0, import_look2.surface)("rust", { color: 6969928 });
+    const lb = new import_look3.Batch(), red = new THREE4.MeshStandardMaterial({ color: 11018026, roughness: 0.7 }), steel = (0, import_look3.surface)("metal", { color: 5988970 }), crate = (0, import_look3.surface)("rust", { color: 6969928 });
     let tube = null, tubeGlow = null;
     for (const L2 of LANDMARKS) {
       const c = centre(...L2.cell);
       if (L2.kind === "lantern") (0, import_guide.lamp)(group, c.x + 0.95, 0, c.z + 0.6, L2.color);
       else if (L2.kind === "cable") {
         const a = centre(...L2.cell), z = centre(...L2.to), len = Math.abs(z.z - a.z);
-        const m = new THREE3.Mesh(new THREE3.BoxGeometry(0.07, 0.07, len), red);
+        const m = new THREE4.Mesh(new THREE4.BoxGeometry(0.07, 0.07, len), red);
         m.position.set(a.x + 1, 0.04, (a.z + z.z) / 2);
         group.add(m);
       } else if (L2.kind === "tube") {
-        tube = new THREE3.Mesh(new THREE3.BoxGeometry(0.1, 0.07, 1.6), new THREE3.MeshBasicMaterial({ color: 13625599 }));
+        tube = new THREE4.Mesh(new THREE4.BoxGeometry(0.1, 0.07, 1.6), new THREE4.MeshBasicMaterial({ color: 13625599 }));
         tube.position.set(c.x, 2.9, c.z);
         tube.rotation.x = 0.28;
         group.add(tube);
-        tubeGlow = (0, import_look2.glow)(2.4, 2.4, 11064575, 0.3);
+        tubeGlow = (0, import_look3.glow)(2.4, 2.4, 11064575, 0.3);
         tubeGlow.rotation.x = -Math.PI / 2;
         tubeGlow.position.set(c.x, 0.02, c.z);
         group.add(tubeGlow);
       } else if (L2.kind === "rack") {
         const big = L2.id === "room_rack", w = big ? 1.5 : 1.1, ry = big ? 0.5 : 0.1;
         const rx = c.x + (big ? 0 : -0.9), rz = c.z + (big ? 0 : 0.3);
-        for (const sx of [-1, 1]) for (const sz of [-1, 1]) lb.add((0, import_look2.rbox)(0.06, 2, 0.06, 0.01), steel, rx + Math.cos(ry) * sx * w / 2 + Math.sin(ry) * sz * 0.3, 1, rz - Math.sin(ry) * sx * w / 2 + Math.cos(ry) * sz * 0.3, { ao: 0 });
-        for (const y of [0.3, 0.9, 1.5, 2]) lb.add((0, import_look2.rbox)(w, 0.05, 0.62, 0.01), steel, rx, y, rz, { ry, ao: 0 });
-        lb.add((0, import_look2.rbox)(0.5, 0.3, 0.4, 0.02), crate, rx + 0.1, 1.07, rz, { ry: ry + 0.3, ao: 0 });
-        colliders.push(new THREE3.Box3(V3(rx - w / 2 - 0.1, 0, rz - 0.5), V3(rx + w / 2 + 0.1, 3, rz + 0.5)));
+        for (const sx of [-1, 1]) for (const sz of [-1, 1]) lb.add((0, import_look3.rbox)(0.06, 2, 0.06, 0.01), steel, rx + Math.cos(ry) * sx * w / 2 + Math.sin(ry) * sz * 0.3, 1, rz - Math.sin(ry) * sx * w / 2 + Math.cos(ry) * sz * 0.3, { ao: 0 });
+        for (const y of [0.3, 0.9, 1.5, 2]) lb.add((0, import_look3.rbox)(w, 0.05, 0.62, 0.01), steel, rx, y, rz, { ry, ao: 0 });
+        lb.add((0, import_look3.rbox)(0.5, 0.3, 0.4, 0.02), crate, rx + 0.1, 1.07, rz, { ry: ry + 0.3, ao: 0 });
+        colliders.push(new THREE4.Box3(V3(rx - w / 2 - 0.1, 0, rz - 0.5), V3(rx + w / 2 + 0.1, 3, rz + 0.5)));
       } else if (L2.kind === "tape") {
         for (const y of [0.95, 1.3]) {
-          const t2 = new THREE3.Mesh(new THREE3.BoxGeometry(0.02, 0.07, CELL2 - 0.4), new THREE3.MeshBasicMaterial({ color: 15909424 }));
+          const t2 = new THREE4.Mesh(new THREE4.BoxGeometry(0.02, 0.07, CELL2 - 0.4), new THREE4.MeshBasicMaterial({ color: 15909424 }));
           t2.position.set(c.x - CELL2 / 2, y, c.z);
           group.add(t2);
         }
       } else if (L2.kind === "crates") {
-        lb.add((0, import_look2.rbox)(0.7, 0.6, 0.7, 0.02), crate, c.x - 0.7, 0.3, c.z + 0.3, { ry: 0.2, ao: 0 });
-        lb.add((0, import_look2.rbox)(0.6, 0.5, 0.6, 0.02), crate, c.x - 0.6, 0.85, c.z + 0.28, { ry: 0.5, ao: 0 });
-        colliders.push(new THREE3.Box3(V3(c.x - 1.15, 0, c.z - 0.2), V3(c.x - 0.15, 3, c.z + 0.8)));
+        lb.add((0, import_look3.rbox)(0.7, 0.6, 0.7, 0.02), crate, c.x - 0.7, 0.3, c.z + 0.3, { ry: 0.2, ao: 0 });
+        lb.add((0, import_look3.rbox)(0.6, 0.5, 0.6, 0.02), crate, c.x - 0.6, 0.85, c.z + 0.28, { ry: 0.5, ao: 0 });
+        colliders.push(new THREE4.Box3(V3(c.x - 1.15, 0, c.z - 0.2), V3(c.x - 0.15, 3, c.z + 0.8)));
       }
     }
     lb.build(group);
-    const doorC = centre(...EXIT), door = new THREE3.Mesh((0, import_look2.rbox)(2.4, 2.5, 0.2, 0.03), (0, import_look2.surface)("metal", { color: 6976121 }));
-    door.position.set(doorC.x, 1.25, doorC.z - CELL2 / 2 + 0.1);
-    group.add(door);
+    const doorC = centre(...EXIT), door = makeDoor(group, doorC.x, doorC.z - CELL2 / 2 + 0.01);
     const doorItem = { pos: V3(doorC.x, 1.3, doorC.z - 1.2), radius: 3.2, cone: 60, icon: "hand", promptKey: "p_maze_door", enabled: () => progress >= PATH.length - 3, use() {
+      door.open();
       ctx.goto("camp");
     } };
     const dust = new import_fx2.Particles(group, 260, { color: 13223094, size: 0.03, map: (0, import_fx2.softDotTexture)(), opacity: 0.75, gravity: -1.1, drag: 0.9 });
     const dustC = centre(...SCARES.dust);
     let dustDone = false;
-    const slab = new THREE3.Group(), swC = centre(...SW.cell), swN = nrm(SW.wall), swD = DIRS[SW.wall];
+    const slab = new THREE4.Group(), swC = centre(...SW.cell), swN = nrm(SW.wall), swD = DIRS[SW.wall];
     const swBase = V3(swC.x + swD[0] * CELL2 / 2, 1.5, swC.z + swD[1] * CELL2 / 2);
     {
-      const list = [], plate = new THREE3.Mesh(new THREE3.BoxGeometry(2, 2, 0.05), new THREE3.MeshStandardMaterial({ color: 1382170, roughness: 1 }));
-      const hole = new THREE3.Mesh(new THREE3.PlaneGeometry(2.02, 2.02), new THREE3.MeshBasicMaterial({ color: 65794 }));
+      const list = [], plate = new THREE4.Mesh(new THREE4.BoxGeometry(2, 2, 0.05), new THREE4.MeshStandardMaterial({ color: 1382170, roughness: 1 }));
+      const hole = new THREE4.Mesh(new THREE4.PlaneGeometry(2.02, 2.02), new THREE4.MeshBasicMaterial({ color: 65794 }));
       panel(list, V3(0, 0, 0), V3(0, 0, 1), V3(1, 0, 0), 2, 2, null);
       slab.add(plate, wedgeMesh(list));
       plate.position.z = -0.03;
@@ -936,24 +995,24 @@
       group.add(hole);
     }
     let slabState = 0, slabT = 0, slabSeen = 0;
-    const swayC = centre(...SCARES.sway), sway = new THREE3.Group(), swayWedge = baffle();
+    const swayC = centre(...SCARES.sway), sway = new THREE4.Group(), swayWedge = baffle();
     swayWedge.scale.setScalar(1.3);
     swayWedge.position.y = -0.1;
-    const wire = new THREE3.Mesh(new THREE3.CylinderGeometry(8e-3, 8e-3, 1.4, 5), new THREE3.MeshBasicMaterial({ color: 2106154 }));
+    const wire = new THREE4.Mesh(new THREE4.CylinderGeometry(8e-3, 8e-3, 1.4, 5), new THREE4.MeshBasicMaterial({ color: 2106154 }));
     wire.position.y = -0.7;
-    const bob = new THREE3.Group();
+    const bob = new THREE4.Group();
     bob.position.y = -1;
     bob.add(swayWedge);
     sway.add(wire, bob);
     sway.position.set(swayC.x + 0.7, 3, swayC.z);
     group.add(sway);
     let swayAmp = 0;
-    const hemi = new THREE3.HemisphereLight(3880288, 460299, 0.22);
+    const hemi = new THREE4.HemisphereLight(3880288, 460299, 0.22);
     group.add(hemi);
     let progress = 0, midSaved = false, uvSeen = false, clock = 0;
     const camP = V3(0, 0, 0), fwd = V3(0, 0, 0), tmp = V3(0, 0, 0);
     const cellOf = () => [Math.floor(player.pos.x / CELL2), Math.floor(player.pos.z / CELL2)];
-    const ease = (k) => {
+    const ease2 = (k) => {
       k = Math.max(0, Math.min(1, k));
       return k * k * (3 - 2 * k);
     };
@@ -968,7 +1027,7 @@
           const d = tmp.length();
           const cos = tmp.normalize().dot(fwd), facing = tmp.dot(k.n) < 0;
           if (facing && d < 15) {
-            want = THREE3.MathUtils.smoothstep(cos, 0.82, 0.93) * (1 - THREE3.MathUtils.smoothstep(d, 7, 15));
+            want = THREE4.MathUtils.smoothstep(cos, 0.82, 0.93) * (1 - THREE4.MathUtils.smoothstep(d, 7, 15));
             if (want > 0.3 && d < 12) uvSeen = true;
           }
         }
@@ -982,8 +1041,8 @@
       colliders,
       interactables: [doorItem],
       envIntensity: 0.08,
-      grade: import_look2.ACT2,
-      fog: new THREE3.FogExp2(import_look2.ACT2.fog, 0.055),
+      grade: import_look3.ACT2,
+      fog: new THREE4.FogExp2(import_look3.ACT2.fog, 0.055),
       danger: () => false,
       hint() {
         if (progress >= PATH.length - 3) return ["door", "hint_maze_door"];
@@ -991,6 +1050,7 @@
         return ["m" + Math.floor(progress / 6), "hint_marks"];
       },
       onEnter(at) {
+        door.reset();
         dust.clear();
         clock = 0;
         dustDone = ctx.flags.has("fear_dust");
@@ -1016,6 +1076,7 @@
         progress = PATH.length - 1;
       },
       update(dt) {
+        door.update(dt);
         clock += dt;
         ctx.hands.set("idle");
         dust.update(dt);
@@ -1055,7 +1116,7 @@
           const out = import_settings2.settings.reduceFlashing ? 1.4 : 0.45;
           let e = 0;
           if (slabState === 1) {
-            e = ease(slabT / out);
+            e = ease2(slabT / out);
             if (slabT >= out) {
               slabState = 2;
               slabT = 0;
@@ -1067,7 +1128,7 @@
               slabT = 0;
             }
           } else {
-            e = 1 - ease(slabT / 3.5);
+            e = 1 - ease2(slabT / 3.5);
             if (slabT >= 3.5) {
               slabState = 0;
               e = 0;
@@ -1088,11 +1149,11 @@
   }
 
   // src/world/camp.js
-  var THREE5 = __toESM(require_three());
-  var import_look3 = __toESM(require_look());
+  var THREE6 = __toESM(require_three());
+  var import_look5 = __toESM(require_look());
 
   // src/world/ch2Props.js
-  var THREE4 = __toESM(require_three());
+  var THREE5 = __toESM(require_three());
 
   // node_modules/three/examples/jsm/utils/BufferGeometryUtils.js
   var import_three = __toESM(require_three());
@@ -1272,13 +1333,13 @@
         walk(c, m);
       }
     };
-    walk(node, new THREE4.Matrix4());
+    walk(node, new THREE5.Matrix4());
     node.clear();
-    for (const [mat2, list] of by) node.add(new THREE4.Mesh(mergeGeometries(list), mat2));
+    for (const [mat2, list] of by) node.add(new THREE5.Mesh(mergeGeometries(list), mat2));
     if (kept.length) node.add(...kept);
   }
   function addProp(parent, name, fallback, ready) {
-    const holder = new THREE4.Group();
+    const holder = new THREE5.Group();
     parent.add(holder);
     if (fallback) holder.add(fallback);
     (0, import_assets.loadParts)("ch2_props").then((parts) => {
@@ -1305,6 +1366,9 @@
     return holder;
   }
 
+  // src/world/forkArt.js
+  var import_look4 = __toESM(require_look());
+
   // src/world/forkData.js
   var FORKS = [
     { id: "big", tag: "A", hz: 128, lobes: 4, rings: 1 },
@@ -1316,7 +1380,7 @@
     for (let k = 0; k < p.rings; k++) {
       const r0 = (k + 1) / (p.rings + 0.4), ring = [];
       for (let i = 0; i <= steps; i++) {
-        const a = i / steps * Math.PI * 2, r = r0 * (1 + 0.13 * Math.cos(p.lobes * a));
+        const a = i / steps * Math.PI * 2, r = r0 * (1 + 0.2 * Math.cos(p.lobes * a));
         ring.push([Math.cos(a) * r * 0.92, Math.sin(a) * r * 0.92]);
       }
       out.push(ring);
@@ -1324,8 +1388,46 @@
     return out;
   }
 
+  // src/world/forkArt.js
+  function drawPattern(g, f, cx, cy, r) {
+    patternRings(f, 96).forEach((ring) => {
+      g.beginPath();
+      ring.forEach(([x, y], k) => k ? g.lineTo(cx + x * r, cy + y * r) : g.moveTo(cx + x * r, cy + y * r));
+      g.stroke();
+    });
+  }
+  function drawSketch(g) {
+    g.fillStyle = "#cfc2a0";
+    g.fillRect(0, 0, 768, 288);
+    g.strokeStyle = g.fillStyle = "#1d1a14";
+    g.lineCap = g.lineJoin = "round";
+    FORKS.forEach((f, i) => {
+      const cx = 128 + i * 256, s = [1, 0.78, 0.58][i];
+      g.font = "800 40px " + import_look4.FONT;
+      g.textAlign = "center";
+      g.fillText(f.tag, cx - 78, 52);
+      g.lineWidth = 6;
+      const top = 78, bot = 252, mid = top + (bot - top) * (1 - s) * 0.4;
+      g.beginPath();
+      g.moveTo(cx - 92, mid);
+      g.lineTo(cx - 92, top + 60 * s + mid - top);
+      g.quadraticCurveTo(cx - 78, top + 90 * s + mid - top, cx - 64, top + 60 * s + mid - top);
+      g.lineTo(cx - 64, mid);
+      g.stroke();
+      g.beginPath();
+      g.moveTo(cx - 78, top + 80 * s + mid - top);
+      g.lineTo(cx - 78, bot - 20);
+      g.stroke();
+      g.lineWidth = 4;
+      g.beginPath();
+      g.arc(cx + 38, 150, 80, 0, Math.PI * 2);
+      g.stroke();
+      drawPattern(g, f, cx + 38, 150, 76);
+    });
+  }
+
   // src/world/camp.js
-  var V32 = (x, y, z) => new THREE5.Vector3(x, y, z);
+  var V32 = (x, y, z) => new THREE6.Vector3(x, y, z);
   var ENTRIES = [
     { picture: "julian_call_3", picture2: "julian_call_2", text: "diary_1" },
     { picture: "julian_call_2", text: "diary_2" },
@@ -1334,126 +1436,93 @@
   ];
   function buildCamp(ctx) {
     const { player } = ctx;
-    const group = new THREE5.Group();
-    const metal = (0, import_look3.surface)("metal", { color: 4869717 }), wall2 = (0, import_look3.surface)("concrete", { color: 2895669 }), ply = (0, import_look3.surface)("rust", { color: 8022614 }), crate = (0, import_look3.surface)("rust", { color: 6969928 });
-    const b = new import_look3.Batch();
-    b.add(new THREE5.BoxGeometry(6.4, 0.2, 5.4), metal, 0, -0.1, 0, { ao: 0 });
-    b.add(new THREE5.BoxGeometry(6.4, 0.2, 5.4), wall2, 0, 3.1, 0, { ao: 0 });
-    for (const z of [-2.6, 2.6]) b.add(new THREE5.BoxGeometry(6.4, 3.2, 0.2), wall2, 0, 1.5, z, { ao: 0 });
-    for (const x of [-3.1, 3.1]) b.add(new THREE5.BoxGeometry(0.2, 3.2, 5.4), wall2, x, 1.5, 0, { ao: 0 });
+    const group = new THREE6.Group();
+    const metal = (0, import_look5.surface)("metal", { color: 4869717 }), wall2 = (0, import_look5.surface)("concrete", { color: 2895669 }), ply = (0, import_look5.surface)("rust", { color: 8022614 }), crate = (0, import_look5.surface)("rust", { color: 6969928 });
+    const b = new import_look5.Batch();
+    b.add(new THREE6.BoxGeometry(6.4, 0.2, 5.4), metal, 0, -0.1, 0, { ao: 0 });
+    b.add(new THREE6.BoxGeometry(6.4, 0.2, 5.4), wall2, 0, 3.1, 0, { ao: 0 });
+    for (const z of [-2.6, 2.6]) b.add(new THREE6.BoxGeometry(6.4, 3.2, 0.2), wall2, 0, 1.5, z, { ao: 0 });
+    for (const x of [-3.1, 3.1]) b.add(new THREE6.BoxGeometry(0.2, 3.2, 5.4), wall2, x, 1.5, 0, { ao: 0 });
     b.build(group);
     const list = [];
-    panel(list, V32(0, 1.5, 2.5), V32(0, 0, -1), V32(-1, 0, 0), 6, 3, null);
+    panel(list, V32(0, 1.5, 2.5), V32(0, 0, -1), V32(-1, 0, 0), 6, 3, (k, r) => k >= 4 && k <= 7 && r <= 4);
+    makeDoor(group, 0, 2.49, Math.PI);
     panel(list, V32(-3, 1.5, 0), V32(1, 0, 0), V32(0, 0, -1), 5, 3, null);
     panel(list, V32(3, 1.5, 0), V32(-1, 0, 0), V32(0, 0, 1), 5, 3, null);
     panel(list, V32(0, 3, 0), V32(0, -1, 0), V32(1, 0, 0), 6, 5, null);
     group.add(wedgeMesh(list));
     const colliders = [
-      new THREE5.Box3(V32(-3.3, 0, -3.2), V32(3.3, 3, -2.05)),
-      new THREE5.Box3(V32(-3.3, 0, 2.05), V32(3.3, 3, 3.2)),
-      new THREE5.Box3(V32(-3.2, 0, -3.2), V32(-2.05, 3, 3.2)),
-      new THREE5.Box3(V32(2.05, 0, -3.2), V32(3.2, 3, 3.2)),
-      new THREE5.Box3(V32(0.95, 0, -1.4), V32(2.05, 1, -0.6))
+      new THREE6.Box3(V32(-3.3, 0, -3.2), V32(3.3, 3, -2.05)),
+      new THREE6.Box3(V32(-3.3, 0, 2.05), V32(3.3, 3, 3.2)),
+      new THREE6.Box3(V32(-3.2, 0, -3.2), V32(-2.05, 3, 3.2)),
+      new THREE6.Box3(V32(2.05, 0, -3.2), V32(3.2, 3, 3.2)),
+      new THREE6.Box3(V32(0.95, 0, -1.4), V32(2.05, 1, -0.6))
       // the crate table
     ];
-    const doorMesh = new THREE5.Mesh((0, import_look3.rbox)(2.2, 2.4, 0.14, 0.03), (0, import_look3.surface)("metal", { color: 6976121 }));
-    doorMesh.position.set(0, 1.2, -2.42);
-    group.add(doorMesh);
+    const door = makeDoor(group, 0, -2.49);
     const plain = (geo2, color, x = 0, y = 0, z = 0) => {
-      const m = new THREE5.Mesh(geo2, new THREE5.MeshStandardMaterial({ color, roughness: 0.9 }));
+      const m = new THREE6.Mesh(geo2, new THREE6.MeshStandardMaterial({ color, roughness: 0.9 }));
       m.position.set(x, y, z);
       return m;
     };
-    const pb = new import_look3.Batch();
-    pb.add((0, import_look3.rbox)(1, 0.7, 0.7, 0.02), crate, 1.5, 0.35, -1, { ry: 0.05 });
-    pb.add((0, import_look3.rbox)(0.4, 0.3, 0.4, 0.02), crate, 1.75, 0.15, 0.2, { ry: 0.5 });
+    const pb = new import_look5.Batch();
+    pb.add((0, import_look5.rbox)(1, 0.7, 0.7, 0.02), crate, 1.5, 0.35, -1, { ry: 0.05 });
+    pb.add((0, import_look5.rbox)(0.4, 0.3, 0.4, 0.02), crate, 1.75, 0.15, 0.2, { ry: 0.5 });
     pb.build(group);
-    const bag = addProp(group, "SleepingBag", plain((0, import_look3.rbox)(0.8, 0.16, 1.9, 0.07), 5664895, 0, 0.09));
+    const bag = addProp(group, "SleepingBag", plain((0, import_look5.rbox)(0.8, 0.16, 1.9, 0.07), 5664895, 0, 0.09));
     bag.position.set(-1.45, 0, -0.4);
     bag.rotation.y = 0.12;
-    const canGeo = new THREE5.CylinderGeometry(0.04, 0.04, 0.11, 12);
+    const canGeo = new THREE6.CylinderGeometry(0.04, 0.04, 0.11, 12);
     for (const [x, y, z, lying] of [[-0.5, 0, 0.5, true], [-0.8, 0, 0.9], [0.4, 0, 1, true], [1.1, 0.7, -1.2], [1.9, 0.3, 0.1], [-0.2, 0, -0.9, true]]) {
       const c = addProp(group, "Can", plain(canGeo, 10510394, 0, 0.055));
       c.position.set(x, y + (lying ? 0.04 : 0), z);
       c.rotation.set(0, x * 2, lying ? Math.PI / 2 : 0, "YXZ");
     }
-    const lantern = new THREE5.Group();
+    const lantern = new THREE6.Group();
     lantern.position.set(1.32, 0.7, -1);
     group.add(lantern);
-    const frame = new THREE5.MeshStandardMaterial({ color: 1908514, metalness: 0.8, roughness: 0.45 });
-    const glass = new THREE5.MeshStandardMaterial({ color: 16756810, emissive: 16751150, emissiveIntensity: 0.9, roughness: 0.3 });
-    const base = new THREE5.Mesh(new THREE5.CylinderGeometry(0.085, 0.095, 0.05, 16), frame), cap = new THREE5.Mesh(new THREE5.CylinderGeometry(0.055, 0.09, 0.06, 16), frame), tube = new THREE5.Mesh(new THREE5.CylinderGeometry(0.07, 0.07, 0.2, 16, 1, true), glass);
-    glass.side = THREE5.DoubleSide;
+    const frame = new THREE6.MeshStandardMaterial({ color: 1908514, metalness: 0.8, roughness: 0.45 });
+    const glass = new THREE6.MeshStandardMaterial({ color: 16756810, emissive: 16751150, emissiveIntensity: 0.9, roughness: 0.3 });
+    const base = new THREE6.Mesh(new THREE6.CylinderGeometry(0.085, 0.095, 0.05, 16), frame), cap = new THREE6.Mesh(new THREE6.CylinderGeometry(0.055, 0.09, 0.06, 16), frame), tube = new THREE6.Mesh(new THREE6.CylinderGeometry(0.07, 0.07, 0.2, 16, 1, true), glass);
+    glass.side = THREE6.DoubleSide;
     base.position.y = 0.025;
     tube.position.y = 0.15;
     cap.position.y = 0.28;
     lantern.add(base, tube, cap);
     for (let i = 0; i < 4; i++) {
-      const a = i * Math.PI / 2, rib = new THREE5.Mesh(new THREE5.CylinderGeometry(6e-3, 6e-3, 0.22, 5), frame);
+      const a = i * Math.PI / 2, rib = new THREE6.Mesh(new THREE6.CylinderGeometry(6e-3, 6e-3, 0.22, 5), frame);
       rib.position.set(Math.cos(a) * 0.072, 0.15, Math.sin(a) * 0.072);
       lantern.add(rib);
     }
-    const handle = new THREE5.Mesh(new THREE5.TorusGeometry(0.075, 6e-3, 6, 18, Math.PI), frame);
+    const handle = new THREE6.Mesh(new THREE6.TorusGeometry(0.075, 6e-3, 6, 18, Math.PI), frame);
     handle.position.y = 0.31;
     lantern.add(handle);
-    const lanternGlow = (0, import_look3.glow)(0.45, 0.45, 16753226, 0.22);
+    const lanternGlow = (0, import_look5.glow)(0.45, 0.45, 16753226, 0.22);
     lanternGlow.position.y = 0.16;
     lanternGlow.onBeforeRender = (r, sc, cam) => lanternGlow.lookAt(cam.position);
     lantern.add(lanternGlow);
-    const pool = (0, import_look3.glow)(2.4, 2.4, 16753226, 0.18);
+    const pool = (0, import_look5.glow)(2.4, 2.4, 16753226, 0.18);
     pool.rotation.x = -Math.PI / 2;
     pool.position.set(1.32, 0.71, -1);
     group.add(pool);
-    const light = new THREE5.PointLight(16753226, 3, 8, 1.6);
+    const light = new THREE6.PointLight(16753226, 3, 8, 1.6);
     light.position.set(1, 1.9, -0.3);
     group.add(light);
-    const phone = addProp(group, "Phone", plain((0, import_look3.rbox)(0.08, 0.012, 0.14, 4e-3), 3948872));
+    const phone = addProp(group, "Phone", plain((0, import_look5.rbox)(0.08, 0.012, 0.14, 4e-3), 3948872));
     phone.position.set(1.57, 0.81, -0.86);
     phone.rotation.set(1.2, -1, 0, "YXZ");
     phone.scale.setScalar(1.6);
-    const sketchArt = (0, import_look3.card)(768, 288, (g) => {
-      g.fillStyle = "#cfc2a0";
-      g.fillRect(0, 0, 768, 288);
-      g.strokeStyle = g.fillStyle = "#1d1a14";
-      g.lineCap = g.lineJoin = "round";
-      FORKS.forEach((f, i) => {
-        const cx = 128 + i * 256, s = [1, 0.78, 0.58][i];
-        g.font = "800 40px " + import_look3.FONT;
-        g.textAlign = "center";
-        g.fillText(f.tag, cx - 78, 52);
-        g.lineWidth = 6;
-        const top = 78, bot = 252, mid = top + (bot - top) * (1 - s) * 0.4;
-        g.beginPath();
-        g.moveTo(cx - 78 - 14, mid);
-        g.lineTo(cx - 78 - 14, top + 60 * s + mid - top);
-        g.quadraticCurveTo(cx - 78, top + 90 * s + mid - top, cx - 78 + 14, top + 60 * s + mid - top);
-        g.lineTo(cx - 78 + 14, mid);
-        g.stroke();
-        g.beginPath();
-        g.moveTo(cx - 78, top + 80 * s + mid - top);
-        g.lineTo(cx - 78, bot - 20);
-        g.stroke();
-        g.lineWidth = 4;
-        g.beginPath();
-        g.arc(cx + 38, 150, 80, 0, Math.PI * 2);
-        g.stroke();
-        patternRings(f, 96).forEach((ring) => {
-          g.beginPath();
-          ring.forEach(([x, y], k) => k ? g.lineTo(cx + 38 + x * 76, 150 + y * 76) : g.moveTo(cx + 38 + x * 76, 150 + y * 76));
-          g.stroke();
-        });
-      });
-    });
+    const sketchArt = (0, import_look5.card)(768, 288, drawSketch);
     const sketchPos = V32(2.03, 1.5, 0.7);
-    const board = new THREE5.Mesh(new THREE5.BoxGeometry(1.7, 0.7, 0.04), ply);
+    const board = new THREE6.Mesh(new THREE6.BoxGeometry(1.7, 0.7, 0.04), ply);
     board.position.copy(sketchPos);
     board.rotation.y = -Math.PI / 2;
     group.add(board);
-    const sketch = new THREE5.Mesh(new THREE5.PlaneGeometry(1.6, 0.6), new THREE5.MeshStandardMaterial({ map: sketchArt.tex, roughness: 0.9 }));
+    const sketch = new THREE6.Mesh(new THREE6.PlaneGeometry(1.6, 0.6), new THREE6.MeshStandardMaterial({ map: sketchArt.tex, roughness: 0.9 }));
     sketch.position.copy(sketchPos).add(V32(-0.025, 0, 0));
     sketch.rotation.y = -Math.PI / 2;
     group.add(sketch);
-    const hemi = new THREE5.HemisphereLight(3880288, 460299, 0.25);
+    const hemi = new THREE6.HemisphereLight(3880288, 460299, 0.25);
     group.add(hemi);
     const seen = () => ctx.flags.has("diary_seen");
     const objective = () => ctx.objective(seen() ? "obj_camp_leave" : "obj_camp_phone");
@@ -1492,6 +1561,7 @@
       enabled: () => true,
       use() {
         if (!seen()) return ctx.say("camp_phone_first", 4);
+        door.open();
         ctx.goto("listeners");
       }
     };
@@ -1500,13 +1570,14 @@
       colliders,
       interactables: [phoneItem, sketchItem, doorItem],
       envIntensity: 0.1,
-      grade: import_look3.ACT2,
-      fog: new THREE5.FogExp2(import_look3.ACT2.fog, 0.05),
+      grade: import_look5.ACT2,
+      fog: new THREE6.FogExp2(import_look5.ACT2.fog, 0.05),
       danger: () => false,
       hint: () => seen() ? ["leave", "hint_camp_leave"] : ["phone", "hint_camp_phone"],
       onEnter(at) {
         sketchArt.paint();
         player.set(0, 1.8, 0, 0);
+        door.reset();
         ctx.compass.set(null);
         objective();
         if (!at) ctx.after(1.2, () => ctx.checkpoint("camp"));
@@ -1519,17 +1590,18 @@
           objective();
         } else ctx.goto("listeners");
       },
-      update() {
+      update(dt) {
         ctx.hands.set("idle");
+        door.update(dt);
       }
     };
   }
 
   // src/world/listeners.js
-  var THREE7 = __toESM(require_three());
+  var THREE8 = __toESM(require_three());
   var import_fx3 = __toESM(require_fx());
   var import_settings4 = __toESM(require_settings());
-  var import_look4 = __toESM(require_look());
+  var import_look6 = __toESM(require_look());
 
   // src/entities/listenerBrain.js
   var L = {
@@ -1749,19 +1821,19 @@
   }
 
   // src/entities/listener.js
-  var THREE6 = __toESM(require_three());
+  var THREE7 = __toESM(require_three());
   var import_assets2 = __toESM(require_assets());
   var import_settings3 = __toESM(require_settings());
   var CRAWL_SEC = 1.4;
   var WHITE = 14673903;
-  var NOD = new THREE6.Quaternion().setFromAxisAngle(new THREE6.Vector3(1, 0, 0), 0.3);
+  var NOD = new THREE7.Quaternion().setFromAxisAngle(new THREE7.Vector3(1, 0, 0), 0.3);
   function earIcon() {
     const c = document.createElement("canvas");
     c.width = c.height = 96;
-    const tex = new THREE6.CanvasTexture(c);
-    tex.colorSpace = THREE6.SRGBColorSpace;
-    const mat2 = new THREE6.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, fog: false, toneMapped: false, sizeAttenuation: false });
-    const sprite = new THREE6.Sprite(mat2);
+    const tex = new THREE7.CanvasTexture(c);
+    tex.colorSpace = THREE7.SRGBColorSpace;
+    const mat2 = new THREE7.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, fog: false, toneMapped: false, sizeAttenuation: false });
+    const sprite = new THREE7.Sprite(mat2);
     sprite.scale.setScalar(0.13);
     sprite.visible = false;
     let last = -1;
@@ -1814,14 +1886,14 @@
     m.needsUpdate = true;
   }
   function createListener({ dust }) {
-    const object = new THREE6.Group();
-    const fallback = new THREE6.Group();
+    const object = new THREE7.Group();
+    const fallback = new THREE7.Group();
     {
-      const pale = new THREE6.MeshStandardMaterial({ color: 12170152, roughness: 0.9 });
-      const body = new THREE6.Mesh(new THREE6.CapsuleGeometry(0.22, 0.8, 4, 8), pale);
+      const pale = new THREE7.MeshStandardMaterial({ color: 12170152, roughness: 0.9 });
+      const body = new THREE7.Mesh(new THREE7.CapsuleGeometry(0.22, 0.8, 4, 8), pale);
       body.rotation.x = Math.PI / 2;
       body.position.set(0, 0.5, 0);
-      const head2 = new THREE6.Mesh(new THREE6.SphereGeometry(0.2, 12, 10), pale);
+      const head2 = new THREE7.Mesh(new THREE7.SphereGeometry(0.2, 12, 10), pale);
       head2.position.set(0, 0.62, 0.7);
       fallback.add(body, head2);
     }
@@ -1830,13 +1902,13 @@
     const icon = earIcon();
     icon.position.y = 1.5;
     object.add(icon);
-    const ring = new THREE6.Mesh(new THREE6.RingGeometry(0.93, 1, 48), new THREE6.MeshBasicMaterial({ color: WHITE, transparent: true, opacity: 0.55, depthWrite: false, fog: false, side: THREE6.DoubleSide }));
+    const ring = new THREE7.Mesh(new THREE7.RingGeometry(0.93, 1, 48), new THREE7.MeshBasicMaterial({ color: WHITE, transparent: true, opacity: 0.55, depthWrite: false, fog: false, side: THREE7.DoubleSide }));
     ring.rotation.x = -Math.PI / 2;
     ring.position.y = 0.03;
     ring.visible = false;
     object.add(ring);
     let model = null, head = null, hands = [], natural = 0.4, gore = null, clip = "", ph = 0, side = 0;
-    const v = new THREE6.Vector3(), base = new THREE6.Quaternion(), set = new THREE6.Quaternion();
+    const v = new THREE7.Vector3(), base = new THREE7.Quaternion(), set = new THREE7.Quaternion();
     (0, import_assets2.loadModel)("listener").then((m) => {
       if (!m) return;
       model = m;
@@ -1883,7 +1955,7 @@
       clip = key;
       const a = model.play(name, 0.2);
       if (!a) return;
-      a.setLoop(once ? THREE6.LoopOnce : THREE6.LoopRepeat, once ? 1 : Infinity);
+      a.setLoop(once ? THREE7.LoopOnce : THREE7.LoopRepeat, once ? 1 : Infinity);
       a.clampWhenFinished = once;
       a.timeScale = scale;
     }
@@ -1988,8 +2060,8 @@
   }
 
   // src/world/listeners.js
-  var V33 = (x, y, z) => new THREE7.Vector3(x, y, z);
-  var box = (w, pad) => new THREE7.Box3(V33(w.x0 - pad, 0, w.z0 - pad), V33(w.x1 + pad, 3, w.z1 + pad));
+  var V33 = (x, y, z) => new THREE8.Vector3(x, y, z);
+  var box = (w, pad) => new THREE8.Box3(V33(w.x0 - pad, 0, w.z0 - pad), V33(w.x1 + pad, 3, w.z1 + pad));
   var stageOf = (z) => z > -22 ? 1 : z > -46 ? 2 : 3;
   var inCage = (x, z) => x < FENCE.x0 && z < -2 && z > -22;
   function cloudTexture() {
@@ -2004,26 +2076,26 @@
       g.fillStyle = s;
       g.fillRect(x - r, y - r, r * 2, r * 2);
     }
-    const t2 = new THREE7.CanvasTexture(c);
-    t2.colorSpace = THREE7.SRGBColorSpace;
+    const t2 = new THREE8.CanvasTexture(c);
+    t2.colorSpace = THREE8.SRGBColorSpace;
     return t2;
   }
   function buildListeners(ctx) {
     const { player, shake } = ctx;
-    const group = new THREE7.Group();
-    const concrete = (0, import_look4.surface)("concrete", { color: 2895669 }), metal = (0, import_look4.surface)("metal", { color: 4869717 }), rust = (0, import_look4.surface)("rust", { color: 5982784 });
-    const b = new import_look4.Batch(), midZ = (HALL.z0 + HALL.z1) / 2, lenZ = HALL.z0 - HALL.z1;
-    b.add(new THREE7.BoxGeometry(12.6, 0.2, lenZ + 0.6), metal, 0, -0.1, midZ, { ao: 0 });
-    b.add(new THREE7.BoxGeometry(12.6, 0.2, lenZ + 0.6), concrete, 0, 3.1, midZ, { ao: 0 });
-    for (const w of WALLS) b.add(new THREE7.BoxGeometry(w.x1 - w.x0, 3.2, w.z1 - w.z0), concrete, (w.x0 + w.x1) / 2, 1.5, (w.z0 + w.z1) / 2, { ao: 0 });
-    for (let z = FENCE.z0 + 0.1; z < FENCE.z1; z += 0.22) b.add((0, import_look4.rbox)(0.03, 2.9, 0.03, 5e-3), metal, (FENCE.x0 + FENCE.x1) / 2, 1.45, z, { ao: 0 });
-    for (const y of [0.15, 1.2, 2.85]) b.add((0, import_look4.rbox)(0.07, 0.07, FENCE.z1 - FENCE.z0, 0.01), metal, (FENCE.x0 + FENCE.x1) / 2, y, (FENCE.z0 + FENCE.z1) / 2, { ao: 0 });
+    const group = new THREE8.Group();
+    const concrete = (0, import_look6.surface)("concrete", { color: 2895669 }), metal = (0, import_look6.surface)("metal", { color: 4869717 }), rust = (0, import_look6.surface)("rust", { color: 5982784 });
+    const b = new import_look6.Batch(), midZ = (HALL.z0 + HALL.z1) / 2, lenZ = HALL.z0 - HALL.z1;
+    b.add(new THREE8.BoxGeometry(12.6, 0.2, lenZ + 0.6), metal, 0, -0.1, midZ, { ao: 0 });
+    b.add(new THREE8.BoxGeometry(12.6, 0.2, lenZ + 0.6), concrete, 0, 3.1, midZ, { ao: 0 });
+    for (const w of WALLS) b.add(new THREE8.BoxGeometry(w.x1 - w.x0, 3.2, w.z1 - w.z0), concrete, (w.x0 + w.x1) / 2, 1.5, (w.z0 + w.z1) / 2, { ao: 0 });
+    for (let z = FENCE.z0 + 0.1; z < FENCE.z1; z += 0.22) b.add((0, import_look6.rbox)(0.03, 2.9, 0.03, 5e-3), metal, (FENCE.x0 + FENCE.x1) / 2, 1.45, z, { ao: 0 });
+    for (const y of [0.15, 1.2, 2.85]) b.add((0, import_look6.rbox)(0.07, 0.07, FENCE.z1 - FENCE.z0, 0.01), metal, (FENCE.x0 + FENCE.x1) / 2, y, (FENCE.z0 + FENCE.z1) / 2, { ao: 0 });
     for (const k of BLOCKS) {
       const cx = (k.x0 + k.x1) / 2, cz = (k.z0 + k.z1) / 2;
-      for (const sx of [k.x0 + 0.05, k.x1 - 0.05]) for (const sz of [k.z0 + 0.05, k.z1 - 0.05]) b.add((0, import_look4.rbox)(0.1, 2.3, 0.1, 0.01), metal, sx, 1.15, sz);
-      for (const y of [0.3, 1, 1.7, 2.3]) b.add((0, import_look4.rbox)(k.x1 - k.x0, 0.06, k.z1 - k.z0, 0.01), metal, cx, y, cz);
-      b.add((0, import_look4.rbox)(0.9, 0.5, 0.7, 0.02), rust, cx - 0.3, 1.28, cz - 0.8, { ry: 0.2 });
-      b.add((0, import_look4.rbox)(0.7, 0.4, 0.6, 0.02), rust, cx + 0.3, 0.52, cz + 1, { ry: -0.3 });
+      for (const sx of [k.x0 + 0.05, k.x1 - 0.05]) for (const sz of [k.z0 + 0.05, k.z1 - 0.05]) b.add((0, import_look6.rbox)(0.1, 2.3, 0.1, 0.01), metal, sx, 1.15, sz);
+      for (const y of [0.3, 1, 1.7, 2.3]) b.add((0, import_look6.rbox)(k.x1 - k.x0, 0.06, k.z1 - k.z0, 0.01), metal, cx, y, cz);
+      b.add((0, import_look6.rbox)(0.9, 0.5, 0.7, 0.02), rust, cx - 0.3, 1.28, cz - 0.8, { ry: 0.2 });
+      b.add((0, import_look6.rbox)(0.7, 0.4, 0.6, 0.02), rust, cx + 0.3, 0.52, cz + 1, { ry: -0.3 });
     }
     b.build(group);
     for (const [z0, z1] of [[2, -22], [-22, -46], [-46, -72]]) {
@@ -2037,59 +2109,55 @@
     const throwCols = colliders.slice();
     const fenceBox = box(FENCE, 0.3);
     colliders.push(fenceBox);
-    const slab = new THREE7.Mesh((0, import_look4.rbox)(3.2, 2.8, 0.3, 0.03), (0, import_look4.surface)("metal", { color: 6976121 }));
-    slab.position.set(0, 1.4, 0.15);
-    addProp(group, "Vault", slab).position.set(DOOR.x, 0, HALL.z1 + 0.25);
-    colliders.push(new THREE7.Box3(V33(DOOR.x - 1.5, 0, HALL.z1), V33(DOOR.x + 1.5, 3, HALL.z1 + 0.75)));
-    throwCols.push(colliders[colliders.length - 1]);
-    group.add(new THREE7.HemisphereLight(8419512, 2762294, 1.3));
+    const door = makeDoor(group, DOOR.x, HALL.z1 + 0.01);
+    group.add(new THREE8.HemisphereLight(8419512, 2762294, 1.3));
     for (const [x, z] of [[-3.6, -13], [0, -35], [0, -58]]) {
-      const pl2 = new THREE7.PointLight(16757350, 9, 18, 1.4);
+      const pl2 = new THREE8.PointLight(16757350, 9, 18, 1.4);
       pl2.position.set(x, 2.6, z);
       group.add(pl2);
-      const h = (0, import_look4.glow)(1.6, 1.6, 16753226, 0.45);
+      const h = (0, import_look6.glow)(1.6, 1.6, 16753226, 0.45);
       h.rotation.x = Math.PI / 2;
       h.position.set(x, 2.98, z);
       group.add(h);
-      const pool = (0, import_look4.glow)(7, 7, 16753226, 0.12);
+      const pool = (0, import_look6.glow)(7, 7, 16753226, 0.12);
       pool.rotation.x = -Math.PI / 2;
       pool.position.set(x, 0.02, z);
       group.add(pool);
     }
-    const bulb = new THREE7.MeshBasicMaterial({ color: 16763016 }), bulbGeo = new THREE7.SphereGeometry(0.06, 10, 8);
+    const bulb = new THREE8.MeshBasicMaterial({ color: 16763016 }), bulbGeo = new THREE8.SphereGeometry(0.06, 10, 8);
     for (const [x, z] of [[-5.6, -6], [-5.6, -19], [-5.6, -29], [5.6, -29], [-5.6, -41], [5.6, -41], [-5.6, -53], [5.6, -53], [-5.6, -63], [5.6, -63]]) {
       const in1 = x < 0 ? 1 : -1;
-      const lamp2 = new THREE7.Mesh(bulbGeo, bulb);
+      const lamp2 = new THREE8.Mesh(bulbGeo, bulb);
       lamp2.position.set(x + in1 * 0.05, 1.5, z);
       group.add(lamp2);
-      const halo = (0, import_look4.glow)(1.6, 1.6, 16753226, 0.35);
+      const halo = (0, import_look6.glow)(1.6, 1.6, 16753226, 0.35);
       halo.rotation.y = in1 * Math.PI / 2;
       halo.position.set(x + in1 * 0.02, 1.5, z);
       group.add(halo);
-      const pool = (0, import_look4.glow)(3.4, 3.4, 16753226, 0.14);
+      const pool = (0, import_look6.glow)(3.4, 3.4, 16753226, 0.14);
       pool.rotation.x = -Math.PI / 2;
       pool.position.set(x + in1 * 1.3, 0.03, z);
       group.add(pool);
     }
-    const faceLight = new THREE7.PointLight(14673663, 0, 3, 1.5);
+    const faceLight = new THREE8.PointLight(14673663, 0, 3, 1.5);
     group.add(faceLight);
-    const dropMat = new THREE7.MeshBasicMaterial({ color: 14676223, fog: false });
+    const dropMat = new THREE8.MeshBasicMaterial({ color: 14676223, fog: false });
     const drips = DRIPS.map((d) => {
-      const pipe = new THREE7.Mesh(new THREE7.CylinderGeometry(0.05, 0.05, 0.3, 8), metal);
+      const pipe = new THREE8.Mesh(new THREE8.CylinderGeometry(0.05, 0.05, 0.3, 8), metal);
       pipe.position.set(d.x, 3, d.z);
       group.add(pipe);
-      const drop = new THREE7.Mesh(new THREE7.SphereGeometry(0.045, 10, 8), dropMat);
+      const drop = new THREE8.Mesh(new THREE8.SphereGeometry(0.045, 10, 8), dropMat);
       drop.scale.y = 1.5;
       group.add(drop);
-      const ring = new THREE7.Mesh(new THREE7.RingGeometry(0.9, 1, 40), new THREE7.MeshBasicMaterial({ color: 14676223, transparent: true, opacity: 0, depthWrite: false, fog: false }));
+      const ring = new THREE8.Mesh(new THREE8.RingGeometry(0.9, 1, 40), new THREE8.MeshBasicMaterial({ color: 14676223, transparent: true, opacity: 0, depthWrite: false, fog: false }));
       ring.rotation.x = -Math.PI / 2;
       ring.position.set(d.x, 0.03, d.z);
       group.add(ring);
-      const pool = (0, import_look4.glow)(DRIP.radius * 2, DRIP.radius * 2, 10471679, 0.1);
+      const pool = (0, import_look6.glow)(DRIP.radius * 2, DRIP.radius * 2, 10471679, 0.1);
       pool.rotation.x = -Math.PI / 2;
       pool.position.set(d.x, 0.025, d.z);
       group.add(pool);
-      const puddle = (0, import_look4.glow)(1.4, 1.4, 12376319, 0.3);
+      const puddle = (0, import_look6.glow)(1.4, 1.4, 12376319, 0.3);
       puddle.rotation.x = -Math.PI / 2;
       puddle.position.set(d.x, 0.03, d.z);
       group.add(puddle);
@@ -2097,9 +2165,9 @@
     });
     const swayers = [];
     {
-      const wire = new THREE7.MeshBasicMaterial({ color: 2106154 });
+      const wire = new THREE8.MeshBasicMaterial({ color: 2106154 });
       for (const [x, z] of [[-3.5, -6], [3.8, -16], [-3.5, -30], [4, -40], [-3.8, -52], [3.6, -54], [-3.6, -66], [3.8, -67]]) {
-        const g = new THREE7.Group(), bob = new THREE7.Group(), wd = baffle(), wr = new THREE7.Mesh(new THREE7.CylinderGeometry(8e-3, 8e-3, 1.2, 5), wire);
+        const g = new THREE8.Group(), bob = new THREE8.Group(), wd = baffle(), wr = new THREE8.Mesh(new THREE8.CylinderGeometry(8e-3, 8e-3, 1.2, 5), wire);
         wd.scale.setScalar(1.3);
         wr.position.y = -0.6;
         bob.position.y = -0.9;
@@ -2115,16 +2183,18 @@
     const looks = LISTENERS.map(() => createListener({ dust }));
     looks.forEach((l) => group.add(l.object));
     let brains = [];
-    const canGeo = new THREE7.CylinderGeometry(0.042, 0.042, 0.11, 12), canMat = (0, import_look4.surface)("rust", { color: 10510394 });
+    const canGeo = new THREE8.CylinderGeometry(0.042, 0.042, 0.11, 12), canMat = (0, import_look6.surface)("rust", { color: 10510394 });
     const first = ctx.thrower.rocks.length, interactables = [];
     for (const [, x, z] of CANS) interactables.push(ctx.thrower.rock(group, x, z, { y: 0.055, geo: canGeo, mat: canMat, promptKey: "p_pick_can" }));
     const cans = ctx.thrower.rocks.slice(first);
-    const doorItem = { pos: V33(DOOR.x, 1.3, DOOR.z + 1.2), radius: 3.4, cone: 60, icon: "hand", promptKey: "p_vault_door", enabled: () => true, use() {
-      ctx.end();
+    const doorItem = { pos: V33(DOOR.x, 1.3, DOOR.z + 1.2), radius: 3.4, cone: 60, icon: "hand", promptKey: "p_maze_door", enabled: () => true, use() {
+      leaving = true;
+      door.open();
+      ctx.goto("forks");
     } };
     interactables.push(doorItem);
     const fails = { 2: 0, 3: 0 };
-    let seenAlerts = [], stage = 1, cp = { b: false, c: false }, dying = null, clock = 0, tipStage = 0, dripTip = false, pl = { x: 0, z: 0 };
+    let leaving = false, seenAlerts = [], stage = 1, cp = { b: false, c: false }, dying = null, clock = 0, tipStage = 0, dripTip = false, pl = { x: 0, z: 0 };
     const stageBrains = (s) => brains.filter((_, i) => LISTENERS[i].stage === s);
     const reset = (at) => {
       brains = LISTENERS.map((l) => makeListener({ path: l.path, bounds: l.bounds || null, delay: 0, solid: (x, z) => solidAt(x, z, 0.35) }));
@@ -2158,7 +2228,7 @@
         ctx.death();
       }
     }
-    const eye = new THREE7.Vector3();
+    const eye = new THREE8.Vector3();
     const pinFace = () => {
       const { x, z, br } = dying;
       eye.set(player.pos.x + x * 0.7, player.eye - 0.04, player.pos.z + z * 0.7);
@@ -2222,8 +2292,8 @@
       colliders,
       interactables,
       envIntensity: 0.1,
-      grade: import_look4.ACT2,
-      fog: new THREE7.FogExp2(import_look4.ACT2.fog, 0.045),
+      grade: import_look6.ACT2,
+      fog: new THREE8.FogExp2(import_look6.ACT2.fog, 0.045),
       throwColliders: () => throwCols,
       get brains() {
         return brains;
@@ -2234,6 +2304,8 @@
       onEnter(at) {
         reset(at);
         dust.clear();
+        door.reset();
+        leaving = false;
         dying = null;
         faceLight.intensity = 0;
         clock = 0;
@@ -2257,9 +2329,10 @@
         clock += dt;
         pl = { x: player.pos.x, z: player.pos.z };
         ctx.hands.set("idle");
+        door.update(dt);
         if (dying) {
           updateDying(dt);
-        } else {
+        } else if (!leaving) {
           brains.forEach((br, i) => {
             const r = br.update(dt, pl);
             if (r === "caught") die(br);
@@ -2317,16 +2390,369 @@
     };
   }
 
+  // src/world/forks.js
+  var THREE9 = __toESM(require_three());
+  var import_fx4 = __toESM(require_fx());
+  var import_settings5 = __toESM(require_settings());
+  var import_look7 = __toESM(require_look());
+
+  // src/world/forksLogic.js
+  var ORDER = ["mid", "small", "big"];
+  var HINT_AFTER = 2;
+  function makeLocks(order = ORDER) {
+    let open2 = 0, wrong = 0;
+    const seen = /* @__PURE__ */ new Set();
+    return {
+      get open() {
+        return open2;
+      },
+      get done() {
+        return open2 >= order.length;
+      },
+      get want() {
+        return order[open2] || null;
+      },
+      get hint() {
+        return open2 < order.length && wrong >= HINT_AFTER;
+      },
+      // -> 'open' (this lock opened) | 'look' (first strike, not the one) | 'wrong' | 'done' (all open already: just look)
+      strike(id) {
+        if (open2 >= order.length) return "done";
+        const first = !seen.has(id);
+        seen.add(id);
+        if (id === order[open2]) {
+          open2++;
+          wrong = 0;
+          return "open";
+        }
+        if (first) return "look";
+        wrong++;
+        return "wrong";
+      },
+      restore(n) {
+        open2 = Math.max(0, Math.min(order.length, n));
+        wrong = 0;
+        seen.clear();
+      }
+    };
+  }
+
+  // src/world/forks.js
+  var V34 = (x, y, z) => new THREE9.Vector3(x, y, z);
+  var SHOW = 7;
+  var STATION_Z = [1.1, -0.2, -1.5];
+  var SIZE = [1.5, 1.22, 0.95];
+  var PLATE_Z = [0.75, -0.2, -1.15];
+  var TABLE = 0.75;
+  var WALL = -4;
+  var BACK = -4.5;
+  var ease = (k) => {
+    k = Math.max(0, Math.min(1, k));
+    return k * k * (3 - 2 * k);
+  };
+  function buildForks(ctx) {
+    const { player, shake } = ctx;
+    const group = new THREE9.Group();
+    const metal = (0, import_look7.surface)("metal", { color: 4869717 }), wall2 = (0, import_look7.surface)("concrete", { color: 2895669 }), wood = (0, import_look7.surface)("rust", { color: 6969928 }), ply = (0, import_look7.surface)("rust", { color: 8022614 });
+    const locks = makeLocks();
+    const b = new import_look7.Batch();
+    b.add(new THREE9.BoxGeometry(8.4, 0.2, 9.4), metal, 0, -0.1, 0, { ao: 0 });
+    b.add(new THREE9.BoxGeometry(8.4, 0.2, 9.4), wall2, 0, 3.3, 0, { ao: 0 });
+    for (const z of [-4.6, 4.6]) b.add(new THREE9.BoxGeometry(8.4, 3.4, 0.2), wall2, 0, 1.6, z, { ao: 0 });
+    for (const x of [-4.1, 4.1]) b.add(new THREE9.BoxGeometry(0.2, 3.4, 9.4), wall2, x, 1.6, 0, { ao: 0 });
+    b.add((0, import_look7.rbox)(1.25, 0.08, 4.2, 0.02), wood, -3.38, TABLE - 0.04, -0.2);
+    for (const x of [-3.9, -2.85]) for (const z of [-2.2, -0.2, 1.8]) b.add((0, import_look7.rbox)(0.08, TABLE - 0.08, 0.08, 0.01), metal, x, (TABLE - 0.08) / 2, z);
+    b.build(group);
+    const list = [];
+    panel(list, V34(4, 1.5, 0), V34(-1, 0, 0), V34(0, 0, 1), 9, 3, null);
+    panel(list, V34(0, 1.5, 4.5), V34(0, 0, -1), V34(-1, 0, 0), 8, 3, (k, r) => k >= 6 && k <= 9 && r <= 4);
+    panel(list, V34(0, 1.5, BACK), V34(0, 0, 1), V34(1, 0, 0), 8, 3, (k) => k >= 4 && k <= 11);
+    panel(list, V34(WALL, 1.5, 0), V34(1, 0, 0), V34(0, 0, -1), 9, 3, (k) => k >= 4 && k <= 13);
+    panel(list, V34(0, 3.2, 0), V34(0, -1, 0), V34(1, 0, 0), 8, 9, null);
+    group.add(wedgeMesh(list));
+    makeDoor(group, 0, 4.49, Math.PI);
+    const colliders = [
+      new THREE9.Box3(V34(-4.3, 0, -4.8), V34(4.3, 3, -4.05)),
+      new THREE9.Box3(V34(-4.3, 0, 4.15), V34(4.3, 3, 4.8)),
+      new THREE9.Box3(V34(3.6, 0, -4.8), V34(4.3, 3, 4.8)),
+      new THREE9.Box3(V34(-4.3, 0, -4.8), V34(-3.6, 3, 4.8)),
+      new THREE9.Box3(V34(-4, 0, -2.35), V34(-2.75, 1.2, 1.95))
+      // the bench
+    ];
+    const hole = new THREE9.Mesh(new THREE9.CircleGeometry(1.2, 40), new THREE9.MeshBasicMaterial({ color: 65794, fog: false }));
+    hole.position.set(0, 1.35, BACK + 0.01);
+    group.add(hole);
+    let vaultDoor = null, wheel = null;
+    addProp(group, "Vault", new THREE9.Mesh((0, import_look7.rbox)(2.4, 2.6, 0.2, 0.03), (0, import_look7.surface)("metal", { color: 6976121 })).translateY(1.3), (o) => {
+      vaultDoor = o.getObjectByName("VaultDoor");
+      wheel = o.getObjectByName("VaultWheel");
+    }).position.set(0, 0, BACK + 0.26);
+    const steel = new THREE9.MeshStandardMaterial({ color: 9278363, metalness: 0.6, roughness: 0.3 });
+    const chevron = (color, s) => {
+      const m = new THREE9.Mesh(new THREE9.ConeGeometry(0.09, 0.14, 4), new THREE9.MeshBasicMaterial({ color, fog: false }));
+      m.rotation.x = Math.PI;
+      m.scale.setScalar(s);
+      group.add(m);
+      return m;
+    };
+    const stations = FORKS.map((f, i) => {
+      const z = STATION_Z[i], s = SIZE[i];
+      const ghosts = [], fork = addProp(group, "TuningFork", new THREE9.Mesh((0, import_look7.rbox)(0.06, 0.45, 0.02, 5e-3), steel).translateY(0.24), (o) => {
+        const prongs = o.getObjectByName("ForkProngs");
+        const meshes = [];
+        prongs?.traverse((m) => m.isMesh && meshes.push(m));
+        meshes.forEach((m) => {
+          for (const side of [-1, 1]) {
+            const g = new THREE9.Mesh(m.geometry, new THREE9.MeshBasicMaterial({ color: 14673903, transparent: true, opacity: 0, depthWrite: false }));
+            m.add(g);
+            ghosts.push({ g, side });
+          }
+        });
+      });
+      fork.position.set(-3.68, TABLE, z);
+      fork.rotation.y = Math.PI / 2;
+      fork.scale.setScalar(s);
+      const tray = addProp(group, "MercuryTray", new THREE9.Mesh(new THREE9.CylinderGeometry(0.21, 0.21, 0.06, 24), (0, import_look7.surface)("metal", { color: 9071162 })).translateY(0.09));
+      tray.position.set(-3.12, TABLE, z);
+      tray.scale.setScalar(1.6);
+      const art = (0, import_look7.card)(256, 256, (g) => {
+        g.clearRect(0, 0, 256, 256);
+        g.fillStyle = "rgba(14,18,24,.82)";
+        g.beginPath();
+        g.arc(128, 128, 127, 0, Math.PI * 2);
+        g.fill();
+        g.strokeStyle = "#eef4f8";
+        g.lineWidth = 7;
+        g.lineJoin = g.lineCap = "round";
+        drawPattern(g, f, 128, 128, 120);
+      });
+      const disc = new THREE9.Mesh(new THREE9.CircleGeometry(0.27, 40), new THREE9.MeshBasicMaterial({ map: art.tex, transparent: true, opacity: 0, depthWrite: false, toneMapped: false, fog: false }));
+      disc.rotation.set(-Math.PI / 2, 0, Math.PI / 2);
+      disc.position.set(-3.12, TABLE + 0.178, z);
+      group.add(disc);
+      const tag = (0, import_look7.card)(64, 64, (g) => {
+        g.fillStyle = "#cfc2a0";
+        g.fillRect(0, 0, 64, 64);
+        g.fillStyle = "#1d1a14";
+        g.font = "800 44px " + import_look7.FONT;
+        g.textAlign = "center";
+        g.textBaseline = "middle";
+        g.fillText(f.tag, 32, 34);
+      });
+      const label = new THREE9.Mesh(new THREE9.PlaneGeometry(0.14, 0.14), new THREE9.MeshBasicMaterial({ map: tag.tex, color: 10132122 }));
+      label.rotation.y = Math.PI / 2;
+      label.position.set(-2.745, TABLE - 0.12, z);
+      group.add(label);
+      return { f, z, art, tag, disc, ghosts, t: 99 };
+    });
+    const fail = { i: -1, t: 0 };
+    const plates = ORDER.map((id, i) => {
+      const f = FORKS.find((x) => x.id === id);
+      const art = (0, import_look7.card)(256, 256, (g) => {
+        const open2 = i < locks.open, current = i === locks.open;
+        g.fillStyle = current ? "#d9c795" : open2 ? "#8f9a8a" : "#8a7c58";
+        g.fillRect(0, 0, 256, 256);
+        g.strokeStyle = "#1b160e";
+        g.lineWidth = current ? 16 : 6;
+        g.strokeRect(8, 8, 240, 240);
+        g.lineWidth = 7;
+        g.lineJoin = g.lineCap = "round";
+        drawPattern(g, f, 128, 118, 92);
+        g.fillStyle = "#1b160e";
+        for (let k = 0; k <= i; k++) g.fillRect(128 - (i + 1) * 11 + k * 22 + 4, 222, 10, 22);
+        if (open2) {
+          g.strokeStyle = "#06210c";
+          g.lineWidth = 26;
+          g.beginPath();
+          g.moveTo(52, 132);
+          g.lineTo(108, 190);
+          g.lineTo(212, 58);
+          g.stroke();
+        }
+        if (fail.i === i) {
+          g.strokeStyle = "#3a0508";
+          g.lineWidth = 24;
+          g.beginPath();
+          g.moveTo(56, 56);
+          g.lineTo(200, 190);
+          g.moveTo(200, 56);
+          g.lineTo(56, 190);
+          g.stroke();
+        }
+      });
+      const m = new THREE9.Mesh(new THREE9.PlaneGeometry(0.62, 0.62), new THREE9.MeshBasicMaterial({ map: art.tex, color: 12105912 }));
+      m.rotation.y = Math.PI / 2;
+      m.position.set(WALL + 0.03, 2.02, PLATE_Z[i]);
+      group.add(m);
+      return art;
+    });
+    const lockArrow = chevron(16769696, 1.2), hintArrow = chevron(16777215, 1.4);
+    const sketchArt = (0, import_look7.card)(768, 288, drawSketch);
+    const sheet = new THREE9.Mesh(new THREE9.PlaneGeometry(1.4, 0.525), new THREE9.MeshStandardMaterial({ map: sketchArt.tex, roughness: 0.9 }));
+    sheet.rotation.y = Math.PI / 2;
+    sheet.position.set(WALL + 0.02, 1.75, 1.8);
+    group.add(sheet);
+    group.add(new THREE9.HemisphereLight(6972576, 1578526, 0.8));
+    for (const [c, x, y, z, i] of [[16757350, -2.3, 2.8, -0.2, 6], [10137855, 0.4, 2.7, -2.6, 5]]) {
+      const l = new THREE9.PointLight(c, i, 9, 1.5);
+      l.position.set(x, y, z);
+      group.add(l);
+    }
+    const pool = (0, import_look7.glow)(3, 3, 16753226, 0.12);
+    pool.rotation.x = -Math.PI / 2;
+    pool.position.set(-2.2, 0.02, -0.2);
+    group.add(pool);
+    const dust = new import_fx4.Particles(group, 300, { color: 12168600, size: 0.05, map: (0, import_fx4.softDotTexture)(), opacity: 0.8, gravity: -0.9, drag: 1.2 });
+    const mallet = new THREE9.Group();
+    {
+      const handle = new THREE9.Mesh(new THREE9.CylinderGeometry(0.014, 0.016, 0.26, 10), (0, import_look7.surface)("rust", { color: 9071176 }));
+      const head = new THREE9.Mesh(new THREE9.CylinderGeometry(0.038, 0.038, 0.1, 14), new THREE9.MeshStandardMaterial({ color: 1513498, roughness: 0.9 }));
+      head.rotation.z = Math.PI / 2;
+      head.position.y = 0.14;
+      mallet.add(handle, head);
+      mallet.rotation.x = -0.9;
+      mallet.scale.setScalar(0.5);
+      mallet.userData.offset = V34(0, 0.01, -0.03);
+    }
+    let opening = -1, clunks = 0, fromYaw = 0, done = false;
+    const repaint = () => plates.forEach((p) => p.paint());
+    function strike(s) {
+      if (opening >= 0) return;
+      ctx.hands.play("tap", 0.5);
+      s.t = 0;
+      shake.add(import_settings5.settings.reduceFlashing ? 0.04 : 0.1);
+      for (let i = 0; i < 26; i++) dust.spawn(-3.12 + (Math.random() - 0.5) * 0.8, TABLE + 0.02, s.z + (Math.random() - 0.5) * 0.9, 0, 0.35 + Math.random() * 0.5, 0, 1.2);
+      const lock = locks.open, result = locks.strike(s.f.id);
+      if (result === "open") {
+        fail.i = -1;
+        repaint();
+        shake.add(0.3);
+        dust.burst(V34(0, 2.6, BACK + 0.5), 60, 0.8, 1.6, 0);
+        ctx.flags.add("lock_" + locks.open);
+        if (locks.done) {
+          ctx.flags.add("vault_open");
+          ctx.checkpoint("vault");
+          startOpening();
+        } else ctx.checkpoint("vault");
+      } else if (result !== "done") {
+        fail.i = lock;
+        fail.t = 1.6;
+        repaint();
+        if (locks.hint) ctx.tutorial("tut_vault_hint_" + locks.want, 8);
+      }
+    }
+    function startOpening() {
+      opening = 0;
+      clunks = 0;
+      player.frozen = true;
+      fromYaw = player.yaw;
+      ctx.objective("obj_vault_open");
+      ctx.tutorial(null);
+      ctx.hands.holdTool(null);
+    }
+    function updateOpening(dt) {
+      opening += dt;
+      const to = Math.atan2(player.pos.x, player.pos.z - BACK);
+      let turn = to - fromYaw;
+      turn = Math.atan2(Math.sin(turn), Math.cos(turn));
+      const k = ease((opening - 0.6) / 1.4);
+      player.yaw = fromYaw + turn * k;
+      player.pitch += (0 - player.pitch) * Math.min(1, dt * 2);
+      if (clunks < 3 && opening > 2.2 + clunks * 0.6) {
+        clunks++;
+        shake.add(0.4);
+        dust.burst(V34((clunks - 2) * 1.2, 2.4, BACK + 0.5), 40, 0.7, 1.4, 0);
+      }
+      if (wheel) wheel.rotation.z = -ease((opening - 4) / 2) * Math.PI * 2.5;
+      if (vaultDoor) vaultDoor.rotation.y = -ease((opening - 6) / 3) * 1.7;
+      if (opening > 6 && opening < 9) shake.add(dt * (import_settings5.settings.reduceFlashing ? 0.3 : 0.7));
+      if (opening > 10 && !done) {
+        done = true;
+        ctx.end();
+      }
+    }
+    const items = stations.map((s) => ({ pos: V34(-3.5, 1.32, s.z), radius: 2.8, cone: 24, icon: "hand", promptKey: "p_strike_fork", enabled: () => opening < 0, use: () => strike(s) }));
+    items.push({ pos: V34(0, 1.35, -3.9), radius: 2.6, cone: 30, icon: "eye", promptKey: "p_vault_door", enabled: () => opening < 0, use: () => ctx.say("vault_locked", 4) });
+    return {
+      group,
+      colliders,
+      interactables: items,
+      envIntensity: 0.1,
+      grade: import_look7.ACT2,
+      fog: new THREE9.FogExp2(import_look7.ACT2.fog, 0.04),
+      danger: () => false,
+      hint: () => opening < 0 ? ["vault", "hint_vault"] : null,
+      onEnter(at) {
+        opening = -1;
+        done = false;
+        fail.i = -1;
+        dust.clear();
+        locks.restore([1, 2, 3].filter((n) => ctx.flags.has("lock_" + n)).length);
+        if (vaultDoor) vaultDoor.rotation.y = 0;
+        if (wheel) wheel.rotation.z = 0;
+        stations.forEach((s) => {
+          s.t = 99;
+          s.art.paint();
+          s.tag.paint();
+        });
+        sketchArt.paint();
+        repaint();
+        player.set(-0.6, 2.6, 0.35, -0.05);
+        ctx.compass.set(null);
+        ctx.hands.holdTool(mallet);
+        ctx.objective("obj_vault");
+        if (!at) ctx.after(1.2, () => ctx.checkpoint("vault"));
+        if (locks.done) ctx.after(1.5, startOpening);
+        else if (!at) ctx.after(2, () => ctx.tutorial("tut_vault", 5));
+      },
+      onLeave() {
+        ctx.hands.holdTool(null);
+      },
+      debugSkip() {
+        const s = stations.find((x) => x.f.id === locks.want);
+        if (s) strike(s);
+      },
+      get locks() {
+        return locks;
+      },
+      update(dt) {
+        ctx.hands.set("idle");
+        for (const s of stations) {
+          s.t += dt;
+          s.disc.material.opacity = s.t < SHOW ? Math.min(1, s.t / 0.25, (SHOW - s.t) / 0.8) : 0;
+          const ring = Math.max(0, 1 - s.t / 3);
+          for (const { g, side } of s.ghosts) {
+            g.material.opacity = 0.4 * ring;
+            g.position.x = side * ring * 0.014 * (import_settings5.settings.reduceFlashing ? 1 : Math.abs(Math.sin(s.t * 34)));
+          }
+        }
+        if (fail.i >= 0 && (fail.t -= dt) <= 0) {
+          fail.i = -1;
+          repaint();
+        }
+        lockArrow.visible = !locks.done && opening < 0;
+        if (lockArrow.visible) lockArrow.position.set(WALL + 0.14, 2.47, PLATE_Z[locks.open]);
+        hintArrow.visible = locks.hint && opening < 0;
+        if (hintArrow.visible) {
+          const i = FORKS.findIndex((f) => f.id === locks.want);
+          hintArrow.position.set(-3.68, TABLE + 0.6 * SIZE[i], STATION_Z[i]);
+        }
+        dust.update(dt);
+        if (opening >= 0) updateOpening(dt);
+      }
+    };
+  }
+
   // src/chapters/ch2.js
   window.SF.chapters.ch2 = {
     id: 2,
     images,
     models,
-    builders: { lift: buildLift, maze: buildMaze, camp: buildCamp, listeners: buildListeners },
+    builders: { lift: buildLift, maze: buildMaze, camp: buildCamp, listeners: buildListeners, forks: buildForks },
     start: "lift",
     // the first area of a new game (its intro() runs)
     backdrop: null,
     // an empty room behind the title screen
-    gone: { maze: ["lift"], camp: ["maze"], listeners: ["camp"] }
+    gone: { maze: ["lift"], camp: ["maze"], listeners: ["camp"], forks: ["listeners"] }
   };
 })();

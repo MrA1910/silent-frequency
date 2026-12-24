@@ -3,7 +3,7 @@
 // so any other area (Chapter 1, the title backdrop, a checkpoint restore) starts from the normal state and the torch/BCT can never leak.
 export const NONE = Object.freeze({ uv: false, bctOff: false });
 // Areas that always start with the torch and the dead BCT, even when entered from a checkpoint (the torch pickup is in the lift).
-export const AREA_GEAR = { maze: { uv: true, bctOff: true }, camp: { uv: true, bctOff: true }, listeners: { uv: true, bctOff: true } };
+export const AREA_GEAR = { maze: { uv: true, bctOff: true }, camp: { uv: true, bctOff: true }, listeners: { uv: true, bctOff: true }, forks: { uv: true, bctOff: true } };
 
 // F with the UV torch: off -> white -> UV -> off. Without it: on / off (Chapter 1).
 export const nextMode = (mode, hasUV) => hasUV ? { off: 'white', white: 'uv', uv: 'off' }[mode] : mode === 'off' ? 'white' : 'off';

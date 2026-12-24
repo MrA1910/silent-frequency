@@ -48481,7 +48481,7 @@ void main() {
     obj_listen_a: "Watch the Listener behind the fence. Then go on.",
     obj_listen_b: "Get past the Listener. Crouch.",
     obj_listen_c: "Get past both Listeners.",
-    obj_listen_door: "Reach the vault door.",
+    obj_listen_door: "Reach the far door.",
     hint_listen_a: "Pick up a can (E). Throw it (G) at the cage.",
     hint_listen_b: "Crouch (C) along the wall. Throw a can to pull it away.",
     hint_listen_c: "Crouch (C) through the gap. Throw a can to pull them away.",
@@ -48499,12 +48499,26 @@ void main() {
     obj_camp_leave: "Leave the camp and go on.",
     hint_camp_phone: "The phone by the lantern (E).",
     hint_camp_leave: "The door at the far end (E).",
-    end2_thanks: "Thank you for playing. This is as far as Chapter 2 goes for now.",
+    end2_thanks: "Chapter 2 complete. The vault is open. Act III is still to come.",
     end2_sub: "Act II: The Anechoic Maze",
     card_dark_title: "No BCT down here",
     card_dark_1: "The BCT is dead here: no ripples, no compass. Watch dust, drips and shaking things.",
     card_dark_2: "Press F: torch off, white, UV. The corner shows which.",
-    card_dark_3: "Under UV, Julian's paint glows. Arrows show the way. X is a dead end."
+    card_dark_3: "Under UV, Julian's paint glows. Arrows show the way. X is a dead end.",
+    card_forks_title: "The vault forks",
+    card_forks_1: "The door has three locks. The arrow marks the lock to open now.",
+    card_forks_2: "Strike a fork (E). Its pattern appears on the mercury. Strike again any time.",
+    card_forks_3: "Find the fork whose pattern has the same shape as the marked lock.",
+    p_strike_fork: "Strike the fork",
+    obj_vault: "Open the three locks of the vault door.",
+    obj_vault_open: "The vault door is opening.",
+    tut_vault: "Match the mercury to the lock with the arrow.",
+    hint_vault: "Count the bumps and rings on the marked lock. Then strike the forks and compare.",
+    tut_vault_hint_big: "Try fork A (the arrow).",
+    tut_vault_hint_mid: "Try fork B (the arrow).",
+    tut_vault_hint_small: "Try fork C (the arrow).",
+    vault_locked: "Locked. Three patterns... the forks on the bench.",
+    ch2_done: "Chapter 2 complete."
   };
 
   // lang/th.json
@@ -49499,7 +49513,7 @@ void main() {
     _review_obj_listen_b: true,
     obj_listen_c: "\u0E1C\u0E48\u0E32\u0E19\u0E1C\u0E39\u0E49\u0E1F\u0E31\u0E07\u0E17\u0E31\u0E49\u0E07\u0E2A\u0E2D\u0E07\u0E15\u0E31\u0E27",
     _review_obj_listen_c: true,
-    obj_listen_door: "\u0E44\u0E1B\u0E17\u0E35\u0E48\u0E1B\u0E23\u0E30\u0E15\u0E39\u0E2B\u0E49\u0E2D\u0E07\u0E19\u0E34\u0E23\u0E20\u0E31\u0E22",
+    obj_listen_door: "\u0E44\u0E1B\u0E17\u0E35\u0E48\u0E1B\u0E23\u0E30\u0E15\u0E39\u0E14\u0E49\u0E32\u0E19\u0E43\u0E19\u0E2A\u0E38\u0E14",
     _review_obj_listen_door: true,
     hint_listen_a: "\u0E2B\u0E22\u0E34\u0E1A\u0E01\u0E23\u0E30\u0E1B\u0E4B\u0E2D\u0E07 (E) \u0E41\u0E25\u0E49\u0E27\u0E42\u0E22\u0E19 (G) \u0E44\u0E1B\u0E17\u0E35\u0E48\u0E01\u0E23\u0E07",
     _review_hint_listen_a: true,
@@ -49535,7 +49549,7 @@ void main() {
     _review_hint_camp_phone: true,
     hint_camp_leave: "\u0E1B\u0E23\u0E30\u0E15\u0E39\u0E17\u0E35\u0E48\u0E1B\u0E25\u0E32\u0E22\u0E2B\u0E49\u0E2D\u0E07 (E)",
     _review_hint_camp_leave: true,
-    end2_thanks: "\u0E02\u0E2D\u0E1A\u0E04\u0E38\u0E13\u0E17\u0E35\u0E48\u0E40\u0E25\u0E48\u0E19 \u0E15\u0E2D\u0E19\u0E19\u0E35\u0E49\u0E1A\u0E17\u0E17\u0E35\u0E48 2 \u0E21\u0E32\u0E16\u0E36\u0E07\u0E15\u0E23\u0E07\u0E19\u0E35\u0E49\u0E40\u0E17\u0E48\u0E32\u0E19\u0E31\u0E49\u0E19",
+    end2_thanks: "\u0E08\u0E1A\u0E1A\u0E17\u0E17\u0E35\u0E48 2 \u0E2B\u0E49\u0E2D\u0E07\u0E19\u0E34\u0E23\u0E20\u0E31\u0E22\u0E40\u0E1B\u0E34\u0E14\u0E41\u0E25\u0E49\u0E27 \u0E2D\u0E07\u0E01\u0E4C\u0E17\u0E35\u0E48 3 \u0E08\u0E30\u0E15\u0E32\u0E21\u0E21\u0E32",
     _review_end2_thanks: true,
     end2_sub: "\u0E2D\u0E07\u0E01\u0E4C\u0E17\u0E35\u0E48 2: \u0E40\u0E02\u0E32\u0E27\u0E07\u0E01\u0E15\u0E2B\u0E49\u0E2D\u0E07\u0E40\u0E01\u0E47\u0E1A\u0E40\u0E2A\u0E35\u0E22\u0E07",
     _review_end2_sub: true,
@@ -49546,7 +49560,35 @@ void main() {
     card_dark_2: "\u0E01\u0E14 F: \u0E44\u0E1F\u0E09\u0E32\u0E22\u0E1B\u0E34\u0E14 \u0E02\u0E32\u0E27 UV \u0E21\u0E38\u0E21\u0E08\u0E2D\u0E1A\u0E2D\u0E01\u0E42\u0E2B\u0E21\u0E14",
     _review_card_dark_2: true,
     card_dark_3: "\u0E43\u0E15\u0E49\u0E41\u0E2A\u0E07 UV \u0E2A\u0E35\u0E02\u0E2D\u0E07\u0E08\u0E39\u0E40\u0E25\u0E35\u0E22\u0E19\u0E40\u0E23\u0E37\u0E2D\u0E07\u0E41\u0E2A\u0E07 \u0E25\u0E39\u0E01\u0E28\u0E23\u0E1A\u0E2D\u0E01\u0E17\u0E32\u0E07 X \u0E04\u0E37\u0E2D\u0E17\u0E32\u0E07\u0E15\u0E31\u0E19",
-    _review_card_dark_3: true
+    _review_card_dark_3: true,
+    card_forks_title: "\u0E2A\u0E49\u0E2D\u0E21\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E02\u0E2D\u0E07\u0E2B\u0E49\u0E2D\u0E07\u0E19\u0E34\u0E23\u0E20\u0E31\u0E22",
+    _review_card_forks_title: true,
+    card_forks_1: "\u0E1B\u0E23\u0E30\u0E15\u0E39\u0E21\u0E35\u0E01\u0E38\u0E0D\u0E41\u0E08\u0E2A\u0E32\u0E21\u0E2D\u0E31\u0E19 \u0E25\u0E39\u0E01\u0E28\u0E23\u0E0A\u0E35\u0E49\u0E2D\u0E31\u0E19\u0E17\u0E35\u0E48\u0E15\u0E49\u0E2D\u0E07\u0E40\u0E1B\u0E34\u0E14\u0E15\u0E2D\u0E19\u0E19\u0E35\u0E49",
+    _review_card_forks_1: true,
+    card_forks_2: "\u0E40\u0E04\u0E32\u0E30\u0E2A\u0E49\u0E2D\u0E21\u0E40\u0E2A\u0E35\u0E22\u0E07 (E) \u0E25\u0E27\u0E14\u0E25\u0E32\u0E22\u0E08\u0E30\u0E1B\u0E23\u0E32\u0E01\u0E0F\u0E1A\u0E19\u0E1B\u0E23\u0E2D\u0E17 \u0E40\u0E04\u0E32\u0E30\u0E0B\u0E49\u0E33\u0E44\u0E14\u0E49\u0E17\u0E38\u0E01\u0E40\u0E21\u0E37\u0E48\u0E2D",
+    _review_card_forks_2: true,
+    card_forks_3: "\u0E2B\u0E32\u0E2A\u0E49\u0E2D\u0E21\u0E17\u0E35\u0E48\u0E21\u0E35\u0E25\u0E27\u0E14\u0E25\u0E32\u0E22\u0E23\u0E39\u0E1B\u0E23\u0E48\u0E32\u0E07\u0E40\u0E14\u0E35\u0E22\u0E27\u0E01\u0E31\u0E1A\u0E01\u0E38\u0E0D\u0E41\u0E08\u0E17\u0E35\u0E48\u0E25\u0E39\u0E01\u0E28\u0E23\u0E0A\u0E35\u0E49",
+    _review_card_forks_3: true,
+    p_strike_fork: "\u0E40\u0E04\u0E32\u0E30\u0E2A\u0E49\u0E2D\u0E21\u0E40\u0E2A\u0E35\u0E22\u0E07",
+    _review_p_strike_fork: true,
+    obj_vault: "\u0E40\u0E1B\u0E34\u0E14\u0E01\u0E38\u0E0D\u0E41\u0E08\u0E17\u0E31\u0E49\u0E07\u0E2A\u0E32\u0E21\u0E02\u0E2D\u0E07\u0E1B\u0E23\u0E30\u0E15\u0E39\u0E2B\u0E49\u0E2D\u0E07\u0E19\u0E34\u0E23\u0E20\u0E31\u0E22",
+    _review_obj_vault: true,
+    obj_vault_open: "\u0E1B\u0E23\u0E30\u0E15\u0E39\u0E2B\u0E49\u0E2D\u0E07\u0E19\u0E34\u0E23\u0E20\u0E31\u0E22\u0E01\u0E33\u0E25\u0E31\u0E07\u0E40\u0E1B\u0E34\u0E14",
+    _review_obj_vault_open: true,
+    tut_vault: "\u0E17\u0E33\u0E43\u0E2B\u0E49\u0E25\u0E32\u0E22\u0E1A\u0E19\u0E1B\u0E23\u0E2D\u0E17\u0E15\u0E23\u0E07\u0E01\u0E31\u0E1A\u0E01\u0E38\u0E0D\u0E41\u0E08\u0E17\u0E35\u0E48\u0E25\u0E39\u0E01\u0E28\u0E23\u0E0A\u0E35\u0E49",
+    _review_tut_vault: true,
+    hint_vault: "\u0E19\u0E31\u0E1A\u0E08\u0E33\u0E19\u0E27\u0E19\u0E2B\u0E22\u0E31\u0E01\u0E41\u0E25\u0E30\u0E27\u0E07\u0E1A\u0E19\u0E01\u0E38\u0E0D\u0E41\u0E08\u0E17\u0E35\u0E48\u0E25\u0E39\u0E01\u0E28\u0E23\u0E0A\u0E35\u0E49 \u0E41\u0E25\u0E49\u0E27\u0E40\u0E04\u0E32\u0E30\u0E2A\u0E49\u0E2D\u0E21\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E40\u0E17\u0E35\u0E22\u0E1A\u0E01\u0E31\u0E19",
+    _review_hint_vault: true,
+    tut_vault_hint_big: "\u0E25\u0E2D\u0E07\u0E2A\u0E49\u0E2D\u0E21 A (\u0E25\u0E39\u0E01\u0E28\u0E23)",
+    _review_tut_vault_hint_big: true,
+    tut_vault_hint_mid: "\u0E25\u0E2D\u0E07\u0E2A\u0E49\u0E2D\u0E21 B (\u0E25\u0E39\u0E01\u0E28\u0E23)",
+    _review_tut_vault_hint_mid: true,
+    tut_vault_hint_small: "\u0E25\u0E2D\u0E07\u0E2A\u0E49\u0E2D\u0E21 C (\u0E25\u0E39\u0E01\u0E28\u0E23)",
+    _review_tut_vault_hint_small: true,
+    vault_locked: "\u0E25\u0E47\u0E2D\u0E01\u0E2D\u0E22\u0E39\u0E48 \u0E25\u0E27\u0E14\u0E25\u0E32\u0E22\u0E2A\u0E32\u0E21\u0E41\u0E1A\u0E1A... \u0E2A\u0E49\u0E2D\u0E21\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E1A\u0E19\u0E42\u0E15\u0E4A\u0E30",
+    _review_vault_locked: true,
+    ch2_done: "\u0E08\u0E1A\u0E1A\u0E17\u0E17\u0E35\u0E48 2 \u0E41\u0E25\u0E49\u0E27",
+    _review_ch2_done: true
   };
 
   // lang/lo.json
@@ -50541,7 +50583,7 @@ void main() {
     _review_obj_listen_b: true,
     obj_listen_c: "\u0E9C\u0EC8\u0EB2\u0E99\u0E9C\u0EB9\u0EC9\u0E9F\u0EB1\u0E87\u0E97\u0EB1\u0E87\u0EAA\u0EAD\u0E87\u0E95\u0EBB\u0EA7",
     _review_obj_listen_c: true,
-    obj_listen_door: "\u0EC4\u0E9B\u0E97\u0EB5\u0EC8\u0E9B\u0EB0\u0E95\u0EB9\u0EAB\u0EC9\u0EAD\u0E87\u0E99\u0EB4\u0EA5\u0EB0\u0E9E\u0EB1\u0E8D",
+    obj_listen_door: "\u0EC4\u0E9B\u0E97\u0EB5\u0EC8\u0E9B\u0EB0\u0E95\u0EB9\u0E94\u0EC9\u0EB2\u0E99\u0EC3\u0E99\u0EAA\u0EB8\u0E94",
     _review_obj_listen_door: true,
     hint_listen_a: "\u0E88\u0EB1\u0E9A\u0E81\u0EB0\u0E9B\u0ECB\u0EAD\u0E87 (E) \u0EC1\u0EA5\u0EC9\u0EA7\u0EC2\u0E8D\u0E99 (G) \u0EC4\u0E9B\u0E97\u0EB5\u0EC8\u0E81\u0EBB\u0E87",
     _review_hint_listen_a: true,
@@ -50577,7 +50619,7 @@ void main() {
     _review_hint_camp_phone: true,
     hint_camp_leave: "\u0E9B\u0EB0\u0E95\u0EB9\u0E97\u0EB5\u0EC8\u0E9B\u0EB2\u0E8D\u0EAB\u0EC9\u0EAD\u0E87 (E)",
     _review_hint_camp_leave: true,
-    end2_thanks: "\u0E82\u0EAD\u0E9A\u0EC3\u0E88\u0E97\u0EB5\u0EC8\u0EAB\u0EBC\u0EB4\u0EC9\u0E99 \u0E94\u0EBD\u0EA7\u0E99\u0EB5\u0EC9\u0E9A\u0EBB\u0E94\u0E97\u0EB5 2 \u0EA1\u0EB2\u0EAE\u0EAD\u0E94\u0E9E\u0EBD\u0E87\u0E99\u0EB5\u0EC9",
+    end2_thanks: "\u0E88\u0EBB\u0E9A\u0E9A\u0EBB\u0E94\u0E97\u0EB5 2 \u0EAB\u0EC9\u0EAD\u0E87\u0E99\u0EB4\u0EA5\u0EB0\u0EC4\u0E9E\u0EC0\u0E9B\u0EB5\u0E94\u0EC1\u0EA5\u0EC9\u0EA7 \u0EAD\u0EBB\u0E87\u0E97\u0EB5 3 \u0E88\u0EB0\u0E95\u0EB2\u0EA1\u0EA1\u0EB2",
     _review_end2_thanks: true,
     end2_sub: "\u0EAD\u0EBB\u0E87\u0E97\u0EB5 2: \u0EC0\u0E82\u0EBB\u0EB2\u0EA7\u0EBB\u0E87\u0E81\u0EBB\u0E94\u0EAB\u0EC9\u0EAD\u0E87\u0E94\u0EB9\u0E94\u0EAA\u0EBD\u0E87",
     _review_end2_sub: true,
@@ -50588,7 +50630,35 @@ void main() {
     card_dark_2: "\u0E81\u0EBB\u0E94 F: \u0EC4\u0E9F\u0EAA\u0EB2\u0E8D\u0E9B\u0EB4\u0E94 \u0E82\u0EB2\u0EA7 UV \u0EA1\u0EB8\u0EA1\u0E88\u0ECD\u0E9A\u0EAD\u0E81\u0EC2\u0EDD\u0E94",
     _review_card_dark_2: true,
     card_dark_3: "\u0E9E\u0EB2\u0E8D\u0EC3\u0E95\u0EC9\u0EC1\u0EAA\u0E87 UV \u0EAA\u0EB5\u0E82\u0EAD\u0E87\u0E88\u0EB9\u0EC0\u0EA5\u0E8D\u0E99\u0EC0\u0EAE\u0EB7\u0EAD\u0E87\u0EC1\u0EAA\u0E87 \u0EA5\u0EB9\u0E81\u0EAA\u0EAD\u0E99\u0E9A\u0EAD\u0E81\u0E97\u0EB2\u0E87 X \u0EC1\u0EA1\u0EC8\u0E99\u0E97\u0EB2\u0E87\u0E95\u0EB1\u0E99",
-    _review_card_dark_3: true
+    _review_card_dark_3: true,
+    card_forks_title: "\u0EAA\u0EC9\u0EAD\u0EA1\u0EAA\u0EBD\u0E87\u0E82\u0EAD\u0E87\u0EAB\u0EC9\u0EAD\u0E87\u0E99\u0EB4\u0EA5\u0EB0\u0EC4\u0E9E",
+    _review_card_forks_title: true,
+    card_forks_1: "\u0E9B\u0EB0\u0E95\u0EB9\u0EA1\u0EB5\u0E81\u0EB0\u0EC1\u0E88\u0EAA\u0EB2\u0EA1\u0EAD\u0EB1\u0E99 \u0EA5\u0EB9\u0E81\u0EAA\u0EAD\u0E99\u0E8A\u0EB5\u0EC9\u0EAD\u0EB1\u0E99\u0E97\u0EB5\u0EC8\u0E95\u0EC9\u0EAD\u0E87\u0EC0\u0E9B\u0EB5\u0E94\u0E95\u0EAD\u0E99\u0E99\u0EB5\u0EC9",
+    _review_card_forks_1: true,
+    card_forks_2: "\u0EC0\u0E84\u0EB2\u0EB0\u0EAA\u0EC9\u0EAD\u0EA1\u0EAA\u0EBD\u0E87 (E) \u0EA5\u0EA7\u0E94\u0EA5\u0EB2\u0E8D\u0E88\u0EB0\u0E9B\u0EB2\u0E81\u0EBB\u0E94\u0EC0\u0E97\u0EB4\u0E87\u0E9A\u0EB2\u0EAB\u0EBC\u0EAD\u0E94 \u0EC0\u0E84\u0EB2\u0EB0\u0E8A\u0EC9\u0EB3\u0EC4\u0E94\u0EC9\u0E97\u0EB8\u0E81\u0EC0\u0EA7\u0EA5\u0EB2",
+    _review_card_forks_2: true,
+    card_forks_3: "\u0EAB\u0EB2\u0EAA\u0EC9\u0EAD\u0EA1\u0E97\u0EB5\u0EC8\u0EA1\u0EB5\u0EA5\u0EA7\u0E94\u0EA5\u0EB2\u0E8D\u0EAE\u0EB9\u0E9A\u0E8A\u0EBB\u0E87\u0E94\u0EBD\u0EA7\u0E81\u0EB1\u0E9A\u0E81\u0EB0\u0EC1\u0E88\u0E97\u0EB5\u0EC8\u0EA5\u0EB9\u0E81\u0EAA\u0EAD\u0E99\u0E8A\u0EB5\u0EC9",
+    _review_card_forks_3: true,
+    p_strike_fork: "\u0EC0\u0E84\u0EB2\u0EB0\u0EAA\u0EC9\u0EAD\u0EA1\u0EAA\u0EBD\u0E87",
+    _review_p_strike_fork: true,
+    obj_vault: "\u0EC0\u0E9B\u0EB5\u0E94\u0E81\u0EB0\u0EC1\u0E88\u0E97\u0EB1\u0E87\u0EAA\u0EB2\u0EA1\u0E82\u0EAD\u0E87\u0E9B\u0EB0\u0E95\u0EB9\u0EAB\u0EC9\u0EAD\u0E87\u0E99\u0EB4\u0EA5\u0EB0\u0EC4\u0E9E",
+    _review_obj_vault: true,
+    obj_vault_open: "\u0E9B\u0EB0\u0E95\u0EB9\u0EAB\u0EC9\u0EAD\u0E87\u0E99\u0EB4\u0EA5\u0EB0\u0EC4\u0E9E\u0E81\u0EB3\u0EA5\u0EB1\u0E87\u0EC0\u0E9B\u0EB5\u0E94",
+    _review_obj_vault_open: true,
+    tut_vault: "\u0EC0\u0EAE\u0EB1\u0E94\u0EC3\u0EAB\u0EC9\u0EA5\u0EB2\u0E8D\u0EC0\u0E97\u0EB4\u0E87\u0E9A\u0EB2\u0EAB\u0EBC\u0EAD\u0E94\u0E81\u0EBB\u0E87\u0E81\u0EB1\u0E9A\u0E81\u0EB0\u0EC1\u0E88\u0E97\u0EB5\u0EC8\u0EA5\u0EB9\u0E81\u0EAA\u0EAD\u0E99\u0E8A\u0EB5\u0EC9",
+    _review_tut_vault: true,
+    hint_vault: "\u0E99\u0EB1\u0E9A\u0E88\u0EB3\u0E99\u0EA7\u0E99\u0EA2\u0EB1\u0E81\u0EC1\u0EA5\u0EB0\u0EA7\u0EBB\u0E87\u0EC0\u0E97\u0EB4\u0E87\u0E81\u0EB0\u0EC1\u0E88\u0E97\u0EB5\u0EC8\u0EA5\u0EB9\u0E81\u0EAA\u0EAD\u0E99\u0E8A\u0EB5\u0EC9 \u0EC1\u0EA5\u0EC9\u0EA7\u0EC0\u0E84\u0EB2\u0EB0\u0EAA\u0EC9\u0EAD\u0EA1\u0EC0\u0E9E\u0EB7\u0EC8\u0EAD\u0E97\u0EBD\u0E9A\u0E81\u0EB1\u0E99",
+    _review_hint_vault: true,
+    tut_vault_hint_big: "\u0EA5\u0EAD\u0E87\u0EAA\u0EC9\u0EAD\u0EA1 A (\u0EA5\u0EB9\u0E81\u0EAA\u0EAD\u0E99)",
+    _review_tut_vault_hint_big: true,
+    tut_vault_hint_mid: "\u0EA5\u0EAD\u0E87\u0EAA\u0EC9\u0EAD\u0EA1 B (\u0EA5\u0EB9\u0E81\u0EAA\u0EAD\u0E99)",
+    _review_tut_vault_hint_mid: true,
+    tut_vault_hint_small: "\u0EA5\u0EAD\u0E87\u0EAA\u0EC9\u0EAD\u0EA1 C (\u0EA5\u0EB9\u0E81\u0EAA\u0EAD\u0E99)",
+    _review_tut_vault_hint_small: true,
+    vault_locked: "\u0EA5\u0EB1\u0EAD\u0E81\u0EA2\u0EB9\u0EC8 \u0EA5\u0EA7\u0E94\u0EA5\u0EB2\u0E8D\u0EAA\u0EB2\u0EA1\u0EC1\u0E9A\u0E9A... \u0EAA\u0EC9\u0EAD\u0EA1\u0EAA\u0EBD\u0E87\u0EC0\u0E97\u0EB4\u0E87\u0EC2\u0E95\u0EB0",
+    _review_vault_locked: true,
+    ch2_done: "\u0E88\u0EBB\u0E9A\u0E9A\u0EBB\u0E94\u0E97\u0EB5 2 \u0EC1\u0EA5\u0EC9\u0EA7",
+    _review_ch2_done: true
   };
 
   // src/i18n.js
@@ -51814,7 +51884,7 @@ void main() {
     nextMode: () => nextMode
   });
   var NONE = Object.freeze({ uv: false, bctOff: false });
-  var AREA_GEAR = { maze: { uv: true, bctOff: true }, camp: { uv: true, bctOff: true }, listeners: { uv: true, bctOff: true } };
+  var AREA_GEAR = { maze: { uv: true, bctOff: true }, camp: { uv: true, bctOff: true }, listeners: { uv: true, bctOff: true }, forks: { uv: true, bctOff: true } };
   var nextMode = (mode, hasUV) => hasUV ? { off: "white", white: "uv", uv: "off" }[mode] : mode === "off" ? "white" : "off";
   function makeGear({ player: player2, ripples: ripples2, compass: compass2, status, later, view = () => {
   } }) {
@@ -52044,7 +52114,7 @@ void main() {
     printout: "security",
     julianphone: "camp"
   };
-  var AREA_OF_2 = { lift: "lift", chamber: "maze", maze_mid: "maze", camp: "camp", listeners: "listeners", listeners_b: "listeners", listeners_c: "listeners" };
+  var AREA_OF_2 = { lift: "lift", chamber: "maze", maze_mid: "maze", camp: "camp", listeners: "listeners", listeners_b: "listeners", listeners_c: "listeners", vault: "forks" };
   var CHAPTER = { 1: { areaOf: AREA_OF, key: "silent_frequency_save_v1" }, 2: { areaOf: AREA_OF_2, key: "silent_frequency_save_ch2_v1" } };
   var areaOf = (chapter2) => CHAPTER[chapter2].areaOf;
   function makeCheckpoints(inventory, found, cards2 = /* @__PURE__ */ new Set(), flags = /* @__PURE__ */ new Set(), chapter2 = 1) {
@@ -53132,7 +53202,8 @@ void main() {
     { id: "lure", lines: 3, draw: drawLure },
     { id: "crawl", lines: 3, draw: drawCrawl },
     { id: "dark", lines: 3, draw: drawDark },
-    { id: "listeners", lines: 3, draw: drawListeners }
+    { id: "listeners", lines: 3, draw: drawListeners },
+    { id: "forks", lines: 3, draw: drawForks }
   ];
   var cardKeys = (c) => [`card_${c.id}_title`, ...Array.from({ length: c.lines }, (_, i) => `card_${c.id}_${i + 1}`)];
   var INK = "#17130f";
@@ -53612,6 +53683,35 @@ void main() {
     line(g, [[330, 40], [392, 40]], 3, RED);
     line(g, [[372, 24], [394, 40], [372, 56]], 3, RED);
     line(g, [[326, 70], [398, 70]], 2.2, RED, [6, 6]);
+  }
+  function drawForks(g) {
+    line(g, [[46, 34], [46, 86], [62, 100], [78, 86], [78, 34]], 3.4);
+    line(g, [[62, 100], [62, 140]], 3.4);
+    cap(g, 96, 52, "E", 36);
+    const bumps = (cx, cy, r, w) => {
+      g.strokeStyle = INK;
+      g.lineWidth = w;
+      g.beginPath();
+      for (let i = 0; i <= 80; i++) {
+        const a = i / 80 * Math.PI * 2, k = r * (1 + 0.2 * Math.cos(6 * a));
+        g[i ? "lineTo" : "moveTo"](cx + Math.cos(a) * k, cy + Math.sin(a) * k);
+      }
+      g.stroke();
+    };
+    bumps(190, 104, 34, 2.8);
+    g.strokeStyle = INK;
+    g.lineWidth = 2;
+    g.beginPath();
+    g.ellipse(190, 104, 52, 46, 0, 0, Math.PI * 2);
+    g.stroke();
+    g.strokeStyle = INK;
+    g.lineWidth = 4;
+    g.strokeRect(286, 58, 90, 90);
+    bumps(331, 103, 28, 2.8);
+    line(g, [[331, 14], [331, 44]], 3.4, RED);
+    line(g, [[320, 33], [331, 46], [342, 33]], 3.4, RED);
+    line(g, [[250, 98], [276, 98]], 3);
+    line(g, [[250, 110], [276, 110]], 3);
   }
   function drawListeners(g) {
     line(g, [[16, 140], [384, 140]], 1.8, INK, [2, 7]);
@@ -57499,6 +57599,7 @@ void main() {
       state = "menu";
       checkpoints.clear();
       if (chapter === 1) store.set(OPEN_KEY, "1");
+      else store.set(DONE_KEY, "1");
       document.exitPointerLock?.();
       setText($("scr-end").querySelector(".subtitle-line"), chapter === 2 ? "end2_sub" : "end_sub");
       setText($("scr-end").querySelector("p"), chapter === 2 ? "end2_thanks" : "end_thanks");
@@ -57657,6 +57758,7 @@ void main() {
     }
   });
   ctx.thrower = new Thrower(ctx, scene, camera);
+  var DONE_KEY = "silent_frequency_ch2_done_v1";
   var CH_KEY = "silent_frequency_chapter_v1";
   var OPEN_KEY = "silent_frequency_ch2_open_v1";
   var store = {
@@ -57750,6 +57852,7 @@ void main() {
     // the BCT is dead: what to watch instead
     cameras: () => curName === "security" && !!area2.cardReady?.(),
     // power is back, the Wailer has not come
+    forks: () => curName === "forks",
     lure: () => curName === "security" && !!area2.lureReady?.()
     // in the camera room, nothing can reach her
   };
@@ -58029,7 +58132,8 @@ void main() {
   $("btn-continue").onclick = () => begin(respawn);
   var titleNote = null;
   function refreshTitle() {
-    const soon = chapter === 2 && chapters[2] && !chapters[2].start, note = titleNote || (soon ? "ch2_soon" : null);
+    const soon = chapter === 2 && chapters[2] && !chapters[2].start, finished = store.get(DONE_KEY) === "1", note = titleNote || (soon ? "ch2_soon" : chapter === 2 && finished ? "ch2_done" : null);
+    $("btn-ch2").classList.toggle("done", finished);
     $("btn-ch1").classList.toggle("sel", chapter === 1);
     $("btn-ch2").classList.toggle("sel", chapter === 2);
     $("btn-ch2").classList.toggle("locked", !chapter2Open());

@@ -9,6 +9,7 @@ import { lamp } from '../systems/guide.js';
 import { gazeAt } from '../systems/dread.js';
 import { makeCage } from './lift.js';
 import { wedgeMesh, panel, baffle } from './wedges.js';
+import { makeDoor } from './door.js';
 import { CELL, DIRS, PATH, MARKS, LANDMARKS, SCARES, START, MID, EXIT, LIFT, centre, cells, faces, pathIndex } from './mazeData.js';
 
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -66,7 +67,7 @@ export function buildMaze(ctx) {
   const put = (key, e) => { if (!chunks.has(key)) chunks.set(key, []); chunks.get(key).push(e); };
   for (const f of solid) {
     const c = centre(...f.cell), n = nrm(f.dir), at = V3(c.x + DIRS[f.dir][0] * CELL / 2, 1.5, c.z + DIRS[f.dir][1] * CELL / 2);
-    const list = []; panel(list, at, n, tan(f.dir), CELL, 3, f.cell.join(',') + f.dir === swKey ? inSlab : f.cell.join() === EXIT.join() && f.dir === 'N' ? () => true : null);   // the vault door fills the end wall
+    const list = []; panel(list, at, n, tan(f.dir), CELL, 3, f.cell.join(',') + f.dir === swKey ? inSlab : f.cell.join() === EXIT.join() && f.dir === 'N' ? () => true : null);   // bare wall round the door
     for (const e of list) put(Math.floor(f.cell[0] / 6) + ',' + Math.floor(f.cell[1] / 5), e);
   }
   for (const [x, y] of open) if (!(x === LIFT[0] && y === LIFT[1])) {
@@ -137,9 +138,8 @@ export function buildMaze(ctx) {
   lb.build(group);
 
   /* ---------- the end: the door and Julian's "I love you" over it ---------- */
-  const doorC = centre(...EXIT), door = new THREE.Mesh(rbox(2.4, 2.5, 0.2, 0.03), surface('metal', { color: 0x6a7279 }));
-  door.position.set(doorC.x, 1.25, doorC.z - CELL / 2 + 0.1); group.add(door);
-  const doorItem = { pos: V3(doorC.x, 1.3, doorC.z - 1.2), radius: 3.2, cone: 60, icon: 'hand', promptKey: 'p_maze_door', enabled: () => progress >= PATH.length - 3, use() { ctx.goto('camp'); } };
+  const doorC = centre(...EXIT), door = makeDoor(group, doorC.x, doorC.z - CELL / 2 + 0.01);
+  const doorItem = { pos: V3(doorC.x, 1.3, doorC.z - 1.2), radius: 3.2, cone: 60, icon: 'hand', promptKey: 'p_maze_door', enabled: () => progress >= PATH.length - 3, use() { door.open(); ctx.goto('camp'); } };
 
   /* ---------- scares ---------- */
   const dust = new Particles(group, 260, { color: 0xc9c4b6, size: 0.03, map: softDotTexture(), opacity: 0.75, gravity: -1.1, drag: 0.9 });
@@ -198,6 +198,7 @@ export function buildMaze(ctx) {
       return ['m' + Math.floor(progress / 6), 'hint_marks'];
     },
     onEnter(at) {
+      door.reset();
       dust.clear(); clock = 0; dustDone = ctx.flags.has('fear_dust'); slabState = 0; slabT = 0; slabSeen = 0; swayAmp = 0; uvSeen = false;
       slab.position.copy(swBase); progress = 0; midSaved = at === 'maze_mid';
       const s = SPAWN[at] || START, c = centre(...s);
@@ -210,6 +211,7 @@ export function buildMaze(ctx) {
     },
     debugSkip() { const c = centre(...EXIT); player.pos.set(c.x, 0, c.z + 0.4); progress = PATH.length - 1; },
     update(dt) {
+      door.update(dt);
       clock += dt;
       ctx.hands.set('idle');
       dust.update(dt);

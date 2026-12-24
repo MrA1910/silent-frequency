@@ -32,7 +32,7 @@ export const SPAWN = { listeners: [0, 0.6], listeners_b: [3, -23.6], listeners_c
 export const STAGE_OF = { listeners: 1, listeners_b: 2, listeners_c: 3 };
 // she reaches a stage's checkpoint when she passes this z (and nothing is alerted)
 export const CHECK_Z = { listeners_b: -24.2, listeners_c: -48 };
-export const DOOR = { x: 0, z: -71.6 };   // the placeholder vault door (step 20)
+export const DOOR = { x: 0, z: -71.6 };   // the steel door to the vault room
 
 // blocked for a player of radius r at (x, z)?
 export function solidAt(x, z, r = 0.45) {
