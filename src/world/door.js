@@ -14,7 +14,17 @@ export function makeDoor(parent, x, z, ry = 0) {
   for (const y of [0.55, 1.85]) f.add(new THREE.CylinderGeometry(0.035, 0.035, 0.24, 10), steel, -0.73, y, 0.2);   // hinge barrels
   f.build(group);
   // a small caged lamp over the door: fake light, so the door reads with the torch off or on UV
-  const bulb = new THREE.Mesh(rbox(0.3, 0.09, 0.09, 0.02), new THREE.MeshBasicMaterial({ color: 0xffd9a0 })); bulb.position.set(0, 2.45, 0.27); group.add(bulb);
+  // caged bulkhead lamp: backplate, amber glass dome, hood and wire cage
+  const glass = new THREE.Mesh(new THREE.CapsuleGeometry(0.055, 0.1, 6, 14), new THREE.MeshBasicMaterial({ color: 0xc8741c }));
+  glass.rotation.z = Math.PI / 2; glass.position.set(0, 2.47, 0.27); group.add(glass);
+  const core = new THREE.Mesh(new THREE.CapsuleGeometry(0.018, 0.07, 4, 8), new THREE.MeshBasicMaterial({ color: 0xffe2a8 }));
+  core.rotation.z = Math.PI / 2; core.position.set(0, 2.47, 0.32); group.add(core);
+  const c = new Batch();
+  c.add(rbox(0.34, 0.2, 0.05, 0.02), dark, 0, 2.47, 0.235);
+  c.add(rbox(0.3, 0.035, 0.12, 0.012), rust, 0, 2.565, 0.29);
+  for (const x of [-0.07, 0, 0.07]) c.add(new THREE.TorusGeometry(0.066, 0.006, 6, 14, Math.PI), dark, x, 2.47, 0.265, { ry: Math.PI / 2, rz: -Math.PI / 2, ao: 0 });
+  c.add(new THREE.CylinderGeometry(0.006, 0.006, 0.24, 6), dark, 0, 2.47, 0.336, { rz: Math.PI / 2, ao: 0 });
+  c.build(group);
   const wash = glow(2.7, 3.1, 0xffa24a, 0.2); wash.position.set(0, 1.7, 0.02);   // behind the leaf: it outlines the frame group.add(wash);
   const hole = new THREE.Mesh(new THREE.PlaneGeometry(1.52, 2.32), black); hole.position.set(0, 1.19, 0.012); group.add(hole);
 

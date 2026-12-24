@@ -651,3 +651,7 @@ Chapter 2 needs: a `listener` model (docs/MODELS.md), `src/world/*` files for it
 - **Patterns** differ by ring and bump count (`world/forkData.js`, bumps 20% deep); `world/forkArt.js` draws them for the camp sketch, the vault room and the plates.
 - **Ending:** wheel turns, door swings (about 10 s), `ctx.end()`. `silent_frequency_ch2_done_v1` marks Chapter 2 complete on the title screen (tick + line).
 - **Doors** (`world/door.js`): one steel bulkhead with a lamp, used at the maze end, both camp doors and the hall end.
+
+## 27. Step 21 part 1: automated playtest
+
+`tools/playtest/` drives the built game with real keys and mouse (see the header of `lib.mjs`): `play.mjs careful|careless|lost` plays Chapter 2 to the end card, `checkpoints.mjs` checks Continue / Quit to Title / New Game at every Chapter 2 checkpoint with each option and language, `ch1.mjs` (DEBUG build) runs Chapter 1 through by calling each interaction directly. The bot knows the map and reads positions, so it says nothing about whether a person can find the way.
