@@ -17,14 +17,13 @@ for (const f of FORKS) for (const ring of patternRings(f, 240)) {
   assert.ok(Math.max(...r) <= 1, 'inside the tray: ' + f.id);
 }
 
-// a first strike is a free look; wrong forks never close an opened lock; the hint comes after HINT_AFTER mistakes and goes on success
-const l = makeLocks(), other = id => FORKS.find(f => f.id !== id).id;
-assert.equal(l.strike(other(l.want)), 'look');
+// wrong forks never close an opened lock; the hint comes after HINT_AFTER wrong strikes (different forks count) and goes on success
+const l = makeLocks();
 assert.equal(l.strike(l.want), 'open');
 assert.equal(l.open, 1);
-const bad = other(l.want);
-for (let i = 0; i < HINT_AFTER + 1; i++) l.strike(bad);
-assert.ok(l.hint);
+const [a, c] = FORKS.map(f => f.id).filter(id => id !== l.want);
+assert.equal(l.strike(a), 'wrong'); assert.ok(!l.hint);
+assert.equal(l.strike(c), 'wrong'); assert.equal(l.hint, HINT_AFTER === 2);
 assert.equal(l.open, 1, 'no reset');
 assert.equal(l.strike(l.want), 'open');
 assert.ok(!l.hint);

@@ -15,7 +15,7 @@ export function makeDoor(parent, x, z, ry = 0) {
   f.build(group);
   // a small caged lamp over the door: fake light, so the door reads with the torch off or on UV
   const bulb = new THREE.Mesh(rbox(0.3, 0.09, 0.09, 0.02), new THREE.MeshBasicMaterial({ color: 0xffd9a0 })); bulb.position.set(0, 2.45, 0.27); group.add(bulb);
-  const wash = glow(1.9, 1.9, 0xffa24a, 0.16); wash.position.set(0, 1.9, 0.26); group.add(wash);
+  const wash = glow(2.7, 3.1, 0xffa24a, 0.2); wash.position.set(0, 1.7, 0.02);   // behind the leaf: it outlines the frame group.add(wash);
   const hole = new THREE.Mesh(new THREE.PlaneGeometry(1.52, 2.32), black); hole.position.set(0, 1.19, 0.012); group.add(hole);
 
   const leaf = new THREE.Group(); leaf.position.set(-0.73, 0, 0.12); group.add(leaf);   // pivot at the hinges

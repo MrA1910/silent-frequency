@@ -161,7 +161,7 @@ export function buildForks(ctx) {
     if (opening > 10 && !done) { done = true; ctx.end(); }
   }
 
-  const items = stations.map(s => ({ pos: V3(-3.5, 1.32, s.z), radius: 2.8, cone: 24, icon: 'hand', promptKey: 'p_strike_fork', enabled: () => opening < 0, use: () => strike(s) }));
+  const items = stations.map(s => ({ pos: V3(-3.5, 1.32, s.z), radius: 2.8, cone: 24, icon: 'hand', promptKey: 'p_strike_fork', quiet: () => s.t < SHOW, enabled: () => opening < 0, use: () => strike(s) }));
   items.push({ pos: V3(0, 1.35, -3.9), radius: 2.6, cone: 30, icon: 'eye', promptKey: 'p_vault_door', enabled: () => opening < 0, use: () => ctx.say('vault_locked', 4) });
 
   return {

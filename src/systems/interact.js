@@ -3,6 +3,7 @@
 // drag = object from systems/drag.js (or same shape): grab with the left button (click to toggle, or hold: see settings)
 // and move; holdKey = prompt for the hold-E option, promptKey + '_click' = prompt for click-to-toggle.
 // cone = how far off the crosshair (degrees) it can still be picked. ownTip = the area shows its own first-time tip.
+// quiet() = true: no prompt tag for now (it would cover what she is reading); the icon and E still work.
 // marker = icon only (a path or hint), never picked. icon: 'hand' | 'eye' | 'drag' | 'foot'.
 import * as THREE from 'three';
 import { t } from '../i18n.js';
@@ -59,7 +60,7 @@ export class Interact {
     const holding = (this.toggling ? this.grab : lmb) || (settings.holdE && held);   // either way of dragging counts as holding on
     for (const o of list) o.drag?.update(dt, holding && o === it);
     if (!it) return;
-    this.el.classList.remove('hidden');
+    this.el.classList.toggle('hidden', !!it.quiet?.());
     this.text.textContent = t(it.drag ? this.key(it) : it.promptKey);
     if (it.drag) {
       if (!it.ownTip && !this.tipped.has(it.promptKey)) { this.tipped.add(it.promptKey); this.onDragTip?.(it); }

@@ -611,9 +611,8 @@
     const bulb = new THREE3.Mesh((0, import_look2.rbox)(0.3, 0.09, 0.09, 0.02), new THREE3.MeshBasicMaterial({ color: 16767392 }));
     bulb.position.set(0, 2.45, 0.27);
     group.add(bulb);
-    const wash = (0, import_look2.glow)(1.9, 1.9, 16753226, 0.16);
-    wash.position.set(0, 1.9, 0.26);
-    group.add(wash);
+    const wash = (0, import_look2.glow)(2.7, 3.1, 16753226, 0.2);
+    wash.position.set(0, 1.7, 0.02);
     const hole = new THREE3.Mesh(new THREE3.PlaneGeometry(1.52, 2.32), black);
     hole.position.set(0, 1.19, 0.012);
     group.add(hole);
@@ -2401,7 +2400,6 @@
   var HINT_AFTER = 2;
   function makeLocks(order = ORDER) {
     let open2 = 0, wrong = 0;
-    const seen = /* @__PURE__ */ new Set();
     return {
       get open() {
         return open2;
@@ -2415,24 +2413,20 @@
       get hint() {
         return open2 < order.length && wrong >= HINT_AFTER;
       },
-      // -> 'open' (this lock opened) | 'look' (first strike, not the one) | 'wrong' | 'done' (all open already: just look)
+      // -> 'open' (this lock opened) | 'wrong' | 'done' (all open already: just look)
       strike(id) {
         if (open2 >= order.length) return "done";
-        const first = !seen.has(id);
-        seen.add(id);
         if (id === order[open2]) {
           open2++;
           wrong = 0;
           return "open";
         }
-        if (first) return "look";
         wrong++;
         return "wrong";
       },
       restore(n) {
         open2 = Math.max(0, Math.min(order.length, n));
         wrong = 0;
-        seen.clear();
       }
     };
   }
@@ -2671,7 +2665,7 @@
         ctx.end();
       }
     }
-    const items = stations.map((s) => ({ pos: V34(-3.5, 1.32, s.z), radius: 2.8, cone: 24, icon: "hand", promptKey: "p_strike_fork", enabled: () => opening < 0, use: () => strike(s) }));
+    const items = stations.map((s) => ({ pos: V34(-3.5, 1.32, s.z), radius: 2.8, cone: 24, icon: "hand", promptKey: "p_strike_fork", quiet: () => s.t < SHOW, enabled: () => opening < 0, use: () => strike(s) }));
     items.push({ pos: V34(0, 1.35, -3.9), radius: 2.6, cone: 30, icon: "eye", promptKey: "p_vault_door", enabled: () => opening < 0, use: () => ctx.say("vault_locked", 4) });
     return {
       group,

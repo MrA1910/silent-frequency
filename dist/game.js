@@ -50591,7 +50591,7 @@ void main() {
     _review_hint_listen_b: true,
     hint_listen_c: "\u0E8D\u0EAD\u0E87 (C) \u0E9C\u0EC8\u0EB2\u0E99\u0E8A\u0EC8\u0EAD\u0E87 \u0EC2\u0E8D\u0E99\u0E81\u0EB0\u0E9B\u0ECB\u0EAD\u0E87\u0EC0\u0E9E\u0EB7\u0EC8\u0EAD\u0E94\u0EB6\u0E87\u0E9E\u0EA7\u0E81\u0EA1\u0EB1\u0E99\u0EAD\u0EAD\u0E81\u0EC4\u0E9B",
     _review_hint_listen_c: true,
-    p_vault_door: "\u0EC0\u0E9A\u0EB4\u0EC8\u0E87\u0E9B\u0EB0\u0E95\u0EB9\u0EAB\u0EC9\u0EAD\u0E87\u0E99\u0EB4\u0EA5\u0EB0\u0E9E\u0EB1\u0E8D",
+    p_vault_door: "\u0EC0\u0E9A\u0EB4\u0EC8\u0E87\u0E9B\u0EB0\u0E95\u0EB9\u0EAB\u0EC9\u0EAD\u0E87\u0E99\u0EB4\u0EA5\u0EB0\u0EC4\u0E9E",
     _review_p_vault_door: true,
     item_julianphone: "\u0EC2\u0E97\u0EA5\u0EB0\u0EAA\u0EB1\u0E9A\u0E82\u0EAD\u0E87\u0E88\u0EB9\u0EC0\u0EA5\u0E8D\u0E99",
     _review_item_julianphone: true,
@@ -52990,7 +52990,7 @@ void main() {
       const holding = (this.toggling ? this.grab : lmb) || settings.holdE && held;
       for (const o of list) o.drag?.update(dt, holding && o === it);
       if (!it) return;
-      this.el.classList.remove("hidden");
+      this.el.classList.toggle("hidden", !!it.quiet?.());
       this.text.textContent = t(it.drag ? this.key(it) : it.promptKey);
       if (it.drag) {
         if (!it.ownTip && !this.tipped.has(it.promptKey)) {
