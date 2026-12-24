@@ -20,10 +20,11 @@ export function makeDoor(parent, x, z, ry = 0) {
   const core = new THREE.Mesh(new THREE.CapsuleGeometry(0.018, 0.07, 4, 8), new THREE.MeshBasicMaterial({ color: 0xffe2a8 }));
   core.rotation.z = Math.PI / 2; core.position.set(0, 2.47, 0.32); group.add(core);
   const c = new Batch();
-  c.add(rbox(0.34, 0.2, 0.05, 0.02), dark, 0, 2.47, 0.235);
-  c.add(rbox(0.3, 0.035, 0.12, 0.012), rust, 0, 2.565, 0.29);
-  for (const x of [-0.07, 0, 0.07]) c.add(new THREE.TorusGeometry(0.066, 0.006, 6, 14, Math.PI), dark, x, 2.47, 0.265, { ry: Math.PI / 2, rz: -Math.PI / 2, ao: 0 });
-  c.add(new THREE.CylinderGeometry(0.006, 0.006, 0.24, 6), dark, 0, 2.47, 0.336, { rz: Math.PI / 2, ao: 0 });
+  c.add(rbox(0.42, 0.26, 0.05, 0.02), steel, 0, 2.47, 0.235);   // backplate, pale enough to show in the dark
+  c.add(rbox(0.36, 0.05, 0.17, 0.012), steel, 0, 2.6, 0.3);      // hood
+  for (const x of [-0.115, 0.115]) c.add(new THREE.CylinderGeometry(0.062, 0.062, 0.035, 14), dark, x, 2.47, 0.29, { rz: Math.PI / 2 });   // end collars
+  for (const x of [-0.045, 0.045]) c.add(rbox(0.016, 0.17, 0.016, 0.004), dark, x, 2.47, 0.338, { ao: 0 });   // cage bars in front of the glass
+  c.add(rbox(0.24, 0.014, 0.014, 0.004), dark, 0, 2.47, 0.345, { ao: 0 });
   c.build(group);
   const wash = glow(2.7, 3.1, 0xffa24a, 0.2); wash.position.set(0, 1.7, 0.02);   // behind the leaf: it outlines the frame group.add(wash);
   const hole = new THREE.Mesh(new THREE.PlaneGeometry(1.52, 2.32), black); hole.position.set(0, 1.19, 0.012); group.add(hole);

@@ -28,8 +28,19 @@ async function wander(n, d = 7) {
   bot.stuck = bot.stuck.filter(x => !/^(gave up|no path)/.test(x.what));   // random spots may be inside walls: not a finding
 }
 
+const stageOf = z => z > -23 ? 'A' : z > -47 ? 'B' : 'C';
+const throws = [];
+async function throwCan(stage) {
+  for (let q = await look(bot); q.card; q = await look(bot)) await interrupts(bot, q, style);   // picking one up can open a how-to card
+  await mouseBy(bot, rnd(-450, 450), rnd(-120, 80)); await sleep(250);
+  const before = (await state(bot)).brains.map(b => b.state);
+  await hold(bot, ['KeyG']); await sleep(600); await hold(bot, []);
+  const seen = new Set();
+  for (let i = 0; i < 8; i++) { await sleep(350); const q = await look(bot); if (q.dead) break; q.brains.forEach((b, n) => b.state !== before[n] && seen.add(b.state)); }
+  throws.push({ stage, stillInHand: (await state(bot)).carried, listenerChangedTo: [...seen] });
+}
 const began = Date.now();
-let hallDeaths = 0, lastArea = '';
+let lastArea = '';
 while (Date.now() - began < 25 * 60000) {
   s = await look(bot);
   if (s.end) break;
@@ -67,13 +78,19 @@ while (Date.now() - began < 25 * 60000) {
     } else await use(bot, 'p_camp_leave', { style, keys: K });
     await sleep(1500);
   } else if (s.area === 'listeners') {
-    hallDeaths = bot.deaths.filter(d => d.area === 'listeners').length;
-    const learned = style === 'careful' || (style === 'careless' && hallDeaths >= 6) || style === 'lost';
+    const stage = stageOf(s.z), died = bot.deaths.filter(d => d.area === 'listeners' && stageOf(d.z) === stage).length;
+    // the careless player keeps running until this stage has killed them 4 times (the extra help starts after 3)
+    const learned = style !== 'careless' || died >= 4;
     const keys = style === 'lost' ? ['KeyC'] : learned ? ['KeyC'] : ['ShiftLeft'];
-    if (style === 'careless' && !learned) {
-      // grabs a can on the way and throws it anywhere
-      if (s.carried) { await mouseBy(bot, rnd(-500, 500), rnd(-150, 100)); await sleep(150); await hold(bot, ['KeyG']); await sleep(500); await hold(bot, []); await sleep(300); }
-      else { const can = s.items.findIndex(i => i.key === 'p_pick_can' && Math.hypot(i.x - s.x, i.z - s.z) < 7); if (can >= 0) await use(bot, 'p_pick_can', { keys, style, tries: 2, ok: q => q.carried }); }
+    if (!learned && !bot.threw?.[stage + '-' + died]) {
+      // goes for the nearest can of this stage, then throws it anywhere at once
+      if (!s.carried) {
+        const cans = s.items.map((i, n) => ({ ...i, n })).filter(i => i.key === 'p_pick_can');
+        const near = cans.map((c, nth) => ({ nth, z: c.z, d: Math.hypot(c.x - s.x, c.z - s.z) })).filter(c => stageOf(c.z) === stage).sort((a, b) => a.d - b.d)[0];
+        if (near) await use(bot, 'p_pick_can', { nth: near.nth, keys, style, tries: 2, ok: q => q.carried });
+      }
+      s = await look(bot);
+      if (s.carried) { await throwCan(stage); (bot.threw ||= {})[stage + '-' + died] = true; }
     }
     if (style === 'lost') { await wander(3, 6); if (Math.random() < 0.5) { s = await look(bot); if (s.items.some(i => i.key === 'p_pick_can')) { await use(bot, 'p_pick_can', { keys, style, tries: 2 }); if ((await state(bot)).carried) { await mouseBy(bot, rnd(-600, 600), 0); await hold(bot, ['KeyG']); await sleep(600); await hold(bot, []); } } } }
     await once('hall');
@@ -98,6 +115,8 @@ s = await look(bot);
 if (s.end) { await sleep(2500); await shot('end'); } else { bot.stuck.push({ area: s.area, x: s.x, z: s.z, what: 'run did not finish in 25 minutes' }); await shot('unfinished'); }
 const rep = await report(bot);
 rep.finished = s.end;
+rep.throws = throws;
+rep.deathsByStage = bot.deaths.filter(d => d.area === 'listeners').reduce((o, d) => (o[stageOf(d.z)] = (o[stageOf(d.z)] || 0) + 1, o), {});
 if (s.end) { await click(bot); await press('#btn-end', 2000); await shot('title_after'); rep.titleNote = await page.textContent('#ch-note'); rep.continueAfterEnd = await page.isVisible('#btn-continue'); }
 fs.writeFileSync(`${SHOTS}${style}.json`, JSON.stringify({ ...rep, saves: bot.saves }, null, 1));
 console.log(JSON.stringify(rep));

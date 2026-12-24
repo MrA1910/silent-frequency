@@ -225,8 +225,9 @@ export function buildListeners(ctx) {
       if (near < 4 && !dying) shake.add(dt * 0.05 * (1 - near / 4));
       // stages: where she is, the checkpoints, the tips
       stage = Math.max(stage, stageOf(pl.z));
-      if (stage >= 2 && !cp.b && pl.z < CHECK_Z.listeners_b && !threat()) { cp.b = true; ctx.checkpoint('listeners_b'); }
-      if (stage >= 3 && !cp.c && pl.z < CHECK_Z.listeners_c && !threat()) { cp.c = true; ctx.checkpoint('listeners_c'); }
+      // saved even while one is after her (a reload resets them): a runner is heard before the line and must not lose the stage
+      if (stage >= 2 && !cp.b && pl.z < CHECK_Z.listeners_b) { cp.b = true; ctx.checkpoint('listeners_b'); }
+      if (stage >= 3 && !cp.c && pl.z < CHECK_Z.listeners_c) { cp.c = true; ctx.checkpoint('listeners_c'); }
       if (tipStage !== stage && !ctx.cards.isOpen) {
         tipStage = stage; ctx.objective(objFor());
         ctx.tutorial(['tut_listen_a', 'tut_listen_b', 'tut_listen_c'][stage - 1], 5);
