@@ -51,13 +51,21 @@ export function buildListeners(ctx) {
   const door = new THREE.Mesh(rbox(3.2, 2.8, 0.3, 0.03), surface('metal', { color: 0x6a7279 })); door.position.set(DOOR.x, 1.4, DOOR.z - 0.1); group.add(door);
   for (let i = 0; i < 3; i++) { const l = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.2, 14), new THREE.MeshStandardMaterial({ color: 0x2a2d31, metalness: 0.8, roughness: 0.4 })); l.rotation.x = Math.PI / 2; l.position.set(-0.9 + i * 0.9, 1.4, DOOR.z + 0.12); group.add(l); }
 
-  /* ---------- light: a dim warm pool in each hall, ceiling lamps as fake glow ---------- */
-  group.add(new THREE.HemisphereLight(0x4a4478, 0x0d0b14, 0.6));
-  for (const z of [-8, -34, -60]) {
-    const pl = new THREE.PointLight(0xffa24a, 5, 16, 1.4); pl.position.set(0, 2.7, z); group.add(pl);
-    const h = glow(1.6, 1.6, 0xffa24a, 0.3); h.rotation.x = Math.PI / 2; h.position.set(0, 3.0, z); group.add(h);
-    const pool = glow(7, 7, 0xffa24a, 0.07); pool.rotation.x = -Math.PI / 2; pool.position.set(0, 0.02, z); group.add(pool);
+  /* ---------- light: a dim warm lamp over each patrol, small wall lamps (fake: glow only) along the routes ---------- */
+  group.add(new THREE.HemisphereLight(0x8078b8, 0x2a2636, 1.3));
+  for (const [x, z] of [[-3.6, -13], [0, -35], [0, -58]]) {
+    const pl = new THREE.PointLight(0xffb266, 9, 18, 1.4); pl.position.set(x, 2.6, z); group.add(pl);
+    const h = glow(1.6, 1.6, 0xffa24a, 0.45); h.rotation.x = Math.PI / 2; h.position.set(x, 2.98, z); group.add(h);
+    const pool = glow(7, 7, 0xffa24a, 0.12); pool.rotation.x = -Math.PI / 2; pool.position.set(x, 0.02, z); group.add(pool);
   }
+  const bulb = new THREE.MeshBasicMaterial({ color: 0xffc888 }), bulbGeo = new THREE.SphereGeometry(0.06, 10, 8);
+  for (const [x, z] of [[-5.6, -6], [-5.6, -19], [-5.6, -29], [5.6, -29], [-5.6, -41], [5.6, -41], [-5.6, -53], [5.6, -53], [-5.6, -63], [5.6, -63]]) {
+    const in1 = x < 0 ? 1 : -1;
+    const lamp = new THREE.Mesh(bulbGeo, bulb); lamp.position.set(x + in1 * 0.05, 1.5, z); group.add(lamp);
+    const halo = glow(1.6, 1.6, 0xffa24a, 0.35); halo.rotation.y = in1 * Math.PI / 2; halo.position.set(x + in1 * 0.02, 1.5, z); group.add(halo);
+    const pool = glow(3.4, 3.4, 0xffa24a, 0.14); pool.rotation.x = -Math.PI / 2; pool.position.set(x + in1 * 1.3, 0.03, z); group.add(pool);
+  }
+  const faceLight = new THREE.PointLight(0xdfe6ff, 0, 3, 1.5); group.add(faceLight);   // the jump scare only (intensity 0: no recompile)
 
   /* ---------- the leaks: a bead, a falling drop, a ring where it lands, and the pale pool that shows where steps are hidden ---------- */
   const dropMat = new THREE.MeshBasicMaterial({ color: 0xdff0ff, fog: false });
@@ -79,7 +87,8 @@ export function buildListeners(ctx) {
     } }
 
   /* ---------- dust and cans ---------- */
-  const dust = new Particles(group, 600, { color: 0xd8d2c4, size: 0.08, map: softDotTexture(), opacity: 0.7, gravity: -0.15, drag: 1.2 });
+  const dust = new Particles(group, 900, { color: 0xfff1d8, size: 0.14, map: softDotTexture(), opacity: 0.85, gravity: -0.12, drag: 1.2 });
+  dust.mat.fog = false;
   const looks = LISTENERS.map(() => createListener({ dust })); looks.forEach(l => group.add(l.object));
   let brains = [];
   const canGeo = new THREE.CylinderGeometry(0.042, 0.042, 0.11, 12), canMat = surface('rust', { color: 0xa0603a });
@@ -108,18 +117,26 @@ export function buildListeners(ctx) {
 
   function die(br) {
     if (dying) return;
-    dying = { t: 0, br };
+    const dx = br.x - pl.x, dz = br.z - pl.z, d = Math.hypot(dx, dz) || 1;
+    dying = { t: 0, br, x: dx / d, z: dz / d };
     if (stage >= 2) fails[stage] = (fails[stage] || 0) + 1;
-    ctx.scare(true, settings.reduceFlashing ? 0.25 : 0.08);
-    
+    ctx.scare(true, 0.03); ctx.objective(null);
   }
   function updateDying(dt) {
     dying.t += dt;
-    const dx = dying.br.x - pl.x, dz = dying.br.z - pl.z;
-    player.yaw = Math.atan2(-dx, -dz); player.pitch = 0.1;
-    shake.add(dt * (settings.reduceFlashing ? 0.6 : 1.6));
-    if (dying.t >= 0.6) { dying = null; ctx.death(); }
+    player.yaw = Math.atan2(-dying.x, -dying.z); player.pitch = 0;
+    shake.add(dt * (settings.reduceFlashing ? 0.5 : 1.2));
+    if (dying.t >= 0.8) { dying = null; faceLight.intensity = 0; ctx.death(); }
   }
+  // after the looks have moved: its head 0.7 m in front of her eyes, lit from just above her
+  const eye = new THREE.Vector3();
+  const pinFace = () => {
+    const { x, z, br } = dying;
+    eye.set(player.pos.x + x * 0.7, player.eye - 0.04, player.pos.z + z * 0.7);
+    looks[brains.indexOf(br)].pin(eye, Math.atan2(-x, -z));
+    faceLight.position.set(player.pos.x + x * 0.15 - z * 0.3, player.eye + 0.25, player.pos.z + z * 0.15 + x * 0.3);
+    faceLight.intensity = 2;
+  };
 
   const sway = dt => {
     for (const s of swayers) {
@@ -161,7 +178,7 @@ export function buildListeners(ctx) {
     danger: threat,
     hint: () => ['ls' + stage, ['hint_listen_a', 'hint_listen_b', 'hint_listen_c'][stage - 1]],
     onEnter(at) {
-      reset(at); dust.clear(); dying = null; clock = 0;
+      reset(at); dust.clear(); dying = null; faceLight.intensity = 0; clock = 0;
       const s = SPAWN[at || 'listeners'] || SPAWN.listeners; player.set(s[0], s[1], 0, 0);
       stage = STAGE_OF[at] || 1; tipStage = 0; dripTip = false;
       cp = { b: stage >= 2, c: stage >= 3 };
@@ -187,6 +204,7 @@ export function buildListeners(ctx) {
         });
       }
       brains.forEach((br, i) => looks[i].update(dt, br, clock));
+      if (dying) { pinFace(); ctx.scareView = true; }
       dust.update(dt); dripUpdate(); sway(dt); canTick(dt);
       // near a Listener the floor trembles a little (steady, no flash)
       let near = 99; brains.forEach((br, i) => { if (!LISTENERS[i].caged || br.moving) near = Math.min(near, Math.hypot(br.x - pl.x, br.z - pl.z)); });
@@ -199,7 +217,7 @@ export function buildListeners(ctx) {
         tipStage = stage; ctx.objective(objFor());
         ctx.tutorial(['tut_listen_a', 'tut_listen_b', 'tut_listen_c'][stage - 1], 5);
       }
-      if (ctx.objectiveKey !== objFor() && tipStage === stage) ctx.objective(objFor());
+      if (!dying && ctx.objectiveKey !== objFor() && tipStage === stage) ctx.objective(objFor());
       if (!dripTip && drips.some(k => Math.hypot(k.d.x - pl.x, k.d.z - pl.z) < DRIP.radius)) { dripTip = true; ctx.tutorial('tut_listen_drip', 5); }
       if (ctx.thrower.carried) ctx.tutorial('tut_throw', 0, false, () => !ctx.thrower.carried);   // she holds a can: the throw key stays up until she throws
     },

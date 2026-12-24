@@ -7,7 +7,7 @@
 export const L = {
   patrol: 0.38, investigate: 0.9, lunge: 4, lungeMax: 0.9,
   alert: 1.6, alertHard: 2.4, react: 0.4,
-  loud: 5, range: 12, near: 2.5, lungeNear: 4, touch: 1.0, stop: 2.5, listen: 3.2, catchAt: 0.8,
+  loud: 5, range: 12, near: 2.5, lungeNear: 4, touch: 1.0, stop: 2.5, listen: 3.2, catchAt: 1.5,
 };
 // the ceiling leak: a drop lands every `period` s; a quiet step (walk or crouch) within `window` s of the landing, near the puddle, is not heard
 export const DRIP = { period: 2.4, window: 0.35, fall: 0.6, radius: 3.2 };

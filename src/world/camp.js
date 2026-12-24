@@ -80,22 +80,23 @@ export function buildCamp(ctx) {
   base.position.y = 0.025; tube.position.y = 0.15; cap.position.y = 0.28; lantern.add(base, tube, cap);
   for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2, rib = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.22, 5), frame); rib.position.set(Math.cos(a) * 0.072, 0.15, Math.sin(a) * 0.072); lantern.add(rib); }
   const handle = new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.006, 6, 18, Math.PI), frame); handle.position.y = 0.31; lantern.add(handle);
-  const lanternGlow = glow(1.2, 1.2, 0xffa24a, 0.28); lanternGlow.position.y = 0.16; lanternGlow.onBeforeRender = (r, sc, cam) => lanternGlow.lookAt(cam.position); lantern.add(lanternGlow);
+  const lanternGlow = glow(0.45, 0.45, 0xffa24a, 0.22); lanternGlow.position.y = 0.16; lanternGlow.onBeforeRender = (r, sc, cam) => lanternGlow.lookAt(cam.position); lantern.add(lanternGlow);
   const pool = glow(2.4, 2.4, 0xffa24a, 0.18); pool.rotation.x = -Math.PI / 2; pool.position.set(1.32, 0.71, -1.0); group.add(pool);
   const light = new THREE.PointLight(0xffa24a, 3, 8, 1.6); light.position.set(1.0, 1.9, -0.3); group.add(light);   // up and back, so nothing close to it burns out
 
-  const phoneArt = card(128, 256, g => {   // a dark screen with a big spider-web crack and a faint cold glow in one corner
-    g.fillStyle = '#05080a'; g.fillRect(0, 0, 128, 256);
-    const gr = g.createRadialGradient(100, 40, 4, 100, 40, 120); gr.addColorStop(0, 'rgba(110,170,200,.55)'); gr.addColorStop(1, 'rgba(110,170,200,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 256);
-    g.strokeStyle = 'rgba(235,245,250,.95)'; g.lineCap = 'round'; g.lineWidth = 2.5;
-    const hub = [70, 80];
-    for (const [x, y] of [[0, 20], [40, 0], [128, 10], [128, 120], [110, 256], [30, 256], [0, 190], [0, 90]]) { g.beginPath(); g.moveTo(hub[0], hub[1]); g.lineTo((hub[0] + x) / 2 + 6, (hub[1] + y) / 2 - 4); g.lineTo(x, y); g.stroke(); }
-    g.lineWidth = 1.6; for (const r of [18, 34, 52]) { g.beginPath(); g.ellipse(hub[0], hub[1], r, r * 1.2, 0, 0.3, 5.4); g.stroke(); }
+  const phoneArt = card(128, 256, g => {   // a black screen in a thin light border, with a spider-web of grey cracks
+    g.fillStyle = '#04060a'; g.fillRect(0, 0, 128, 256);
+    g.strokeStyle = '#b9c4ca'; g.lineCap = 'round'; g.lineWidth = 3;
+    const hub = [74, 76];
+    for (const [x, y] of [[0, 20], [40, 0], [128, 10], [128, 130], [104, 256], [24, 256], [0, 180], [0, 90]]) { g.beginPath(); g.moveTo(hub[0], hub[1]); g.lineTo((hub[0] + x) / 2 + 6, (hub[1] + y) / 2 - 4); g.lineTo(x, y); g.stroke(); }
+    g.lineWidth = 2; for (const r of [16, 32, 50]) { g.beginPath(); g.ellipse(hub[0], hub[1], r, r * 1.2, 0, 0.3, 5.4); g.stroke(); }
+    g.fillStyle = '#20262b'; g.fillRect(44, 6, 40, 9);   // the notch
+    g.strokeStyle = '#8b959c'; g.lineWidth = 6; g.strokeRect(3, 3, 122, 250);   // the metal edge
   });
-  const phone = new THREE.Group(); phone.position.set(1.6, 0.83, -0.98); phone.rotation.set(-0.3, -0.25, 0); group.add(phone);
-  phone.add(new THREE.Mesh(rbox(0.11, 0.22, 0.014, 0.005), new THREE.MeshStandardMaterial({ color: 0x15171a, roughness: 0.4, metalness: 0.4 })));
-  const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.095, 0.2), new THREE.MeshBasicMaterial({ map: phoneArt.tex })); scr.position.z = 0.0075; phone.add(scr);
-  const phoneGlow = glow(0.3, 0.3, 0x8fd0e8, 0.18); phoneGlow.position.set(0.02, 0.05, 0.02); phone.add(phoneGlow);
+  const phone = new THREE.Group(); phone.position.set(1.57, 0.86, -0.86); phone.rotation.set(-0.45, -0.7, 0, 'YXZ'); group.add(phone);
+  const caseMat = new THREE.MeshStandardMaterial({ color: 0x3c4148, roughness: 0.55, metalness: 0.3, emissive: 0x101316 });
+  phone.add(new THREE.Mesh(rbox(0.15, 0.3, 0.014, 0.004), caseMat));
+  const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.132, 0.272), new THREE.MeshBasicMaterial({ map: phoneArt.tex })); scr.position.z = 0.011; phone.add(scr);
 
   /* ---------- Julian's drawings: three forks, three patterns (data: forkData.js) ---------- */
   const sketchArt = card(768, 288, g => {
@@ -150,6 +151,6 @@ export function buildCamp(ctx) {
       if (!at) ctx.after(1.2, () => ctx.checkpoint('camp'));
     },
     debugSkip() { if (!seen()) { ctx.flags.add('diary_seen'); ctx.inventory.add('julianphone'); ctx.found.add('julianphone'); objective(); } else ctx.goto('listeners'); },
-    update() { ctx.hands.set('idle'); phoneGlow.material.opacity = 0.3 + 0.08 * Math.sin(ctx.time * 2); },
+    update() { ctx.hands.set('idle'); },
   };
 }

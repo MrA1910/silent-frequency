@@ -1138,7 +1138,7 @@
     const handle = new THREE4.Mesh(new THREE4.TorusGeometry(0.075, 6e-3, 6, 18, Math.PI), frame);
     handle.position.y = 0.31;
     lantern.add(handle);
-    const lanternGlow = (0, import_look3.glow)(1.2, 1.2, 16753226, 0.28);
+    const lanternGlow = (0, import_look3.glow)(0.45, 0.45, 16753226, 0.22);
     lanternGlow.position.y = 0.16;
     lanternGlow.onBeforeRender = (r, sc, cam) => lanternGlow.lookAt(cam.position);
     lantern.add(lanternGlow);
@@ -1150,42 +1150,40 @@
     light.position.set(1, 1.9, -0.3);
     group.add(light);
     const phoneArt = (0, import_look3.card)(128, 256, (g) => {
-      g.fillStyle = "#05080a";
+      g.fillStyle = "#04060a";
       g.fillRect(0, 0, 128, 256);
-      const gr = g.createRadialGradient(100, 40, 4, 100, 40, 120);
-      gr.addColorStop(0, "rgba(110,170,200,.55)");
-      gr.addColorStop(1, "rgba(110,170,200,0)");
-      g.fillStyle = gr;
-      g.fillRect(0, 0, 128, 256);
-      g.strokeStyle = "rgba(235,245,250,.95)";
+      g.strokeStyle = "#b9c4ca";
       g.lineCap = "round";
-      g.lineWidth = 2.5;
-      const hub = [70, 80];
-      for (const [x, y] of [[0, 20], [40, 0], [128, 10], [128, 120], [110, 256], [30, 256], [0, 190], [0, 90]]) {
+      g.lineWidth = 3;
+      const hub = [74, 76];
+      for (const [x, y] of [[0, 20], [40, 0], [128, 10], [128, 130], [104, 256], [24, 256], [0, 180], [0, 90]]) {
         g.beginPath();
         g.moveTo(hub[0], hub[1]);
         g.lineTo((hub[0] + x) / 2 + 6, (hub[1] + y) / 2 - 4);
         g.lineTo(x, y);
         g.stroke();
       }
-      g.lineWidth = 1.6;
-      for (const r of [18, 34, 52]) {
+      g.lineWidth = 2;
+      for (const r of [16, 32, 50]) {
         g.beginPath();
         g.ellipse(hub[0], hub[1], r, r * 1.2, 0, 0.3, 5.4);
         g.stroke();
       }
+      g.fillStyle = "#20262b";
+      g.fillRect(44, 6, 40, 9);
+      g.strokeStyle = "#8b959c";
+      g.lineWidth = 6;
+      g.strokeRect(3, 3, 122, 250);
     });
     const phone = new THREE4.Group();
-    phone.position.set(1.6, 0.83, -0.98);
-    phone.rotation.set(-0.3, -0.25, 0);
+    phone.position.set(1.57, 0.86, -0.86);
+    phone.rotation.set(-0.45, -0.7, 0, "YXZ");
     group.add(phone);
-    phone.add(new THREE4.Mesh((0, import_look3.rbox)(0.11, 0.22, 0.014, 5e-3), new THREE4.MeshStandardMaterial({ color: 1382170, roughness: 0.4, metalness: 0.4 })));
-    const scr = new THREE4.Mesh(new THREE4.PlaneGeometry(0.095, 0.2), new THREE4.MeshBasicMaterial({ map: phoneArt.tex }));
-    scr.position.z = 75e-4;
+    const caseMat = new THREE4.MeshStandardMaterial({ color: 3948872, roughness: 0.55, metalness: 0.3, emissive: 1053462 });
+    phone.add(new THREE4.Mesh((0, import_look3.rbox)(0.15, 0.3, 0.014, 4e-3), caseMat));
+    const scr = new THREE4.Mesh(new THREE4.PlaneGeometry(0.132, 0.272), new THREE4.MeshBasicMaterial({ map: phoneArt.tex }));
+    scr.position.z = 0.011;
     phone.add(scr);
-    const phoneGlow = (0, import_look3.glow)(0.3, 0.3, 9425128, 0.18);
-    phoneGlow.position.set(0.02, 0.05, 0.02);
-    phone.add(phoneGlow);
     const sketchArt = (0, import_look3.card)(768, 288, (g) => {
       g.fillStyle = "#cfc2a0";
       g.fillRect(0, 0, 768, 288);
@@ -1298,7 +1296,6 @@
       },
       update() {
         ctx.hands.set("idle");
-        phoneGlow.material.opacity = 0.3 + 0.08 * Math.sin(ctx.time * 2);
       }
     };
   }
@@ -1325,7 +1322,7 @@
     touch: 1,
     stop: 2.5,
     listen: 3.2,
-    catchAt: 0.8
+    catchAt: 1.5
   };
   var DRIP = { period: 2.4, window: 0.35, fall: 0.6, radius: 3.2 };
   var dripPhase = (t2, t0 = 0) => ((t2 - t0) % DRIP.period + DRIP.period) % DRIP.period;
@@ -1532,14 +1529,15 @@
   var import_settings3 = __toESM(require_settings());
   var CRAWL_SEC = 1.4;
   var WHITE = 14673903;
+  var NOD = new THREE5.Quaternion().setFromAxisAngle(new THREE5.Vector3(1, 0, 0), 0.3);
   function earIcon() {
     const c = document.createElement("canvas");
     c.width = c.height = 96;
     const tex = new THREE5.CanvasTexture(c);
     tex.colorSpace = THREE5.SRGBColorSpace;
-    const mat2 = new THREE5.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, fog: false });
+    const mat2 = new THREE5.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, fog: false, toneMapped: false, sizeAttenuation: false });
     const sprite = new THREE5.Sprite(mat2);
-    sprite.scale.setScalar(0.5);
+    sprite.scale.setScalar(0.13);
     sprite.visible = false;
     let last = -1;
     sprite.userData.draw = (k) => {
@@ -1547,24 +1545,24 @@
       last = k;
       const g = c.getContext("2d");
       g.clearRect(0, 0, 96, 96);
-      g.fillStyle = "rgba(8,10,12,.7)";
+      g.fillStyle = "rgba(8,10,12,.85)";
       g.beginPath();
       g.arc(48, 48, 44, 0, Math.PI * 2);
       g.fill();
-      g.strokeStyle = "#dfe7ef";
+      g.strokeStyle = "#ffffff";
       g.lineCap = g.lineJoin = "round";
-      g.lineWidth = 5;
+      g.lineWidth = 8;
       g.beginPath();
       g.arc(48, 48, 41, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * k);
       g.stroke();
-      g.lineWidth = 6;
+      g.lineWidth = 9;
       g.beginPath();
       g.moveTo(40, 68);
       g.bezierCurveTo(30, 56, 28, 34, 44, 27);
       g.bezierCurveTo(62, 20, 72, 36, 64, 50);
       g.bezierCurveTo(60, 58, 52, 60, 52, 70);
       g.stroke();
-      g.lineWidth = 4;
+      g.lineWidth = 6;
       g.beginPath();
       g.moveTo(44, 56);
       g.bezierCurveTo(40, 46, 46, 38, 54, 42);
@@ -1572,6 +1570,23 @@
       tex.needsUpdate = true;
     };
     return sprite;
+  }
+  function rimLight(m, puff = 0) {
+    if (!m.isMeshStandardMaterial || m.userData.rim) return;
+    m.userData.rim = true;
+    m.emissive.set(m.map ? 16777215 : m.color);
+    m.emissiveMap = m.map;
+    m.emissiveIntensity = 0.14;
+    m.onBeforeCompile = (s) => {
+      if (puff) s.vertexShader = s.vertexShader.replace("#include <begin_vertex>", `#include <begin_vertex>
+ transformed += normalize(objectNormal) * ${puff.toFixed(4)};`);
+      s.fragmentShader = s.fragmentShader.replace(
+        "#include <opaque_fragment>",
+        "outgoingLight += vec3(0.11, 0.14, 0.22) * pow(1.0 - abs(dot(normal, normalize(vViewPosition))), 2.5);\n#include <opaque_fragment>"
+      );
+    };
+    m.customProgramCacheKey = () => "rim" + puff;
+    m.needsUpdate = true;
   }
   function createListener({ dust }) {
     const object = new THREE5.Group();
@@ -1581,11 +1596,12 @@
       const body = new THREE5.Mesh(new THREE5.CapsuleGeometry(0.22, 0.8, 4, 8), pale);
       body.rotation.x = Math.PI / 2;
       body.position.set(0, 0.5, 0);
-      const head = new THREE5.Mesh(new THREE5.SphereGeometry(0.2, 12, 10), pale);
-      head.position.set(0, 0.62, 0.7);
-      fallback.add(body, head);
+      const head2 = new THREE5.Mesh(new THREE5.SphereGeometry(0.2, 12, 10), pale);
+      head2.position.set(0, 0.62, 0.7);
+      fallback.add(body, head2);
     }
     object.add(fallback);
+    fallback.traverse((o) => o.isMesh && rimLight(o.material));
     const icon = earIcon();
     icon.position.y = 1.5;
     object.add(icon);
@@ -1594,8 +1610,8 @@
     ring.position.y = 0.03;
     ring.visible = false;
     object.add(ring);
-    let model = null, hands = [], natural = 0.4, gore = null, clip = "", ph = 0, puffT = 0, side = 0;
-    const v = new THREE5.Vector3();
+    let model = null, head = null, hands = [], natural = 0.4, gore = null, clip = "", ph = 0, side = 0;
+    const v = new THREE5.Vector3(), base = new THREE5.Quaternion(), set = new THREE5.Quaternion();
     (0, import_assets.loadModel)("listener").then((m) => {
       if (!m) return;
       model = m;
@@ -1605,29 +1621,36 @@
         if (o.isMesh) {
           o.frustumCulled = false;
           o.castShadow = false;
+          const stitch = o.name === "ListenerStitches";
+          rimLight(o.material, stitch ? 0.01 : 0);
+          if (stitch) {
+            o.material.emissive.set(16747068);
+            o.material.emissiveIntensity = 1.6;
+          }
         }
       });
-      hands = ["hand.L", "hand.R"].map((n) => m.object.getObjectByName(n)).filter(Boolean);
-      const a = m.play("Crawl", 0);
-      let lo = [1e9, 1e9], hi = [-1e9, -1e9];
+      head = m.object.getObjectByName("head");
+      hands = ["handL", "handR"].map((n) => m.object.getObjectByName(n)).filter(Boolean);
+      const a = m.play("Crawl", 0), N2 = 56, back = [];
       if (a && hands.length) {
-        for (let k = 0; k < 28; k++) {
-          a.time = k / 28 * CRAWL_SEC;
+        const prev = [];
+        for (let k = 0; k <= N2; k++) {
+          a.time = k % N2 / N2 * CRAWL_SEC;
           m.update(0);
-          m.object.updateMatrixWorld(true);
+          object.updateMatrixWorld(true);
           hands.forEach((h, i) => {
-            h.getWorldPosition(v);
-            lo[i] = Math.min(lo[i], v.z);
-            hi[i] = Math.max(hi[i], v.z);
+            object.worldToLocal(h.getWorldPosition(v));
+            if (k && v.z < prev[i]) back.push((prev[i] - v.z) / (CRAWL_SEC / N2));
+            prev[i] = v.z;
           });
         }
-        const p2p = Math.max(...hands.map((_, i) => hi[i] - lo[i]));
-        if (p2p > 0.2 && p2p < 1.6) natural = p2p / CRAWL_SEC;
+        const mean = back.reduce((sum, x) => sum + x, 0) / (back.length || 1);
+        if (mean > 0.1 && mean < 2) natural = mean;
         a.time = 0;
       }
       object.userData.natural = natural;
-      object.userData.p2p = natural * CRAWL_SEC;
     });
+    const rate = (brain) => Math.min(4, (brain.fast ? L.investigate : L.patrol) / natural);
     function play(name, once, scale = 1) {
       if (!model) return;
       const key = name + scale.toFixed(2);
@@ -1660,11 +1683,11 @@
         if (s === "lunge" || s === "dead") play("Lunge", true);
         else if (s === "alert") play("Alert", true);
         else if (s === "listen" || s === "hear2") play("Listen", false);
-        else if (brain.moving) play("Crawl", false, (brain.fast ? L.investigate : L.patrol) / natural);
+        else if (brain.moving) play("Crawl", false, rate(brain));
         else play("Idle", false);
         model?.update(dt);
         if (brain.moving && s !== "alert") {
-          const cyc = (brain.fast ? L.investigate : L.patrol) / natural / CRAWL_SEC;
+          const cyc = rate(brain) / CRAWL_SEC;
           ph += dt * (s === "lunge" ? 5 : cyc);
           if (ph >= 0.5) {
             ph -= 0.5;
@@ -1674,7 +1697,7 @@
               object.updateMatrixWorld(true);
               h.getWorldPosition(v);
             } else v.set(brain.x, 0, brain.z);
-            dust.burst({ x: v.x, y: 0.04, z: v.z }, s === "lunge" ? 9 : 7, 0.22, 1.8, 0.28);
+            dust.burst({ x: v.x, y: 0.08, z: v.z }, s === "lunge" ? 18 : 14, 0.3, 2.2, 0.3);
           }
         } else ph = 0;
         const al = brain.alertFrac, on = s === "alert";
@@ -1686,9 +1709,18 @@
           ring.material.opacity = 0.35 + 0.3 * (1 - al);
         }
       },
-      // where to look when it is in her face
-      head(out) {
-        return out.set(object.position.x, 0.9, object.position.z);
+      // jump scare: after update(), shift the whole model so its head bone sits exactly at `at`, facing back along yaw
+      pin(at, yaw) {
+        object.rotation.y = yaw;
+        icon.visible = ring.visible = false;
+        if (head) {
+          if (!head.quaternion.equals(set)) base.copy(head.quaternion);
+          set.copy(head.quaternion.copy(base).multiply(NOD));
+        }
+        object.updateMatrixWorld(true);
+        if (head) head.getWorldPosition(v);
+        else v.set(0, 0.62, 0.7).applyMatrix4(object.matrixWorld);
+        object.position.add(v.subVectors(at, v));
       }
     };
   }
@@ -1773,20 +1805,37 @@
       l.position.set(-0.9 + i * 0.9, 1.4, DOOR.z + 0.12);
       group.add(l);
     }
-    group.add(new THREE6.HemisphereLight(4867192, 854804, 0.6));
-    for (const z of [-8, -34, -60]) {
-      const pl2 = new THREE6.PointLight(16753226, 5, 16, 1.4);
-      pl2.position.set(0, 2.7, z);
+    group.add(new THREE6.HemisphereLight(8419512, 2762294, 1.3));
+    for (const [x, z] of [[-3.6, -13], [0, -35], [0, -58]]) {
+      const pl2 = new THREE6.PointLight(16757350, 9, 18, 1.4);
+      pl2.position.set(x, 2.6, z);
       group.add(pl2);
-      const h = (0, import_look4.glow)(1.6, 1.6, 16753226, 0.3);
+      const h = (0, import_look4.glow)(1.6, 1.6, 16753226, 0.45);
       h.rotation.x = Math.PI / 2;
-      h.position.set(0, 3, z);
+      h.position.set(x, 2.98, z);
       group.add(h);
-      const pool = (0, import_look4.glow)(7, 7, 16753226, 0.07);
+      const pool = (0, import_look4.glow)(7, 7, 16753226, 0.12);
       pool.rotation.x = -Math.PI / 2;
-      pool.position.set(0, 0.02, z);
+      pool.position.set(x, 0.02, z);
       group.add(pool);
     }
+    const bulb = new THREE6.MeshBasicMaterial({ color: 16763016 }), bulbGeo = new THREE6.SphereGeometry(0.06, 10, 8);
+    for (const [x, z] of [[-5.6, -6], [-5.6, -19], [-5.6, -29], [5.6, -29], [-5.6, -41], [5.6, -41], [-5.6, -53], [5.6, -53], [-5.6, -63], [5.6, -63]]) {
+      const in1 = x < 0 ? 1 : -1;
+      const lamp2 = new THREE6.Mesh(bulbGeo, bulb);
+      lamp2.position.set(x + in1 * 0.05, 1.5, z);
+      group.add(lamp2);
+      const halo = (0, import_look4.glow)(1.6, 1.6, 16753226, 0.35);
+      halo.rotation.y = in1 * Math.PI / 2;
+      halo.position.set(x + in1 * 0.02, 1.5, z);
+      group.add(halo);
+      const pool = (0, import_look4.glow)(3.4, 3.4, 16753226, 0.14);
+      pool.rotation.x = -Math.PI / 2;
+      pool.position.set(x + in1 * 1.3, 0.03, z);
+      group.add(pool);
+    }
+    const faceLight = new THREE6.PointLight(14673663, 0, 3, 1.5);
+    group.add(faceLight);
     const dropMat = new THREE6.MeshBasicMaterial({ color: 14676223, fog: false });
     const drips = DRIPS.map((d) => {
       const pipe = new THREE6.Mesh(new THREE6.CylinderGeometry(0.05, 0.05, 0.3, 8), metal);
@@ -1825,7 +1874,8 @@
         swayers.push({ g, bob, x, z, ph: x * 3 + z });
       }
     }
-    const dust = new import_fx3.Particles(group, 600, { color: 14209732, size: 0.08, map: (0, import_fx3.softDotTexture)(), opacity: 0.7, gravity: -0.15, drag: 1.2 });
+    const dust = new import_fx3.Particles(group, 900, { color: 16773592, size: 0.14, map: (0, import_fx3.softDotTexture)(), opacity: 0.85, gravity: -0.12, drag: 1.2 });
+    dust.mat.fog = false;
     const looks = LISTENERS.map(() => createListener({ dust }));
     looks.forEach((l) => group.add(l.object));
     let brains = [];
@@ -1855,21 +1905,31 @@
     const threat = () => brains.some((br, i) => !LISTENERS[i].caged && (br.state === "alert" || br.state === "lunge" || Math.hypot(br.x - pl.x, br.z - pl.z) < 7));
     function die(br) {
       if (dying) return;
-      dying = { t: 0, br };
+      const dx = br.x - pl.x, dz = br.z - pl.z, d = Math.hypot(dx, dz) || 1;
+      dying = { t: 0, br, x: dx / d, z: dz / d };
       if (stage >= 2) fails[stage] = (fails[stage] || 0) + 1;
-      ctx.scare(true, import_settings4.settings.reduceFlashing ? 0.25 : 0.08);
+      ctx.scare(true, 0.03);
+      ctx.objective(null);
     }
     function updateDying(dt) {
       dying.t += dt;
-      const dx = dying.br.x - pl.x, dz = dying.br.z - pl.z;
-      player.yaw = Math.atan2(-dx, -dz);
-      player.pitch = 0.1;
-      shake.add(dt * (import_settings4.settings.reduceFlashing ? 0.6 : 1.6));
-      if (dying.t >= 0.6) {
+      player.yaw = Math.atan2(-dying.x, -dying.z);
+      player.pitch = 0;
+      shake.add(dt * (import_settings4.settings.reduceFlashing ? 0.5 : 1.2));
+      if (dying.t >= 0.8) {
         dying = null;
+        faceLight.intensity = 0;
         ctx.death();
       }
     }
+    const eye = new THREE6.Vector3();
+    const pinFace = () => {
+      const { x, z, br } = dying;
+      eye.set(player.pos.x + x * 0.7, player.eye - 0.04, player.pos.z + z * 0.7);
+      looks[brains.indexOf(br)].pin(eye, Math.atan2(-x, -z));
+      faceLight.position.set(player.pos.x + x * 0.15 - z * 0.3, player.eye + 0.25, player.pos.z + z * 0.15 + x * 0.3);
+      faceLight.intensity = 2;
+    };
     const sway = (dt) => {
       for (const s of swayers) {
         let near = 99;
@@ -1939,6 +1999,7 @@
         reset(at);
         dust.clear();
         dying = null;
+        faceLight.intensity = 0;
         clock = 0;
         const s = SPAWN2[at || "listeners"] || SPAWN2.listeners;
         player.set(s[0], s[1], 0, 0);
@@ -1980,6 +2041,10 @@
           });
         }
         brains.forEach((br, i) => looks[i].update(dt, br, clock));
+        if (dying) {
+          pinFace();
+          ctx.scareView = true;
+        }
         dust.update(dt);
         dripUpdate();
         sway(dt);
@@ -2003,7 +2068,7 @@
           ctx.objective(objFor());
           ctx.tutorial(["tut_listen_a", "tut_listen_b", "tut_listen_c"][stage - 1], 5);
         }
-        if (ctx.objectiveKey !== objFor() && tipStage === stage) ctx.objective(objFor());
+        if (!dying && ctx.objectiveKey !== objFor() && tipStage === stage) ctx.objective(objFor());
         if (!dripTip && drips.some((k) => Math.hypot(k.d.x - pl.x, k.d.z - pl.z) < DRIP.radius)) {
           dripTip = true;
           ctx.tutorial("tut_listen_drip", 5);
