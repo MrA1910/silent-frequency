@@ -13,7 +13,7 @@ import { settings, loadSettings, saveSettings, SUB_SIZES } from './settings.js';
 import { t, applyLangToDOM } from './i18n.js';
 import { Ripples, Shake, PostShader, COLORS, waterMaterials } from './fx.js';
 import { buildTextures } from './textures.js';
-import { ready, url, addAssets } from './assets.js';
+import { ready, url, addAssets, modelsReady } from './assets.js';
 import { showDeath, isDead } from './ui/death.js';
 import { Player } from './player/player.js';
 import { Interact } from './systems/interact.js';
@@ -403,6 +403,24 @@ function respawn() {
 const journal = ctx.journal = new Journal($('journal'), ctx);
 const keypad = ctx.keypad = makeKeypad(ctx);
 
+// One render of the whole area, hidden and off-screen things included, so shaders are compiled and textures uploaded while the screen
+// is still black, not the first time something is seen. A hidden group that holds a light is left alone (the light count picks the shader).
+let warmUp = false;
+function warm() {
+  const hidden = [], culled = [];
+  const hasLight = o => o.isLight || o.children.some(hasLight);
+  const walk = o => {
+    if (Object.values(areas).some(a => a !== area && a.group === o)) return;
+    if (!o.visible && !hasLight(o)) { hidden.push(o); o.visible = true; }
+    if (o.frustumCulled) { culled.push(o); o.frustumCulled = false; }
+    o.children.forEach(walk);
+  };
+  walk(scene);
+  composer.render();
+  for (const o of hidden) o.visible = false;
+  for (const o of culled) o.frustumCulled = true;
+}
+
 function enter(name, at) {
   if (!areas[name]) { areas[name] = builders[name](ctx); scene.add(areas[name].group); }
   area?.onLeave?.(); visiting = null; curName = name;
@@ -419,6 +437,8 @@ function enter(name, at) {
   gear.enter(name);
   ctx.thrower.reset();
   area.onEnter(at);
+  warmUp = true;
+  modelsReady().then(() => { if (curName === name) warmUp = true; });   // models arrive a moment after the area is built
 }
 
 function setFade(opacity) {   // instant, no CSS transition
@@ -700,6 +720,7 @@ function frame(now) {
   u.uVig.value = vigBase + near * (0.1 + pulse * 0.4 * (softer ? 0.5 : 1));
   u.uGamma.value = settings.brightness / (1 + 1.6 * dread.dim); u.uZoomBlur.value = player.zoom * 0.3;
   player.flash.shadow.autoUpdate = player.flash.intensity > 0.05;   // no shadow pass for a torch that is off
+  if (warmUp) { warmUp = false; warm(); }
   composer.render();
 }
 // Testing only: lets a test script start areas and read the state from the console.

@@ -35,6 +35,9 @@ function parse(name) {
   });
 }
 
+// Resolves when every model asked for so far is parsed (and so has been added to its area).
+export const modelsReady = () => Promise.all(Object.values(parsed));
+
 // Resolves to a Map of named pieces (scene root's descendants) from assets/models/<name>.glb, or null when missing.
 // Pieces are shared, not cloned: use them for InstancedMesh (src/world/props.js), never add them to a scene twice.
 export async function loadParts(name) {

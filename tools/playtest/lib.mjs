@@ -27,8 +27,20 @@ export async function makeBot(br, name, storage = null) {
       for (const [k, f] of Object.entries(c.builders)) c.builders[k] = ctx => { b.ctx = ctx; return b.areas[k] = f(ctx); };
       store[id] = c; } });
     window.SF = { chapters };
+    // freezes: every frame over 100 ms, with the time its WebGL calls took and whether the screen was black (read-only wrappers)
+    b.freezes = [];
+    let acc = {}, wasBlack = false;
+    const P = WebGL2RenderingContext.prototype;
+    for (const k of ['linkProgram', 'getProgramParameter', 'getProgramInfoLog', 'getUniformLocation', 'getActiveUniform', 'texImage2D', 'texImage3D', 'texSubImage2D', 'texStorage2D', 'generateMipmap', 'bufferData', 'drawElements', 'drawArrays', 'drawElementsInstanced', 'checkFramebufferStatus', 'deleteProgram']) {
+      const f = P[k]; P[k] = function (...a) { const t = performance.now(), r = f.apply(this, a), m = acc[k] ||= [0, 0]; m[0]++; m[1] += performance.now() - t; return r; };
+    }
     let last = 0;
-    const tick = now => { if (last && b.cur !== 'menu' && now - last < 1000) (b.frames[b.cur] ||= []).push(now - last); last = now; requestAnimationFrame(tick); };
+    const tick = now => {
+      const f = document.getElementById('fade'), black = !!f && +getComputedStyle(f).opacity > 0.95, live = Object.keys(b.areas).filter(k => b.areas[k].group.parent && b.areas[k].group.visible && !b.areas[k].temp).pop();
+      if (last && live && !b.shooting && now - last > 100) b.freezes.push({ area: live, ms: Math.round(now - last), hidden: black || wasBlack, links: acc.linkProgram?.[0] || 0, gl: Object.fromEntries(Object.entries(acc).filter(([, v]) => v[1] > 5).map(([k, v]) => [k, [v[0], Math.round(v[1])]])) });
+      if (last && b.cur !== 'menu' && now - last < 1000) (b.frames[b.cur] ||= []).push(now - last);
+      last = now; acc = {}; wasBlack = black; requestAnimationFrame(tick);
+    };
     requestAnimationFrame(tick);
   }, storage);
   await page.goto(pathToFileURL(ROOT + '/index.html').href);

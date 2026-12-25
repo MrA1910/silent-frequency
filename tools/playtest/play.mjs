@@ -4,7 +4,7 @@ import { launch, makeBot, sleep, look, state, hold, tap, click, mouseBy, walk, u
 const style = process.argv[2] || 'careful';
 const br = await launch(), bot = await makeBot(br, style), page = bot.page;
 const press = async (sel, wait = 700, opts) => { await page.click(sel, opts); await sleep(wait); };
-const shot = n => page.screenshot({ path: `${SHOTS}${style}_${n}.png` });
+const shot = async n => { await page.evaluate(() => window.__bot.shooting = true); await page.screenshot({ path: `${SHOTS}${style}_${n}.png` }); await sleep(300); await page.evaluate(() => window.__bot.shooting = false); };   // a screenshot stalls frames: not a game freeze
 const rnd = (a, b) => a + Math.random() * (b - a);
 
 // title, options through the real menu
@@ -115,6 +115,7 @@ s = await look(bot);
 if (s.end) { await sleep(2500); await shot('end'); } else { bot.stuck.push({ area: s.area, x: s.x, z: s.z, what: 'run did not finish in 25 minutes' }); await shot('unfinished'); }
 const rep = await report(bot);
 rep.finished = s.end;
+rep.freezes = await bot.page.evaluate(() => window.__bot.freezes);
 rep.throws = throws;
 rep.deathsByStage = bot.deaths.filter(d => d.area === 'listeners').reduce((o, d) => (o[stageOf(d.z)] = (o[stageOf(d.z)] || 0) + 1, o), {});
 if (s.end) { await click(bot); await press('#btn-end', 2000); await shot('title_after'); rep.titleNote = await page.textContent('#ch-note'); rep.continueAfterEnd = await page.isVisible('#btn-continue'); }

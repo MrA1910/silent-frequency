@@ -44144,6 +44144,7 @@ void main() {
     img: () => img,
     loadModel: () => loadModel,
     loadParts: () => loadParts,
+    modelsReady: () => modelsReady,
     ready: () => ready,
     url: () => url
   });
@@ -47078,6 +47079,7 @@ void main() {
       new GLTFLoader().parse(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength), "", resolve, fail);
     });
   }
+  var modelsReady = () => Promise.all(Object.values(parsed));
   async function loadParts(name) {
     const gltf = await parse(name);
     if (!gltf) return null;
@@ -57870,6 +57872,27 @@ void main() {
   }
   var journal = ctx.journal = new Journal($("journal"), ctx);
   var keypad = ctx.keypad = makeKeypad(ctx);
+  var warmUp = false;
+  function warm() {
+    const hidden = [], culled = [];
+    const hasLight = (o) => o.isLight || o.children.some(hasLight);
+    const walk = (o) => {
+      if (Object.values(areas).some((a) => a !== area2 && a.group === o)) return;
+      if (!o.visible && !hasLight(o)) {
+        hidden.push(o);
+        o.visible = true;
+      }
+      if (o.frustumCulled) {
+        culled.push(o);
+        o.frustumCulled = false;
+      }
+      o.children.forEach(walk);
+    };
+    walk(scene);
+    composer.render();
+    for (const o of hidden) o.visible = false;
+    for (const o of culled) o.frustumCulled = true;
+  }
   function enter(name, at) {
     if (!areas[name]) {
       areas[name] = builders[name](ctx);
@@ -57903,6 +57926,10 @@ void main() {
     gear.enter(name);
     ctx.thrower.reset();
     area2.onEnter(at);
+    warmUp = true;
+    modelsReady().then(() => {
+      if (curName === name) warmUp = true;
+    });
   }
   function setFade(opacity) {
     const f = $("fade");
@@ -58361,6 +58388,10 @@ void main() {
     u.uGamma.value = settings.brightness / (1 + 1.6 * dread.dim);
     u.uZoomBlur.value = player.zoom * 0.3;
     player.flash.shadow.autoUpdate = player.flash.intensity > 0.05;
+    if (warmUp) {
+      warmUp = false;
+      warm();
+    }
     composer.render();
   }
   if (DEBUG) window.dbg = { dread, ctx, areas, chapters, loadChapter, composer, scene, camera, enter, newGame, renderer, settings, refreshOptions, play: () => {
