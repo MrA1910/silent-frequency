@@ -20,6 +20,7 @@ export const CARDS = [
   { id: 'dark', lines: 3, draw: drawDark },
   { id: 'listeners', lines: 3, draw: drawListeners },
   { id: 'forks', lines: 3, draw: drawForks },
+  { id: 'deep', lines: 3, draw: drawDeep },
 ];
 export const cardKeys = c => [`card_${c.id}_title`, ...Array.from({ length: c.lines }, (_, i) => `card_${c.id}_${i + 1}`)];
 
@@ -270,4 +271,10 @@ function drawListeners(g) {
   cap(g, 214, 28, 'C', 40, true); line(g, [[262, 48], [300, 48]], 3, RED); line(g, [[290, 38], [302, 48], [290, 58]], 3, RED);   // crouch: slow and quiet
   cap(g, 214, 84, 'G', 36); g.setLineDash([2, 8]); g.strokeStyle = INK; g.lineWidth = 2.6; g.beginPath(); g.moveTo(262, 120); g.quadraticCurveTo(310, 40, 366, 118); g.stroke(); g.setLineDash([]);   // a thrown can
   g.fillStyle = INK; g.beginPath(); g.arc(366, 122, 6, 0, Math.PI * 2); g.fill();
+}
+// the deep maze: a fork, an arrow with Julian's J, and an old arrow in pieces
+function drawDeep(g) {
+  line(g, [[46, 34], [46, 86], [62, 100], [78, 86], [78, 34]], 3.4); line(g, [[62, 100], [62, 140]], 3.4);
+  line(g, [[130, 96], [228, 96]], 4); line(g, [[206, 76], [230, 96], [206, 116]], 4); cap(g, 150, 70, 'J', 34);
+  line(g, [[282, 96], [368, 96]], 2.4, RED, [7, 9]); line(g, [[304, 76], [282, 96], [304, 116]], 2.4, RED, [7, 9]);
 }

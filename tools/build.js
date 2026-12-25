@@ -24,7 +24,7 @@ const CHAPTERS = {
   },
   ch2: {
     entry: 'src/chapters/ch2.js',
-    private: [/^src\/chapters\/ch2\.js$/, /^src\/entities\/listener(Brain)?\.js$/, /^src\/world\/(lift|maze|mazeData|wedges|ch2Props|camp|forkData|listeners|listenersData|forks|forksLogic|forkArt|door)\.js$/],
+    private: [/^src\/chapters\/ch2\.js$/, /^src\/entities\/listener(Brain)?\.js$/, /^src\/world\/(lift|maze|mazeData|deep|deepData|wedges|ch2Props|camp|forkData|listeners|listenersData|forks|forksLogic|forkArt|door)\.js$/],
     images: ['conductor_full', 'listener_full', 'listener_head', 'julian_corrupted_face'],
     models: f => f === 'listener.glb' || f === 'props/ch2_props.glb',   // made in step 16 (Tripo, rigged in Blender); used from step 19
   },
@@ -97,7 +97,7 @@ const fromCore = {
 
 const common = {
   absWorkingDir: root, bundle: true, format: 'iife', target: ['chrome100', 'edge100', 'firefox100', 'safari15'],   // old school browsers: no Uint8Array.fromBase64 etc.
-  loader: { '.json': 'json', '.jpg': 'dataurl', '.jpeg': 'dataurl', '.png': 'dataurl', '.glb': 'binary' }, logLevel: 'info',
+  loader: { '.json': 'json', '.jpg': 'dataurl', '.jpeg': 'dataurl', '.png': 'dataurl', '.glb': 'binary', '.txt': 'text' }, logLevel: 'info',
 };
 const coreOptions = { ...common, stdin: { contents: "import 'virtual:shared';\nimport './src/main.js';", resolveDir: root, sourcefile: 'core-entry.js' },
   outfile: 'dist/game.js', plugins: [shared, assets(null)], metafile: true };

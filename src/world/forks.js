@@ -141,7 +141,7 @@ export function buildForks(ctx) {
       if (locks.done) { ctx.flags.add('vault_open'); ctx.checkpoint('vault'); startOpening(); } else ctx.checkpoint('vault');
     } else if (result !== 'done') {
       fail.i = lock; fail.t = 1.6; repaint();
-      if (locks.hint) ctx.tutorial('tut_vault_hint_' + locks.want, 8);
+      if (locks.hint && !ctx.flags.has('hard')) ctx.tutorial('tut_vault_hint_' + locks.want, 8);
     }
   }
   function startOpening() {
@@ -200,7 +200,7 @@ export function buildForks(ctx) {
       if (fail.i >= 0 && (fail.t -= dt) <= 0) { fail.i = -1; repaint(); }
       lockArrow.visible = !locks.done && opening < 0;
       if (lockArrow.visible) lockArrow.position.set(WALL + 0.14, 2.47, PLATE_Z[locks.open]);
-      hintArrow.visible = locks.hint && opening < 0;
+      hintArrow.visible = locks.hint && opening < 0 && !ctx.flags.has('hard');
       if (hintArrow.visible) { const i = FORKS.findIndex(f => f.id === locks.want); hintArrow.position.set(-3.68, TABLE + 0.6 * SIZE[i], STATION_Z[i]); }
       dust.update(dt);
       if (opening >= 0) updateOpening(dt);

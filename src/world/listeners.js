@@ -112,7 +112,7 @@ export function buildListeners(ctx) {
   for (const [, x, z] of CANS) interactables.push(ctx.thrower.rock(group, x, z, { y: 0.055, geo: canGeo, mat: canMat, promptKey: 'p_pick_can' }));
   const cans = ctx.thrower.rocks.slice(first);
 
-  const doorItem = { pos: V3(DOOR.x, 1.3, DOOR.z + 1.2), radius: 3.4, cone: 60, icon: 'hand', promptKey: 'p_maze_door', enabled: () => true, use() { leaving = true; door.open(); ctx.goto('forks'); } };   // the hall holds still during the fade
+  const doorItem = { pos: V3(DOOR.x, 1.3, DOOR.z + 1.2), radius: 3.4, cone: 60, icon: 'hand', promptKey: 'p_maze_door', enabled: () => true, use() { leaving = true; door.open(); ctx.goto('deep'); } };   // the hall holds still during the fade
   interactables.push(doorItem);
 
   /* ---------- state ---------- */
@@ -202,7 +202,7 @@ export function buildListeners(ctx) {
       ctx.vibes.subscribe(hear);
       ctx.objective(objFor());
       if (!at) ctx.after(1.2, () => ctx.checkpoint('listeners'));
-      if (stage >= 2 && fails[stage] >= 3) ctx.after(1.5, () => ctx.tutorial('tut_listen_hard', 6));
+      if (stage >= 2 && fails[stage] >= 3 && !ctx.flags.has('hard')) ctx.after(1.5, () => ctx.tutorial('tut_listen_hard', 6));
     },
     debugSkip() { player.pos.set(DOOR.x, 0, DOOR.z + 1.5); },
     update(dt) {

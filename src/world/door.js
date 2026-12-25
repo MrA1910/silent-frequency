@@ -26,7 +26,7 @@ export function makeDoor(parent, x, z, ry = 0) {
   for (const x of [-0.045, 0.045]) c.add(rbox(0.016, 0.17, 0.016, 0.004), dark, x, 2.47, 0.338, { ao: 0 });   // cage bars in front of the glass
   c.add(rbox(0.24, 0.014, 0.014, 0.004), dark, 0, 2.47, 0.345, { ao: 0 });
   c.build(group);
-  const wash = glow(2.7, 3.1, 0xffa24a, 0.2); wash.position.set(0, 1.7, 0.02);   // behind the leaf: it outlines the frame group.add(wash);
+  const wash = glow(2.7, 3.1, 0xffa24a, 0.2); wash.position.set(0, 1.7, 0.02);   group.add(wash);   // behind the leaf: it outlines the frame
   const hole = new THREE.Mesh(new THREE.PlaneGeometry(1.52, 2.32), black); hole.position.set(0, 1.19, 0.012); group.add(hole);
 
   const leaf = new THREE.Group(); leaf.position.set(-0.73, 0, 0.12); group.add(leaf);   // pivot at the hinges

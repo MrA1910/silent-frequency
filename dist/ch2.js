@@ -14,9 +14,9 @@
   };
   var __copyProps = (to, from, except, desc) => {
     if (from && typeof from === "object" || typeof from === "function") {
-      for (let key of __getOwnPropNames(from))
-        if (!__hasOwnProp.call(to, key) && key !== except)
-          __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
+      for (let key2 of __getOwnPropNames(from))
+        if (!__hasOwnProp.call(to, key2) && key2 !== except)
+          __defProp(to, key2, { get: () => from[key2], enumerable: !(desc = __getOwnPropDesc(from, key2)) || desc.enumerable });
     }
     return to;
   };
@@ -228,18 +228,18 @@
   function wedgeMesh(list, rnd = Math.random) {
     const out = new THREE.Group(), chunks = /* @__PURE__ */ new Map();
     for (const e of list) {
-      const key = Math.floor(e.p.x / CELL) + "," + Math.floor(e.p.y / CELL) + "," + Math.floor(e.p.z / CELL);
-      if (!chunks.has(key)) chunks.set(key, []);
-      chunks.get(key).push(e);
+      const key2 = Math.floor(e.p.x / CELL) + "," + Math.floor(e.p.y / CELL) + "," + Math.floor(e.p.z / CELL);
+      if (!chunks.has(key2)) chunks.set(key2, []);
+      chunks.get(key2).push(e);
     }
     const M = new THREE.Matrix4(), turn = new THREE.Matrix4().makeRotationY(Math.PI / 2), z = new THREE.Vector3(), s = new THREE.Vector3(), col = new THREE.Color();
     for (const part of chunks.values()) {
-      const centre2 = part.reduce((c, e) => c.add(e.p), new THREE.Vector3()).divideScalar(part.length);
+      const centre3 = part.reduce((c, e) => c.add(e.p), new THREE.Vector3()).divideScalar(part.length);
       const full = new THREE.InstancedMesh(wedgeGeo(), wedgeMaterial(), part.length), far = new THREE.InstancedMesh(flatGeo(), wedgeMaterial(), part.length);
       part.forEach((e, i) => {
         M.makeBasis(e.t, e.n, z.crossVectors(e.t, e.n));
         if ((e.k + e.r) % 2) M.multiply(turn);
-        M.scale(s.set(1, 0.93 + rnd() * 0.12, 1)).setPosition(e.p.x - centre2.x, e.p.y - centre2.y, e.p.z - centre2.z);
+        M.scale(s.set(1, 0.93 + rnd() * 0.12, 1)).setPosition(e.p.x - centre3.x, e.p.y - centre3.y, e.p.z - centre3.z);
         full.setMatrixAt(i, M);
         const g = 0.84 + rnd() * 0.16 - (rnd() < 0.08 ? 0.12 : 0);
         full.setColorAt(i, col.setRGB(g * 0.98, g, g * 1.02));
@@ -247,7 +247,7 @@
       far.instanceMatrix = full.instanceMatrix;
       far.instanceColor = full.instanceColor;
       const lod = new THREE.LOD();
-      lod.position.copy(centre2);
+      lod.position.copy(centre3);
       for (const [m, d] of [[full, 0], [far, FAR]]) {
         m.computeBoundingSphere();
         m.castShadow = false;
@@ -326,9 +326,9 @@
       b.add((0, import_look.rbox)(0.3, 0.22, 4, 0.02), rust, -1.95, SEG - 0.15, 0, { ao: 0 });
       b.add((0, import_look.rbox)(0.3, 0.22, 4, 0.02), rust, 1.95, SEG - 0.15, 0, { ao: 0 });
       b.build(plain, false);
-      const lamp3 = new THREE2.Mesh(new THREE2.BoxGeometry(0.1, 0.12, 0.22), new THREE2.MeshBasicMaterial({ color: 16767400 }));
-      lamp3.position.set(-1.92, 2, 0.6);
-      plain.add(lamp3);
+      const lamp4 = new THREE2.Mesh(new THREE2.BoxGeometry(0.1, 0.12, 0.22), new THREE2.MeshBasicMaterial({ color: 16767400 }));
+      lamp4.position.set(-1.92, 2, 0.6);
+      plain.add(lamp4);
       const h = (0, import_look.glow)(1.7, 1.7, 16757355, 0.32);
       h.rotation.y = Math.PI / 2;
       h.position.set(-1.9, 2, 0.6);
@@ -431,9 +431,9 @@
     }
     landing.visible = false;
     const hemi = new THREE2.HemisphereLight(4868714, 657420, 0.18);
-    const lamp2 = new THREE2.PointLight(16766624, 7, 9, 1.5);
-    lamp2.position.set(0, 2.45, 0);
-    group.add(hemi, lamp2);
+    const lamp3 = new THREE2.PointLight(16766624, 7, 9, 1.5);
+    lamp3.position.set(0, 2.45, 0);
+    group.add(hemi, lamp3);
     const dust = new import_fx.Particles(group, 200, { color: 13223094, size: 0.03, map: (0, import_fx.softDotTexture)(), opacity: 0.8, gravity: -1.2, drag: 0.8 });
     const fixed = [
       new THREE2.Box3(new THREE2.Vector3(-1.62, 0, -1.6), new THREE2.Vector3(-1.4, 3, 1.62)),
@@ -513,7 +513,7 @@
         cage.group.visible = true;
         shaft.visible = true;
         landing.visible = false;
-        lamp2.intensity = 7;
+        lamp3.intensity = 7;
         segs.forEach((g) => {
           g.userData.w.visible = false;
           g.userData.y = 99;
@@ -541,7 +541,7 @@
           place(clock / RIDE > 0.38);
           const rumble = Math.min(1, speed / V) * (import_settings.settings.reduceFlashing ? 0.05 : 0.09);
           shake.add(rumble * dt * 4);
-          lamp2.intensity = 7 + (import_settings.settings.reduceFlashing ? 0 : Math.sin(clock * 23) * 0.8 * Math.min(1, speed / V));
+          lamp3.intensity = 7 + (import_settings.settings.reduceFlashing ? 0 : Math.sin(clock * 23) * 0.8 * Math.min(1, speed / V));
           if (!killed && clock / RIDE > 0.8) {
             killed = true;
             shake.add(0.5);
@@ -557,7 +557,7 @@
           }
         } else if (phase === "stop") {
           stopT += dt;
-          lamp2.intensity = import_settings.settings.reduceFlashing ? 4 : stopT < 0.5 ? 1 + 3 * (Math.sin(stopT * 40) > 0 ? 1 : 0) : 7;
+          lamp3.intensity = import_settings.settings.reduceFlashing ? 4 : stopT < 0.5 ? 1 + 3 * (Math.sin(stopT * 40) > 0 ? 1 : 0) : 7;
           if (stopT > 0.7 && shaft.visible) {
             shaft.visible = false;
             landing.visible = true;
@@ -625,6 +625,7 @@
     c.build(group);
     const wash = (0, import_look2.glow)(2.7, 3.1, 16753226, 0.2);
     wash.position.set(0, 1.7, 0.02);
+    group.add(wash);
     const hole = new THREE3.Mesh(new THREE3.PlaneGeometry(1.52, 2.32), black);
     hole.position.set(0, 1.19, 0.012);
     group.add(hole);
@@ -704,16 +705,16 @@
   var MID = [9, 11];
   var RACK = [9, 7];
   function solve(from = START, to = EXIT) {
-    const key = (c) => c[0] + "," + c[1], prev = /* @__PURE__ */ new Map([[key(from), null]]), q = [from];
+    const key2 = (c) => c[0] + "," + c[1], prev = /* @__PURE__ */ new Map([[key2(from), null]]), q = [from];
     while (q.length) {
       const c = q.shift();
-      if (key(c) === key(to)) {
+      if (key2(c) === key2(to)) {
         const out = [];
-        for (let k = c; k; k = prev.get(key(k))) out.unshift(k);
+        for (let k = c; k; k = prev.get(key2(k))) out.unshift(k);
         return out;
       }
-      for (const n of neighbours(...c)) if (!prev.has(key(n.cell))) {
-        prev.set(key(n.cell), c);
+      for (const n of neighbours(...c)) if (!prev.has(key2(n.cell))) {
+        prev.set(key2(n.cell), c);
         q.push(n.cell);
       }
     }
@@ -819,6 +820,21 @@
         g.scale(-1, 1);
       }
       arrow();
+    } else if (kind === "old") {
+      g.lineWidth = 16;
+      if (flip) {
+        g.translate(256, 0);
+        g.scale(-1, 1);
+      }
+      arrow();
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      g.globalCompositeOperation = "destination-out";
+      g.shadowBlur = 0;
+      for (let i = 0; i < 90; i++) {
+        g.beginPath();
+        g.arc(30 + i * 73 % 196, 90 + i * 41 % 96, 3 + i % 5 * 2.2, 0, Math.PI * 2);
+        g.fill();
+      }
     } else if (kind === "jarrow") {
       if (flip) {
         g.translate(256, 0);
@@ -890,9 +906,9 @@
     const SW = SCARES.wedge, swKey = SW.cell.join(",") + SW.wall;
     const inSlab = (k, r) => k >= 1 && k <= 4 && r >= 1 && r <= 4;
     const chunks = /* @__PURE__ */ new Map();
-    const put = (key, e) => {
-      if (!chunks.has(key)) chunks.set(key, []);
-      chunks.get(key).push(e);
+    const put = (key2, e) => {
+      if (!chunks.has(key2)) chunks.set(key2, []);
+      chunks.get(key2).push(e);
     };
     for (const f of solid) {
       const c = centre(...f.cell), n = nrm(f.dir), at = V3(c.x + DIRS[f.dir][0] * CELL2 / 2, 1.5, c.z + DIRS[f.dir][1] * CELL2 / 2);
@@ -1961,9 +1977,9 @@
     const rate = (brain) => Math.min(4, (brain.fast ? L.investigate : L.patrol) / natural);
     function play(name, once, scale = 1) {
       if (!model) return;
-      const key = name + scale.toFixed(2);
-      if (key === clip) return;
-      clip = key;
+      const key2 = name + scale.toFixed(2);
+      if (key2 === clip) return;
+      clip = key2;
       const a = model.play(name, 0.2);
       if (!a) return;
       a.setLoop(once ? THREE7.LoopOnce : THREE7.LoopRepeat, once ? 1 : Infinity);
@@ -2140,9 +2156,9 @@
     const bulb = new THREE8.MeshBasicMaterial({ color: 16763016 }), bulbGeo = new THREE8.SphereGeometry(0.06, 10, 8);
     for (const [x, z] of [[-5.6, -6], [-5.6, -19], [-5.6, -29], [5.6, -29], [-5.6, -41], [5.6, -41], [-5.6, -53], [5.6, -53], [-5.6, -63], [5.6, -63]]) {
       const in1 = x < 0 ? 1 : -1;
-      const lamp2 = new THREE8.Mesh(bulbGeo, bulb);
-      lamp2.position.set(x + in1 * 0.05, 1.5, z);
-      group.add(lamp2);
+      const lamp3 = new THREE8.Mesh(bulbGeo, bulb);
+      lamp3.position.set(x + in1 * 0.05, 1.5, z);
+      group.add(lamp3);
       const halo = (0, import_look6.glow)(1.6, 1.6, 16753226, 0.35);
       halo.rotation.y = in1 * Math.PI / 2;
       halo.position.set(x + in1 * 0.02, 1.5, z);
@@ -2209,7 +2225,7 @@
     const doorItem = { pos: V33(DOOR.x, 1.3, DOOR.z + 1.2), radius: 3.4, cone: 60, icon: "hand", promptKey: "p_maze_door", enabled: () => true, use() {
       leaving = true;
       door.open();
-      ctx.goto("forks");
+      ctx.goto("deep");
     } };
     interactables.push(doorItem);
     const fails = { 2: 0, 3: 0 };
@@ -2342,7 +2358,7 @@
         ctx.vibes.subscribe(hear);
         ctx.objective(objFor());
         if (!at) ctx.after(1.2, () => ctx.checkpoint("listeners"));
-        if (stage >= 2 && fails[stage] >= 3) ctx.after(1.5, () => ctx.tutorial("tut_listen_hard", 6));
+        if (stage >= 2 && fails[stage] >= 3 && !ctx.flags.has("hard")) ctx.after(1.5, () => ctx.tutorial("tut_listen_hard", 6));
       },
       debugSkip() {
         player.pos.set(DOOR.x, 0, DOOR.z + 1.5);
@@ -2655,7 +2671,7 @@
         fail.i = lock;
         fail.t = 1.6;
         repaint();
-        if (locks.hint) ctx.tutorial("tut_vault_hint_" + locks.want, 8);
+        if (locks.hint && !ctx.flags.has("hard")) ctx.tutorial("tut_vault_hint_" + locks.want, 8);
       }
     }
     function startOpening() {
@@ -2749,7 +2765,7 @@
         }
         lockArrow.visible = !locks.done && opening < 0;
         if (lockArrow.visible) lockArrow.position.set(WALL + 0.14, 2.47, PLATE_Z[locks.open]);
-        hintArrow.visible = locks.hint && opening < 0;
+        hintArrow.visible = locks.hint && opening < 0 && !ctx.flags.has("hard");
         if (hintArrow.visible) {
           const i = FORKS.findIndex((f) => f.id === locks.want);
           hintArrow.position.set(-3.68, TABLE + 0.6 * SIZE[i], STATION_Z[i]);
@@ -2760,16 +2776,453 @@
     };
   }
 
+  // src/world/deep.js
+  var THREE10 = __toESM(require_three());
+
+  // docs/maze_E2.txt
+  var maze_E2_default = "#######################################\n#.#...........#.....#.......#........E#\n#.#.#.#.###.###.###.#.#.#.#.....#.#.#.#\n#.#.........#.......#.#...#..F....#.#.#\n#.###.###.#.#######.#.#.#.#....####.###\n#...#...#.#...#...#.....#...#.....#...#\n###.##....###.#.#.###.###.###.#######.#\n#...#..F......#.....#.#...#...#...#...#\n#.###.....#.#######.#.#.#.#.#.#.#.#.###\n#.....#...#...#.....#...#.#.#.......#.#\n###.#########.#.#.#.#.#####.#########.#\n#.......#...#...#.........#.....#...#.#\n#.###.#.#.#.###.#######.#######.#.#.#.#\n#.#...#...#.#...#.......#.....#...#...#\n#.#.#.#######.###.#.#.###.###.#######.#\n#...#.........#...#...#.......#...#...#\n#.#####.#.#.###.#.#.###.###.#.#.#.#.###\n#.#.......#.......#.........#...#...#.#\n#.#.#.###.###.#.###.#.#.#.#.#.#######.#\n#...#...#.#.....#...#...........#.....#\n#######.#.#######.###.#######.##....###\n#.#.#...#...#...#...#.....#...#..F....#\n#.#.#.#####.#.#########.#.#.###.....#.#\n#.#.#...#.....#.........#.....#.#...#.#\n#.#.###.#######.#.#.###.#.###.###.###.#\n#...........#...#...#.#...#...#...#...#\n#.#.#.#.#.#.#.#######.#.#.#.###.#.#.#.#\n#S....#...#...#...........#.....#...#.#\n#######################################\n";
+
+  // src/world/deep.js
+  var import_look8 = __toESM(require_look());
+  var import_guide2 = __toESM(require_guide());
+
+  // src/world/deepData.js
+  var CELL3 = 3;
+  var DIRS2 = { N: [0, -1], E: [1, 0], S: [0, 1], W: [-1, 0] };
+  var BLOCKS2 = 5;
+  var ARROWS = { normal: 24, hard: 12 };
+  var OLD = { normal: 4, hard: 6 };
+  var key = (c) => c[0] + "," + c[1];
+  var centre2 = (x, y) => ({ x: x * CELL3 + CELL3 / 2, z: y * CELL3 + CELL3 / 2 });
+  function random(seed) {
+    let a = seed >>> 0;
+    return () => {
+      a = a + 1831565813 | 0;
+      let t2 = Math.imul(a ^ a >>> 15, 1 | a);
+      t2 = t2 + Math.imul(t2 ^ t2 >>> 7, 61 | t2) ^ t2;
+      return ((t2 ^ t2 >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  var shuffle = (list, rnd) => {
+    const a = list.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(rnd() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  };
+  function makeDeep(text) {
+    const rows = text.split(/\r?\n/).filter(Boolean), H2 = rows.length, W2 = rows[0].length;
+    const open2 = (x, y) => !!rows[y] && x >= 0 && x < W2 && rows[y][x] !== "#";
+    const cells2 = [], rooms = [];
+    let start, exit;
+    for (let y = 0; y < H2; y++) for (let x = 0; x < W2; x++) {
+      if (!open2(x, y)) continue;
+      cells2.push([x, y]);
+      if (rows[y][x] === "S") start = [x, y];
+      else if (rows[y][x] === "E") exit = [x, y];
+      else if (rows[y][x] === "F") rooms.push([x, y]);
+    }
+    const neighbours2 = (c, blocked) => Object.entries(DIRS2).filter(([, d]) => open2(c[0] + d[0], c[1] + d[1]) && !blocked?.has(key([c[0] + d[0], c[1] + d[1]]))).map(([dir, d]) => ({ dir, cell: [c[0] + d[0], c[1] + d[1]] }));
+    const walls = (c) => Object.keys(DIRS2).filter((k) => !open2(c[0] + DIRS2[k][0], c[1] + DIRS2[k][1]));
+    function flood(from, blocked) {
+      const seen = /* @__PURE__ */ new Map([[key(from), { d: 0, cell: from, from: null }]]), q = [from];
+      for (let i = 0; i < q.length; i++) for (const n of neighbours2(q[i], blocked)) {
+        const k = key(n.cell);
+        if (!seen.has(k)) {
+          seen.set(k, { d: seen.get(key(q[i])).d + 1, cell: n.cell, from: q[i] });
+          q.push(n.cell);
+        }
+      }
+      return seen;
+    }
+    function route(from, to, blocked) {
+      const f = flood(from, blocked), out = [];
+      for (let c = f.has(key(to)) ? to : null; c; c = f.get(key(c)).from) out.unshift(c);
+      return out.length ? out : null;
+    }
+    const core = new Set(cells2.map(key));
+    for (let again = true; again; ) {
+      again = false;
+      for (const c of cells2) if (core.has(key(c)) && neighbours2(c).filter((n) => core.has(key(n.cell))).length < 2) {
+        core.delete(key(c));
+        again = true;
+      }
+    }
+    const tees = cells2.filter((c) => walls(c).length === 1 && !rooms.some((r) => Math.abs(r[0] - c[0]) + Math.abs(r[1] - c[1]) < 5));
+    const spots = [], fields = [start, exit, ...rooms].map((c) => flood(c));
+    while (spots.length < 9) {
+      const away = (c) => Math.min(...fields.map((f) => f.get(key(c)).d));
+      const best = tees.reduce((a, b) => away(b) > away(a) ? b : a);
+      spots.push(best);
+      fields.push(flood(best));
+    }
+    const landmarks = ["rack", "tube", "crates", "lantern", "valve"].map((kind, i) => ({ kind, cell: spots[i] }));
+    const lookalikes = spots.slice(5);
+    function deal(seed, hard = false) {
+      const rnd = random(seed);
+      const forks = shuffle(FORKS.map((f) => f.id), rnd);
+      const keep = new Set([start, exit, ...rooms, ...spots].map(key));
+      const near = (c) => [start, exit, ...rooms].some((r) => Math.abs(r[0] - c[0]) + Math.abs(r[1] - c[1]) < 4);
+      const blocked = /* @__PURE__ */ new Set();
+      for (const c of shuffle(cells2.filter((c2) => neighbours2(c2).length === 2 && core.has(key(c2)) && !keep.has(key(c2)) && !near(c2)), rnd)) {
+        if (blocked.size >= BLOCKS2) break;
+        blocked.add(key(c));
+        if (flood(start, blocked).size !== cells2.length - blocked.size) blocked.delete(key(c));
+      }
+      return { seed, forks, blocked, marks: marks(blocked, hard) };
+    }
+    function marks(blocked, hard) {
+      const level = hard ? "hard" : "normal", near = (list, c, d) => list.some((m) => Math.abs(m.cell[0] - c[0]) + Math.abs(m.cell[1] - c[1]) < d);
+      const [a, b, far] = [...rooms].sort((p, q) => p[0] - q[0]);
+      const ways = [[start, a], [a, b], [b, exit], [start, far]].map(([p, q]) => route(p, q, blocked));
+      const onWay = new Set(ways.flat().map(key));
+      const places = [];
+      for (const way of ways) for (let i = 1; i < way.length - 1; i++) {
+        const cell = way[i], out = Object.keys(DIRS2).find((k) => DIRS2[k][0] === way[i + 1][0] - cell[0] && DIRS2[k][1] === way[i + 1][1] - cell[1]);
+        const wall2 = walls(cell).find((w) => DIRS2[w][0] * DIRS2[out][0] + DIRS2[w][1] * DIRS2[out][1] === 0);
+        const turn = neighbours2(cell, blocked).length > 2 || cell[0] - way[i - 1][0] !== DIRS2[out][0] || cell[1] - way[i - 1][1] !== DIRS2[out][1];
+        if (wall2 && turn) places.push({ cell, wall: wall2, dir: out, kind: "jarrow" });
+      }
+      let real = [];
+      for (let gap = 16; gap >= 2 && real.length < ARROWS[level]; gap--) {
+        real = [];
+        for (const p of places) if (real.length < ARROWS[level] && !near(real, p.cell, gap)) real.push(p);
+      }
+      const old = [];
+      for (const c of shuffle(cells2.filter((c2) => onWay.has(key(c2))), random(blocked.size + [...blocked].join().length))) {
+        if (old.length >= OLD[level]) break;
+        if (near(real, c, 2) || near(old, c, 4)) continue;
+        for (const n of neighbours2(c, blocked)) {
+          const wall2 = walls(c).find((w) => DIRS2[w][0] * DIRS2[n.dir][0] + DIRS2[w][1] * DIRS2[n.dir][1] === 0);
+          if (wall2 && !onWay.has(key(n.cell)) && core.has(key(n.cell))) {
+            old.push({ cell: c, wall: wall2, dir: n.dir, kind: "old" });
+            break;
+          }
+        }
+      }
+      return [...real, ...old, { cell: exit, wall: walls(exit).find((w) => w !== "N") || "N", dir: "N", kind: "ily" }];
+    }
+    return { W: W2, H: H2, open: open2, cells: cells2, start, exit, rooms, neighbours: neighbours2, walls, flood, route, core, landmarks, lookalikes, deal };
+  }
+
+  // src/world/deep.js
+  var D = makeDeep(maze_E2_default);
+  var V35 = (x, y, z) => new THREE10.Vector3(x, y, z);
+  var nrm2 = (d) => V35(-DIRS2[d][0], 0, -DIRS2[d][1]);
+  var tan2 = (d) => V35(-DIRS2[d][1] || 0, 0, DIRS2[d][0] || 0).normalize();
+  var yawTo = (d) => Math.atan2(-DIRS2[d][0], -DIRS2[d][1]);
+  var SEC = 5;
+  var FAR2 = 32;
+  var COLL_IN2 = 0.45;
+  var COLL_OUT2 = 0.3;
+  var SIZE2 = { big: 1.5, mid: 1.22, small: 0.95 };
+  function buildDeep(ctx) {
+    const { player } = ctx;
+    const group = new THREE10.Group();
+    const floorMat = (0, import_look8.surface)("metal", { color: 4869717 }), wallMat = (0, import_look8.surface)("concrete", { color: 2895669 });
+    const steel = (0, import_look8.surface)("metal", { color: 5988970 }), crate = (0, import_look8.surface)("rust", { color: 6969928 }), ply = (0, import_look8.surface)("rust", { color: 8022614 });
+    const red = new THREE10.MeshStandardMaterial({ color: 11018026, roughness: 0.7 }), dark = new THREE10.MeshStandardMaterial({ color: 1316378, roughness: 0.9 });
+    const sectors = /* @__PURE__ */ new Map();
+    const sector = (c) => {
+      const sx = Math.floor(c[0] / SEC), sy = Math.floor(c[1] / SEC), k = sx + "," + sy;
+      if (!sectors.has(k)) sectors.set(k, { group: new THREE10.Group(), batch: new import_look8.Batch(), list: [], x0: sx * SEC * CELL3, z0: sy * SEC * CELL3 });
+      return sectors.get(k);
+    };
+    const colliders = [], box2 = (x0, z0, x1, z1) => new THREE10.Box3(V35(x0, 0, z0), V35(x1, 3, z1));
+    const doorFace = (c, dir) => key(c) === key(D.exit) && dir === "N" || key(c) === key(D.start) && dir === "S";
+    for (const cell of D.cells) {
+      const s = sector(cell), c = centre2(...cell);
+      s.batch.add(new THREE10.BoxGeometry(CELL3, 0.2, CELL3), floorMat, c.x, -0.1, c.z, { ao: 0 });
+      s.batch.add(new THREE10.BoxGeometry(CELL3, 0.2, CELL3), wallMat, c.x, 3.1, c.z, { ao: 0 });
+      panel(s.list, V35(c.x, 3, c.z), V35(0, -1, 0), V35(1, 0, 0), CELL3, CELL3, null);
+      for (const dir of D.walls(cell)) {
+        const d = DIRS2[dir], e = CELL3 / 2, mx = c.x + d[0] * e, mz = c.z + d[1] * e;
+        s.batch.add(new THREE10.BoxGeometry(d[0] ? 0.2 : CELL3, 3.2, d[1] ? 0.2 : CELL3), wallMat, mx + d[0] * 0.1, 1.5, mz + d[1] * 0.1, { ao: 0 });
+        if (!doorFace(cell, dir)) panel(s.list, V35(mx, 1.5, mz), nrm2(dir), tan2(dir), CELL3, 3, null);
+        colliders.push(box2(
+          d[0] ? Math.min(mx - d[0] * COLL_IN2, mx + d[0] * COLL_OUT2) : c.x - e,
+          d[1] ? Math.min(mz - d[1] * COLL_IN2, mz + d[1] * COLL_OUT2) : c.z - e,
+          d[0] ? Math.max(mx - d[0] * COLL_IN2, mx + d[0] * COLL_OUT2) : c.x + e,
+          d[1] ? Math.max(mz - d[1] * COLL_IN2, mz + d[1] * COLL_OUT2) : c.z + e
+        ));
+      }
+    }
+    for (const s of sectors.values()) {
+      s.batch.build(s.group);
+      s.group.add(wedgeMesh(s.list));
+      delete s.list;
+      delete s.batch;
+      group.add(s.group);
+    }
+    const at = (cell) => {
+      const c = centre2(...cell), dir = D.walls(cell)[0], d = DIRS2[dir];
+      return { x: c.x + d[0] * 0.72, z: c.z + d[1] * 0.72, ry: Math.atan2(-d[0], -d[1]), dir };
+    };
+    const put = (b, mat2, w, h, dp, p, u, y, v, extra = {}) => b.add((0, import_look8.rbox)(w, h, dp, 0.015), mat2, p.x + Math.cos(p.ry) * u + Math.sin(p.ry) * v, y, p.z - Math.sin(p.ry) * u + Math.cos(p.ry) * v, { ry: p.ry, ao: 0, ...extra });
+    const solidProp = (p, w, dp) => {
+      const along = p.dir === "N" || p.dir === "S", hx = (along ? w : dp) / 2, hz = (along ? dp : w) / 2;
+      colliders.push(box2(p.x - hx, p.z - hz, p.x + hx, p.z + hz));
+    };
+    const lb = new import_look8.Batch();
+    for (const L2 of D.landmarks) {
+      const p = at(L2.cell), c = centre2(...L2.cell);
+      if (L2.kind === "rack") {
+        for (const u of [-0.75, 0.75]) for (const v of [-0.22, 0.22]) put(lb, steel, 0.06, 2.3, 0.06, p, u, 1.15, v);
+        for (const y of [0.3, 0.95, 1.6, 2.25]) put(lb, steel, 1.56, 0.05, 0.5, p, 0, y, 0);
+        put(lb, crate, 0.5, 0.34, 0.4, p, 0.2, 1.15, 0);
+        solidProp(p, 1.6, 0.55);
+      } else if (L2.kind === "crates") {
+        put(lb, crate, 0.8, 0.7, 0.6, p, -0.3, 0.35, 0);
+        put(lb, crate, 0.7, 0.6, 0.55, p, 0.5, 0.3, 0);
+        put(lb, crate, 0.65, 0.55, 0.5, p, -0.15, 0.98, 0);
+        solidProp(p, 1.7, 0.6);
+      } else if (L2.kind === "valve") {
+        put(lb, steel, 2.4, 0.22, 0.22, p, 0, 1.3, -0.1);
+        const w = new THREE10.Mesh(new THREE10.TorusGeometry(0.42, 0.055, 10, 28), red);
+        w.position.set(p.x + Math.sin(p.ry) * 0.14, 1.3, p.z + Math.cos(p.ry) * 0.14);
+        w.rotation.y = p.ry;
+        group.add(w);
+        for (const rz of [0, Math.PI / 3, -Math.PI / 3]) {
+          const spoke = new THREE10.Mesh(new THREE10.BoxGeometry(0.82, 0.05, 0.04), red);
+          spoke.position.copy(w.position);
+          spoke.rotation.set(0, p.ry, rz, "YXZ");
+          group.add(spoke);
+        }
+      } else if (L2.kind === "tube") {
+        const t2 = new THREE10.Mesh(new THREE10.BoxGeometry(0.1, 0.07, 1.7), new THREE10.MeshBasicMaterial({ color: 13625599 }));
+        t2.position.set(c.x, 2.7, c.z);
+        t2.rotation.x = 0.4;
+        group.add(t2);
+        const pool = (0, import_look8.glow)(2.4, 2.4, 11064575, 0.3);
+        pool.rotation.x = -Math.PI / 2;
+        pool.position.set(c.x, 0.02, c.z);
+        group.add(pool);
+      } else (0, import_guide2.lamp)(group, p.x, 0, p.z, 7208858);
+    }
+    D.lookalikes.forEach((cell, i) => {
+      const p = at(cell);
+      put(lb, steel, 0.9, 0.05, 0.5, p, -0.25, 0.74, 0);
+      for (const u of [-0.66, 0.16]) for (const v of [-0.2, 0.2]) put(lb, steel, 0.05, 0.72, 0.05, p, u, 0.36, v);
+      if (i === 1) {
+        put(lb, red, 0.42, 0.06, 0.42, p, 0.6, 0.22, 0, { rz: Math.PI / 2 });
+        put(lb, red, 0.42, 0.42, 0.06, p, 0.8, 0.05, 0, { rx: Math.PI / 2 });
+      } else {
+        put(lb, red, 0.42, 0.06, 0.42, p, 0.6, 0.46, 0);
+        put(lb, red, 0.42, 0.45, 0.05, p, 0.6, 0.72, -0.19);
+        for (const u of [0.43, 0.77]) for (const v of [-0.17, 0.17]) put(lb, dark, 0.04, 0.44, 0.04, p, u, 0.22, v);
+      }
+      const reels = i === 2 ? [-0.45, -0.05] : i === 3 ? [] : [-0.25];
+      for (const u of reels) put(lb, dark, 0.24, 0.05, 0.24, p, u, 0.79, 0);
+      if (i === 3) put(lb, dark, 0.08, 0.28, 0.08, p, -0.25, 0.9, 0);
+      solidProp(p, 1.8, 0.55);
+      (0, import_guide2.lamp)(group, p.x + Math.cos(p.ry) * -0.55, 0.76, p.z - Math.sin(p.ry) * -0.55, 6978192);
+    });
+    lb.build(group);
+    const fb = new import_look8.Batch();
+    const stands = D.rooms.map((cell, i) => {
+      const c = centre2(...cell);
+      fb.add((0, import_look8.rbox)(0.55, 0.8, 0.55, 0.02), crate, c.x, 0.4, c.z, { ao: 0 });
+      colliders.push(box2(c.x - 0.3, c.z - 0.3, c.x + 0.3, c.z + 0.3));
+      const pool = (0, import_look8.glow)(3.4, 3.4, 16753226, 0.18);
+      pool.rotation.x = -Math.PI / 2;
+      pool.position.set(c.x, 0.02, c.z);
+      group.add(pool);
+      (0, import_guide2.lamp)(group, c.x + 0.6, 0, c.z + 0.6, 16753226);
+      const holder = new THREE10.Group();
+      holder.position.set(c.x, 0.8, c.z);
+      group.add(holder);
+      const forks = Object.fromEntries(FORKS.map((f) => {
+        const one = new THREE10.Group();
+        holder.add(one);
+        const prop = addProp(one, "TuningFork", new THREE10.Mesh((0, import_look8.rbox)(0.06, 0.45, 0.02, 5e-3), steel).translateY(0.24));
+        prop.position.set(0, 0, 0);
+        prop.scale.setScalar(SIZE2[f.id]);
+        const tag = (0, import_look8.card)(64, 64, (g) => {
+          g.fillStyle = "#cfc2a0";
+          g.fillRect(0, 0, 64, 64);
+          g.fillStyle = "#1d1a14";
+          g.font = "800 44px " + import_look8.FONT;
+          g.textAlign = "center";
+          g.textBaseline = "middle";
+          g.fillText(f.tag, 32, 34);
+        });
+        const label = new THREE10.Mesh(new THREE10.PlaneGeometry(0.16, 0.16), new THREE10.MeshBasicMaterial({ map: tag.tex, color: 10132122, side: THREE10.DoubleSide }));
+        label.position.set(0, -0.2, 0.29);
+        one.add(label);
+        return [f.id, one];
+      }));
+      return { cell, c, i, forks, holder };
+    });
+    fb.build(group);
+    const sc = centre2(...D.start), ec = centre2(...D.exit);
+    const back = makeDoor(group, sc.x, sc.z + CELL3 / 2 - 0.01, Math.PI), door = makeDoor(group, ec.x, ec.z - CELL3 / 2 + 0.01);
+    const taken = (id) => ctx.flags.has("fork_" + id), count = () => FORKS.filter((f) => taken(f.id)).length;
+    const objective = () => ctx.objective("obj_deep_" + count());
+    let deal = null;
+    const forkIn = (s) => deal.forks[s.i];
+    const items = [{
+      pos: V35(ec.x, 1.3, ec.z - 0.3),
+      radius: 3.2,
+      cone: 60,
+      icon: "hand",
+      promptKey: "p_maze_door",
+      enabled: () => true,
+      use() {
+        if (count() < 3) return ctx.say("deep_need_forks", 4);
+        door.open();
+        ctx.goto("forks");
+      }
+    }];
+    for (const s of stands) items.push({
+      pos: V35(s.c.x, 1.1, s.c.z),
+      radius: 2.4,
+      cone: 35,
+      icon: "hand",
+      promptKey: "p_take_fork",
+      enabled: () => !!deal && !taken(forkIn(s)),
+      use() {
+        ctx.flags.add("fork_" + forkIn(s));
+        s.holder.visible = false;
+        ctx.hands.play("reach", 0.4);
+        ctx.say("deep_fork_" + count(), 5);
+        objective();
+        ctx.checkpoint("fork_r" + s.i);
+      }
+    });
+    const run = new THREE10.Group();
+    group.add(run);
+    const base = colliders.length, textures = {};
+    const tex = (kind, flip) => textures[kind + flip] ||= paint(kind, flip);
+    let marks = [], built = "";
+    function apply(seed, hard) {
+      if (built === seed + ":" + hard) return;
+      built = seed + ":" + hard;
+      deal = D.deal(seed, hard);
+      run.traverse((o) => {
+        if (o.isMesh && o.userData.own) {
+          o.geometry.dispose();
+          o.material.dispose();
+        }
+      });
+      run.clear();
+      colliders.length = base;
+      for (const k of deal.blocked) {
+        const [x, y] = k.split(",").map(Number), c = centre2(x, y);
+        const heap = new import_look8.Batch();
+        for (let n = 0; n < 5; n++) heap.add((0, import_look8.rbox)(1.5, 0.12, 0.5, 0.02), ply, c.x + Math.sin(n * 2.4) * 0.6, 0.15 + n * 0.22, c.z + Math.cos(n * 1.7) * 0.6, { ry: n * 1.1, rz: Math.sin(n) * 0.35, ao: 0 });
+        heap.build(run);
+        for (let n = 0; n < 14; n++) {
+          const b = baffle();
+          b.scale.setScalar(1.3);
+          b.position.set(c.x + (n % 3 - 1) * 0.75 + Math.sin(n * 5) * 0.2, 0.35 + Math.floor(n / 5) * 0.55, c.z + (Math.floor(n / 3) % 3 - 1) * 0.75);
+          b.rotation.set(Math.sin(n * 3) * 0.8, n * 2.1, Math.cos(n * 7) * 0.6);
+          run.add(b);
+        }
+        colliders.push(box2(c.x - CELL3 / 2, c.z - CELL3 / 2, c.x + CELL3 / 2, c.z + CELL3 / 2));
+      }
+      const pb = new import_look8.Batch();
+      marks = deal.marks.map((m) => {
+        const c = centre2(...m.cell), d = DIRS2[m.wall], n = nrm2(m.wall), off = CELL3 / 2 - 0.47;
+        const p = V35(c.x + d[0] * off, 1.45, c.z + d[1] * off), ry = Math.atan2(n.x, n.z);
+        pb.add(new THREE10.BoxGeometry(1, 1, 0.04), ply, p.x, p.y, p.z, { ry, ao: 0 });
+        const x = V35(Math.cos(ry), 0, -Math.sin(ry)), flip = m.kind !== "ily" && DIRS2[m.dir][0] * x.x + DIRS2[m.dir][1] * x.z < 0;
+        const mat2 = new THREE10.MeshBasicMaterial({ map: tex(m.kind, flip), color: m.kind === "old" ? 10127048 : 13083647, transparent: true, opacity: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 });
+        const mesh = new THREE10.Mesh(new THREE10.PlaneGeometry(0.86, 0.86), mat2);
+        mesh.userData = { own: true, noAO: true };
+        mesh.position.copy(p).addScaledVector(n, 0.03);
+        mesh.rotation.y = ry;
+        mesh.visible = false;
+        run.add(mesh);
+        return { m, mesh, mat: mat2, n, p, glow: 0 };
+      });
+      pb.build(run, false);
+    }
+    group.add(new THREE10.HemisphereLight(3880288, 460299, 0.22));
+    const camP = V35(0, 0, 0), fwd = V35(0, 0, 0), tmp = V35(0, 0, 0);
+    function marksUpdate(dt) {
+      const uvOn = player.uv && player.hasUV && player.flashOn && player.flashMul > 0.2;
+      camP.copy(player.camera.position);
+      player.forward(fwd);
+      for (const k of marks) {
+        let want = 0;
+        if (uvOn) {
+          tmp.copy(k.p).sub(camP);
+          const d = tmp.length();
+          if (d < 15 && tmp.dot(k.n) < 0) want = THREE10.MathUtils.smoothstep(tmp.normalize().dot(fwd), 0.82, 0.93) * (1 - THREE10.MathUtils.smoothstep(d, 7, 15));
+        }
+        k.glow = Math.max(want, k.glow - dt * 0.4);
+        k.mat.opacity = Math.min(1, k.glow * 1.05) * (k.m.kind === "old" ? 0.75 : 1);
+        k.mesh.visible = k.glow > 0.01;
+      }
+    }
+    const cull = () => {
+      const { x, z } = player.pos, size = SEC * CELL3;
+      for (const s of sectors.values()) s.group.visible = Math.hypot(Math.max(s.x0 - x, 0, x - s.x0 - size), Math.max(s.z0 - z, 0, z - s.z0 - size)) < FAR2;
+    };
+    return {
+      group,
+      colliders,
+      interactables: items,
+      envIntensity: 0.08,
+      grade: import_look8.ACT2,
+      fog: new THREE10.FogExp2(import_look8.ACT2.fog, 0.055),
+      danger: () => false,
+      hint: () => count() < 3 ? ["deep" + count(), "hint_deep", 150] : ["deepdoor", "hint_deep_door", 150],
+      get run() {
+        return deal;
+      },
+      onEnter(from) {
+        let seed = +[...ctx.flags].find((f) => f.startsWith("seed_"))?.slice(5) || 0;
+        if (!seed) {
+          seed = 1 + Math.floor(Math.random() * 1e9);
+          ctx.flags.add("seed_" + seed);
+        }
+        apply(seed, ctx.flags.has("hard"));
+        door.reset();
+        back.reset();
+        for (const s of stands) {
+          s.holder.visible = !taken(forkIn(s));
+          for (const [id, o] of Object.entries(s.forks)) o.visible = id === forkIn(s);
+        }
+        const room = from?.startsWith("fork_r") ? stands[+from.slice(6)] : null;
+        if (room) {
+          const dir = D.neighbours(room.cell)[0].dir;
+          player.set(room.c.x + DIRS2[dir][0] * 1.4, room.c.z + DIRS2[dir][1] * 1.4, yawTo(dir), 0);
+        } else player.set(sc.x, sc.z + 0.3, 0, 0);
+        for (const k of marks) k.glow = 0;
+        cull();
+        ctx.compass.set(null);
+        objective();
+        if (!from) ctx.after(1.6, () => ctx.checkpoint("deep"));
+      },
+      debugSkip() {
+        const s = stands.find((x) => !taken(forkIn(x)));
+        if (s) {
+          player.set(s.c.x, s.c.z + 1.4, 0, 0);
+          items[1 + s.i].use();
+        } else player.set(ec.x, ec.z + 0.5, 0, 0);
+      },
+      update(dt) {
+        door.update(dt);
+        back.update(dt);
+        ctx.hands.set("idle");
+        cull();
+        marksUpdate(dt);
+      }
+    };
+  }
+
   // src/chapters/ch2.js
   window.SF.chapters.ch2 = {
     id: 2,
     images,
     models,
-    builders: { lift: buildLift, maze: buildMaze, camp: buildCamp, listeners: buildListeners, forks: buildForks },
+    builders: { lift: buildLift, maze: buildMaze, camp: buildCamp, listeners: buildListeners, deep: buildDeep, forks: buildForks },
     start: "lift",
     // the first area of a new game (its intro() runs)
     backdrop: null,
     // an empty room behind the title screen
-    gone: { maze: ["lift"], camp: ["maze"], listeners: ["camp"], forks: ["listeners"] }
+    gone: { maze: ["lift"], camp: ["maze"], listeners: ["camp"], deep: ["listeners"], forks: ["deep"] }
   };
 })();

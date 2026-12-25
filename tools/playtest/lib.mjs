@@ -205,7 +205,7 @@ export async function use(bot, key, { nth = 0, keys = [], style, ok = null, trie
     if (!it) return false;
     const list = await boxes(bot, area);
     let best = null;
-    for (const r of [1.3, 1.7, 1.0, 2.1].filter(r => Math.hypot(r, s.eye - it.y) < it.r - 0.15).concat(0.8)) for (let k = 0; k < 16; k++) {
+    for (const r of [1.3, 1.7, 1.0, 2.1].filter(r => Math.hypot(r + 0.4, s.eye - it.y) < it.r).concat(0.8)) for (let k = 0; k < 16; k++) {
       const p = { x: it.x + Math.cos(k * Math.PI / 8) * r, z: it.z + Math.sin(k * Math.PI / 8) * r };
       if (list.some(q => p.x > q[0] - PAD - 0.05 && p.x < q[2] + PAD + 0.05 && p.z > q[1] - PAD - 0.05 && p.z < q[3] + PAD + 0.05) || !clear(list, p, it)) continue;
       const path = findPath(list, s, p); if (path && (!best || path.length < best.len)) best = { p, len: path.length };

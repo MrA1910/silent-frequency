@@ -19,12 +19,16 @@ const SPAWN = { chamber: START, maze_mid: MID };
 const COLL_IN = 0.45, COLL_OUT = 0.3;
 
 /* ---------- Julian's paint: white shapes on a canvas, tinted purple (a flipped copy for arrows pointing left) ---------- */
-function paint(kind, flip) {
+export function paint(kind, flip) {
   const c = document.createElement('canvas'); c.width = c.height = 256;
   const g = c.getContext('2d');
   g.lineCap = g.lineJoin = 'round'; g.strokeStyle = g.fillStyle = '#fff'; g.shadowColor = '#fff'; g.shadowBlur = 10; g.lineWidth = 22;
   const arrow = () => { g.beginPath(); g.moveTo(34, 138); g.lineTo(214, 138); g.stroke(); g.beginPath(); g.moveTo(150, 80); g.lineTo(216, 138); g.lineTo(150, 196); g.stroke(); };
   if (kind === 'arrow') { if (flip) { g.translate(256, 0); g.scale(-1, 1); } arrow(); }
+  else if (kind === 'old') {   // an old arrow: thin, flaked away in patches, no J
+    g.lineWidth = 16; if (flip) { g.translate(256, 0); g.scale(-1, 1); } arrow(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'destination-out'; g.shadowBlur = 0;
+    for (let i = 0; i < 90; i++) { g.beginPath(); g.arc(30 + (i * 73) % 196, 90 + (i * 41) % 96, 3 + (i % 5) * 2.2, 0, Math.PI * 2); g.fill(); }
+  }
   else if (kind === 'jarrow') {
     if (flip) { g.translate(256, 0); g.scale(-1, 1); } g.save(); g.translate(0, 28); arrow(); g.restore();
     if (flip) { g.setTransform(1, 0, 0, 1, 0, 0); }

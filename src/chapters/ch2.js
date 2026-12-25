@@ -5,11 +5,12 @@ import { buildMaze } from '../world/maze.js';
 import { buildCamp } from '../world/camp.js';
 import { buildListeners } from '../world/listeners.js';
 import { buildForks } from '../world/forks.js';
+import { buildDeep } from '../world/deep.js';
 
 window.SF.chapters.ch2 = {
   id: 2, images, models,
-  builders: { lift: buildLift, maze: buildMaze, camp: buildCamp, listeners: buildListeners, forks: buildForks },
+  builders: { lift: buildLift, maze: buildMaze, camp: buildCamp, listeners: buildListeners, deep: buildDeep, forks: buildForks },
   start: 'lift',          // the first area of a new game (its intro() runs)
   backdrop: null,         // an empty room behind the title screen
-  gone: { maze: ['lift'], camp: ['maze'], listeners: ['camp'], forks: ['listeners'] },
+  gone: { maze: ['lift'], camp: ['maze'], listeners: ['camp'], deep: ['listeners'], forks: ['deep'] },
 };

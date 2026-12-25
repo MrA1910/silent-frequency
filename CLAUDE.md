@@ -656,3 +656,9 @@ Chapter 2 needs: a `listener` model (docs/MODELS.md), `src/world/*` files for it
 ## 27. Step 21 part 1: automated playtest
 
 `tools/playtest/` drives the built game with real keys and mouse (see the header of `lib.mjs`): `play.mjs careful|careless|lost` plays Chapter 2 to the end card, `checkpoints.mjs` checks Continue / Quit to Title / New Game at every Chapter 2 checkpoint with each option and language, `ch1.mjs` (DEBUG build) runs Chapter 1 through by calling each interaction directly. The bot knows the map and reads positions, so it says nothing about whether a person can find the way.
+
+## 28. The deep maze (the owner's map)
+
+Order: lift → trail (`maze`) → camp → Listener hall → **deep maze (`deep`)** → vault room. The walls are `docs/maze_E2.txt` **exactly** (bundled as text; never draw a different map, the owner changes it).
+- `world/deepData.js` (pure, `node test/deep.mjs` checks thousands of runs): one seed (flag `seed_<n>`) picks which fork is in which F room, 5 blocked links (never cutting anything off) and Julian's arrows (real ones have a J; old flaking ones point into side ways, never dead ends). Flag `hard` = Hard (fewer arrows, no hints), chosen at New Game.
+- `world/deep.js`: sectors of 5 cells, drawn only within 32 m. Forks are flags `fork_<id>`; checkpoints `deep`, `fork_r<i>` (respawn beside room i). The door at E needs all three.

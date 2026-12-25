@@ -388,6 +388,7 @@ const TRIGGER = {
   dark: () => curName === 'maze' && gear.state.bctOff,   // the BCT is dead: what to watch instead
   cameras: () => curName === 'security' && !!area.cardReady?.(),   // power is back, the Wailer has not come
   forks: () => curName === 'forks',
+  deep: () => curName === 'deep',
   lure: () => curName === 'security' && !!area.lureReady?.(),   // in the camera room, nothing can reach her
 };
 function cardWatch() { for (const id in TRIGGER) if (!ctx.cardsSeen.has(id) && TRIGGER[id]()) cards.queue(id); }
@@ -395,7 +396,7 @@ let toastTimer;
 function respawn() {
   if (area === areas.testroom) return enter('testroom');
   const id = checkpoints.load(), name = id && areaOf(chapter)[id];
-  if (!name || id === 'car') return newGame();
+  if (!name || id === 'car') return newGame(ctx.flags.has('hard'));
   setFade(1);
   enter(name, id);
   $('fade').style.opacity = 0;
@@ -446,10 +447,11 @@ function setFade(opacity) {   // instant, no CSS transition
   f.style.transition = 'none'; f.style.opacity = opacity; f.offsetHeight; f.style.transition = '';
 }
 
-function newGame() {
+function newGame(hard = false) {
   if (!chapters[chapter]?.start) return;   // a chapter with no first area
   ctx.touchTipShown = false; interact.tipped.clear();   // a new player gets the tips again
   ctx.inventory.clear(); ctx.found.clear(); ctx.flags.clear(); cards.reset();
+  if (hard) ctx.flags.add('hard');   // Chapter 2 on Hard: kept in every save
   enter(chapters[chapter].start); setFade(1);
   if (chapter === 1) checkpoints.save('car'); else checkpoints.clear();   // Chapter 2 starts in the lift: nothing to continue yet
   busy = true;
@@ -544,7 +546,7 @@ document.addEventListener('pointerlockchange', () => {
 });
 
 /* ---------- menus ---------- */
-const screens = ['scr-warning', 'scr-bright', 'scr-title', 'scr-pause', 'scr-options', 'scr-end'];
+const screens = ['scr-warning', 'scr-bright', 'scr-title', 'scr-diff', 'scr-pause', 'scr-options', 'scr-end'];
 let optionsReturn = 'scr-title';
 function hideScreens() { screens.forEach(s => $(s).classList.add('hidden')); }
 function show(id) {
@@ -578,7 +580,11 @@ $('o-gfx').onclick = () => { settings.graphics = settings.graphics === 'high' ? 
 $('o-check').oninput = e => { settings.brightness = parseFloat(e.target.value); saveSettings(); refreshOptions(); };
 // the chosen chapter's bundle is loaded first, then the game starts (a chapter with no first area yet only shows its note)
 const begin = go => ready.then(() => loadChapter(chapter)).then(c => { if (c.start) { go(); lock(); } else refreshTitle(); });
-$('btn-new').onclick = () => begin(newGame);
+// Chapter 2 asks Normal or Hard first
+$('btn-new').onclick = () => chapter === 2 ? show('scr-diff') : begin(() => newGame());
+$('btn-normal').onclick = () => begin(() => newGame(false));
+$('btn-hard').onclick = () => begin(() => newGame(true));
+$('btn-diff-back').onclick = () => show('scr-title');
 $('btn-continue').onclick = () => begin(respawn);
 let titleNote = null;
 function refreshTitle() {
@@ -641,7 +647,7 @@ function drawScope(time) {
 const STUCK = 12;
 let hintId = null, hintFor = 0;
 function stuckHint(dt) {
-  const h = busy || inspect.isOpen || phone.isOpen || diary.isOpen || journal.isOpen || noteOpen() ? null : area.hint?.();
+  const h = ctx.flags.has('hard') || busy || inspect.isOpen || phone.isOpen || diary.isOpen || journal.isOpen || noteOpen() ? null : area.hint?.();
   if (!h || h[0] !== hintId) { hintId = h && h[0]; hintFor = 0; return; }
   if (ctx.tipUp || (hintFor += dt) < (h[2] ?? STUCK)) return;
   hintFor = 0;

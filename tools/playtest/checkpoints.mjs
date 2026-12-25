@@ -57,7 +57,7 @@ for (const id of ORDER) {
       else { await press('#btn-continue', 800); await check('Quit then Continue'); }
       await page.evaluate(() => document.exitPointerLock()); await sleep(500);
       await press('#btn-quit', 1200);
-      await press('#btn-new', 4000);
+      await press('#btn-new', 700); await press('#btn-normal', 4000);
       const s = await look(bot);
       if (s.area !== 'lift' || s.hasUV) bad(`New Game: area ${s.area}, torch ${s.hasUV}`);
       for (const e of new Set(bot.errors)) bad('console ' + e);

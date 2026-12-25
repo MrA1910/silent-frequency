@@ -1,5 +1,6 @@
 // node play.mjs careful|careless|lost  : Chapter 2 from the title screen to the end card, real input only.
 import fs from 'node:fs';
+import { playDeep } from './deep.mjs';
 import { launch, makeBot, sleep, look, state, hold, tap, click, mouseBy, walk, use, interrupts, report, SHOTS } from './lib.mjs';
 const style = process.argv[2] || 'careful';
 const br = await launch(), bot = await makeBot(br, style), page = bot.page;
@@ -16,7 +17,8 @@ if (style === 'careless') await press('#o-gore', 300);
 if (style === 'lost') await press('#o-flash', 300);
 await press('#btn-opt-back', 400);
 await press('#btn-ch2', 2500, { modifiers: ['Shift'] });
-await press('#btn-new', 4000);
+await press('#btn-new', 700);
+await press(process.env.HARD ? '#btn-hard' : '#btn-normal', 4000);
 
 let s = await look(bot);
 const K = { careful: [], careless: ['ShiftLeft'], lost: [] }[style];
@@ -40,8 +42,9 @@ async function throwCan(stage) {
   throws.push({ stage, stillInHand: (await state(bot)).carried, listenerChangedTo: [...seen] });
 }
 const began = Date.now();
+let deep = null;
 let lastArea = '';
-while (Date.now() - began < 25 * 60000) {
+while (Date.now() - began < 60 * 60000) {
   s = await look(bot);
   if (s.end) break;
   if (await interrupts(bot, s, style)) continue;
@@ -96,6 +99,10 @@ while (Date.now() - began < 25 * 60000) {
     await once('hall');
     await use(bot, 'p_maze_door', { keys, style, avoid: learned, stopAlert: learned, tries: 3 });
     await sleep(1200);
+  } else if (s.area === 'deep') {
+    if (s.mode !== 'uv') { await tap(bot, 'KeyF'); continue; }
+    await once('deep_start');
+    deep = await playDeep(bot, { style, keys: K, known: process.env.ROUTE === 'known', frame: once });
   } else if (s.area === 'forks') {
     await once('forks_start');
     if (s.locks.open >= 3) { await sleep(500); continue; }
@@ -112,9 +119,10 @@ while (Date.now() - began < 25 * 60000) {
   } else await sleep(500);
 }
 s = await look(bot);
-if (s.end) { await sleep(2500); await shot('end'); } else { bot.stuck.push({ area: s.area, x: s.x, z: s.z, what: 'run did not finish in 25 minutes' }); await shot('unfinished'); }
+if (s.end) { await sleep(2500); await shot('end'); } else { bot.stuck.push({ area: s.area, x: s.x, z: s.z, what: 'run did not finish in 60 minutes' }); await shot('unfinished'); }
 const rep = await report(bot);
 rep.finished = s.end;
+rep.deep = deep;
 rep.freezes = await bot.page.evaluate(() => window.__bot.freezes);
 rep.throws = throws;
 rep.deathsByStage = bot.deaths.filter(d => d.area === 'listeners').reduce((o, d) => (o[stageOf(d.z)] = (o[stageOf(d.z)] || 0) + 1, o), {});

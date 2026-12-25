@@ -48520,7 +48520,27 @@ void main() {
     tut_vault_hint_mid: "Try fork B (the arrow).",
     tut_vault_hint_small: "Try fork C (the arrow).",
     vault_locked: "Locked. Three patterns... the forks on the bench.",
-    ch2_done: "Chapter 2 complete."
+    ch2_done: "Chapter 2 complete.",
+    diff_title: "How hard?",
+    diff_normal: "Normal",
+    diff_normal_desc: "Julian left more arrows. A hint comes if you are stuck.",
+    diff_hard: "Hard",
+    diff_hard_desc: "Fewer arrows. No hints.",
+    p_take_fork: "Take the tuning fork",
+    deep_need_forks: "The vault needs all three of Julian's forks.",
+    deep_fork_1: "One of Julian's forks. Two more.",
+    deep_fork_2: "Two forks. One more.",
+    deep_fork_3: "All three. Now the vault door.",
+    obj_deep_0: "Find Julian's three tuning forks. (0/3)",
+    obj_deep_1: "Find Julian's three tuning forks. (1/3)",
+    obj_deep_2: "Find Julian's three tuning forks. (2/3)",
+    obj_deep_3: "Take the forks to the vault door.",
+    hint_deep: "Julian's arrows with a J lead to the fork rooms. Sweep the walls with the UV beam.",
+    hint_deep_door: "Follow the arrows with a J to the vault door.",
+    card_deep_title: "Julian's maze",
+    card_deep_1: "The vault door needs Julian's three tuning forks. Find them in the maze.",
+    card_deep_2: "His arrows have a J. They show in the UV beam.",
+    card_deep_3: "Old, flaking arrows have no J. They point the wrong way."
   };
 
   // lang/th.json
@@ -49590,7 +49610,47 @@ void main() {
     vault_locked: "\u0E25\u0E47\u0E2D\u0E01\u0E2D\u0E22\u0E39\u0E48 \u0E25\u0E27\u0E14\u0E25\u0E32\u0E22\u0E2A\u0E32\u0E21\u0E41\u0E1A\u0E1A... \u0E2A\u0E49\u0E2D\u0E21\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E1A\u0E19\u0E42\u0E15\u0E4A\u0E30",
     _review_vault_locked: true,
     ch2_done: "\u0E08\u0E1A\u0E1A\u0E17\u0E17\u0E35\u0E48 2 \u0E41\u0E25\u0E49\u0E27",
-    _review_ch2_done: true
+    _review_ch2_done: true,
+    diff_title: "\u0E22\u0E32\u0E01\u0E41\u0E04\u0E48\u0E44\u0E2B\u0E19?",
+    _review_diff_title: true,
+    diff_normal: "\u0E1B\u0E01\u0E15\u0E34",
+    _review_diff_normal: true,
+    diff_normal_desc: "\u0E08\u0E39\u0E40\u0E25\u0E35\u0E22\u0E19\u0E17\u0E34\u0E49\u0E07\u0E25\u0E39\u0E01\u0E28\u0E23\u0E44\u0E27\u0E49\u0E21\u0E32\u0E01\u0E01\u0E27\u0E48\u0E32 \u0E21\u0E35\u0E04\u0E33\u0E43\u0E1A\u0E49\u0E40\u0E21\u0E37\u0E48\u0E2D\u0E04\u0E38\u0E13\u0E15\u0E34\u0E14\u0E02\u0E31\u0E14",
+    _review_diff_normal_desc: true,
+    diff_hard: "\u0E22\u0E32\u0E01",
+    _review_diff_hard: true,
+    diff_hard_desc: "\u0E25\u0E39\u0E01\u0E28\u0E23\u0E19\u0E49\u0E2D\u0E22\u0E25\u0E07 \u0E44\u0E21\u0E48\u0E21\u0E35\u0E04\u0E33\u0E43\u0E1A\u0E49",
+    _review_diff_hard_desc: true,
+    p_take_fork: "\u0E2B\u0E22\u0E34\u0E1A\u0E2A\u0E49\u0E2D\u0E21\u0E40\u0E2A\u0E35\u0E22\u0E07",
+    _review_p_take_fork: true,
+    deep_need_forks: "\u0E2B\u0E49\u0E2D\u0E07\u0E19\u0E34\u0E23\u0E20\u0E31\u0E22\u0E15\u0E49\u0E2D\u0E07\u0E43\u0E0A\u0E49\u0E2A\u0E49\u0E2D\u0E21\u0E02\u0E2D\u0E07\u0E08\u0E39\u0E40\u0E25\u0E35\u0E22\u0E19\u0E17\u0E31\u0E49\u0E07\u0E2A\u0E32\u0E21\u0E2D\u0E31\u0E19",
+    _review_deep_need_forks: true,
+    deep_fork_1: "\u0E2A\u0E49\u0E2D\u0E21\u0E02\u0E2D\u0E07\u0E08\u0E39\u0E40\u0E25\u0E35\u0E22\u0E19\u0E2D\u0E31\u0E19\u0E2B\u0E19\u0E36\u0E48\u0E07 \u0E40\u0E2B\u0E25\u0E37\u0E2D\u0E2D\u0E35\u0E01\u0E2A\u0E2D\u0E07",
+    _review_deep_fork_1: true,
+    deep_fork_2: "\u0E44\u0E14\u0E49\u0E2A\u0E2D\u0E07\u0E2D\u0E31\u0E19\u0E41\u0E25\u0E49\u0E27 \u0E40\u0E2B\u0E25\u0E37\u0E2D\u0E2D\u0E35\u0E01\u0E2B\u0E19\u0E36\u0E48\u0E07",
+    _review_deep_fork_2: true,
+    deep_fork_3: "\u0E04\u0E23\u0E1A\u0E2A\u0E32\u0E21\u0E2D\u0E31\u0E19\u0E41\u0E25\u0E49\u0E27 \u0E44\u0E1B\u0E17\u0E35\u0E48\u0E1B\u0E23\u0E30\u0E15\u0E39\u0E2B\u0E49\u0E2D\u0E07\u0E19\u0E34\u0E23\u0E20\u0E31\u0E22",
+    _review_deep_fork_3: true,
+    obj_deep_0: "\u0E2B\u0E32\u0E2A\u0E49\u0E2D\u0E21\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E17\u0E31\u0E49\u0E07\u0E2A\u0E32\u0E21\u0E02\u0E2D\u0E07\u0E08\u0E39\u0E40\u0E25\u0E35\u0E22\u0E19 (0/3)",
+    _review_obj_deep_0: true,
+    obj_deep_1: "\u0E2B\u0E32\u0E2A\u0E49\u0E2D\u0E21\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E17\u0E31\u0E49\u0E07\u0E2A\u0E32\u0E21\u0E02\u0E2D\u0E07\u0E08\u0E39\u0E40\u0E25\u0E35\u0E22\u0E19 (1/3)",
+    _review_obj_deep_1: true,
+    obj_deep_2: "\u0E2B\u0E32\u0E2A\u0E49\u0E2D\u0E21\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E17\u0E31\u0E49\u0E07\u0E2A\u0E32\u0E21\u0E02\u0E2D\u0E07\u0E08\u0E39\u0E40\u0E25\u0E35\u0E22\u0E19 (2/3)",
+    _review_obj_deep_2: true,
+    obj_deep_3: "\u0E19\u0E33\u0E2A\u0E49\u0E2D\u0E21\u0E44\u0E1B\u0E17\u0E35\u0E48\u0E1B\u0E23\u0E30\u0E15\u0E39\u0E2B\u0E49\u0E2D\u0E07\u0E19\u0E34\u0E23\u0E20\u0E31\u0E22",
+    _review_obj_deep_3: true,
+    hint_deep: "\u0E25\u0E39\u0E01\u0E28\u0E23\u0E17\u0E35\u0E48\u0E21\u0E35\u0E15\u0E31\u0E27 J \u0E02\u0E2D\u0E07\u0E08\u0E39\u0E40\u0E25\u0E35\u0E22\u0E19\u0E19\u0E33\u0E44\u0E1B\u0E22\u0E31\u0E07\u0E2B\u0E49\u0E2D\u0E07\u0E2A\u0E49\u0E2D\u0E21\u0E40\u0E2A\u0E35\u0E22\u0E07 \u0E2A\u0E48\u0E2D\u0E07\u0E1C\u0E19\u0E31\u0E07\u0E14\u0E49\u0E27\u0E22\u0E41\u0E2A\u0E07 UV",
+    _review_hint_deep: true,
+    hint_deep_door: "\u0E15\u0E32\u0E21\u0E25\u0E39\u0E01\u0E28\u0E23\u0E17\u0E35\u0E48\u0E21\u0E35\u0E15\u0E31\u0E27 J \u0E44\u0E1B\u0E22\u0E31\u0E07\u0E1B\u0E23\u0E30\u0E15\u0E39\u0E2B\u0E49\u0E2D\u0E07\u0E19\u0E34\u0E23\u0E20\u0E31\u0E22",
+    _review_hint_deep_door: true,
+    card_deep_title: "\u0E40\u0E02\u0E32\u0E27\u0E07\u0E01\u0E15\u0E02\u0E2D\u0E07\u0E08\u0E39\u0E40\u0E25\u0E35\u0E22\u0E19",
+    _review_card_deep_title: true,
+    card_deep_1: "\u0E1B\u0E23\u0E30\u0E15\u0E39\u0E2B\u0E49\u0E2D\u0E07\u0E19\u0E34\u0E23\u0E20\u0E31\u0E22\u0E15\u0E49\u0E2D\u0E07\u0E43\u0E0A\u0E49\u0E2A\u0E49\u0E2D\u0E21\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E2A\u0E32\u0E21\u0E2D\u0E31\u0E19\u0E02\u0E2D\u0E07\u0E08\u0E39\u0E40\u0E25\u0E35\u0E22\u0E19 \u0E08\u0E07\u0E2B\u0E32\u0E43\u0E2B\u0E49\u0E1E\u0E1A\u0E43\u0E19\u0E40\u0E02\u0E32\u0E27\u0E07\u0E01\u0E15",
+    _review_card_deep_1: true,
+    card_deep_2: "\u0E25\u0E39\u0E01\u0E28\u0E23\u0E02\u0E2D\u0E07\u0E40\u0E02\u0E32\u0E21\u0E35\u0E15\u0E31\u0E27 J \u0E21\u0E2D\u0E07\u0E40\u0E2B\u0E47\u0E19\u0E44\u0E14\u0E49\u0E43\u0E19\u0E41\u0E2A\u0E07 UV",
+    _review_card_deep_2: true,
+    card_deep_3: "\u0E25\u0E39\u0E01\u0E28\u0E23\u0E40\u0E01\u0E48\u0E32\u0E17\u0E35\u0E48\u0E2A\u0E35\u0E2B\u0E25\u0E38\u0E14\u0E23\u0E48\u0E2D\u0E19\u0E44\u0E21\u0E48\u0E21\u0E35\u0E15\u0E31\u0E27 J \u0E21\u0E31\u0E19\u0E0A\u0E35\u0E49\u0E1C\u0E34\u0E14\u0E17\u0E32\u0E07",
+    _review_card_deep_3: true
   };
 
   // lang/lo.json
@@ -50660,7 +50720,47 @@ void main() {
     vault_locked: "\u0EA5\u0EB1\u0EAD\u0E81\u0EA2\u0EB9\u0EC8 \u0EA5\u0EA7\u0E94\u0EA5\u0EB2\u0E8D\u0EAA\u0EB2\u0EA1\u0EC1\u0E9A\u0E9A... \u0EAA\u0EC9\u0EAD\u0EA1\u0EAA\u0EBD\u0E87\u0EC0\u0E97\u0EB4\u0E87\u0EC2\u0E95\u0EB0",
     _review_vault_locked: true,
     ch2_done: "\u0E88\u0EBB\u0E9A\u0E9A\u0EBB\u0E94\u0E97\u0EB5 2 \u0EC1\u0EA5\u0EC9\u0EA7",
-    _review_ch2_done: true
+    _review_ch2_done: true,
+    diff_title: "\u0E8D\u0EB2\u0E81\u0E9B\u0EB2\u0E99\u0EC3\u0E94?",
+    _review_diff_title: true,
+    diff_normal: "\u0E9B\u0EBB\u0E81\u0E81\u0EB0\u0E95\u0EB4",
+    _review_diff_normal: true,
+    diff_normal_desc: "\u0E88\u0EB9\u0EC0\u0EA5\u0E8D\u0E99\u0E9B\u0EB0\u0EA5\u0EB9\u0E81\u0EAA\u0EAD\u0E99\u0EC4\u0EA7\u0EC9\u0EAB\u0EBC\u0EB2\u0E8D\u0E81\u0EA7\u0EC8\u0EB2 \u0EA1\u0EB5\u0E84\u0EB3\u0EC3\u0E9A\u0EC9\u0EC0\u0EA1\u0EB7\u0EC8\u0EAD\u0EC0\u0E88\u0EBB\u0EC9\u0EB2\u0E95\u0EB4\u0E94\u0E82\u0EB1\u0E94",
+    _review_diff_normal_desc: true,
+    diff_hard: "\u0E8D\u0EB2\u0E81",
+    _review_diff_hard: true,
+    diff_hard_desc: "\u0EA5\u0EB9\u0E81\u0EAA\u0EAD\u0E99\u0EDC\u0EC9\u0EAD\u0E8D\u0EA5\u0EBB\u0E87 \u0E9A\u0ECD\u0EC8\u0EA1\u0EB5\u0E84\u0EB3\u0EC3\u0E9A\u0EC9",
+    _review_diff_hard_desc: true,
+    p_take_fork: "\u0EA2\u0EB4\u0E9A\u0EAA\u0EC9\u0EAD\u0EA1\u0EAA\u0EBD\u0E87",
+    _review_p_take_fork: true,
+    deep_need_forks: "\u0EAB\u0EC9\u0EAD\u0E87\u0E99\u0EB4\u0EA5\u0EB0\u0EC4\u0E9E\u0E95\u0EC9\u0EAD\u0E87\u0EC3\u0E8A\u0EC9\u0EAA\u0EC9\u0EAD\u0EA1\u0E82\u0EAD\u0E87\u0E88\u0EB9\u0EC0\u0EA5\u0E8D\u0E99\u0E97\u0EB1\u0E87\u0EAA\u0EB2\u0EA1\u0EAD\u0EB1\u0E99",
+    _review_deep_need_forks: true,
+    deep_fork_1: "\u0EAA\u0EC9\u0EAD\u0EA1\u0E82\u0EAD\u0E87\u0E88\u0EB9\u0EC0\u0EA5\u0E8D\u0E99\u0EAD\u0EB1\u0E99\u0EDC\u0EB6\u0EC8\u0E87 \u0E8D\u0EB1\u0E87\u0EAD\u0EB5\u0E81\u0EAA\u0EAD\u0E87",
+    _review_deep_fork_1: true,
+    deep_fork_2: "\u0EC4\u0E94\u0EC9\u0EAA\u0EAD\u0E87\u0EAD\u0EB1\u0E99\u0EC1\u0EA5\u0EC9\u0EA7 \u0E8D\u0EB1\u0E87\u0EAD\u0EB5\u0E81\u0EDC\u0EB6\u0EC8\u0E87",
+    _review_deep_fork_2: true,
+    deep_fork_3: "\u0E84\u0EBB\u0E9A\u0EAA\u0EB2\u0EA1\u0EAD\u0EB1\u0E99\u0EC1\u0EA5\u0EC9\u0EA7 \u0EC4\u0E9B\u0E97\u0EB5\u0EC8\u0E9B\u0EB0\u0E95\u0EB9\u0EAB\u0EC9\u0EAD\u0E87\u0E99\u0EB4\u0EA5\u0EB0\u0EC4\u0E9E",
+    _review_deep_fork_3: true,
+    obj_deep_0: "\u0E8A\u0EAD\u0E81\u0EAB\u0EB2\u0EAA\u0EC9\u0EAD\u0EA1\u0EAA\u0EBD\u0E87\u0E97\u0EB1\u0E87\u0EAA\u0EB2\u0EA1\u0E82\u0EAD\u0E87\u0E88\u0EB9\u0EC0\u0EA5\u0E8D\u0E99 (0/3)",
+    _review_obj_deep_0: true,
+    obj_deep_1: "\u0E8A\u0EAD\u0E81\u0EAB\u0EB2\u0EAA\u0EC9\u0EAD\u0EA1\u0EAA\u0EBD\u0E87\u0E97\u0EB1\u0E87\u0EAA\u0EB2\u0EA1\u0E82\u0EAD\u0E87\u0E88\u0EB9\u0EC0\u0EA5\u0E8D\u0E99 (1/3)",
+    _review_obj_deep_1: true,
+    obj_deep_2: "\u0E8A\u0EAD\u0E81\u0EAB\u0EB2\u0EAA\u0EC9\u0EAD\u0EA1\u0EAA\u0EBD\u0E87\u0E97\u0EB1\u0E87\u0EAA\u0EB2\u0EA1\u0E82\u0EAD\u0E87\u0E88\u0EB9\u0EC0\u0EA5\u0E8D\u0E99 (2/3)",
+    _review_obj_deep_2: true,
+    obj_deep_3: "\u0E99\u0EB3\u0EAA\u0EC9\u0EAD\u0EA1\u0EC4\u0E9B\u0E97\u0EB5\u0EC8\u0E9B\u0EB0\u0E95\u0EB9\u0EAB\u0EC9\u0EAD\u0E87\u0E99\u0EB4\u0EA5\u0EB0\u0EC4\u0E9E",
+    _review_obj_deep_3: true,
+    hint_deep: "\u0EA5\u0EB9\u0E81\u0EAA\u0EAD\u0E99\u0E97\u0EB5\u0EC8\u0EA1\u0EB5\u0E95\u0EBB\u0EA7 J \u0E82\u0EAD\u0E87\u0E88\u0EB9\u0EC0\u0EA5\u0E8D\u0E99\u0E99\u0EB3\u0EC4\u0E9B\u0EAB\u0EB2\u0EAB\u0EC9\u0EAD\u0E87\u0EAA\u0EC9\u0EAD\u0EA1\u0EAA\u0EBD\u0E87 \u0EAA\u0EC8\u0EAD\u0E87\u0E9D\u0EB2\u0E94\u0EC9\u0EA7\u0E8D\u0EC1\u0EAA\u0E87 UV",
+    _review_hint_deep: true,
+    hint_deep_door: "\u0E95\u0EB2\u0EA1\u0EA5\u0EB9\u0E81\u0EAA\u0EAD\u0E99\u0E97\u0EB5\u0EC8\u0EA1\u0EB5\u0E95\u0EBB\u0EA7 J \u0EC4\u0E9B\u0EAB\u0EB2\u0E9B\u0EB0\u0E95\u0EB9\u0EAB\u0EC9\u0EAD\u0E87\u0E99\u0EB4\u0EA5\u0EB0\u0EC4\u0E9E",
+    _review_hint_deep_door: true,
+    card_deep_title: "\u0EC0\u0E82\u0EBB\u0EB2\u0EA7\u0EBB\u0E87\u0E81\u0EBB\u0E94\u0E82\u0EAD\u0E87\u0E88\u0EB9\u0EC0\u0EA5\u0E8D\u0E99",
+    _review_card_deep_title: true,
+    card_deep_1: "\u0E9B\u0EB0\u0E95\u0EB9\u0EAB\u0EC9\u0EAD\u0E87\u0E99\u0EB4\u0EA5\u0EB0\u0EC4\u0E9E\u0E95\u0EC9\u0EAD\u0E87\u0EC3\u0E8A\u0EC9\u0EAA\u0EC9\u0EAD\u0EA1\u0EAA\u0EBD\u0E87\u0EAA\u0EB2\u0EA1\u0EAD\u0EB1\u0E99\u0E82\u0EAD\u0E87\u0E88\u0EB9\u0EC0\u0EA5\u0E8D\u0E99 \u0E88\u0EBB\u0EC8\u0E87\u0E8A\u0EAD\u0E81\u0EAB\u0EB2\u0EC3\u0E99\u0EC0\u0E82\u0EBB\u0EB2\u0EA7\u0EBB\u0E87\u0E81\u0EBB\u0E94",
+    _review_card_deep_1: true,
+    card_deep_2: "\u0EA5\u0EB9\u0E81\u0EAA\u0EAD\u0E99\u0E82\u0EAD\u0E87\u0EA5\u0EB2\u0EA7\u0EA1\u0EB5\u0E95\u0EBB\u0EA7 J \u0EC0\u0EAB\u0EB1\u0E99\u0EC4\u0E94\u0EC9\u0EC3\u0E99\u0EC1\u0EAA\u0E87 UV",
+    _review_card_deep_2: true,
+    card_deep_3: "\u0EA5\u0EB9\u0E81\u0EAA\u0EAD\u0E99\u0EC0\u0E81\u0EBB\u0EC8\u0EB2\u0E97\u0EB5\u0EC8\u0EAA\u0EB5\u0EA5\u0EAD\u0E81\u0E9A\u0ECD\u0EC8\u0EA1\u0EB5\u0E95\u0EBB\u0EA7 J \u0EA1\u0EB1\u0E99\u0E8A\u0EB5\u0EC9\u0E9C\u0EB4\u0E94\u0E97\u0EB2\u0E87",
+    _review_card_deep_3: true
   };
 
   // src/i18n.js
@@ -51886,7 +51986,7 @@ void main() {
     nextMode: () => nextMode
   });
   var NONE = Object.freeze({ uv: false, bctOff: false });
-  var AREA_GEAR = { maze: { uv: true, bctOff: true }, camp: { uv: true, bctOff: true }, listeners: { uv: true, bctOff: true }, forks: { uv: true, bctOff: true } };
+  var AREA_GEAR = { maze: { uv: true, bctOff: true }, camp: { uv: true, bctOff: true }, listeners: { uv: true, bctOff: true }, deep: { uv: true, bctOff: true }, forks: { uv: true, bctOff: true } };
   var nextMode = (mode, hasUV) => hasUV ? { off: "white", white: "uv", uv: "off" }[mode] : mode === "off" ? "white" : "off";
   function makeGear({ player: player2, ripples: ripples2, compass: compass2, status, later, view = () => {
   } }) {
@@ -52116,7 +52216,20 @@ void main() {
     printout: "security",
     julianphone: "camp"
   };
-  var AREA_OF_2 = { lift: "lift", chamber: "maze", maze_mid: "maze", camp: "camp", listeners: "listeners", listeners_b: "listeners", listeners_c: "listeners", vault: "forks" };
+  var AREA_OF_2 = {
+    lift: "lift",
+    chamber: "maze",
+    maze_mid: "maze",
+    camp: "camp",
+    listeners: "listeners",
+    listeners_b: "listeners",
+    listeners_c: "listeners",
+    deep: "deep",
+    fork_r0: "deep",
+    fork_r1: "deep",
+    fork_r2: "deep",
+    vault: "forks"
+  };
   var CHAPTER = { 1: { areaOf: AREA_OF, key: "silent_frequency_save_v1" }, 2: { areaOf: AREA_OF_2, key: "silent_frequency_save_ch2_v1" } };
   var areaOf = (chapter2) => CHAPTER[chapter2].areaOf;
   function makeCheckpoints(inventory, found, cards2 = /* @__PURE__ */ new Set(), flags = /* @__PURE__ */ new Set(), chapter2 = 1) {
@@ -53205,7 +53318,8 @@ void main() {
     { id: "crawl", lines: 3, draw: drawCrawl },
     { id: "dark", lines: 3, draw: drawDark },
     { id: "listeners", lines: 3, draw: drawListeners },
-    { id: "forks", lines: 3, draw: drawForks }
+    { id: "forks", lines: 3, draw: drawForks },
+    { id: "deep", lines: 3, draw: drawDeep }
   ];
   var cardKeys = (c) => [`card_${c.id}_title`, ...Array.from({ length: c.lines }, (_, i) => `card_${c.id}_${i + 1}`)];
   var INK = "#17130f";
@@ -53750,6 +53864,15 @@ void main() {
     g.beginPath();
     g.arc(366, 122, 6, 0, Math.PI * 2);
     g.fill();
+  }
+  function drawDeep(g) {
+    line(g, [[46, 34], [46, 86], [62, 100], [78, 86], [78, 34]], 3.4);
+    line(g, [[62, 100], [62, 140]], 3.4);
+    line(g, [[130, 96], [228, 96]], 4);
+    line(g, [[206, 76], [230, 96], [206, 116]], 4);
+    cap(g, 150, 70, "J", 34);
+    line(g, [[282, 96], [368, 96]], 2.4, RED, [7, 9]);
+    line(g, [[304, 76], [282, 96], [304, 116]], 2.4, RED, [7, 9]);
   }
 
   // src/ui/compass.js
@@ -57855,6 +57978,7 @@ void main() {
     cameras: () => curName === "security" && !!area2.cardReady?.(),
     // power is back, the Wailer has not come
     forks: () => curName === "forks",
+    deep: () => curName === "deep",
     lure: () => curName === "security" && !!area2.lureReady?.()
     // in the camera room, nothing can reach her
   };
@@ -57865,7 +57989,7 @@ void main() {
   function respawn() {
     if (area2 === areas.testroom) return enter("testroom");
     const id = checkpoints.load(), name = id && areaOf(chapter)[id];
-    if (!name || id === "car") return newGame();
+    if (!name || id === "car") return newGame(ctx.flags.has("hard"));
     setFade(1);
     enter(name, id);
     $("fade").style.opacity = 0;
@@ -57938,7 +58062,7 @@ void main() {
     f.offsetHeight;
     f.style.transition = "";
   }
-  function newGame() {
+  function newGame(hard = false) {
     if (!chapters[chapter]?.start) return;
     ctx.touchTipShown = false;
     interact.tipped.clear();
@@ -57946,6 +58070,7 @@ void main() {
     ctx.found.clear();
     ctx.flags.clear();
     cards.reset();
+    if (hard) ctx.flags.add("hard");
     enter(chapters[chapter].start);
     setFade(1);
     if (chapter === 1) checkpoints.save("car");
@@ -58101,7 +58226,7 @@ void main() {
       show("scr-pause");
     }
   });
-  var screens = ["scr-warning", "scr-bright", "scr-title", "scr-pause", "scr-options", "scr-end"];
+  var screens = ["scr-warning", "scr-bright", "scr-title", "scr-diff", "scr-pause", "scr-options", "scr-end"];
   var optionsReturn = "scr-title";
   function hideScreens() {
     screens.forEach((s) => $(s).classList.add("hidden"));
@@ -58155,7 +58280,10 @@ void main() {
       lock();
     } else refreshTitle();
   });
-  $("btn-new").onclick = () => begin(newGame);
+  $("btn-new").onclick = () => chapter === 2 ? show("scr-diff") : begin(() => newGame());
+  $("btn-normal").onclick = () => begin(() => newGame(false));
+  $("btn-hard").onclick = () => begin(() => newGame(true));
+  $("btn-diff-back").onclick = () => show("scr-title");
   $("btn-continue").onclick = () => begin(respawn);
   var titleNote = null;
   function refreshTitle() {
@@ -58284,7 +58412,7 @@ void main() {
   var hintId = null;
   var hintFor = 0;
   function stuckHint(dt) {
-    const h = busy || inspect.isOpen || phone.isOpen || diary.isOpen || journal.isOpen || noteOpen() ? null : area2.hint?.();
+    const h = ctx.flags.has("hard") || busy || inspect.isOpen || phone.isOpen || diary.isOpen || journal.isOpen || noteOpen() ? null : area2.hint?.();
     if (!h || h[0] !== hintId) {
       hintId = h && h[0];
       hintFor = 0;
