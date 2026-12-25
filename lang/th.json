@@ -1104,5 +1104,9 @@
   "card_deep_2": "ลูกศรของเขามีตัว J มองเห็นได้ในแสง UV",
   "_review_card_deep_2": true,
   "card_deep_3": "ลูกศรเก่าที่สีหลุดร่อนไม่มีตัว J มันชี้ผิดทาง",
-  "_review_card_deep_3": true
+  "_review_card_deep_3": true,
+  "tut_fork_ring": "ส้อมสั่นอยู่ในมือ ถ้าเดินหรือวิ่ง พวกมันจะได้ยินจากระยะไกล ให้ย่อตัว",
+  "_review_tut_fork_ring": true,
+  "tut_mat": "เสื่อโฟม พวกมันไม่เคยเหยียบ",
+  "_review_tut_mat": true
 }

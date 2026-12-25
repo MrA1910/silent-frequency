@@ -1104,5 +1104,9 @@
   "card_deep_2": "ລູກສອນຂອງລາວມີຕົວ J ເຫັນໄດ້ໃນແສງ UV",
   "_review_card_deep_2": true,
   "card_deep_3": "ລູກສອນເກົ່າທີ່ສີລອກບໍ່ມີຕົວ J ມັນຊີ້ຜິດທາງ",
-  "_review_card_deep_3": true
+  "_review_card_deep_3": true,
+  "tut_fork_ring": "ສ້ອມສັ່ນຢູ່ໃນມື ຖ້າຍ່າງ ຫຼື ແລ່ນ ພວກມັນຈະໄດ້ຍິນຈາກໄກ ໃຫ້ໝອບລົງ",
+  "_review_tut_fork_ring": true,
+  "tut_mat": "ເສື່ອໂຟມ ພວກມັນບໍ່ເຄີຍຢຽບ",
+  "_review_tut_mat": true
 }

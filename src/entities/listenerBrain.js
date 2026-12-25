@@ -22,7 +22,7 @@ const dist = (ax, az, bx, bz) => Math.hypot(ax - bx, az - bz);
 
 // solid(x, z): optional, true inside a rack or wall; it slides along it, and gives up on a target it cannot reach after 1.5 s.
 // path: [[x, z, secondsToListen?], ...] looped. bounds: [x0, z0, x1, z1] keeps a caged one behind its fence (it lunges at the bars, never catches).
-export function makeListener({ path, x = path[0][0], z = path[0][1], heading = 0, bounds = null, delay = 0, solid = null }) {
+export function makeListener({ path, x = path[0][0], z = path[0][1], heading = 0, bounds = null, delay = 0, solid = null, ears = 1 }) {   // ears: Hard difficulty hears further
   const b = {
     x, z, heading, state: 'wait', timer: delay, i: 1, moving: false, fast: false, hard: false, alertT: 0, alertLen: L.alert, spot: null, alerts: 0, lunges: 0, stuckT: 0, blocked: false,
     get active() { return !['wait', 'dead', 'off'].includes(b.state); },
@@ -36,11 +36,11 @@ export function makeListener({ path, x = path[0][0], z = path[0][1], heading = 0
       if (b.state === 'lunge' || b.state === 'dead' || b.state === 'off') return;
       const d = dist(pos.x, pos.z, b.x, b.z);
       if (source === 'throw') {   // a thrown object pulls it over, even out of an alert
-        if (d > L.range + 2) return;
+        if (d > (L.range + 2) * ears) return;
         b.spot = [pos.x, pos.z]; b.state = 'investigate'; return;
       }
       if (masked && strength <= 4) return;
-      const heard = (strength >= L.loud && d <= L.range) || (strength >= 3 && d <= L.near);
+      const heard = (strength >= L.loud && d <= L.range * ears) || (strength >= 3 && d <= L.near * ears);
       if (!heard) return;
       if (b.state === 'alert') {
         if (b.alertT >= b.alertLen - L.react && (strength >= L.loud || d <= L.lungeNear)) { b.state = 'lunge'; b.timer = 0; b.lunges++; }

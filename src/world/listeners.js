@@ -17,7 +17,7 @@ const stageOf = z => (z > -22 ? 1 : z > -46 ? 2 : 3);
 const inCage = (x, z) => x < FENCE.x0 && z < -2 && z > -22;
 
 // an uneven soft blob for the dust puffs: many faint dots, thin at the rim
-function cloudTexture() {
+export function cloudTexture() {
   const c = document.createElement('canvas'); c.width = c.height = 64;
   const g = c.getContext('2d');
   for (let i = 0; i < 28; i++) {
@@ -120,7 +120,7 @@ export function buildListeners(ctx) {
   let leaving = false, seenAlerts = [], stage = 1, cp = { b: false, c: false }, dying = null, clock = 0, tipStage = 0, dripTip = false, pl = { x: 0, z: 0 };
   const stageBrains = s => brains.filter((_, i) => LISTENERS[i].stage === s);
   const reset = at => {
-    brains = LISTENERS.map(l => makeListener({ path: l.path, bounds: l.bounds || null, delay: 0, solid: (x, z) => solidAt(x, z, 0.35) }));
+    brains = LISTENERS.map(l => makeListener({ path: l.path, bounds: l.bounds || null, delay: 0, solid: (x, z) => solidAt(x, z, 0.35), ears: ctx.flags.has('hard') ? 1.35 : 1 }));
     const s = STAGE_OF[at] || 1;
     brains.forEach((br, i) => { br.hard = LISTENERS[i].stage === s && (fails[s] || 0) >= 3; });
     seenAlerts = brains.map(() => 0);

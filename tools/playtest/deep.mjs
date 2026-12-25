@@ -33,6 +33,7 @@ export async function playDeep(bot, { style, keys = [], known = false, frame }) 
     if (s.area !== 'deep' || s.end) break;
     if (await interrupts(bot, s, style)) continue;
     const c = cellAt(s), have = s.flags.filter(f => f.startsWith('fork_')).length;
+    if (style === 'careful') keys = have ? ['KeyC'] : [];   // she was told: with a fork in her hand, crouch
     visited.add(key(c));
     for (const n of D.neighbours(c)) if (run.blocked.includes(key(n.cell))) blocked.add(key(n.cell));   // she sees the fallen foam
     const rooms = D.rooms.filter((_, i) => s.items.length && !bot.taken?.has(i));

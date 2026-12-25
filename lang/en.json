@@ -613,5 +613,7 @@
   "card_deep_title": "Julian's maze",
   "card_deep_1": "The vault door needs Julian's three tuning forks. Find them in the maze.",
   "card_deep_2": "His arrows have a J. They show in the UV beam.",
-  "card_deep_3": "Old, flaking arrows have no J. They point the wrong way."
+  "card_deep_3": "Old, flaking arrows have no J. They point the wrong way.",
+  "tut_fork_ring": "The fork rings in your hand. If you walk or run, they hear it from far away. Crouch.",
+  "tut_mat": "A foam mat. They never step on it."
 }

@@ -1038,7 +1038,7 @@
     group.add(hemi);
     let progress = 0, midSaved = false, uvSeen = false, clock = 0;
     const camP = V3(0, 0, 0), fwd = V3(0, 0, 0), tmp = V3(0, 0, 0);
-    const cellOf = () => [Math.floor(player.pos.x / CELL2), Math.floor(player.pos.z / CELL2)];
+    const cellOf2 = () => [Math.floor(player.pos.x / CELL2), Math.floor(player.pos.z / CELL2)];
     const ease2 = (k) => {
       k = Math.max(0, Math.min(1, k));
       return k * k * (3 - 2 * k);
@@ -1108,7 +1108,7 @@
         ctx.hands.set("idle");
         dust.update(dt);
         marksUpdate(dt);
-        const [cx, cy] = cellOf(), pi = pathIndex(cx, cy);
+        const [cx, cy] = cellOf2(), pi = pathIndex(cx, cy);
         if (pi > progress && pi - progress < 6) progress = pi;
         if (progress >= 28 && !midSaved) {
           midSaved = true;
@@ -1656,7 +1656,7 @@
     return p <= DRIP.window || p >= DRIP.period - DRIP.window;
   }
   var dist = (ax, az, bx, bz) => Math.hypot(ax - bx, az - bz);
-  function makeListener({ path, x = path[0][0], z = path[0][1], heading = 0, bounds = null, delay = 0, solid = null }) {
+  function makeListener({ path, x = path[0][0], z = path[0][1], heading = 0, bounds = null, delay = 0, solid = null, ears = 1 }) {
     const b = {
       x,
       z,
@@ -1695,13 +1695,13 @@
         if (b.state === "lunge" || b.state === "dead" || b.state === "off") return;
         const d = dist(pos.x, pos.z, b.x, b.z);
         if (source === "throw") {
-          if (d > L.range + 2) return;
+          if (d > (L.range + 2) * ears) return;
           b.spot = [pos.x, pos.z];
           b.state = "investigate";
           return;
         }
         if (masked && strength <= 4) return;
-        const heard = strength >= L.loud && d <= L.range || strength >= 3 && d <= L.near;
+        const heard = strength >= L.loud && d <= L.range * ears || strength >= 3 && d <= L.near * ears;
         if (!heard) return;
         if (b.state === "alert") {
           if (b.alertT >= b.alertLen - L.react && (strength >= L.loud || d <= L.lungeNear)) {
@@ -2232,7 +2232,7 @@
     let leaving = false, seenAlerts = [], stage = 1, cp = { b: false, c: false }, dying = null, clock = 0, tipStage = 0, dripTip = false, pl = { x: 0, z: 0 };
     const stageBrains = (s) => brains.filter((_, i) => LISTENERS[i].stage === s);
     const reset = (at) => {
-      brains = LISTENERS.map((l) => makeListener({ path: l.path, bounds: l.bounds || null, delay: 0, solid: (x, z) => solidAt(x, z, 0.35) }));
+      brains = LISTENERS.map((l) => makeListener({ path: l.path, bounds: l.bounds || null, delay: 0, solid: (x, z) => solidAt(x, z, 0.35), ears: ctx.flags.has("hard") ? 1.35 : 1 }));
       const s = STAGE_OF[at] || 1;
       brains.forEach((br, i) => {
         br.hard = LISTENERS[i].stage === s && (fails[s] || 0) >= 3;
@@ -2785,6 +2785,8 @@
   // src/world/deep.js
   var import_look8 = __toESM(require_look());
   var import_guide2 = __toESM(require_guide());
+  var import_fx5 = __toESM(require_fx());
+  var import_settings6 = __toESM(require_settings());
 
   // src/world/deepData.js
   var CELL3 = 3;
@@ -2906,6 +2908,244 @@
     return { W: W2, H: H2, open: open2, cells: cells2, start, exit, rooms, neighbours: neighbours2, walls, flood, route, core, landmarks, lookalikes, deal };
   }
 
+  // src/entities/roamBrain.js
+  var R = {
+    wander: 0.7,
+    investigate: 1.2,
+    // m/s: slower than a crouching player (1.4)
+    walk: L.near,
+    run: L.range,
+    // how far a step carries (m)
+    carryWalk: 9,
+    carryRun: 20,
+    // ...with a fork ringing in her hand
+    lunge: 8,
+    stop: L.stop,
+    bump: 1.1,
+    catch: 1.2,
+    spawn: 10,
+    // cells of corridor between it and her when it appears
+    drift: 0.7
+    // how often a new wander target is in her part of the maze
+  };
+  var cellOf = (x, z) => [Math.floor(x / CELL3), Math.floor(z / CELL3)];
+  var dist2 = (ax, az, bx, bz) => Math.hypot(ax - bx, az - bz);
+  var zoneOf = (D2, c) => Math.min(2, Math.floor(c[0] / (D2.W / 3))) + 3 * Math.min(1, Math.floor(c[1] / (D2.H / 2)));
+  var safeCells = (D2) => new Set(D2.cells.filter((c) => D2.neighbours(c).length === 1 && ![D2.start, D2.exit, ...D2.rooms].some((r) => key(r) === key(c))).map(key));
+  function makeRoamer({ D: D2, blocked, safe = safeCells(D2), rnd = Math.random, ears = 1, delay = 0 }) {
+    const walls = /* @__PURE__ */ new Set([...blocked, ...safe]);
+    const nav = D2.cells.filter((c) => !walls.has(key(c)));
+    const b = {
+      x: 0,
+      z: 0,
+      heading: 0,
+      state: "off",
+      timer: delay,
+      moving: false,
+      fast: false,
+      speed: R.wander,
+      alertT: 0,
+      alertLen: L.alert,
+      spot: null,
+      path: [],
+      searches: 0,
+      long: false,
+      alerts: 0,
+      lunges: 0,
+      get cell() {
+        return cellOf(b.x, b.z);
+      },
+      get alerting() {
+        return b.state === "alert";
+      },
+      get alertFrac() {
+        return b.state === "alert" ? Math.min(1, b.alertT / b.alertLen) : 0;
+      },
+      // appear well away from her: a long walk and no straight corridor between the two
+      spawn(player, wait = delay) {
+        const at = cellOf(player.x, player.z), far = D2.flood(at, blocked);
+        let good = nav.filter((c2) => (far.get(key(c2))?.d ?? 0) >= R.spawn && !straight(c2, at));
+        const near = good.filter((c2) => far.get(key(c2)).d < R.spawn + 14);
+        if (near.length) good = near;
+        const c = good[Math.floor(rnd() * good.length)], p = centre2(...c);
+        Object.assign(b, { x: p.x, z: p.z, state: "wait", timer: wait, path: [], spot: null });
+      },
+      hear({ pos, strength, source }, carrying = false) {
+        if (b.state === "off" || b.state === "dead" || b.state === "wait") return;
+        const loud = strength >= L.loud, step = strength >= 3;
+        if (!step) return;
+        const range = ears * (source === "throw" ? R.run + 2 : loud ? carrying ? R.carryRun : R.run : carrying ? R.carryWalk : R.walk);
+        if (soundDistance(pos) > range) return;
+        const spot = [pos.x, pos.z];
+        if (b.state === "lunge") {
+          if (straight(b.cell, cellOf(pos.x, pos.z))) b.spot = spot;
+          return;
+        }
+        if (b.state === "alert") {
+          b.spot = spot;
+          if (source !== "throw" && b.alertT >= b.alertLen - L.react && dist2(b.x, b.z, pos.x, pos.z) <= R.lunge && straight(b.cell, cellOf(pos.x, pos.z))) {
+            b.state = "lunge";
+            b.timer = 0;
+            b.lunges++;
+          }
+          return;
+        }
+        b.state = "alert";
+        b.alertT = 0;
+        b.alertLen = b.long ? L.alertHard : L.alert;
+        b.spot = spot;
+        b.alerts++;
+        face(spot[0], spot[1]);
+      },
+      // 'caught' when a lunge reaches her
+      update(dt, player) {
+        b.moving = false;
+        b.fast = false;
+        if (b.state === "off" || b.state === "dead") return;
+        if (b.state === "wait") {
+          if ((b.timer -= dt) <= 0) wander(player);
+          return;
+        }
+        if (b.state === "alert") {
+          face(b.spot[0], b.spot[1]);
+          if ((b.alertT += dt) >= b.alertLen) {
+            b.state = "investigate";
+            b.path = pathTo(cellOf(...b.spot));
+            b.searches = 2;
+          }
+          return;
+        }
+        if (b.state === "lunge") {
+          b.timer += dt;
+          b.moving = b.fast = true;
+          b.speed = L.lunge;
+          const left = move(b.spot[0], b.spot[1], L.lunge * dt);
+          if (dist2(b.x, b.z, player.x, player.z) < R.catch && !safe.has(key(cellOf(player.x, player.z)))) {
+            b.state = "dead";
+            return "caught";
+          }
+          if (left < 0.1 || b.timer > L.lungeMax) {
+            b.state = "hear2";
+            b.timer = L.listen;
+            b.searches = 2;
+          }
+          return;
+        }
+        if (b.state === "listen" || b.state === "hear2") {
+          if ((b.timer -= dt) > 0) return;
+          if (b.state === "hear2" && b.searches > 0 && b.spot) {
+            b.searches--;
+            search();
+          } else wander(player);
+          return;
+        }
+        const hunting = b.state === "investigate" || b.state === "search";
+        b.speed = b.state === "investigate" ? R.investigate : R.wander;
+        if (b.state === "investigate" && dist2(b.x, b.z, ...b.spot) <= R.stop) {
+          b.state = "hear2";
+          b.timer = L.listen;
+          return;
+        }
+        if (!b.path.length) {
+          if (hunting) {
+            b.state = "hear2";
+            b.timer = L.listen;
+          } else {
+            b.state = "listen";
+            b.timer = 1 + rnd() * 2;
+          }
+          return;
+        }
+        const to = centre2(...b.path[0]);
+        const d = dist2(to.x, to.z, b.x, b.z) || 1, k = Math.min(1, b.speed * dt / d), nx = b.x + (to.x - b.x) * k, nz = b.z + (to.z - b.z) * k;
+        if (dist2(nx, nz, player.x, player.z) < R.bump && dist2(nx, nz, player.x, player.z) < dist2(b.x, b.z, player.x, player.z)) {
+          turnBack(player);
+          return;
+        }
+        b.moving = true;
+        b.fast = b.state === "investigate";
+        if (move(to.x, to.z, b.speed * dt) < 0.05) b.path.shift();
+      }
+    };
+    function face(tx, tz) {
+      if (dist2(tx, tz, b.x, b.z) > 1e-3) b.heading = Math.atan2(tx - b.x, tz - b.z);
+    }
+    function move(tx, tz, max) {
+      const dx = tx - b.x, dz = tz - b.z, d = Math.hypot(dx, dz);
+      if (d > 1e-4) {
+        const k = Math.min(1, max / d), nx = b.x + dx * k, nz = b.z + dz * k;
+        b.heading = Math.atan2(dx, dz);
+        if (!walls.has(key(cellOf(nx, nz))) && D2.open(...cellOf(nx, nz))) {
+          b.x = nx;
+          b.z = nz;
+        } else return 0;
+      }
+      return Math.max(0, d - max);
+    }
+    function straight(a, c) {
+      if (a[0] !== c[0] && a[1] !== c[1]) return false;
+      const n = Math.abs(a[0] - c[0]) + Math.abs(a[1] - c[1]);
+      for (let i = 0; i <= n; i++) {
+        const x = a[0] + Math.sign(c[0] - a[0]) * i, y = a[1] + Math.sign(c[1] - a[1]) * i;
+        if (!D2.open(x, y) || blocked.has(key([x, y]))) return false;
+      }
+      return true;
+    }
+    let heard = null, field = null;
+    function soundDistance(pos) {
+      const c = cellOf(pos.x, pos.z), k = key(c);
+      if (k !== heard) {
+        heard = k;
+        field = D2.flood(c, blocked);
+      }
+      const e = field.get(key(b.cell)), straightLine = dist2(pos.x, pos.z, b.x, b.z);
+      if (!e) return Infinity;
+      return e.d <= 1 ? straightLine : Math.max(straightLine, e.d * CELL3);
+    }
+    function pathTo(goal) {
+      const from = b.cell, flood = D2.flood(from, walls), want = D2.flood(goal, blocked);
+      let best = null, bd = Infinity;
+      for (const [k, v] of flood) {
+        const d = want.get(k)?.d ?? Infinity;
+        if (d < bd) {
+          bd = d;
+          best = v.cell;
+        }
+      }
+      const out = [];
+      for (let c = best; c && key(c) !== key(from); c = flood.get(key(c)).from) out.unshift(c);
+      return [from, ...out];
+    }
+    function wander(player) {
+      const zone = zoneOf(D2, cellOf(player.x, player.z));
+      const pool = rnd() < R.drift ? nav.filter((c) => zoneOf(D2, c) === zone) : nav;
+      b.path = pathTo(pool[Math.floor(rnd() * pool.length)] || nav[0]);
+      b.state = "patrol";
+      b.spot = null;
+    }
+    function search() {
+      const near = [...D2.flood(cellOf(...b.spot), walls).values()].filter((v) => v.d > 0 && v.d <= 3);
+      b.path = near.length ? pathTo(near[Math.floor(rnd() * near.length)].cell) : [];
+      b.state = "search";
+    }
+    function turnBack(player) {
+      const toHer = Math.atan2(player.x - b.x, player.z - b.z);
+      const away = D2.neighbours(b.cell, walls).filter((n) => Math.cos(Math.atan2(DIRS2[n.dir][0], DIRS2[n.dir][1]) - toHer) < 0.5);
+      let c = away[Math.floor(rnd() * away.length)]?.cell;
+      const run = [b.cell];
+      for (let i = 0, prev = b.cell; c && i < 4; i++) {
+        run.push(c);
+        const next = D2.neighbours(c, walls).filter((n) => key(n.cell) !== key(prev));
+        prev = c;
+        c = next[Math.floor(rnd() * next.length)]?.cell;
+      }
+      b.path = run.length > 1 ? run : [];
+      b.state = "patrol";
+      b.spot = null;
+    }
+    return b;
+  }
+
   // src/world/deep.js
   var D = makeDeep(maze_E2_default);
   var V35 = (x, y, z) => new THREE10.Vector3(x, y, z);
@@ -2918,7 +3158,7 @@
   var COLL_OUT2 = 0.3;
   var SIZE2 = { big: 1.5, mid: 1.22, small: 0.95 };
   function buildDeep(ctx) {
-    const { player } = ctx;
+    const { player, shake } = ctx;
     const group = new THREE10.Group();
     const floorMat = (0, import_look8.surface)("metal", { color: 4869717 }), wallMat = (0, import_look8.surface)("concrete", { color: 2895669 });
     const steel = (0, import_look8.surface)("metal", { color: 5988970 }), crate = (0, import_look8.surface)("rust", { color: 6969928 }), ply = (0, import_look8.surface)("rust", { color: 8022614 });
@@ -3070,6 +3310,7 @@
       enabled: () => true,
       use() {
         if (count() < 3) return ctx.say("deep_need_forks", 4);
+        leaving = true;
         door.open();
         ctx.goto("forks");
       }
@@ -3088,8 +3329,185 @@
         ctx.say("deep_fork_" + count(), 5);
         objective();
         ctx.checkpoint("fork_r" + s.i);
+        if (count() === 1) ctx.after(5.2, () => ctx.tutorial("tut_fork_ring", 5, true));
       }
     });
+    const safe = safeCells(D);
+    {
+      const t2 = (0, import_look8.card)(128, 128, (g) => {
+        g.fillStyle = "#16403c";
+        g.fillRect(0, 0, 128, 128);
+        g.strokeStyle = "#b9d8d0";
+        g.lineWidth = 7;
+        g.strokeRect(8, 8, 112, 112);
+        g.lineWidth = 3;
+        g.setLineDash([10, 8]);
+        g.strokeRect(22, 22, 84, 84);
+      });
+      const mat2 = new THREE10.MeshBasicMaterial({ map: t2.tex, color: 9079434 }), geo2 = new THREE10.BoxGeometry(2, 0.05, 2);
+      for (const cell of D.cells) if (safe.has(key(cell))) {
+        const c = centre2(...cell), m = new THREE10.Mesh(geo2, mat2);
+        m.position.set(c.x, 0.025, c.z);
+        sector(cell).group.add(m);
+      }
+    }
+    const swayers = [];
+    {
+      const wire = new THREE10.MeshBasicMaterial({ color: 2106154 }), geo2 = new THREE10.CylinderGeometry(8e-3, 8e-3, 0.6, 5);
+      D.cells.filter((c) => D.neighbours(c).length > 2).filter((_, i) => i % 3 === 0).forEach((cell) => {
+        const c = centre2(...cell), g = new THREE10.Group(), bob = new THREE10.Group(), wr = new THREE10.Mesh(geo2, wire);
+        wr.position.y = -0.3;
+        bob.position.y = -0.55;
+        bob.add(baffle());
+        g.add(wr, bob);
+        g.position.set(c.x + 0.7, 3, c.z - 0.6);
+        sector(cell).group.add(g);
+        swayers.push({ bob, x: c.x, z: c.z, ph: c.x * 3 + c.z, amp: 0 });
+      });
+    }
+    const dust = new import_fx5.Particles(group, 500, { color: 7826012, size: 0.5, map: cloudTexture(), opacity: 0.38, gravity: -0.05, drag: 1.8, puff: true });
+    dust.mat.fog = false;
+    const face = new THREE10.PointLight(14673663, 0, 3, 1.5);
+    group.add(face);
+    const looks = [0, 1].map(() => createListener({ dust }));
+    looks.forEach((l) => {
+      l.object.visible = false;
+      group.add(l.object);
+    });
+    const earEl = document.getElementById("earedge");
+    let brains = [], heard = [], dying = null, leaving = false, deaths = 0, clock = 0, matTip = false;
+    const near = (b) => Math.hypot(b.x - player.pos.x, b.z - player.pos.z);
+    const here = (b) => b.state !== "off" && b.state !== "wait";
+    const held = new THREE10.Group(), prong = new THREE10.Group();
+    held.add(prong);
+    held.userData.offset = V35(0, 0.03, -0.02);
+    const ghosts = [];
+    {
+      const prop = addProp(prong, "TuningFork", new THREE10.Mesh((0, import_look8.rbox)(0.06, 0.45, 0.02, 5e-3), steel).translateY(0.24));
+      prop.position.set(0, -0.05, 0);
+      prop.scale.setScalar(0.42);
+    }
+    {
+      const mat2 = new THREE10.MeshBasicMaterial({ color: 13623551, transparent: true, opacity: 0.2, depthWrite: false });
+      for (const s of [-1, 1]) {
+        const g = new THREE10.Mesh(new THREE10.BoxGeometry(5e-3, 0.07, 5e-3), mat2);
+        g.userData.s = s;
+        g.visible = false;
+        held.add(g);
+        ghosts.push(g);
+      }
+    }
+    let ring = 0, last = { x: 0, z: 0 };
+    function updateFork(dt) {
+      const v = Math.hypot(player.pos.x - last.x, player.pos.z - last.z) / Math.max(dt, 1e-3);
+      last = { x: player.pos.x, z: player.pos.z };
+      const want = !count() ? 0 : v > 4 ? 1 : v > 2 ? 0.55 : v > 0.3 ? 0.12 : 0;
+      ring += (want - ring) * Math.min(1, dt * 5);
+      ctx.hands.holdTool(count() ? held : null);
+      const slow = import_settings6.settings.reduceFlashing;
+      prong.rotation.z = Math.sin(clock * (slow ? 14 : 55)) * ring * (slow ? 0.06 : 0.16);
+      for (const g of ghosts) {
+        g.visible = ring > 0.3;
+        g.position.set(g.userData.s * (0.018 + ring * 0.012), 0.11, 0);
+      }
+    }
+    const spawn = (i, wait) => {
+      const br = makeRoamer({ D, blocked: deal.blocked, safe, ears: ctx.flags.has("hard") ? 1.35 : 1 });
+      br.long = deaths >= 3 && !ctx.flags.has("hard");
+      br.spawn(player.pos, wait);
+      brains[i] = br;
+      heard[i] = 0;
+    };
+    const hear = (ev) => {
+      for (const br of brains) br.hear(ev, count() > 0);
+    };
+    function die(br) {
+      const dx = br.x - player.pos.x, dz = br.z - player.pos.z, d = Math.hypot(dx, dz) || 1;
+      dying = { t: 0, br, x: dx / d, z: dz / d };
+      deaths++;
+      ctx.scare(true, 0.03);
+      ctx.objective(null);
+      ctx.hands.holdTool(null);
+      earEl.classList.add("hidden");
+    }
+    const eye = new THREE10.Vector3();
+    function pinFace() {
+      const { x, z, br } = dying;
+      eye.set(player.pos.x + x * 0.7, player.eye - 0.04, player.pos.z + z * 0.7);
+      looks[brains.indexOf(br)].pin(eye, Math.atan2(-x, -z));
+      face.position.set(player.pos.x + x * 0.15 - z * 0.3, player.eye + 0.25, player.pos.z + z * 0.15 + x * 0.3);
+      face.intensity = 2;
+    }
+    const hidden = (b) => {
+      const n = Math.ceil(near(b));
+      for (let i = 1; i < n; i++) if (!D.open(Math.floor((player.pos.x + (b.x - player.pos.x) * i / n) / CELL3), Math.floor((player.pos.z + (b.z - player.pos.z) * i / n) / CELL3))) return true;
+      return false;
+    };
+    function earEdge() {
+      const br = brains.find((b) => b.state === "alert" || b.state === "lunge");
+      let off = 0;
+      if (br) {
+        const a = Math.atan2(-(br.x - player.pos.x), -(br.z - player.pos.z)) - player.yaw;
+        off = Math.atan2(Math.sin(a), Math.cos(a));
+      }
+      const show = br && (Math.abs(off) > 0.6 || hidden(br)) && !dying;
+      earEl.classList.toggle("hidden", !show);
+      if (show) {
+        const behind = Math.abs(off) > 2.4;
+        const ahead = Math.abs(off) <= 0.6;
+        earEl.style.left = behind || ahead ? 50 - Math.sin(off) * 40 + "%" : off > 0 ? "6%" : "94%";
+        earEl.style.top = behind ? "82%" : ahead ? "16%" : "50%";
+      }
+    }
+    function listenersUpdate(dt) {
+      if (dying) {
+        dying.t += dt;
+        player.yaw = Math.atan2(-dying.x, -dying.z);
+        player.pitch = 0;
+        shake.add(dt * (import_settings6.settings.reduceFlashing ? 0.5 : 1.2));
+        if (dying.t >= 0.8) {
+          dying = null;
+          face.intensity = 0;
+          ctx.death();
+          return;
+        }
+      } else if (!leaving) {
+        if (count() >= 2 && !brains[1]) spawn(1, 6);
+        brains.forEach((br, i) => {
+          if (br.update(dt, player.pos) === "caught") return die(br);
+          if (br.alerts !== heard[i]) {
+            heard[i] = br.alerts;
+            shake.add(import_settings6.settings.reduceFlashing ? 0.06 : 0.12);
+            ctx.tutorial("tut_listen_freeze", 3, true);
+          }
+        });
+      }
+      looks.forEach((l, i) => {
+        const br = brains[i], on = !!br && here(br) && near(br) < 26;
+        l.object.visible = on;
+        if (br && here(br)) l.update(dt, br, clock);
+      });
+      if (dying) {
+        pinFace();
+        ctx.scareView = true;
+      }
+      let close = 99;
+      for (const br of brains) if (here(br)) close = Math.min(close, near(br));
+      if (close < 4 && !dying) shake.add(dt * 0.05 * (1 - close / 4));
+      for (const s of swayers) {
+        let n = 99;
+        for (const br of brains) if (here(br)) n = Math.min(n, Math.hypot(br.x - s.x, br.z - s.z));
+        s.amp += ((n < 9 ? (import_settings6.settings.reduceFlashing ? 0.1 : 0.22) * (1 - n / 9) : 0) - s.amp) * Math.min(1, dt * 2);
+        s.bob.rotation.z = Math.sin(clock * 3.1 + s.ph) * s.amp;
+        s.bob.rotation.x = Math.sin(clock * 2.3 + s.ph * 1.7) * s.amp * 0.6;
+      }
+      dust.update(dt);
+      earEdge();
+      if (!matTip && safe.has(key([Math.floor(player.pos.x / CELL3), Math.floor(player.pos.z / CELL3)]))) {
+        matTip = true;
+        ctx.tutorial("tut_mat", 5);
+      }
+    }
     const run = new THREE10.Group();
     group.add(run);
     const base = colliders.length, textures = {};
@@ -3167,7 +3585,11 @@
       envIntensity: 0.08,
       grade: import_look8.ACT2,
       fog: new THREE10.FogExp2(import_look8.ACT2.fog, 0.055),
-      danger: () => false,
+      danger: () => brains.some((b) => here(b) && (b.state === "alert" || b.state === "lunge" || near(b) < 8)),
+      get brains() {
+        return brains;
+      },
+      // for tests and the playtest bot
       hint: () => count() < 3 ? ["deep" + count(), "hint_deep", 150] : ["deepdoor", "hint_deep_door", 150],
       get run() {
         return deal;
@@ -3192,6 +3614,20 @@
         } else player.set(sc.x, sc.z + 0.3, 0, 0);
         for (const k of marks) k.glow = 0;
         cull();
+        brains = [];
+        heard = [];
+        dying = null;
+        leaving = false;
+        matTip = false;
+        face.intensity = 0;
+        dust.clear();
+        earEl.classList.add("hidden");
+        for (const l of looks) l.object.visible = false;
+        spawn(0, 8);
+        if (count() >= 2) spawn(1, 14);
+        last = { x: player.pos.x, z: player.pos.z };
+        ring = 0;
+        ctx.vibes.subscribe(hear);
         ctx.compass.set(null);
         objective();
         if (!from) ctx.after(1.6, () => ctx.checkpoint("deep"));
@@ -3206,9 +3642,12 @@
       update(dt) {
         door.update(dt);
         back.update(dt);
-        ctx.hands.set("idle");
+        if (!dying) ctx.hands.set("idle");
         cull();
         marksUpdate(dt);
+        clock += dt;
+        updateFork(dt);
+        listenersUpdate(dt);
       }
     };
   }

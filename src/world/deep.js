@@ -9,6 +9,11 @@ import { wedgeMesh, panel, baffle } from './wedges.js';
 import { makeDoor } from './door.js';
 import { addProp } from './ch2Props.js';
 import { paint } from './maze.js';
+import { cloudTexture } from './listeners.js';
+import { Particles } from '../fx.js';
+import { settings } from '../settings.js';
+import { createListener } from '../entities/listener.js';
+import { makeRoamer, safeCells } from '../entities/roamBrain.js';
 import { FORKS } from './forkData.js';
 import { makeDeep, CELL, DIRS, key, centre } from './deepData.js';
 
@@ -22,7 +27,7 @@ const COLL_IN = 0.45, COLL_OUT = 0.3;
 const SIZE = { big: 1.5, mid: 1.22, small: 0.95 };
 
 export function buildDeep(ctx) {
-  const { player } = ctx;
+  const { player, shake } = ctx;
   const group = new THREE.Group();
   const floorMat = surface('metal', { color: 0x4a4e55 }), wallMat = surface('concrete', { color: 0x2c2f35 });
   const steel = surface('metal', { color: 0x5b626a }), crate = surface('rust', { color: 0x6a5a48 }), ply = surface('rust', { color: 0x7a6a56 });
@@ -127,13 +132,128 @@ export function buildDeep(ctx) {
   let deal = null;
   const forkIn = s => deal.forks[s.i];
   const items = [{ pos: V3(ec.x, 1.3, ec.z - 0.3), radius: 3.2, cone: 60, icon: 'hand', promptKey: 'p_maze_door', enabled: () => true,
-    use() { if (count() < 3) return ctx.say('deep_need_forks', 4); door.open(); ctx.goto('forks'); } }];
+    use() { if (count() < 3) return ctx.say('deep_need_forks', 4); leaving = true; door.open(); ctx.goto('forks'); } }];
   for (const s of stands) items.push({ pos: V3(s.c.x, 1.1, s.c.z), radius: 2.4, cone: 35, icon: 'hand', promptKey: 'p_take_fork', enabled: () => !!deal && !taken(forkIn(s)),
     use() {
       ctx.flags.add('fork_' + forkIn(s)); s.holder.visible = false; ctx.hands.play('reach', 0.4);
       ctx.say('deep_fork_' + count(), 5); objective();
       ctx.checkpoint('fork_r' + s.i);
+      if (count() === 1) ctx.after(5.2, () => ctx.tutorial('tut_fork_ring', 5, true));
     } });
+
+  /* ---------- safe mats: they never step on one (every dead end) ---------- */
+  const safe = safeCells(D);
+  { const t = card(128, 128, g => {
+      g.fillStyle = '#16403c'; g.fillRect(0, 0, 128, 128); g.strokeStyle = '#b9d8d0'; g.lineWidth = 7; g.strokeRect(8, 8, 112, 112);
+      g.lineWidth = 3; g.setLineDash([10, 8]); g.strokeRect(22, 22, 84, 84); });
+    const mat = new THREE.MeshBasicMaterial({ map: t.tex, color: 0x8a8a8a }), geo = new THREE.BoxGeometry(2, 0.05, 2);
+    for (const cell of D.cells) if (safe.has(key(cell))) { const c = centre(...cell), m = new THREE.Mesh(geo, mat); m.position.set(c.x, 0.025, c.z); sector(cell).group.add(m); } }
+
+  /* ---------- hanging foam at some corners: it sways when one is near ---------- */
+  const swayers = [];
+  { const wire = new THREE.MeshBasicMaterial({ color: 0x20232a }), geo = new THREE.CylinderGeometry(0.008, 0.008, 0.6, 5);
+    D.cells.filter(c => D.neighbours(c).length > 2).filter((_, i) => i % 3 === 0).forEach(cell => {
+      const c = centre(...cell), g = new THREE.Group(), bob = new THREE.Group(), wr = new THREE.Mesh(geo, wire);
+      wr.position.y = -0.3; bob.position.y = -0.55; bob.add(baffle()); g.add(wr, bob); g.position.set(c.x + 0.7, 3, c.z - 0.6); sector(cell).group.add(g);
+      swayers.push({ bob, x: c.x, z: c.z, ph: c.x * 3 + c.z, amp: 0 });
+    }); }
+
+  /* ---------- the Listeners: one from the start, a second after the second fork ---------- */
+  const dust = new Particles(group, 500, { color: 0x776a5c, size: 0.5, map: cloudTexture(), opacity: 0.38, gravity: -0.05, drag: 1.8, puff: true });
+  dust.mat.fog = false;
+  const face = new THREE.PointLight(0xdfe6ff, 0, 3, 1.5); group.add(face);
+  const looks = [0, 1].map(() => createListener({ dust })); looks.forEach(l => { l.object.visible = false; group.add(l.object); });
+  const earEl = document.getElementById('earedge');
+  let brains = [], heard = [], dying = null, leaving = false, deaths = 0, clock = 0, matTip = false;
+  const near = b => Math.hypot(b.x - player.pos.x, b.z - player.pos.z);
+  const here = b => b.state !== 'off' && b.state !== 'wait';
+
+  /* ---------- the fork in her hand: it rings when she moves ---------- */
+  const held = new THREE.Group(), prong = new THREE.Group(); held.add(prong); held.userData.offset = V3(0, 0.03, -0.02);
+  const ghosts = [];
+  { const prop = addProp(prong, 'TuningFork', new THREE.Mesh(rbox(0.06, 0.45, 0.02, 0.005), steel).translateY(0.24)); prop.position.set(0, -0.05, 0); prop.scale.setScalar(0.42); }
+  // two pale after-images of the prongs: the blur that says it is ringing
+  { const mat = new THREE.MeshBasicMaterial({ color: 0xcfe0ff, transparent: true, opacity: 0.2, depthWrite: false });
+    for (const s of [-1, 1]) { const g = new THREE.Mesh(new THREE.BoxGeometry(0.005, 0.07, 0.005), mat); g.userData.s = s; g.visible = false; held.add(g); ghosts.push(g); } }
+  let ring = 0, last = { x: 0, z: 0 };
+  function updateFork(dt) {
+    const v = Math.hypot(player.pos.x - last.x, player.pos.z - last.z) / Math.max(dt, 1e-3); last = { x: player.pos.x, z: player.pos.z };
+    const want = !count() ? 0 : v > 4 ? 1 : v > 2 ? 0.55 : v > 0.3 ? 0.12 : 0;
+    ring += (want - ring) * Math.min(1, dt * 5);
+    ctx.hands.holdTool(count() ? held : null);
+    const slow = settings.reduceFlashing;
+    prong.rotation.z = Math.sin(clock * (slow ? 14 : 55)) * ring * (slow ? 0.06 : 0.16);
+    for (const g of ghosts) { g.visible = ring > 0.3; g.position.set(g.userData.s * (0.018 + ring * 0.012), 0.11, 0); }
+  }
+
+  const spawn = (i, wait) => {
+    const br = makeRoamer({ D, blocked: deal.blocked, safe, ears: ctx.flags.has('hard') ? 1.35 : 1 });
+    br.long = deaths >= 3 && !ctx.flags.has('hard');
+    br.spawn(player.pos, wait); brains[i] = br; heard[i] = 0;
+  };
+  const hear = ev => { for (const br of brains) br.hear(ev, count() > 0); };
+  function die(br) {
+    const dx = br.x - player.pos.x, dz = br.z - player.pos.z, d = Math.hypot(dx, dz) || 1;
+    dying = { t: 0, br, x: dx / d, z: dz / d }; deaths++;
+    ctx.scare(true, 0.03); ctx.objective(null); ctx.hands.holdTool(null); earEl.classList.add('hidden');
+  }
+  // its head 0.7 m in front of her eyes, lit from just above her
+  const eye = new THREE.Vector3();
+  function pinFace() {
+    const { x, z, br } = dying;
+    eye.set(player.pos.x + x * 0.7, player.eye - 0.04, player.pos.z + z * 0.7);
+    looks[brains.indexOf(br)].pin(eye, Math.atan2(-x, -z));
+    face.position.set(player.pos.x + x * 0.15 - z * 0.3, player.eye + 0.25, player.pos.z + z * 0.15 + x * 0.3); face.intensity = 2;
+  }
+  const hidden = b => {   // a wall between the two
+    const n = Math.ceil(near(b));
+    for (let i = 1; i < n; i++) if (!D.open(Math.floor((player.pos.x + (b.x - player.pos.x) * i / n) / CELL), Math.floor((player.pos.z + (b.z - player.pos.z) * i / n) / CELL))) return true;
+    return false;
+  };
+  // one she cannot see (behind her, or behind a wall) has heard: the ear sign goes to the screen, towards its side
+  function earEdge() {
+    const br = brains.find(b => b.state === 'alert' || b.state === 'lunge');
+    let off = 0;
+    if (br) { const a = Math.atan2(-(br.x - player.pos.x), -(br.z - player.pos.z)) - player.yaw; off = Math.atan2(Math.sin(a), Math.cos(a)); }   // + = to her left
+    const show = br && (Math.abs(off) > 0.6 || hidden(br)) && !dying;
+    earEl.classList.toggle('hidden', !show);
+    if (show) {
+      const behind = Math.abs(off) > 2.4;
+      const ahead = Math.abs(off) <= 0.6;
+      earEl.style.left = behind || ahead ? 50 - Math.sin(off) * 40 + '%' : off > 0 ? '6%' : '94%';
+      earEl.style.top = behind ? '82%' : ahead ? '16%' : '50%';
+    }
+  }
+  function listenersUpdate(dt) {
+    if (dying) {
+      dying.t += dt; player.yaw = Math.atan2(-dying.x, -dying.z); player.pitch = 0;
+      shake.add(dt * (settings.reduceFlashing ? 0.5 : 1.2));
+      if (dying.t >= 0.8) { dying = null; face.intensity = 0; ctx.death(); return; }
+    } else if (!leaving) {
+      if (count() >= 2 && !brains[1]) spawn(1, 6);
+      brains.forEach((br, i) => {
+        if (br.update(dt, player.pos) === 'caught') return die(br);
+        if (br.alerts !== heard[i]) {
+          heard[i] = br.alerts;
+          shake.add(settings.reduceFlashing ? 0.06 : 0.12); ctx.tutorial('tut_listen_freeze', 3, true);
+        }
+      });
+    }
+    looks.forEach((l, i) => {
+      const br = brains[i], on = !!br && here(br) && near(br) < 26;
+      l.object.visible = on; if (br && here(br)) l.update(dt, br, clock);
+    });
+    if (dying) { pinFace(); ctx.scareView = true; }
+    let close = 99; for (const br of brains) if (here(br)) close = Math.min(close, near(br));
+    if (close < 4 && !dying) shake.add(dt * 0.05 * (1 - close / 4));
+    for (const s of swayers) {
+      let n = 99; for (const br of brains) if (here(br)) n = Math.min(n, Math.hypot(br.x - s.x, br.z - s.z));
+      s.amp += ((n < 9 ? (settings.reduceFlashing ? 0.1 : 0.22) * (1 - n / 9) : 0) - s.amp) * Math.min(1, dt * 2);
+      s.bob.rotation.z = Math.sin(clock * 3.1 + s.ph) * s.amp; s.bob.rotation.x = Math.sin(clock * 2.3 + s.ph * 1.7) * s.amp * 0.6;
+    }
+    dust.update(dt); earEdge();
+    if (!matTip && safe.has(key([Math.floor(player.pos.x / CELL), Math.floor(player.pos.z / CELL)]))) { matTip = true; ctx.tutorial('tut_mat', 5); }
+  }
 
   /* ---------- what a run varies: the blocked links and Julian's paint ---------- */
   const run = new THREE.Group(); group.add(run);
@@ -198,7 +318,8 @@ export function buildDeep(ctx) {
   return {
     group, colliders, interactables: items, envIntensity: 0.08, grade: ACT2,
     fog: new THREE.FogExp2(ACT2.fog, 0.055),
-    danger: () => false,
+    danger: () => brains.some(b => here(b) && (b.state === 'alert' || b.state === 'lunge' || near(b) < 8)),
+    get brains() { return brains; },   // for tests and the playtest bot
     hint: () => count() < 3 ? ['deep' + count(), 'hint_deep', 150] : ['deepdoor', 'hint_deep_door', 150],
     get run() { return deal; },
     onEnter(from) {
@@ -218,6 +339,12 @@ export function buildDeep(ctx) {
       } else player.set(sc.x, sc.z + 0.3, 0, 0);
       for (const k of marks) k.glow = 0;
       cull();
+      // the Listeners start again, far from her
+      brains = []; heard = []; dying = null; leaving = false; matTip = false; face.intensity = 0; dust.clear(); earEl.classList.add('hidden');
+      for (const l of looks) l.object.visible = false;
+      spawn(0, 8); if (count() >= 2) spawn(1, 14);
+      last = { x: player.pos.x, z: player.pos.z }; ring = 0;
+      ctx.vibes.subscribe(hear);
       ctx.compass.set(null);
       objective();
       if (!from) ctx.after(1.6, () => ctx.checkpoint('deep'));
@@ -228,9 +355,12 @@ export function buildDeep(ctx) {
     },
     update(dt) {
       door.update(dt); back.update(dt);
-      ctx.hands.set('idle');
+      if (!dying) ctx.hands.set('idle');
       cull();
       marksUpdate(dt);
+      clock += dt;
+      updateFork(dt);
+      listenersUpdate(dt);
     },
   };
 }
