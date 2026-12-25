@@ -115,6 +115,7 @@ export function buildDeep(ctx) {
       const prop = addProp(one, 'TuningFork', new THREE.Mesh(rbox(0.06, 0.45, 0.02, 0.005), steel).translateY(0.24));
       prop.position.set(0, 0, 0); prop.scale.setScalar(SIZE[f.id]);
       const tag = card(64, 64, g => { g.fillStyle = '#cfc2a0'; g.fillRect(0, 0, 64, 64); g.fillStyle = '#1d1a14'; g.font = '800 44px ' + FONT; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(f.tag, 32, 34); });
+      tag.paint();
       const label = new THREE.Mesh(new THREE.PlaneGeometry(0.16, 0.16), new THREE.MeshBasicMaterial({ map: tag.tex, color: 0x9a9a9a, side: THREE.DoubleSide }));
       label.position.set(0, -0.2, 0.29); one.add(label);
       return [f.id, one];
@@ -146,7 +147,8 @@ export function buildDeep(ctx) {
   { const t = card(128, 128, g => {
       g.fillStyle = '#16403c'; g.fillRect(0, 0, 128, 128); g.strokeStyle = '#b9d8d0'; g.lineWidth = 7; g.strokeRect(8, 8, 112, 112);
       g.lineWidth = 3; g.setLineDash([10, 8]); g.strokeRect(22, 22, 84, 84); });
-    const mat = new THREE.MeshBasicMaterial({ map: t.tex, color: 0x8a8a8a }), geo = new THREE.BoxGeometry(2, 0.05, 2);
+    t.paint();
+    const mat = new THREE.MeshBasicMaterial({ map: t.tex, color: 0x6e6e6e }), geo = new THREE.BoxGeometry(2, 0.05, 2);
     for (const cell of D.cells) if (safe.has(key(cell))) { const c = centre(...cell), m = new THREE.Mesh(geo, mat); m.position.set(c.x, 0.025, c.z); sector(cell).group.add(m); } }
 
   /* ---------- hanging foam at some corners: it sways when one is near ---------- */
@@ -157,6 +159,70 @@ export function buildDeep(ctx) {
       wr.position.y = -0.3; bob.position.y = -0.55; bob.add(baffle()); g.add(wr, bob); g.position.set(c.x + 0.7, 3, c.z - 0.6); sector(cell).group.add(g);
       swayers.push({ bob, x: c.x, z: c.z, ph: c.x * 3 + c.z, amp: 0 });
     }); }
+
+  /* ---------- her own chalk (X): a ring on a wall, an arrow on the floor the way she faces. Only the UV beam shows it.
+     Each mark is a flag `chalk:x:y:z:turn` (turn = 'f<yaw>' on the floor, or the wall's letter), so checkpoints keep it. ---------- */
+  const CHALKS = 60;
+  const chalkTex = floor => {
+    const t = card(128, 128, g => {
+      g.strokeStyle = '#fff'; g.lineCap = 'round'; let n = 1;
+      const rnd = () => (n = (n * 16807) % 2147483647) / 2147483647;
+      const stroke = pts => { for (let k = 0; k < 5; k++) { g.lineWidth = 2 + rnd() * 3; g.globalAlpha = 0.4 + rnd() * 0.5; g.setLineDash([3 + rnd() * 14, 2 + rnd() * 5]); g.beginPath(); pts.forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo'](x + rnd() * 6 - 3, y + rnd() * 6 - 3)); g.stroke(); } };
+      if (floor) { stroke([[64, 112], [64, 20]]); stroke([[36, 50], [64, 18], [92, 50]]); }
+      else stroke(Array.from({ length: 17 }, (_, i) => [64 + Math.cos(i / 16 * Math.PI * 2) * 44, 64 + Math.sin(i / 16 * Math.PI * 2) * 44]));
+    });
+    t.paint();
+    return t.tex;
+  };
+  const chalkGeo = new THREE.PlaneGeometry(0.6, 0.6), floorTex = chalkTex(true), wallTex = chalkTex(false);
+  const pool = Array.from({ length: CHALKS }, () => {
+    const mesh = new THREE.Mesh(chalkGeo, new THREE.MeshBasicMaterial({ map: wallTex, color: 0xd8ff9a, transparent: true, opacity: 0, depthWrite: false }));
+    mesh.visible = false; mesh.userData.noAO = true; group.add(mesh);
+    return { flag: null, mesh, mat: mesh.material, n: V3(0, 1, 0), p: mesh.position, glow: 0, max: 0.9 };
+  });
+  let mine = { seed: 0, list: [] };   // kept through a death too: what she drew since the checkpoint is still there
+  function showChalk() {
+    pool.forEach((k, i) => {
+      k.flag = mine.list[i] || null; k.glow = 0; k.mesh.visible = false;
+      if (!k.flag) return;
+      const [, x, y, z, turn] = k.flag.split(':'), floor = turn[0] === 'f';
+      k.p.set(+x, +y, +z); k.mat.map = floor ? floorTex : wallTex; k.mat.needsUpdate = true;
+      if (floor) { k.n.set(0, 1, 0); k.mesh.rotation.set(-Math.PI / 2, +turn.slice(1), 0, 'YXZ'); }
+      else { k.n.copy(nrm(turn)); k.mesh.rotation.set(0, Math.atan2(k.n.x, k.n.z), 0); }
+    });
+  }
+  // where X puts it: looking down, the floor; else the wall ahead. Within 2.5 m.
+  const aim = V3(0, 0, 0);
+  function chalk() {
+    player.forward(aim);
+    const e = player.camera.position, flat = Math.hypot(aim.x, aim.z) || 1e-3, dx = aim.x / flat, dz = aim.z / flat;
+    const cellOpen = (x, z) => { const c = [Math.floor(x / CELL), Math.floor(z / CELL)]; return D.open(...c) && !deal.blocked.has(key(c)); };
+    let at = null;
+    if (aim.y < -0.45) {
+      const t = e.y / -aim.y, x = e.x + aim.x * t, z = e.z + aim.z * t;
+      if (t * flat <= 2.5 && cellOpen(x, z)) at = [x, 0.07, z, 'f' + player.yaw.toFixed(2)];
+    } else for (let t = 0.05; t <= 2.5; t += 0.05) {
+      const x = e.x + dx * t, z = e.z + dz * t;
+      if (cellOpen(x, z)) continue;
+      // the face it crossed: back off to the last open point and see which side changes cell
+      const bx = x - dx * 0.05, bz = z - dz * 0.05, side = Math.floor(x / CELL) !== Math.floor(bx / CELL) ? (dx > 0 ? 'E' : 'W') : (dz > 0 ? 'S' : 'N');
+      const c = centre(Math.floor(bx / CELL), Math.floor(bz / CELL)), d = DIRS[side], off = CELL / 2 - 0.47;
+      const h = THREE.MathUtils.clamp(e.y + aim.y / flat * t, 0.6, 2.2);
+      at = [d[0] ? c.x + d[0] * off : THREE.MathUtils.clamp(bx, c.x - 0.9, c.x + 0.9), h, d[1] ? c.z + d[1] * off : THREE.MathUtils.clamp(bz, c.z - 0.9, c.z + 0.9), side];
+      break;
+    }
+    if (!at) return;
+    ctx.hands.play('tap', 0.35);
+    const old = mine.list.findIndex(f => { const [, x, y, z] = f.split(':'); return Math.hypot(x - at[0], y - at[1], z - at[2]) < 0.6; });
+    if (old >= 0) ctx.flags.delete(mine.list.splice(old, 1)[0]);   // X on a mark rubs it out
+    else {
+      const flag = 'chalk:' + at.map(v => typeof v === 'number' ? v.toFixed(2) : v).join(':');
+      mine.list.push(flag); ctx.flags.add(flag);
+      if (mine.list.length > CHALKS) ctx.flags.delete(mine.list.shift());
+    }
+    showChalk();
+    const k = pool[old >= 0 ? -1 : mine.list.length - 1]; if (k) k.glow = 1;   // seen for a moment even with the white torch
+  }
 
   /* ---------- the Listeners: one from the start, a second after the second fork ---------- */
   const dust = new Particles(group, 500, { color: 0x776a5c, size: 0.5, map: cloudTexture(), opacity: 0.38, gravity: -0.05, drag: 1.8, puff: true });
@@ -300,14 +366,15 @@ export function buildDeep(ctx) {
   function marksUpdate(dt) {
     const uvOn = player.uv && player.hasUV && player.flashOn && player.flashMul > 0.2;
     camP.copy(player.camera.position); player.forward(fwd);
-    for (const k of marks) {
+    for (const k of [...marks, ...pool]) {
+      if (k.flag === null) continue;
       let want = 0;
       if (uvOn) {
         tmp.copy(k.p).sub(camP); const d = tmp.length();
         if (d < 15 && tmp.dot(k.n) < 0) want = THREE.MathUtils.smoothstep(tmp.normalize().dot(fwd), 0.82, 0.93) * (1 - THREE.MathUtils.smoothstep(d, 7, 15));
       }
       k.glow = Math.max(want, k.glow - dt * 0.4);
-      k.mat.opacity = Math.min(1, k.glow * 1.05) * (k.m.kind === 'old' ? 0.75 : 1); k.mesh.visible = k.glow > 0.01;
+      k.mat.opacity = Math.min(1, k.glow * 1.05) * (k.max ?? (k.m.kind === 'old' ? 0.75 : 1)); k.mesh.visible = k.glow > 0.01;
     }
   }
   const cull = () => {
@@ -338,6 +405,11 @@ export function buildDeep(ctx) {
         player.set(room.c.x + DIRS[dir][0] * 1.4, room.c.z + DIRS[dir][1] * 1.4, yawTo(dir), 0);
       } else player.set(sc.x, sc.z + 0.3, 0, 0);
       for (const k of marks) k.glow = 0;
+      // what the checkpoint kept, plus what she has drawn since (same run only)
+      const saved = [...ctx.flags].filter(f => f.startsWith('chalk:'));
+      mine = { seed, list: [...new Set([...saved, ...(mine.seed === seed && from ? mine.list : [])])].slice(-CHALKS) };
+      for (const f of mine.list) ctx.flags.add(f);
+      showChalk();
       cull();
       // the Listeners start again, far from her
       brains = []; heard = []; dying = null; leaving = false; matTip = false; face.intensity = 0; dust.clear(); earEl.classList.add('hidden');
@@ -348,6 +420,7 @@ export function buildDeep(ctx) {
       ctx.compass.set(null);
       objective();
       if (!from) ctx.after(1.6, () => ctx.checkpoint('deep'));
+      if (!mine.list.length) ctx.after(6, () => ctx.tutorial('tut_chalk', 0, false, () => mine.list.length > 0));
     },
     debugSkip() {
       const s = stands.find(x => !taken(forkIn(x)));
@@ -360,6 +433,7 @@ export function buildDeep(ctx) {
       marksUpdate(dt);
       clock += dt;
       updateFork(dt);
+      if (ctx.pressed.has('KeyX') && !dying && !leaving) chalk();
       listenersUpdate(dt);
     },
   };

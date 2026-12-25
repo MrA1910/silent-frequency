@@ -88,6 +88,7 @@ silent-frequency/
 | F8 | TESTING ONLY: finish the current puzzle (off unless `DEBUG = true` in `src/main.js`, see §17) |
 | G (hold, release) | Aim and throw a carried object |
 | Right mouse or Z (tap = on/off, hold) | Zoom / read lips |
+| X | Chapter 2 deep maze: chalk a UV mark (a ring on a wall, an arrow on the floor); X on a mark rubs it out |
 | F | Flashlight on/off. With Julian's UV torch (Chapter 2): off → white → UV → off, the mode is shown bottom left |
 | Q | Journal: tabs Kept / Found (A, D); put back an inspected item |
 | Esc | Pause menu (language, brightness, options) |
@@ -663,3 +664,4 @@ Order: lift → trail (`maze`) → camp → Listener hall → **deep maze (`deep
 - `world/deepData.js` (pure, `node test/deep.mjs` checks thousands of runs): one seed (flag `seed_<n>`) picks which fork is in which F room, 5 blocked links (never cutting anything off) and Julian's arrows (real ones have a J; old flaking ones point into side ways, never dead ends). Flag `hard` = Hard (fewer arrows, no hints), chosen at New Game.
 - `world/deep.js`: sectors of 5 cells, drawn only within 32 m. Forks are flags `fork_<id>`; checkpoints `deep`, `fork_r<i>` (respawn beside room i). The door at E needs all three.
 - **Roaming Listeners** (`entities/roamBrain.js`, pure, `node test/roam.mjs`): one from the start, two after the second fork. They know only noise they heard and the rough part of the maze she is in. Crouching is never heard; with a fork in her hand walking carries 9 m and running 20 m (sound travels along corridors). Every threat is an alert first. They never step on the foam mats (every dead end). Hard hears 1.35x further, in the hall too. The ear sign goes to the screen when she cannot see the one that heard her.
+- **Her chalk** (X, in `world/deep.js`): pale grainy ring or arrow, seen only in the UV beam, at most 60, saved as `chalk:...` flags with the checkpoint (marks drawn since then survive a death). `card()` textures stay blank until `.paint()` is called.

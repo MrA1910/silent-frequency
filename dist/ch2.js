@@ -3234,10 +3234,10 @@
         t2.position.set(c.x, 2.7, c.z);
         t2.rotation.x = 0.4;
         group.add(t2);
-        const pool = (0, import_look8.glow)(2.4, 2.4, 11064575, 0.3);
-        pool.rotation.x = -Math.PI / 2;
-        pool.position.set(c.x, 0.02, c.z);
-        group.add(pool);
+        const pool2 = (0, import_look8.glow)(2.4, 2.4, 11064575, 0.3);
+        pool2.rotation.x = -Math.PI / 2;
+        pool2.position.set(c.x, 0.02, c.z);
+        group.add(pool2);
       } else (0, import_guide2.lamp)(group, p.x, 0, p.z, 7208858);
     }
     D.lookalikes.forEach((cell, i) => {
@@ -3264,10 +3264,10 @@
       const c = centre2(...cell);
       fb.add((0, import_look8.rbox)(0.55, 0.8, 0.55, 0.02), crate, c.x, 0.4, c.z, { ao: 0 });
       colliders.push(box2(c.x - 0.3, c.z - 0.3, c.x + 0.3, c.z + 0.3));
-      const pool = (0, import_look8.glow)(3.4, 3.4, 16753226, 0.18);
-      pool.rotation.x = -Math.PI / 2;
-      pool.position.set(c.x, 0.02, c.z);
-      group.add(pool);
+      const pool2 = (0, import_look8.glow)(3.4, 3.4, 16753226, 0.18);
+      pool2.rotation.x = -Math.PI / 2;
+      pool2.position.set(c.x, 0.02, c.z);
+      group.add(pool2);
       (0, import_guide2.lamp)(group, c.x + 0.6, 0, c.z + 0.6, 16753226);
       const holder = new THREE10.Group();
       holder.position.set(c.x, 0.8, c.z);
@@ -3287,6 +3287,7 @@
           g.textBaseline = "middle";
           g.fillText(f.tag, 32, 34);
         });
+        tag.paint();
         const label = new THREE10.Mesh(new THREE10.PlaneGeometry(0.16, 0.16), new THREE10.MeshBasicMaterial({ map: tag.tex, color: 10132122, side: THREE10.DoubleSide }));
         label.position.set(0, -0.2, 0.29);
         one.add(label);
@@ -3344,7 +3345,8 @@
         g.setLineDash([10, 8]);
         g.strokeRect(22, 22, 84, 84);
       });
-      const mat2 = new THREE10.MeshBasicMaterial({ map: t2.tex, color: 9079434 }), geo2 = new THREE10.BoxGeometry(2, 0.05, 2);
+      t2.paint();
+      const mat2 = new THREE10.MeshBasicMaterial({ map: t2.tex, color: 7237230 }), geo2 = new THREE10.BoxGeometry(2, 0.05, 2);
       for (const cell of D.cells) if (safe.has(key(cell))) {
         const c = centre2(...cell), m = new THREE10.Mesh(geo2, mat2);
         m.position.set(c.x, 0.025, c.z);
@@ -3364,6 +3366,97 @@
         sector(cell).group.add(g);
         swayers.push({ bob, x: c.x, z: c.z, ph: c.x * 3 + c.z, amp: 0 });
       });
+    }
+    const CHALKS = 60;
+    const chalkTex = (floor) => {
+      const t2 = (0, import_look8.card)(128, 128, (g) => {
+        g.strokeStyle = "#fff";
+        g.lineCap = "round";
+        let n = 1;
+        const rnd = () => (n = n * 16807 % 2147483647) / 2147483647;
+        const stroke = (pts) => {
+          for (let k = 0; k < 5; k++) {
+            g.lineWidth = 2 + rnd() * 3;
+            g.globalAlpha = 0.4 + rnd() * 0.5;
+            g.setLineDash([3 + rnd() * 14, 2 + rnd() * 5]);
+            g.beginPath();
+            pts.forEach(([x, y], i) => g[i ? "lineTo" : "moveTo"](x + rnd() * 6 - 3, y + rnd() * 6 - 3));
+            g.stroke();
+          }
+        };
+        if (floor) {
+          stroke([[64, 112], [64, 20]]);
+          stroke([[36, 50], [64, 18], [92, 50]]);
+        } else stroke(Array.from({ length: 17 }, (_, i) => [64 + Math.cos(i / 16 * Math.PI * 2) * 44, 64 + Math.sin(i / 16 * Math.PI * 2) * 44]));
+      });
+      t2.paint();
+      return t2.tex;
+    };
+    const chalkGeo = new THREE10.PlaneGeometry(0.6, 0.6), floorTex = chalkTex(true), wallTex = chalkTex(false);
+    const pool = Array.from({ length: CHALKS }, () => {
+      const mesh = new THREE10.Mesh(chalkGeo, new THREE10.MeshBasicMaterial({ map: wallTex, color: 14221210, transparent: true, opacity: 0, depthWrite: false }));
+      mesh.visible = false;
+      mesh.userData.noAO = true;
+      group.add(mesh);
+      return { flag: null, mesh, mat: mesh.material, n: V35(0, 1, 0), p: mesh.position, glow: 0, max: 0.9 };
+    });
+    let mine = { seed: 0, list: [] };
+    function showChalk() {
+      pool.forEach((k, i) => {
+        k.flag = mine.list[i] || null;
+        k.glow = 0;
+        k.mesh.visible = false;
+        if (!k.flag) return;
+        const [, x, y, z, turn] = k.flag.split(":"), floor = turn[0] === "f";
+        k.p.set(+x, +y, +z);
+        k.mat.map = floor ? floorTex : wallTex;
+        k.mat.needsUpdate = true;
+        if (floor) {
+          k.n.set(0, 1, 0);
+          k.mesh.rotation.set(-Math.PI / 2, +turn.slice(1), 0, "YXZ");
+        } else {
+          k.n.copy(nrm2(turn));
+          k.mesh.rotation.set(0, Math.atan2(k.n.x, k.n.z), 0);
+        }
+      });
+    }
+    const aim = V35(0, 0, 0);
+    function chalk() {
+      player.forward(aim);
+      const e = player.camera.position, flat2 = Math.hypot(aim.x, aim.z) || 1e-3, dx = aim.x / flat2, dz = aim.z / flat2;
+      const cellOpen = (x, z) => {
+        const c = [Math.floor(x / CELL3), Math.floor(z / CELL3)];
+        return D.open(...c) && !deal.blocked.has(key(c));
+      };
+      let at2 = null;
+      if (aim.y < -0.45) {
+        const t2 = e.y / -aim.y, x = e.x + aim.x * t2, z = e.z + aim.z * t2;
+        if (t2 * flat2 <= 2.5 && cellOpen(x, z)) at2 = [x, 0.07, z, "f" + player.yaw.toFixed(2)];
+      } else for (let t2 = 0.05; t2 <= 2.5; t2 += 0.05) {
+        const x = e.x + dx * t2, z = e.z + dz * t2;
+        if (cellOpen(x, z)) continue;
+        const bx = x - dx * 0.05, bz = z - dz * 0.05, side = Math.floor(x / CELL3) !== Math.floor(bx / CELL3) ? dx > 0 ? "E" : "W" : dz > 0 ? "S" : "N";
+        const c = centre2(Math.floor(bx / CELL3), Math.floor(bz / CELL3)), d = DIRS2[side], off = CELL3 / 2 - 0.47;
+        const h = THREE10.MathUtils.clamp(e.y + aim.y / flat2 * t2, 0.6, 2.2);
+        at2 = [d[0] ? c.x + d[0] * off : THREE10.MathUtils.clamp(bx, c.x - 0.9, c.x + 0.9), h, d[1] ? c.z + d[1] * off : THREE10.MathUtils.clamp(bz, c.z - 0.9, c.z + 0.9), side];
+        break;
+      }
+      if (!at2) return;
+      ctx.hands.play("tap", 0.35);
+      const old = mine.list.findIndex((f) => {
+        const [, x, y, z] = f.split(":");
+        return Math.hypot(x - at2[0], y - at2[1], z - at2[2]) < 0.6;
+      });
+      if (old >= 0) ctx.flags.delete(mine.list.splice(old, 1)[0]);
+      else {
+        const flag = "chalk:" + at2.map((v) => typeof v === "number" ? v.toFixed(2) : v).join(":");
+        mine.list.push(flag);
+        ctx.flags.add(flag);
+        if (mine.list.length > CHALKS) ctx.flags.delete(mine.list.shift());
+      }
+      showChalk();
+      const k = pool[old >= 0 ? -1 : mine.list.length - 1];
+      if (k) k.glow = 1;
     }
     const dust = new import_fx5.Particles(group, 500, { color: 7826012, size: 0.5, map: cloudTexture(), opacity: 0.38, gravity: -0.05, drag: 1.8, puff: true });
     dust.mat.fog = false;
@@ -3562,7 +3655,8 @@
       const uvOn = player.uv && player.hasUV && player.flashOn && player.flashMul > 0.2;
       camP.copy(player.camera.position);
       player.forward(fwd);
-      for (const k of marks) {
+      for (const k of [...marks, ...pool]) {
+        if (k.flag === null) continue;
         let want = 0;
         if (uvOn) {
           tmp.copy(k.p).sub(camP);
@@ -3570,7 +3664,7 @@
           if (d < 15 && tmp.dot(k.n) < 0) want = THREE10.MathUtils.smoothstep(tmp.normalize().dot(fwd), 0.82, 0.93) * (1 - THREE10.MathUtils.smoothstep(d, 7, 15));
         }
         k.glow = Math.max(want, k.glow - dt * 0.4);
-        k.mat.opacity = Math.min(1, k.glow * 1.05) * (k.m.kind === "old" ? 0.75 : 1);
+        k.mat.opacity = Math.min(1, k.glow * 1.05) * (k.max ?? (k.m.kind === "old" ? 0.75 : 1));
         k.mesh.visible = k.glow > 0.01;
       }
     }
@@ -3613,6 +3707,10 @@
           player.set(room.c.x + DIRS2[dir][0] * 1.4, room.c.z + DIRS2[dir][1] * 1.4, yawTo(dir), 0);
         } else player.set(sc.x, sc.z + 0.3, 0, 0);
         for (const k of marks) k.glow = 0;
+        const saved = [...ctx.flags].filter((f) => f.startsWith("chalk:"));
+        mine = { seed, list: [.../* @__PURE__ */ new Set([...saved, ...mine.seed === seed && from ? mine.list : []])].slice(-CHALKS) };
+        for (const f of mine.list) ctx.flags.add(f);
+        showChalk();
         cull();
         brains = [];
         heard = [];
@@ -3631,6 +3729,7 @@
         ctx.compass.set(null);
         objective();
         if (!from) ctx.after(1.6, () => ctx.checkpoint("deep"));
+        if (!mine.list.length) ctx.after(6, () => ctx.tutorial("tut_chalk", 0, false, () => mine.list.length > 0));
       },
       debugSkip() {
         const s = stands.find((x) => !taken(forkIn(x)));
@@ -3647,6 +3746,7 @@
         marksUpdate(dt);
         clock += dt;
         updateFork(dt);
+        if (ctx.pressed.has("KeyX") && !dying && !leaving) chalk();
         listenersUpdate(dt);
       }
     };

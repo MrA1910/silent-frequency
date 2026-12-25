@@ -615,5 +615,6 @@
   "card_deep_2": "His arrows have a J. They show in the UV beam.",
   "card_deep_3": "Old, flaking arrows have no J. They point the wrong way.",
   "tut_fork_ring": "The fork rings in your hand. If you walk or run, they hear it from far away. Crouch.",
-  "tut_mat": "A foam mat. They never step on it."
+  "tut_mat": "A foam mat. They never step on it.",
+  "tut_chalk": "Press X to chalk a mark. Look down for an arrow, at a wall for a ring. Only the UV beam shows it. X on a mark rubs it out."
 }
