@@ -193,7 +193,7 @@
   }
   function wedgeMaterial() {
     if (mat) return mat;
-    mat = new THREE.MeshStandardMaterial({ color: 4741762, map: pores(), vertexColors: true, roughness: 1, metalness: 0 });
+    mat = new THREE.MeshLambertMaterial({ color: 4741762, map: pores(), vertexColors: true });
     mat.onBeforeCompile = (s) => {
       s.vertexShader = s.vertexShader.replace("#include <color_vertex>", `#include <color_vertex>
   float wFar = 0.0;
@@ -2122,10 +2122,12 @@
     colliders.push(fenceBox);
     const door = makeDoor(group, DOOR.x, HALL.z1 + 0.01);
     group.add(new THREE8.HemisphereLight(8419512, 2762294, 1.3));
+    const lamps = [];
     for (const [x, z] of [[-3.6, -13], [0, -35], [0, -58]]) {
       const pl2 = new THREE8.PointLight(16757350, 9, 18, 1.4);
       pl2.position.set(x, 2.6, z);
       group.add(pl2);
+      lamps.push(pl2);
       const h = (0, import_look6.glow)(1.6, 1.6, 16753226, 0.45);
       h.rotation.x = Math.PI / 2;
       h.position.set(x, 2.98, z);
@@ -2150,8 +2152,14 @@
       pool.position.set(x + in1 * 1.3, 0.03, z);
       group.add(pool);
     }
-    const faceLight = new THREE8.PointLight(14673663, 0, 3, 1.5);
-    group.add(faceLight);
+    const faceLight = lamps[0], lampHome = faceLight.position.clone();
+    const restLamp = () => {
+      faceLight.position.copy(lampHome);
+      faceLight.color.set(16757350);
+      faceLight.intensity = 9;
+      faceLight.distance = 18;
+      faceLight.decay = 1.4;
+    };
     const dropMat = new THREE8.MeshBasicMaterial({ color: 14676223, fog: false });
     const drips = DRIPS.map((d) => {
       const pipe = new THREE8.Mesh(new THREE8.CylinderGeometry(0.05, 0.05, 0.3, 8), metal);
@@ -2235,7 +2243,7 @@
       shake.add(dt * (import_settings4.settings.reduceFlashing ? 0.5 : 1.2));
       if (dying.t >= 0.8) {
         dying = null;
-        faceLight.intensity = 0;
+        restLamp();
         ctx.death();
       }
     }
@@ -2245,7 +2253,10 @@
       eye.set(player.pos.x + x * 0.7, player.eye - 0.04, player.pos.z + z * 0.7);
       looks[brains.indexOf(br)].pin(eye, Math.atan2(-x, -z));
       faceLight.position.set(player.pos.x + x * 0.15 - z * 0.3, player.eye + 0.25, player.pos.z + z * 0.15 + x * 0.3);
+      faceLight.color.set(14673663);
       faceLight.intensity = 2;
+      faceLight.distance = 3;
+      faceLight.decay = 1.5;
     };
     const sway = (dt) => {
       for (const s of swayers) {
@@ -2318,7 +2329,7 @@
         door.reset();
         leaving = false;
         dying = null;
-        faceLight.intensity = 0;
+        restLamp();
         clock = 0;
         const s = SPAWN2[at || "listeners"] || SPAWN2.listeners;
         player.set(s[0], s[1], 0, 0);

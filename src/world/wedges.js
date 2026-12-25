@@ -53,7 +53,8 @@ function pores() {
 
 export function wedgeMaterial() {
   if (mat) return mat;
-  mat = new THREE.MeshStandardMaterial({ color: 0x485a82, map: pores(), vertexColors: true, roughness: 1, metalness: 0 });
+  // Lambert, not Standard: foam is fully matte and fills most of the screen, so this is the cheap shader for the same look
+  mat = new THREE.MeshLambertMaterial({ color: 0x485a82, map: pores(), vertexColors: true });
   // no shimmer: far tiles lose their light/dark stripes (normals and valley shade flatten out with distance)
   mat.onBeforeCompile = s => {
     s.vertexShader = s.vertexShader

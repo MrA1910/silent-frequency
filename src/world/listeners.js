@@ -66,8 +66,9 @@ export function buildListeners(ctx) {
 
   /* ---------- light: a dim warm lamp over each patrol, small wall lamps (fake: glow only) along the routes ---------- */
   group.add(new THREE.HemisphereLight(0x8078b8, 0x2a2636, 1.3));
+  const lamps = [];
   for (const [x, z] of [[-3.6, -13], [0, -35], [0, -58]]) {
-    const pl = new THREE.PointLight(0xffb266, 9, 18, 1.4); pl.position.set(x, 2.6, z); group.add(pl);
+    const pl = new THREE.PointLight(0xffb266, 9, 18, 1.4); pl.position.set(x, 2.6, z); group.add(pl); lamps.push(pl);
     const h = glow(1.6, 1.6, 0xffa24a, 0.45); h.rotation.x = Math.PI / 2; h.position.set(x, 2.98, z); group.add(h);
     const pool = glow(7, 7, 0xffa24a, 0.12); pool.rotation.x = -Math.PI / 2; pool.position.set(x, 0.02, z); group.add(pool);
   }
@@ -78,7 +79,9 @@ export function buildListeners(ctx) {
     const halo = glow(1.6, 1.6, 0xffa24a, 0.35); halo.rotation.y = in1 * Math.PI / 2; halo.position.set(x + in1 * 0.02, 1.5, z); group.add(halo);
     const pool = glow(3.4, 3.4, 0xffa24a, 0.14); pool.rotation.x = -Math.PI / 2; pool.position.set(x + in1 * 1.3, 0.03, z); group.add(pool);
   }
-  const faceLight = new THREE.PointLight(0xdfe6ff, 0, 3, 1.5); group.add(faceLight);   // the jump scare only (intensity 0: no recompile)
+  // the jump scare borrows the first lamp (far behind wherever she can be caught): one light less to shade every frame
+  const faceLight = lamps[0], lampHome = faceLight.position.clone();
+  const restLamp = () => { faceLight.position.copy(lampHome); faceLight.color.set(0xffb266); faceLight.intensity = 9; faceLight.distance = 18; faceLight.decay = 1.4; };
 
   /* ---------- the leaks: a bead, a falling drop, a ring where it lands, and the pale pool that shows where steps are hidden ---------- */
   const dropMat = new THREE.MeshBasicMaterial({ color: 0xdff0ff, fog: false });
@@ -139,7 +142,7 @@ export function buildListeners(ctx) {
     dying.t += dt;
     player.yaw = Math.atan2(-dying.x, -dying.z); player.pitch = 0;
     shake.add(dt * (settings.reduceFlashing ? 0.5 : 1.2));
-    if (dying.t >= 0.8) { dying = null; faceLight.intensity = 0; ctx.death(); }
+    if (dying.t >= 0.8) { dying = null; restLamp(); ctx.death(); }
   }
   // after the looks have moved: its head 0.7 m in front of her eyes, lit from just above her
   const eye = new THREE.Vector3();
@@ -148,7 +151,7 @@ export function buildListeners(ctx) {
     eye.set(player.pos.x + x * 0.7, player.eye - 0.04, player.pos.z + z * 0.7);
     looks[brains.indexOf(br)].pin(eye, Math.atan2(-x, -z));
     faceLight.position.set(player.pos.x + x * 0.15 - z * 0.3, player.eye + 0.25, player.pos.z + z * 0.15 + x * 0.3);
-    faceLight.intensity = 2;
+    faceLight.color.set(0xdfe6ff); faceLight.intensity = 2; faceLight.distance = 3; faceLight.decay = 1.5;
   };
 
   const sway = dt => {
@@ -191,7 +194,7 @@ export function buildListeners(ctx) {
     danger: threat,
     hint: () => ['ls' + stage, ['hint_listen_a', 'hint_listen_b', 'hint_listen_c'][stage - 1]],
     onEnter(at) {
-      reset(at); dust.clear(); door.reset(); leaving = false; dying = null; faceLight.intensity = 0; clock = 0;
+      reset(at); dust.clear(); door.reset(); leaving = false; dying = null; restLamp(); clock = 0;
       const s = SPAWN[at || 'listeners'] || SPAWN.listeners; player.set(s[0], s[1], 0, 0);
       stage = STAGE_OF[at] || 1; tipStage = 0; dripTip = false;
       cp = { b: stage >= 2, c: stage >= 3 };
